@@ -1,0 +1,641 @@
+{
+  "graph": {
+    "predicates": [
+      "CAUSED_BY_GENE",
+      "GWAS_LOCUS",
+      "HAS_PHENOTYPE",
+      "TREATED_BY",
+      "DRUG_TARGETS",
+      "INTERACTS_WITH",
+      "PARTICIPATES_IN",
+      "HAS_INFECTIOUS_AGENT",
+      "LOCATED_IN"
+    ],
+    "nodes": 55562,
+    "edges": 519313,
+    "nodes_by_type": {
+      "anatomy": 684,
+      "disease": 15283,
+      "drug": 5991,
+      "gene": 19800,
+      "organism": 459,
+      "pathway": 2317,
+      "phenotype": 11028
+    }
+  },
+  "betweenness_samples": 256,
+  "top": {
+    "gene": {
+      "degree": [
+        {
+          "id": "ENSG00000143947",
+          "name": "RPS27A",
+          "degree": 806
+        },
+        {
+          "id": "ENSG00000150991",
+          "name": "UBC",
+          "degree": 669
+        },
+        {
+          "id": "ENSG00000274618",
+          "name": "H4C6",
+          "degree": 666
+        },
+        {
+          "id": "ENSG00000221983",
+          "name": "UBA52",
+          "degree": 648
+        },
+        {
+          "id": "ENSG00000141510",
+          "name": "TP53",
+          "degree": 570
+        },
+        {
+          "id": "ENSG00000186868",
+          "name": "MAPT",
+          "degree": 560
+        },
+        {
+          "id": "ENSG00000011426",
+          "name": "ANLN",
+          "degree": 524
+        },
+        {
+          "id": "ENSG00000170315",
+          "name": "UBB",
+          "degree": 516
+        },
+        {
+          "id": "ENSG00000100316",
+          "name": "RPL3",
+          "degree": 425
+        },
+        {
+          "id": "ENSG00000141867",
+          "name": "BRD4",
+          "degree": 418
+        }
+      ],
+      "pagerank": [
+        {
+          "id": "ENSG00000130726",
+          "name": "TRIM28",
+          "pagerank": 0.00044629056487269247
+        },
+        {
+          "id": "ENSG00000141510",
+          "name": "TP53",
+          "pagerank": 0.0004423885212241688
+        },
+        {
+          "id": "ENSG00000143947",
+          "name": "RPS27A",
+          "pagerank": 0.0004316975019212734
+        },
+        {
+          "id": "ENSG00000078369",
+          "name": "GNB1",
+          "pagerank": 0.00042871849815074854
+        },
+        {
+          "id": "ENSG00000146648",
+          "name": "EGFR",
+          "pagerank": 0.0004242155307809002
+        },
+        {
+          "id": "ENSG00000150991",
+          "name": "UBC",
+          "pagerank": 0.00041704250399636874
+        },
+        {
+          "id": "ENSG00000186868",
+          "name": "MAPT",
+          "pagerank": 0.00040219536808606943
+        },
+        {
+          "id": "ENSG00000186469",
+          "name": "GNG2",
+          "pagerank": 0.0003966886830470176
+        },
+        {
+          "id": "ENSG00000221983",
+          "name": "UBA52",
+          "pagerank": 0.0003440602210320636
+        },
+        {
+          "id": "ENSG00000274618",
+          "name": "H4C6",
+          "pagerank": 0.0003317970717076718
+        }
+      ],
+      "betweenness": [
+        {
+          "id": "ENSG00000141510",
+          "name": "TP53",
+          "betweenness": 0.010790519895934606
+        },
+        {
+          "id": "ENSG00000146648",
+          "name": "EGFR",
+          "betweenness": 0.008148216111256623
+        },
+        {
+          "id": "ENSG00000078369",
+          "name": "GNB1",
+          "betweenness": 0.00722212818519918
+        },
+        {
+          "id": "ENSG00000186868",
+          "name": "MAPT",
+          "betweenness": 0.006440814403628882
+        },
+        {
+          "id": "ENSG00000011426",
+          "name": "ANLN",
+          "betweenness": 0.005848571439154421
+        },
+        {
+          "id": "ENSG00000168036",
+          "name": "CTNNB1",
+          "betweenness": 0.005251514572182833
+        },
+        {
+          "id": "ENSG00000100393",
+          "name": "EP300",
+          "betweenness": 0.004860820874115632
+        },
+        {
+          "id": "ENSG00000181163",
+          "name": "NPM1",
+          "betweenness": 0.004535264120567361
+        },
+        {
+          "id": "ENSG00000066468",
+          "name": "FGFR2",
+          "betweenness": 0.004478713336448896
+        },
+        {
+          "id": "ENSG00000073756",
+          "name": "PTGS2",
+          "betweenness": 0.004352880336093549
+        }
+      ]
+    },
+    "disease": {
+      "degree": [
+        {
+          "id": "MONDO:0005148",
+          "name": "type 2 diabetes mellitus",
+          "degree": 1316
+        },
+        {
+          "id": "MONDO:0005015",
+          "name": "diabetes mellitus",
+          "degree": 986
+        },
+        {
+          "id": "MONDO:0005044",
+          "name": "hypertensive disorder",
+          "degree": 986
+        },
+        {
+          "id": "MONDO:0004981",
+          "name": "atrial fibrillation",
+          "degree": 837
+        },
+        {
+          "id": "MONDO:0005098",
+          "name": "stroke disorder",
+          "degree": 802
+        },
+        {
+          "id": "MONDO:0004995",
+          "name": "cardiovascular disorder",
+          "degree": 682
+        },
+        {
+          "id": "MONDO:0011122",
+          "name": "obesity disorder",
+          "degree": 660
+        },
+        {
+          "id": "MONDO:0005918",
+          "name": "placenta praevia",
+          "degree": 647
+        },
+        {
+          "id": "MONDO:0004846",
+          "name": "placental abruption",
+          "degree": 638
+        },
+        {
+          "id": "MONDO:0005420",
+          "name": "hypothyroidism",
+          "degree": 631
+        }
+      ],
+      "pagerank": [
+        {
+          "id": "MONDO:0005148",
+          "name": "type 2 diabetes mellitus",
+          "pagerank": 0.0013464540373655254
+        },
+        {
+          "id": "MONDO:0005044",
+          "name": "hypertensive disorder",
+          "pagerank": 0.0011216430264221844
+        },
+        {
+          "id": "MONDO:0004995",
+          "name": "cardiovascular disorder",
+          "pagerank": 0.0010626010391883698
+        },
+        {
+          "id": "MONDO:0005015",
+          "name": "diabetes mellitus",
+          "pagerank": 0.0010381492193939686
+        },
+        {
+          "id": "MONDO:0005113",
+          "name": "bacterial infectious disease",
+          "pagerank": 0.000999172765818748
+        },
+        {
+          "id": "MONDO:0004981",
+          "name": "atrial fibrillation",
+          "pagerank": 0.0008518854946346217
+        },
+        {
+          "id": "MONDO:0005098",
+          "name": "stroke disorder",
+          "pagerank": 0.0008253768953799291
+        },
+        {
+          "id": "MONDO:0005070",
+          "name": "neoplasm",
+          "pagerank": 0.0007005507541588261
+        },
+        {
+          "id": "MONDO:0005918",
+          "name": "placenta praevia",
+          "pagerank": 0.0006659386393975164
+        },
+        {
+          "id": "MONDO:0011122",
+          "name": "obesity disorder",
+          "pagerank": 0.0006634334097350936
+        }
+      ],
+      "betweenness": [
+        {
+          "id": "MONDO:0005148",
+          "name": "type 2 diabetes mellitus",
+          "betweenness": 0.019601813198675107
+        },
+        {
+          "id": "MONDO:0005081",
+          "name": "preeclampsia",
+          "betweenness": 0.015814797463532045
+        },
+        {
+          "id": "MONDO:0004981",
+          "name": "atrial fibrillation",
+          "betweenness": 0.011872226884689396
+        },
+        {
+          "id": "MONDO:0002009",
+          "name": "major depressive disorder",
+          "betweenness": 0.01062886138612033
+        },
+        {
+          "id": "MONDO:0021068",
+          "name": "ovarian neoplasm",
+          "betweenness": 0.01034194094429423
+        },
+        {
+          "id": "MONDO:0005044",
+          "name": "hypertensive disorder",
+          "betweenness": 0.00985612912208589
+        },
+        {
+          "id": "MONDO:0005098",
+          "name": "stroke disorder",
+          "betweenness": 0.00905822022033478
+        },
+        {
+          "id": "MONDO:0005015",
+          "name": "diabetes mellitus",
+          "betweenness": 0.008853330948880354
+        },
+        {
+          "id": "MONDO:0005154",
+          "name": "liver disorder",
+          "betweenness": 0.008614928800937397
+        },
+        {
+          "id": "MONDO:0007915",
+          "name": "systemic lupus erythematosus",
+          "betweenness": 0.008417990948519574
+        }
+      ]
+    },
+    "drug": {
+      "degree": [
+        {
+          "id": "CHEMBL384467",
+          "name": "DEXAMETHASONE",
+          "degree": 98
+        },
+        {
+          "id": "CHEMBL131",
+          "name": "PREDNISOLONE",
+          "degree": 91
+        },
+        {
+          "id": "CHEMBL635",
+          "name": "PREDNISONE",
+          "degree": 91
+        },
+        {
+          "id": "CHEMBL650",
+          "name": "METHYLPREDNISOLONE",
+          "degree": 84
+        },
+        {
+          "id": "CHEMBL256997",
+          "name": "ATALUREN",
+          "degree": 80
+        },
+        {
+          "id": "CHEMBL2107890",
+          "name": "TAPLITUMOMAB PAPTOX",
+          "degree": 79
+        },
+        {
+          "id": "CHEMBL2108790",
+          "name": "TELIMOMAB ARITOX",
+          "degree": 79
+        },
+        {
+          "id": "CHEMBL2108785",
+          "name": "ZOLIMOMAB ARITOX",
+          "degree": 79
+        },
+        {
+          "id": "CHEMBL1743000",
+          "name": "CITATUZUMAB BOGATOX",
+          "degree": 79
+        },
+        {
+          "id": "CHEMBL4297789",
+          "name": "MT-3724",
+          "degree": 79
+        }
+      ],
+      "pagerank": [
+        {
+          "id": "CHEMBL384467",
+          "name": "DEXAMETHASONE",
+          "pagerank": 0.00011287560857095691
+        },
+        {
+          "id": "CHEMBL131",
+          "name": "PREDNISOLONE",
+          "pagerank": 0.00010527116522438813
+        },
+        {
+          "id": "CHEMBL635",
+          "name": "PREDNISONE",
+          "pagerank": 0.00010365842901158215
+        },
+        {
+          "id": "CHEMBL650",
+          "name": "METHYLPREDNISOLONE",
+          "pagerank": 9.654576962560457e-05
+        },
+        {
+          "id": "CHEMBL1433",
+          "name": "DOXYCYCLINE ANHYDROUS",
+          "pagerank": 8.016535982525457e-05
+        },
+        {
+          "id": "CHEMBL1434",
+          "name": "MINOCYCLINE",
+          "pagerank": 7.421071523240008e-05
+        },
+        {
+          "id": "CHEMBL389621",
+          "name": "HYDROCORTISONE",
+          "pagerank": 7.417777204115637e-05
+        },
+        {
+          "id": "CHEMBL29",
+          "name": "PENICILLIN G",
+          "pagerank": 7.221259016717836e-05
+        },
+        {
+          "id": "CHEMBL1201302",
+          "name": "DEXAMETHASONE PHOSPHORIC ACID",
+          "pagerank": 7.015423713559864e-05
+        },
+        {
+          "id": "CHEMBL354077",
+          "name": "AMIFAMPRIDINE",
+          "pagerank": 6.601384304045695e-05
+        }
+      ],
+      "betweenness": [
+        {
+          "id": "CHEMBL3301582",
+          "name": "POLATUZUMAB VEDOTIN",
+          "betweenness": 0.0034473926124848767
+        },
+        {
+          "id": "CHEMBL1201621",
+          "name": "SOMATROPIN",
+          "betweenness": 0.0033138754689799525
+        },
+        {
+          "id": "CHEMBL513",
+          "name": "CARMUSTINE",
+          "betweenness": 0.0024361384170416226
+        },
+        {
+          "id": "CHEMBL354077",
+          "name": "AMIFAMPRIDINE",
+          "betweenness": 0.0022175516444191395
+        },
+        {
+          "id": "CHEMBL635",
+          "name": "PREDNISONE",
+          "betweenness": 0.001649225127750746
+        },
+        {
+          "id": "CHEMBL384467",
+          "name": "DEXAMETHASONE",
+          "betweenness": 0.001464343521426411
+        },
+        {
+          "id": "CHEMBL1201302",
+          "name": "DEXAMETHASONE PHOSPHORIC ACID",
+          "betweenness": 0.001136410601432314
+        },
+        {
+          "id": "CHEMBL650",
+          "name": "METHYLPREDNISOLONE",
+          "betweenness": 0.001093823819533933
+        },
+        {
+          "id": "CHEMBL131",
+          "name": "PREDNISOLONE",
+          "betweenness": 0.0010878317743083404
+        },
+        {
+          "id": "CHEMBL1742982",
+          "name": "AFLIBERCEPT",
+          "betweenness": 0.000609978411422252
+        }
+      ]
+    }
+  },
+  "spearman_between_metrics": {
+    "gene": {
+      "degree~pagerank": 0.9510747286432113,
+      "degree~betweenness": 0.7956080084873816,
+      "pagerank~betweenness": 0.8335274790216876
+    },
+    "disease": {
+      "degree~pagerank": 0.8487311795125497,
+      "degree~betweenness": 0.916165293552957,
+      "pagerank~betweenness": 0.8130454075229296
+    },
+    "drug": {
+      "degree~pagerank": 0.8684941448305064,
+      "degree~betweenness": 0.8517586597087601,
+      "pagerank~betweenness": 0.8037046926702888
+    }
+  },
+  "robustness_core_graph": {
+    "fraction_removed": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.3
+    ],
+    "targeted": [
+      0.9698354990821064,
+      0.8936683344732012,
+      0.8487635434289622,
+      0.8009970843382168,
+      0.7560922932939779,
+      0.712087397861848,
+      0.6688384147438897,
+      0.62425758612001,
+      0.579730751232857,
+      0.5321982650012599,
+      0.4844857996472409,
+      0.4381231777113855,
+      0.39150858500413954,
+      0.3372088837694827,
+      0.28384507397141934,
+      0.22959936647348908
+    ],
+    "random": [
+      0.9698354990821064,
+      0.9460026636910118,
+      0.9223174111803031,
+      0.89924048810338,
+      0.8754760447788057,
+      0.8528526690903855,
+      0.82881465749973,
+      0.8068500053993738,
+      0.7792448076023181,
+      0.7583636298189411,
+      0.7348763543428962,
+      0.7128793060005039,
+      0.6917677549404269,
+      0.6700118786220799,
+      0.6491055037615636,
+      0.6234368813217668
+    ],
+    "giant_at_10pct": {
+      "targeted": 0.712087397861848,
+      "random": 0.8528526690903855
+    }
+  },
+  "robustness_interactome": {
+    "fraction_removed": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.3
+    ],
+    "targeted": [
+      1.0,
+      0.9500571591883396,
+      0.9225492997999428,
+      0.8930408688196627,
+      0.8626750500142898,
+      0.8323806801943412,
+      0.8004429837096313,
+      0.7711488996856245,
+      0.7400685910260074,
+      0.7058445270077165,
+      0.6695484424121178,
+      0.6336096027436411,
+      0.5984567019148328,
+      0.5517290654472706,
+      0.5107173478136611,
+      0.46784795655901684
+    ],
+    "random": [
+      1.0,
+      0.9761646184624178,
+      0.9529865675907402,
+      0.9299657044869963,
+      0.9037153472420691,
+      0.883480994569877,
+      0.8598599599885682,
+      0.8326093169476995,
+      0.8075450128608173,
+      0.7897399256930552,
+      0.7646613318090882,
+      0.7440125750214346,
+      0.7169762789368391,
+      0.6947842240640183,
+      0.67409259788511,
+      0.6512432123463847
+    ],
+    "giant_at_10pct": {
+      "targeted": 0.8323806801943412,
+      "random": 0.883480994569877
+    }
+  },
+  "seconds": 181.9
+}

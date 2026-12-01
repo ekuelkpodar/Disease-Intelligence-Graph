@@ -1,0 +1,59 @@
+{
+  "method": "node2vec p=q=1 (DeepWalk) + skip-gram; logistic regression on Hadamard features; Adamic-Adar baseline",
+  "params": {
+    "dim": 64,
+    "walks_per_node": 10,
+    "walk_length": 40,
+    "window": 5
+  },
+  "graph": {
+    "nodes": 55562,
+    "edges": 519313
+  },
+  "positives": 13415,
+  "test_positives": 1233,
+  "results": {
+    "uniform": {
+      "embedding_cosine": {
+        "auroc": 0.8047463344140489,
+        "auprc": 0.8177433690270033
+      },
+      "embedding_logreg": {
+        "auroc": 0.8444381298555734,
+        "auprc": 0.8644944380486898
+      },
+      "adamic_adar": {
+        "auroc": 0.5859405678788704,
+        "auprc": 0.5861559203838502
+      }
+    },
+    "popularity": {
+      "embedding_cosine": {
+        "auroc": 0.8099624479293083,
+        "auprc": 0.822904842194052
+      },
+      "embedding_logreg": {
+        "auroc": 0.7786937220489,
+        "auprc": 0.796336363491053
+      },
+      "adamic_adar": {
+        "auroc": 0.5805425810487348,
+        "auprc": 0.5809742144942955
+      }
+    }
+  },
+  "umap_diseases": {
+    "diseases": 15283,
+    "knn10_same_category": 0.5262,
+    "chance_same_category": 0.1064
+  },
+  "predictions": {
+    "diseases": 860,
+    "rows": 17200,
+    "top_k": 20,
+    "file": "predictions/gene_disease_link_predictions.parquet"
+  },
+  "label": "predicted link: hypothesis, not curated evidence",
+  "seconds_embedding": 78.0,
+  "seconds": 257.1
+}

@@ -1,0 +1,210 @@
+{
+  "method": "Menche 2015 network separation",
+  "diseases": 1039,
+  "genes_in_union": 8719,
+  "pairs_tested": 537162,
+  "pairs_excluded_ancestor_descendant": 2079,
+  "overlapping_pairs_sAB_lt_0": 50164,
+  "fraction_overlapping": 0.0934,
+  "median_sAB": 0.28552919967395285,
+  "median_dAA": 2.0654761904761907,
+  "tests": {
+    "symptom_sim": {
+      "label": "symptom similarity",
+      "pairs_with_data": 537162,
+      "overlapping_pairs": 50164,
+      "separated_pairs": 486998,
+      "mean_overlapping": 0.042445557976644135,
+      "mean_separated": 0.047448572823979004,
+      "ratio": 0.894559213279298,
+      "mannwhitney_greater_p": 1.0,
+      "spearman_rho_sAB": 0.26535045752123365,
+      "spearman_p": 0.0
+    },
+    "drug_jaccard": {
+      "label": "shared approved drugs (Jaccard)",
+      "pairs_with_data": 290141,
+      "overlapping_pairs": 35270,
+      "separated_pairs": 254871,
+      "mean_overlapping": 0.020611328711368736,
+      "mean_separated": 0.005059461496434166,
+      "ratio": 4.07381867139325,
+      "mannwhitney_greater_p": 0.0,
+      "spearman_rho_sAB": -0.19419829899022858,
+      "spearman_p": 0.0
+    },
+    "coexpression_r": {
+      "label": "tissue co-expression (Pearson r)",
+      "pairs_with_data": 537162,
+      "overlapping_pairs": 50164,
+      "separated_pairs": 486998,
+      "mean_overlapping": 0.9082273388652752,
+      "mean_separated": 0.793051810401314,
+      "ratio": 1.145230774273976,
+      "mannwhitney_greater_p": 0.0,
+      "spearman_rho_sAB": -0.5082604121744905,
+      "spearman_p": 0.0
+    }
+  },
+  "stratified_tests": {
+    "all_pairs": {
+      "symptom_sim": {
+        "label": "symptom similarity",
+        "pairs_with_data": 537162,
+        "overlapping_pairs": 50164,
+        "separated_pairs": 486998,
+        "mean_overlapping": 0.042445557976644135,
+        "mean_separated": 0.047448572823979004,
+        "ratio": 0.894559213279298,
+        "mannwhitney_greater_p": 1.0,
+        "spearman_rho_sAB": 0.26535045752123365,
+        "spearman_p": 0.0
+      },
+      "drug_jaccard": {
+        "label": "shared approved drugs (Jaccard)",
+        "pairs_with_data": 290141,
+        "overlapping_pairs": 35270,
+        "separated_pairs": 254871,
+        "mean_overlapping": 0.020611328711368736,
+        "mean_separated": 0.005059461496434166,
+        "ratio": 4.07381867139325,
+        "mannwhitney_greater_p": 0.0,
+        "spearman_rho_sAB": -0.19419829899022858,
+        "spearman_p": 0.0
+      },
+      "coexpression_r": {
+        "label": "tissue co-expression (Pearson r)",
+        "pairs_with_data": 537162,
+        "overlapping_pairs": 50164,
+        "separated_pairs": 486998,
+        "mean_overlapping": 0.9082273388652752,
+        "mean_separated": 0.793051810401314,
+        "ratio": 1.145230774273976,
+        "mannwhitney_greater_p": 0.0,
+        "spearman_rho_sAB": -0.5082604121744905,
+        "spearman_p": 0.0
+      }
+    },
+    "both_mostly_curated_genes": {
+      "symptom_sim": {
+        "label": "symptom similarity",
+        "pairs_with_data": 39689,
+        "overlapping_pairs": 439,
+        "separated_pairs": 39250,
+        "mean_overlapping": 0.4351245024106834,
+        "mean_separated": 0.1589010858130041,
+        "ratio": 2.73833561416151,
+        "mannwhitney_greater_p": 1.1042260697431396e-183,
+        "spearman_rho_sAB": -0.11351758712043827,
+        "spearman_p": 5.920285182322282e-114
+      },
+      "drug_jaccard": {
+        "label": "shared approved drugs (Jaccard)",
+        "pairs_with_data": 13178,
+        "overlapping_pairs": 209,
+        "separated_pairs": 12969,
+        "mean_overlapping": 0.24279448066107628,
+        "mean_separated": 0.008482724511468158,
+        "ratio": 28.62222866401379,
+        "mannwhitney_greater_p": 1.6036077210052973e-238,
+        "spearman_rho_sAB": -0.1928759704309793,
+        "spearman_p": 1.2252680094331685e-110
+      },
+      "coexpression_r": {
+        "label": "tissue co-expression (Pearson r)",
+        "pairs_with_data": 39689,
+        "overlapping_pairs": 439,
+        "separated_pairs": 39250,
+        "mean_overlapping": 0.9162681412558406,
+        "mean_separated": 0.6739070657686472,
+        "ratio": 1.359635753649148,
+        "mannwhitney_greater_p": 3.0245394892600536e-172,
+        "spearman_rho_sAB": -0.40777472248542473,
+        "spearman_p": 0.0
+      }
+    },
+    "both_mostly_gwas_genes": {
+      "symptom_sim": {
+        "label": "symptom similarity",
+        "pairs_with_data": 283230,
+        "overlapping_pairs": 46960,
+        "separated_pairs": 236270,
+        "mean_overlapping": 0.03655666526274965,
+        "mean_separated": 0.025834568287238464,
+        "ratio": 1.415029074854237,
+        "mannwhitney_greater_p": 0.7989753829397457,
+        "spearman_rho_sAB": 0.03260994045235445,
+        "spearman_p": 1.6763765401242663e-67
+      },
+      "drug_jaccard": {
+        "label": "shared approved drugs (Jaccard)",
+        "pairs_with_data": 178654,
+        "overlapping_pairs": 33287,
+        "separated_pairs": 145367,
+        "mean_overlapping": 0.018563151178343146,
+        "mean_separated": 0.006069789764048202,
+        "ratio": 3.058285690271188,
+        "mannwhitney_greater_p": 0.0,
+        "spearman_rho_sAB": -0.15692467677805977,
+        "spearman_p": 0.0
+      },
+      "coexpression_r": {
+        "label": "tissue co-expression (Pearson r)",
+        "pairs_with_data": 283230,
+        "overlapping_pairs": 46960,
+        "separated_pairs": 236270,
+        "mean_overlapping": 0.9096212707987994,
+        "mean_separated": 0.8486303854478873,
+        "ratio": 1.071869787361812,
+        "mannwhitney_greater_p": 0.0,
+        "spearman_rho_sAB": -0.35849840647462755,
+        "spearman_p": 0.0
+      }
+    },
+    "both_>=20_hpo_terms": {
+      "symptom_sim": {
+        "label": "symptom similarity",
+        "pairs_with_data": 233743,
+        "overlapping_pairs": 13939,
+        "separated_pairs": 219804,
+        "mean_overlapping": 0.12015086262686073,
+        "mean_separated": 0.0943492444923458,
+        "ratio": 1.2734692606532543,
+        "mannwhitney_greater_p": 4.007701788410079e-11,
+        "spearman_rho_sAB": 0.15103936482691516,
+        "spearman_p": 0.0
+      },
+      "drug_jaccard": {
+        "label": "shared approved drugs (Jaccard)",
+        "pairs_with_data": 131629,
+        "overlapping_pairs": 11751,
+        "separated_pairs": 119878,
+        "mean_overlapping": 0.03169397833130728,
+        "mean_separated": 0.005990467730608021,
+        "ratio": 5.290735174044648,
+        "mannwhitney_greater_p": 0.0,
+        "spearman_rho_sAB": -0.2503996409480652,
+        "spearman_p": 0.0
+      },
+      "coexpression_r": {
+        "label": "tissue co-expression (Pearson r)",
+        "pairs_with_data": 233743,
+        "overlapping_pairs": 13939,
+        "separated_pairs": 219804,
+        "mean_overlapping": 0.920552299541814,
+        "mean_separated": 0.7697686551582595,
+        "ratio": 1.195881767038896,
+        "mannwhitney_greater_p": 0.0,
+        "spearman_rho_sAB": -0.5468130275942129,
+        "spearman_p": 0.0
+      }
+    }
+  },
+  "confounders": {
+    "spearman_sAB_vs_mean_gwas_fraction": -0.6420071932463909,
+    "spearman_sAB_vs_min_hpo_terms": 0.31174714574587664,
+    "spearman_coexpression_vs_min_gene_count": 0.3358978456364958
+  },
+  "seconds_separation": 12.0,
+  "seconds": 18.7
+}

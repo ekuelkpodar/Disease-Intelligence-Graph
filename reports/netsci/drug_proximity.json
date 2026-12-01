@@ -1,0 +1,184 @@
+{
+  "method": "Guney 2016 closest-distance proximity",
+  "n_permutations": 1000,
+  "seed": 20261205,
+  "drugs": 1674,
+  "diseases": 531,
+  "pairs": 888894,
+  "known_indication_pairs": 9796,
+  "auroc_neg_z": 0.6452491587364744,
+  "auprc_neg_z": 0.023251850686183507,
+  "auroc_neg_dc": 0.6874868874630797,
+  "auprc_neg_dc": 0.03211144343489772,
+  "auprc_baseline_prevalence": 0.011020436632489363,
+  "median_per_disease_auroc": 0.6257468259895445,
+  "diseases_with_per_disease_auroc": 531,
+  "fraction_proximal_known": 0.26929358922008984,
+  "fraction_proximal_other": 0.08763528070818043,
+  "hypotheses_z_le_-2": 7315,
+  "hypotheses_already_in_trials": 39,
+  "top_hypotheses": [
+    {
+      "disease_name": "focal epilepsy",
+      "drug_name": "ACAMPROSATE",
+      "z": -11.51681348792702,
+      "d_c": 0.9130434782608695,
+      "n_targets": 23,
+      "in_trials": false
+    },
+    {
+      "disease_name": "alcohol-related disorders",
+      "drug_name": "GABAPENTIN",
+      "z": -11.331151206297926,
+      "d_c": 1.0769230769230769,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "alcohol-related disorders",
+      "drug_name": "BEPRIDIL",
+      "z": -11.28082016933213,
+      "d_c": 1.0769230769230769,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "alcohol-related disorders",
+      "drug_name": "GABAPENTIN ENACARBIL",
+      "z": -11.048694837832928,
+      "d_c": 1.0769230769230769,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "alcohol-related disorders",
+      "drug_name": "PHLOROGLUCINOL",
+      "z": -10.918266445845862,
+      "d_c": 1.0769230769230769,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "alcohol-related disorders",
+      "drug_name": "SULOCTIDIL",
+      "z": -10.732909917670854,
+      "d_c": 1.0769230769230769,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "genetic developmental and epileptic encephalopathy",
+      "drug_name": "ACAMPROSATE",
+      "z": -10.50352328116056,
+      "d_c": 0.5652173913043478,
+      "n_targets": 23,
+      "in_trials": false
+    },
+    {
+      "disease_name": "childhood-onset epilepsy syndrome",
+      "drug_name": "ACAMPROSATE",
+      "z": -10.416747462978803,
+      "d_c": 0.8695652173913043,
+      "n_targets": 23,
+      "in_trials": false
+    },
+    {
+      "disease_name": "developmental and epileptic encephalopathy",
+      "drug_name": "ACAMPROSATE",
+      "z": -10.399617380283072,
+      "d_c": 0.5652173913043478,
+      "n_targets": 23,
+      "in_trials": false
+    },
+    {
+      "disease_name": "spinal cord injury",
+      "drug_name": "ACAMPROSATE",
+      "z": -9.96352262719446,
+      "d_c": 0.9130434782608695,
+      "n_targets": 23,
+      "in_trials": false
+    },
+    {
+      "disease_name": "epilepsy syndrome",
+      "drug_name": "ACAMPROSATE",
+      "z": -9.880776332704356,
+      "d_c": 0.5652173913043478,
+      "n_targets": 23,
+      "in_trials": false
+    },
+    {
+      "disease_name": "inborn disorder of amino acid metabolism",
+      "drug_name": "CENOBAMATE",
+      "z": -9.873060603927033,
+      "d_c": 0.6923076923076923,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "familial hypercholesterolemia",
+      "drug_name": "SULOCTIDIL",
+      "z": -9.866164581850153,
+      "d_c": 1.0384615384615385,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "familial hypercholesterolemia",
+      "drug_name": "PHLOROGLUCINOL",
+      "z": -9.766582396638812,
+      "d_c": 1.0384615384615385,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "narcolepsy",
+      "drug_name": "SIFALIMUMAB",
+      "z": -9.735597632887359,
+      "d_c": 1.0,
+      "n_targets": 13,
+      "in_trials": false
+    },
+    {
+      "disease_name": "amino acid metabolism disease",
+      "drug_name": "PRIMIDONE",
+      "z": -9.660282980412521,
+      "d_c": 0.6923076923076923,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "amino acid metabolism disease",
+      "drug_name": "CENOBAMATE",
+      "z": -9.611079585390053,
+      "d_c": 0.6923076923076923,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "inborn disorder of amino acid metabolism",
+      "drug_name": "PRIMIDONE",
+      "z": -9.607236819417624,
+      "d_c": 0.6923076923076923,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "familial hypercholesterolemia",
+      "drug_name": "GABAPENTIN ENACARBIL",
+      "z": -9.55197888035945,
+      "d_c": 1.0384615384615385,
+      "n_targets": 26,
+      "in_trials": false
+    },
+    {
+      "disease_name": "nervous system injury",
+      "drug_name": "ACAMPROSATE",
+      "z": -9.441484275196473,
+      "d_c": 0.9130434782608695,
+      "n_targets": 23,
+      "in_trials": false
+    }
+  ],
+  "label": "hypothesis, not a recommendation",
+  "seconds": 824.7
+}

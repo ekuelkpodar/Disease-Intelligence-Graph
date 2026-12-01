@@ -1,0 +1,121 @@
+{
+  "method": "DIAMOnD (Ghiassian 2015), alpha=1",
+  "iterations": 200,
+  "folds": 10,
+  "hide_fraction": 0.1,
+  "validation": [
+    {
+      "disease": "MONDO:0005180",
+      "name": "Parkinson disease",
+      "seeds": 138,
+      "hidden_per_fold": 14,
+      "mean_recovered": 1.3,
+      "recall_at_200": 0.09285714285714286,
+      "random_expected": 0.20184544405997693,
+      "fold_enrichment": 6.440571428571429,
+      "folds_with_any_hit": 7
+    },
+    {
+      "disease": "MONDO:0005011",
+      "name": "Crohn disease",
+      "seeds": 255,
+      "hidden_per_fold": 26,
+      "mean_recovered": 2.4,
+      "recall_at_200": 0.0923076923076923,
+      "random_expected": 0.37771482530689326,
+      "fold_enrichment": 6.354,
+      "folds_with_any_hit": 10
+    },
+    {
+      "disease": "MONDO:0004979",
+      "name": "asthma",
+      "seeds": 387,
+      "hidden_per_fold": 39,
+      "mean_recovered": 3.6,
+      "recall_at_200": 0.09230769230769231,
+      "random_expected": 0.5715123094958968,
+      "fold_enrichment": 6.299076923076924,
+      "folds_with_any_hit": 10
+    },
+    {
+      "disease": "MONDO:0008383",
+      "name": "rheumatoid arthritis",
+      "seeds": 414,
+      "hidden_per_fold": 41,
+      "mean_recovered": 3.2,
+      "recall_at_200": 0.07804878048780488,
+      "random_expected": 0.6019232180870586,
+      "fold_enrichment": 5.3162926829268295,
+      "folds_with_any_hit": 10
+    },
+    {
+      "disease": "MONDO:0007254",
+      "name": "breast cancer",
+      "seeds": 277,
+      "hidden_per_fold": 28,
+      "mean_recovered": 1.8,
+      "recall_at_200": 0.0642857142857143,
+      "random_expected": 0.4073616061686186,
+      "fold_enrichment": 4.418678571428572,
+      "folds_with_any_hit": 10
+    },
+    {
+      "disease": "MONDO:0005090",
+      "name": "schizophrenia",
+      "seeds": 377,
+      "hidden_per_fold": 38,
+      "mean_recovered": 2.3,
+      "recall_at_200": 0.06052631578947368,
+      "random_expected": 0.5564911766859486,
+      "fold_enrichment": 4.13303947368421,
+      "folds_with_any_hit": 9
+    },
+    {
+      "disease": "MONDO:0005010",
+      "name": "coronary artery disorder",
+      "seeds": 501,
+      "hidden_per_fold": 50,
+      "mean_recovered": 2.6,
+      "recall_at_200": 0.052000000000000005,
+      "random_expected": 0.7382798080472499,
+      "fold_enrichment": 3.5217,
+      "folds_with_any_hit": 8
+    },
+    {
+      "disease": "MONDO:0005301",
+      "name": "multiple sclerosis",
+      "seeds": 166,
+      "hidden_per_fold": 17,
+      "mean_recovered": 0.7,
+      "recall_at_200": 0.041176470588235294,
+      "random_expected": 0.24554055029970384,
+      "fold_enrichment": 2.850852941176471,
+      "folds_with_any_hit": 6
+    },
+    {
+      "disease": "MONDO:0004975",
+      "name": "Alzheimer disease",
+      "seeds": 398,
+      "hidden_per_fold": 40,
+      "mean_recovered": 1.5,
+      "recall_at_200": 0.0375,
+      "random_expected": 0.586596275113653,
+      "fold_enrichment": 2.557125,
+      "folds_with_any_hit": 9
+    },
+    {
+      "disease": "MONDO:0005148",
+      "name": "type 2 diabetes mellitus",
+      "seeds": 966,
+      "hidden_per_fold": 97,
+      "mean_recovered": 3.5,
+      "recall_at_200": 0.03608247422680412,
+      "random_expected": 1.4778700388512225,
+      "fold_enrichment": 2.368273195876289,
+      "folds_with_any_hit": 10
+    }
+  ],
+  "median_fold_enrichment": 4.275859022556391,
+  "median_recall_at_200": 0.062406015037593986,
+  "seconds": 319.6
+}

@@ -1,0 +1,171 @@
+{
+  "method": "Battiston 2014 multiplex participation coefficient",
+  "layers": [
+    "genes",
+    "gwas",
+    "symptoms",
+    "drugs",
+    "pathways",
+    "diagnostics"
+  ],
+  "diseases_in_ge_2_layers": 10176,
+  "diseases_with_any_link": 10176,
+  "edges_per_layer": {
+    "genes": 19438,
+    "gwas": 748,
+    "symptoms": 94552,
+    "drugs": 7732,
+    "pathways": 145323,
+    "diagnostics": 531897
+  },
+  "layer_overlap_jaccard": {
+    "genes|gwas": 0.0003,
+    "genes|symptoms": 0.0243,
+    "genes|drugs": 0.0029,
+    "genes|pathways": 0.0844,
+    "genes|diagnostics": 0.002,
+    "gwas|symptoms": 0.0001,
+    "gwas|drugs": 0.0111,
+    "gwas|pathways": 0.004,
+    "gwas|diagnostics": 0.0,
+    "symptoms|drugs": 0.0005,
+    "symptoms|pathways": 0.0278,
+    "symptoms|diagnostics": 0.0274,
+    "drugs|pathways": 0.0051,
+    "drugs|diagnostics": 0.0001,
+    "pathways|diagnostics": 0.0062
+  },
+  "median_participation": 0.4752777913139526,
+  "diseases_linked_in_all_layers": 10,
+  "diseases_linked_in_one_layer_only": 69,
+  "active_layers_distribution": {
+    "1": 69,
+    "2": 3825,
+    "3": 3589,
+    "4": 2568,
+    "5": 115,
+    "6": 10
+  },
+  "by_rare": [
+    {
+      "rare": false,
+      "median_P": 0.3839999999999998,
+      "mean_active_layers": 2.594222833562586,
+      "len": 1454
+    },
+    {
+      "rare": true,
+      "median_P": 0.48754594564490983,
+      "mean_active_layers": 2.937514331575327,
+      "len": 8722
+    }
+  ],
+  "most_multiplex": [
+    {
+      "disease": "MONDO:0018881",
+      "name": "myelodysplastic syndrome",
+      "active_layers": 6,
+      "participation": 0.8512106656210175,
+      "total_degree": 101.0
+    },
+    {
+      "disease": "MONDO:0011382",
+      "name": "sickle cell disease",
+      "active_layers": 6,
+      "participation": 0.8330211585154353,
+      "total_degree": 93.0
+    },
+    {
+      "disease": "MONDO:0009061",
+      "name": "cystic fibrosis",
+      "active_layers": 6,
+      "participation": 0.8296271357629827,
+      "total_degree": 109.0
+    },
+    {
+      "disease": "MONDO:0001056",
+      "name": "gastric cancer",
+      "active_layers": 6,
+      "participation": 0.8150693367877849,
+      "total_degree": 217.0
+    },
+    {
+      "disease": "MONDO:0005029",
+      "name": "essential thrombocythemia",
+      "active_layers": 6,
+      "participation": 0.766366729678639,
+      "total_degree": 115.0
+    },
+    {
+      "disease": "MONDO:0007256",
+      "name": "hepatocellular carcinoma",
+      "active_layers": 6,
+      "participation": 0.7367935409457901,
+      "total_degree": 204.0
+    },
+    {
+      "disease": "MONDO:0010150",
+      "name": "head and neck squamous cell carcinoma",
+      "active_layers": 6,
+      "participation": 0.7136326530612245,
+      "total_degree": 70.0
+    },
+    {
+      "disease": "MONDO:0004948",
+      "name": "B-cell chronic lymphocytic leukemia",
+      "active_layers": 6,
+      "participation": 0.6819444444444444,
+      "total_degree": 144.0
+    },
+    {
+      "disease": "MONDO:0019200",
+      "name": "retinitis pigmentosa",
+      "active_layers": 6,
+      "participation": 0.6450445274346451,
+      "total_degree": 354.0
+    },
+    {
+      "disease": "MONDO:0007179",
+      "name": "autoimmune disease",
+      "active_layers": 6,
+      "participation": 0.6296441207075961,
+      "total_degree": 155.0
+    },
+    {
+      "disease": "MONDO:0007739",
+      "name": "Huntington disease",
+      "active_layers": 5,
+      "participation": 0.9279999999999999,
+      "total_degree": 30.0
+    },
+    {
+      "disease": "MONDO:0011759",
+      "name": "Hurler-Scheie syndrome",
+      "active_layers": 5,
+      "participation": 0.9153061224489796,
+      "total_degree": 28.0
+    },
+    {
+      "disease": "MONDO:0018555",
+      "name": "hypogonadotropic hypogonadism",
+      "active_layers": 5,
+      "participation": 0.9111342351716961,
+      "total_degree": 186.0
+    },
+    {
+      "disease": "MONDO:0009067",
+      "name": "cystinuria",
+      "active_layers": 5,
+      "participation": 0.9074380165289256,
+      "total_degree": 22.0
+    },
+    {
+      "disease": "MONDO:0010602",
+      "name": "hemophilia A",
+      "active_layers": 5,
+      "participation": 0.9008264462809916,
+      "total_degree": 66.0
+    }
+  ],
+  "seconds": 1.6
+}

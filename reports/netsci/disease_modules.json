@@ -1,0 +1,272 @@
+{
+  "method": "Menche 2015 LCC z-score, degree-binned random sets",
+  "n_permutations": 1000,
+  "seed": 20261201,
+  "interactome": {
+    "nodes": 13996,
+    "edges": 145498
+  },
+  "disease_gene_definition": "CAUSED_BY_GENE + GWAS_LOCUS (L2G >= 0.5), propagated up MONDO",
+  "diseases_tested": 1039,
+  "significant_fdr_0.05": 620,
+  "fraction_significant": 0.5967,
+  "median_z": 4.1610633273180415,
+  "diseases_20_100_genes": {
+    "n": 691,
+    "significant": 353
+  },
+  "top_modules": [
+    {
+      "disease": "MONDO:0002242",
+      "name": "coagulation protein disease",
+      "n_genes": 30,
+      "lcc": 25,
+      "lcc_random_mean": 1.202,
+      "z": 57.48789382043594,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0021181",
+      "name": "inherited blood coagulation disorder",
+      "n_genes": 61,
+      "lcc": 33,
+      "lcc_random_mean": 1.909,
+      "z": 54.70224714201511,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0019053",
+      "name": "peroxisomal disease",
+      "n_genes": 31,
+      "lcc": 25,
+      "lcc_random_mean": 1.236,
+      "z": 53.33797832824736,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0002243",
+      "name": "hemorrhagic disease",
+      "n_genes": 79,
+      "lcc": 31,
+      "lcc_random_mean": 2.134,
+      "z": 52.15277438027988,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0003832",
+      "name": "complement deficiency",
+      "n_genes": 26,
+      "lcc": 26,
+      "lcc_random_mean": 1.352,
+      "z": 49.66062168173357,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0001531",
+      "name": "blood coagulation disease",
+      "n_genes": 134,
+      "lcc": 41,
+      "lcc_random_mean": 2.703,
+      "z": 46.666734506122246,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0003778",
+      "name": "inborn error of immunity",
+      "n_genes": 157,
+      "lcc": 88,
+      "lcc_random_mean": 4.846,
+      "z": 43.863318711529054,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0016139",
+      "name": "qualitative or quantitative protein defects in neuromuscular diseases",
+      "n_genes": 41,
+      "lcc": 22,
+      "lcc_random_mean": 1.7,
+      "z": 36.67904915696186,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0019588",
+      "name": "hearing loss, autosomal recessive",
+      "n_genes": 60,
+      "lcc": 22,
+      "lcc_random_mean": 1.893,
+      "z": 36.12134526717194,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0019268",
+      "name": "epidermal disease",
+      "n_genes": 91,
+      "lcc": 31,
+      "lcc_random_mean": 2.468,
+      "z": 35.50938757796436,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0033885",
+      "name": "mitochondrial complex IV deficiency, nuclear-type",
+      "n_genes": 27,
+      "lcc": 22,
+      "lcc_random_mean": 1.635,
+      "z": 34.817454165246566,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0000066",
+      "name": "mitochondrial respiratory chain complex deficiency",
+      "n_genes": 86,
+      "lcc": 77,
+      "lcc_random_mean": 7.326,
+      "z": 34.054601736110875,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0020379",
+      "name": "early-onset zonular cataract",
+      "n_genes": 23,
+      "lcc": 11,
+      "lcc_random_mean": 1.101,
+      "z": 32.13454760979174,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0021060",
+      "name": "RASopathy",
+      "n_genes": 24,
+      "lcc": 22,
+      "lcc_random_mean": 1.793,
+      "z": 31.30827315812507,
+      "fdr": 0.0023590046317319047
+    },
+    {
+      "disease": "MONDO:0002211",
+      "name": "B cell deficiency",
+      "n_genes": 53,
+      "lcc": 23,
+      "lcc_random_mean": 2.18,
+      "z": 30.562702616085996,
+      "fdr": 0.0023590046317319047
+    }
+  ],
+  "by_category": [
+    {
+      "top_category": "developmental",
+      "n": 10,
+      "frac_sig": 0.9,
+      "median_z": 6.750994372433789
+    },
+    {
+      "top_category": "metabolic",
+      "n": 55,
+      "frac_sig": 0.8545454545454545,
+      "median_z": 10.49358423484148
+    },
+    {
+      "top_category": "hematologic",
+      "n": 29,
+      "frac_sig": 0.7586206896551724,
+      "median_z": 7.817560285944158
+    },
+    {
+      "top_category": "musculoskeletal",
+      "n": 61,
+      "frac_sig": 0.6885245901639344,
+      "median_z": 4.443250424766265
+    },
+    {
+      "top_category": "cancer_or_benign_tumor",
+      "n": 232,
+      "frac_sig": 0.6681034482758621,
+      "median_z": 5.098825961947712
+    },
+    {
+      "top_category": "immune",
+      "n": 63,
+      "frac_sig": 0.6666666666666666,
+      "median_z": 6.512945275406019
+    },
+    {
+      "top_category": "other",
+      "n": 15,
+      "frac_sig": 0.6666666666666666,
+      "median_z": 3.657002380730803
+    },
+    {
+      "top_category": "cardiovascular",
+      "n": 73,
+      "frac_sig": 0.6301369863013698,
+      "median_z": 4.133835170269921
+    },
+    {
+      "top_category": "nervous_system",
+      "n": 149,
+      "frac_sig": 0.6040268456375839,
+      "median_z": 3.9827811784980445
+    },
+    {
+      "top_category": "integumentary",
+      "n": 42,
+      "frac_sig": 0.5714285714285714,
+      "median_z": 5.095235180140379
+    },
+    {
+      "top_category": "visual",
+      "n": 40,
+      "frac_sig": 0.55,
+      "median_z": 3.835544544962786
+    },
+    {
+      "top_category": "urinary",
+      "n": 26,
+      "frac_sig": 0.5384615384615384,
+      "median_z": 3.946059576256195
+    },
+    {
+      "top_category": "respiratory",
+      "n": 30,
+      "frac_sig": 0.5333333333333333,
+      "median_z": 4.95689273367887
+    },
+    {
+      "top_category": "endocrine",
+      "n": 56,
+      "frac_sig": 0.4642857142857143,
+      "median_z": 2.899406249813472
+    },
+    {
+      "top_category": "reproductive",
+      "n": 13,
+      "frac_sig": 0.46153846153846156,
+      "median_z": 2.4910550108662832
+    },
+    {
+      "top_category": "auditory_ent",
+      "n": 21,
+      "frac_sig": 0.38095238095238093,
+      "median_z": 1.1401268495584334
+    },
+    {
+      "top_category": "digestive",
+      "n": 32,
+      "frac_sig": 0.375,
+      "median_z": 1.918737190536378
+    },
+    {
+      "top_category": "psychiatric",
+      "n": 28,
+      "frac_sig": 0.25,
+      "median_z": 1.8046905389143575
+    },
+    {
+      "top_category": "infectious",
+      "n": 43,
+      "frac_sig": 0.16279069767441862,
+      "median_z": 0.4348563603940675
+    }
+  ],
+  "seconds": 339.2
+}
