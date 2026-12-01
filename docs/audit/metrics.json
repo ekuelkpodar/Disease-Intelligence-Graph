@@ -1,0 +1,1487 @@
+{
+ "measured": "2026-12-01T20:55:21.787Z",
+ "base": "vite preview (production build, no compression), cold Playwright context per view; Lighthouse 12 default mobile throttling",
+ "playwright": {
+  "hub@1440": {
+   "readyMs": 898,
+   "fcp": 108,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 255745,
+   "dataBytes": 3980094,
+   "dataFiles": [
+    "diseases.json",
+    "disease/51.json"
+   ],
+   "overflowX": false,
+   "scrollW": 1440,
+   "tti": 898,
+   "errors": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 1,
+     "ex": [
+      ".text-accent ::   Element has insufficient color contrast of 4.12 (foreground color: #257de0, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "id": "label-content-name-mismatch",
+     "impact": "serious",
+     "help": "Elements must have their visible text as part of their accessible name",
+     "n": 9,
+     "ex": [
+      "a[aria-label=\"genomics: 10199\"] ::   Text inside the element is not included in the accessible name",
+      "a[aria-label=\"transcriptomics: 873\"] ::   Text inside the element is not included in the accessible name",
+      "a[aria-label=\"proteomics: 978\"] ::   Text inside the element is not included in the accessible name"
+     ]
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "help": "Links must be distinguishable without relying on color",
+     "n": 1,
+     "ex": [
+      ".text-accent ::   The link has insufficient color contrast of 1.39:1 with the surrounding text. (Minimum contrast is 3:1, link text: #257de0, surrounding text: #666666)"
+     ]
+    },
+    {
+     "id": "nested-interactive",
+     "impact": "serious",
+     "help": "Interactive controls must not be nested",
+     "n": 1,
+     "ex": [
+      "svg ::   Element has focusable descendants. Move them outside of the element, or remove them."
+     ]
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "help": "Page should contain a level-one heading",
+     "n": 1,
+     "ex": [
+      "html ::   Page must have a level-one heading"
+     ]
+    }
+   ],
+   "keyboard": [
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "input",
+     "text": "Search diseases",
+     "focusVisible": false
+    },
+    {
+     "tag": "button",
+     "text": "Export PNG",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "genomics: 10199",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "transcriptomics: 873",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "proteomics: 978",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "metabolomics: 0",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "lipidomics: 0",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "ionomics: 0",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "epigenomics: 42",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "interactomics: 1169",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "phenomics: 0",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Open the full disease explorer →",
+     "focusVisible": true
+    },
+    null,
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    }
+   ]
+  },
+  "hub@390": {
+   "readyMs": 835,
+   "fcp": 52,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 255745,
+   "dataBytes": 3980094,
+   "dataFiles": [
+    "diseases.json",
+    "disease/51.json"
+   ],
+   "overflowX": false,
+   "scrollW": 390,
+   "tti": 835,
+   "errors": []
+  },
+  "explorer@1440": {
+   "readyMs": 832,
+   "fcp": 52,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 254161,
+   "dataBytes": 3980094,
+   "dataFiles": [
+    "diseases.json",
+    "disease/51.json"
+   ],
+   "overflowX": false,
+   "scrollW": 1440,
+   "tti": 832,
+   "errors": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 2,
+     "ex": [
+      "a[href=\"#/hub?d=MONDO:0004979\"] ::   Element has insufficient color contrast of 4.12 (foreground color: #257de0, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "a[href=\"#/modules?a=MONDO:0004979\"] ::   Element has insufficient color contrast of 4.12 (foreground color: #257de0, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "help": "Page should contain a level-one heading",
+     "n": 1,
+     "ex": [
+      "html ::   Page must have a level-one heading"
+     ]
+    }
+   ],
+   "keyboard": [
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "input",
+     "text": "Search diseases",
+     "focusVisible": false
+    },
+    {
+     "tag": "input",
+     "text": "",
+     "focusVisible": true
+    },
+    {
+     "tag": "input",
+     "text": "",
+     "focusVisible": true
+    },
+    {
+     "tag": "input",
+     "text": "",
+     "focusVisible": true
+    },
+    {
+     "tag": "input",
+     "text": "",
+     "focusVisible": true
+    },
+    {
+     "tag": "button",
+     "text": "Export PNG",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "disease by body system or component",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "respiratory system disorder",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "lower respiratory tract disorder",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "bronchial disorder",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hub →",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome module →",
+     "focusVisible": true
+    },
+    {
+     "tag": "summary",
+     "text": "Genes (40 shown of 10,112)",
+     "focusVisible": true
+    },
+    {
+     "tag": "summary",
+     "text": "Approved drugs (30 shown of 113)",
+     "focusVisible": true
+    },
+    {
+     "tag": "summary",
+     "text": "Drugs in clinical trials (30 shown of 36",
+     "focusVisible": true
+    },
+    {
+     "tag": "summary",
+     "text": "Contraindicated drugs (30 shown of 42)",
+     "focusVisible": true
+    }
+   ]
+  },
+  "explorer@390": {
+   "readyMs": 833,
+   "fcp": 52,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 254161,
+   "dataBytes": 3980094,
+   "dataFiles": [
+    "diseases.json",
+    "disease/51.json"
+   ],
+   "overflowX": false,
+   "scrollW": 390,
+   "tti": 833,
+   "errors": []
+  },
+  "diseasome@1440": {
+   "readyMs": 1635,
+   "fcp": 56,
+   "lastLongTaskEnd": 680.7999999998137,
+   "longTasks": 1,
+   "longestTask": 199,
+   "jsBytes": 422040,
+   "dataBytes": 3671139,
+   "dataFiles": [
+    "diseases.json",
+    "diseasome/genes.json",
+    "meta.json"
+   ],
+   "overflowX": false,
+   "scrollW": 1440,
+   "tti": 1635,
+   "errors": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 1,
+     "ex": [
+      ".bg-accent ::   Element has insufficient color contrast of 4.12 (foreground color: #ffffff, background color: #257de0, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "help": "Page should contain a level-one heading",
+     "n": 1,
+     "ex": [
+      "html ::   Page must have a level-one heading"
+     ]
+    }
+   ],
+   "keyboard": [
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "button",
+     "text": "Shared genes (Goh 2007)",
+     "focusVisible": true
+    },
+    {
+     "tag": "button",
+     "text": "Shared symptoms (Zhou 2014)",
+     "focusVisible": true
+    },
+    {
+     "tag": "button",
+     "text": "Shared approved drugs",
+     "focusVisible": true
+    },
+    {
+     "tag": "button",
+     "text": "Multiplex (linked in >= 2 layers)",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "Leiden communityMONDO top-level category",
+     "focusVisible": true
+    },
+    {
+     "tag": "input",
+     "text": "Search diseases",
+     "focusVisible": false
+    },
+    {
+     "tag": "button",
+     "text": "Export PNG",
+     "focusVisible": true
+    },
+    null,
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    }
+   ]
+  },
+  "diseasome@390": {
+   "readyMs": 1415,
+   "fcp": 56,
+   "lastLongTaskEnd": 638.1000000005588,
+   "longTasks": 1,
+   "longestTask": 159,
+   "jsBytes": 422040,
+   "dataBytes": 3671139,
+   "dataFiles": [
+    "diseases.json",
+    "diseasome/genes.json",
+    "meta.json"
+   ],
+   "overflowX": false,
+   "scrollW": 390,
+   "tti": 1415,
+   "errors": []
+  },
+  "modules@1440": {
+   "readyMs": 828,
+   "fcp": 56,
+   "lastLongTaskEnd": 543.9000000003725,
+   "longTasks": 1,
+   "longestTask": 93,
+   "jsBytes": 431649,
+   "dataBytes": 6971232,
+   "dataFiles": [
+    "modules.json",
+    "diseases.json",
+    "interactome.json",
+    "interactome_edges.bin",
+    "sab.bin"
+   ],
+   "overflowX": false,
+   "scrollW": 1440,
+   "tti": 828,
+   "errors": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 1,
+     "ex": [
+      ".text-accent ::   Element has insufficient color contrast of 4.12 (foreground color: #257de0, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "help": "Links must be distinguishable without relying on color",
+     "n": 1,
+     "ex": [
+      ".text-accent ::   The link has insufficient color contrast of 1.39:1 with the surrounding text. (Minimum contrast is 3:1, link text: #257de0, surrounding text: #666666)"
+     ]
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "help": "Page should contain a level-one heading",
+     "n": 1,
+     "ex": [
+      "html ::   Page must have a level-one heading"
+     ]
+    }
+   ],
+   "keyboard": [
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "abdominal aortic aneurysmabscessacneacqu",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "noneabdominal aortic aneurysmabscessacne",
+     "focusVisible": true
+    },
+    {
+     "tag": "button",
+     "text": "Export PNG",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Explorer →",
+     "focusVisible": true
+    },
+    null,
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "abdominal aortic aneurysmabscessacneacqu",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "noneabdominal aortic aneurysmabscessacne",
+     "focusVisible": true
+    }
+   ]
+  },
+  "modules@390": {
+   "readyMs": 824,
+   "fcp": 52,
+   "lastLongTaskEnd": 537.2000000001863,
+   "longTasks": 1,
+   "longestTask": 89,
+   "jsBytes": 431649,
+   "dataBytes": 6971232,
+   "dataFiles": [
+    "modules.json",
+    "diseases.json",
+    "interactome.json",
+    "interactome_edges.bin",
+    "sab.bin"
+   ],
+   "overflowX": false,
+   "scrollW": 390,
+   "tti": 824,
+   "errors": []
+  },
+  "repurposing@1440": {
+   "readyMs": 832,
+   "fcp": 52,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 250891,
+   "dataBytes": 3324126,
+   "dataFiles": [
+    "proximity.json",
+    "diseases.json"
+   ],
+   "overflowX": false,
+   "scrollW": 1440,
+   "tti": 832,
+   "errors": [],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "n": 2,
+     "ex": [
+      "a[href=\"#/explorer?d=MONDO:0005384\"] ::   Element has insufficient color contrast of 4.12 (foreground color: #257de0, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "a[href=\"#/modules?a=MONDO:0005384\"] ::   Element has insufficient color contrast of 4.12 (foreground color: #257de0, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+     ]
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "help": "Page should contain a level-one heading",
+     "n": 1,
+     "ex": [
+      "html ::   Page must have a level-one heading"
+     ]
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "help": "Scrollable region must have keyboard access",
+     "n": 1,
+     "ex": [
+      ".max-h-\\[560px\\] ::   Element should have focusable content"
+     ]
+    }
+   ],
+   "keyboard": [
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "input",
+     "text": "Filter hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "any≤ 5≤ 10",
+     "focusVisible": true
+    },
+    {
+     "tag": "div",
+     "text": "DrugDiseaseztargetsin trialsACAMPROSATEf",
+     "focusVisible": true
+    },
+    {
+     "tag": "button",
+     "text": "Export PNG",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease in explorer →",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease module →",
+     "focusVisible": true
+    },
+    null,
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    }
+   ]
+  },
+  "repurposing@390": {
+   "readyMs": 831,
+   "fcp": 52,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 250891,
+   "dataBytes": 3324126,
+   "dataFiles": [
+    "proximity.json",
+    "diseases.json"
+   ],
+   "overflowX": false,
+   "scrollW": 390,
+   "tti": 831,
+   "errors": []
+  },
+  "tissue@1440": {
+   "readyMs": 831,
+   "fcp": 52,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 250894,
+   "dataBytes": 4869219,
+   "dataFiles": [
+    "tissue.json",
+    "tissue_z.bin",
+    "modules.json",
+    "diseases.json",
+    "interactome.json"
+   ],
+   "overflowX": false,
+   "scrollW": 1440,
+   "tti": 831,
+   "errors": [],
+   "axe": [
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "help": "Page should contain a level-one heading",
+     "n": 1,
+     "ex": [
+      "html ::   Page must have a level-one heading"
+     ]
+    }
+   ],
+   "keyboard": [
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "showcase diseases (20-500 genes)auditory",
+     "focusVisible": true
+    },
+    {
+     "tag": "input",
+     "text": "Search diseases",
+     "focusVisible": false
+    },
+    {
+     "tag": "button",
+     "text": "Export PNG",
+     "focusVisible": true
+    },
+    null,
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "showcase diseases (20-500 genes)auditory",
+     "focusVisible": true
+    },
+    {
+     "tag": "input",
+     "text": "Search diseases",
+     "focusVisible": false
+    },
+    {
+     "tag": "button",
+     "text": "Export PNG",
+     "focusVisible": true
+    }
+   ]
+  },
+  "tissue@390": {
+   "readyMs": 828,
+   "fcp": 52,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 250894,
+   "dataBytes": 4869219,
+   "dataFiles": [
+    "tissue.json",
+    "tissue_z.bin",
+    "modules.json",
+    "diseases.json",
+    "interactome.json"
+   ],
+   "overflowX": false,
+   "scrollW": 390,
+   "tti": 828,
+   "errors": []
+  },
+  "embedding@1440": {
+   "readyMs": 829,
+   "fcp": 56,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 249877,
+   "dataBytes": 3900891,
+   "dataFiles": [
+    "umap.json",
+    "diseases.json"
+   ],
+   "overflowX": false,
+   "scrollW": 1440,
+   "tti": 829,
+   "errors": [],
+   "axe": [
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "help": "Page should contain a level-one heading",
+     "n": 1,
+     "ex": [
+      "html ::   Page must have a level-one heading"
+     ]
+    }
+   ],
+   "keyboard": [
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "button",
+     "text": "Export PNG",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "nervous system (3,360)cancer or benign t",
+     "focusVisible": true
+    },
+    null,
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "button",
+     "text": "Export PNG",
+     "focusVisible": true
+    },
+    {
+     "tag": "select",
+     "text": "nervous system (3,360)cancer or benign t",
+     "focusVisible": true
+    },
+    null,
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    }
+   ]
+  },
+  "embedding@390": {
+   "readyMs": 825,
+   "fcp": 52,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 249877,
+   "dataBytes": 3900891,
+   "dataFiles": [
+    "umap.json",
+    "diseases.json"
+   ],
+   "overflowX": false,
+   "scrollW": 390,
+   "tti": 825,
+   "errors": []
+  },
+  "about@1440": {
+   "readyMs": 830,
+   "fcp": 56,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 251174,
+   "dataBytes": 34589,
+   "dataFiles": [
+    "meta.json"
+   ],
+   "overflowX": false,
+   "scrollW": 1440,
+   "tti": 830,
+   "errors": [],
+   "axe": [
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "help": "Scrollable region must have keyboard access",
+     "n": 1,
+     "ex": [
+      "main ::   Element should have focusable content"
+     ]
+    }
+   ],
+   "keyboard": [
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "main",
+     "text": "Research tool, not for clinical decision",
+     "focusVisible": true
+    },
+    null,
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Diseasome mapDisease-disease networks",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Interactome modulesModules, DIAMOnD, s_A",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Drug repurposingProximity hypotheses",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Tissue lensGTEx expression",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Embedding spaceUMAP + lasso",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "About / MethodsSources, licences, caveat",
+     "focusVisible": true
+    },
+    {
+     "tag": "main",
+     "text": "Research tool, not for clinical decision",
+     "focusVisible": true
+    },
+    null,
+    {
+     "tag": "a",
+     "text": "Disease Intelligence Graph",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Multi-omics hubEvidence per omics layer",
+     "focusVisible": true
+    },
+    {
+     "tag": "a",
+     "text": "Disease explorerEgo network + sources",
+     "focusVisible": true
+    }
+   ]
+  },
+  "about@390": {
+   "readyMs": 828,
+   "fcp": 52,
+   "lastLongTaskEnd": 0,
+   "longTasks": 0,
+   "longestTask": 0,
+   "jsBytes": 251174,
+   "dataBytes": 34589,
+   "dataFiles": [
+    "meta.json"
+   ],
+   "overflowX": false,
+   "scrollW": 390,
+   "tti": 828,
+   "errors": []
+  }
+ },
+ "lighthouse": {
+  "hub": {
+   "scores": {
+    "performance": 78,
+    "accessibility": 100,
+    "best-practices": 96
+   },
+   "fcp": 1496,
+   "lcp": 6098,
+   "tti": 6098,
+   "tbt": 0
+  },
+  "explorer": {
+   "scores": {
+    "performance": 78,
+    "accessibility": 100,
+    "best-practices": 96
+   },
+   "fcp": 1443,
+   "lcp": 6045,
+   "tti": 6045,
+   "tbt": 0
+  },
+  "repurposing": {
+   "scores": {
+    "performance": 99,
+    "accessibility": 96,
+    "best-practices": 96
+   },
+   "fcp": 1433,
+   "lcp": 1663,
+   "tti": 1663,
+   "tbt": 2
+  }
+ }
+}
