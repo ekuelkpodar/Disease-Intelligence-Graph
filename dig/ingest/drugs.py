@@ -60,6 +60,11 @@ def _chebi_to_chembl(parent: dict) -> tuple[dict, dict]:
                     new_columns=["chembl", "chebi"])
     pairs += [(b, a, "unichem") for a, b in u.iter_rows()]
     df = pl.DataFrame(pairs, schema=["chebi", "chembl", "route"], orient="row")
+    # MeDIC sometimes lists several ChEMBL ids in one xref ("CHEMBL1336,CHEMBL3928540"). Checked
+    # 2026-12-01: these are ambiguous mappings (e.g. nimesulide + NS-398), not combination products,
+    # so they are dropped; UniChem's one-to-one mapping is used for those ChEBI ids when it has one.
+    n_ambiguous = df.filter(pl.col("chembl").str.contains(",")).height
+    df = df.filter(~pl.col("chembl").str.contains(","))
     df = df.with_columns(pl.col("chembl").replace(parent)).unique(["chebi", "chembl", "route"])
     out, routes = {}, {"medic_xref": 0, "unichem": 0}
     for route in ("medic_xref", "unichem"):
@@ -69,6 +74,7 @@ def _chebi_to_chembl(parent: dict) -> tuple[dict, dict]:
             if chebi not in out:
                 out[chebi] = chembl
                 routes[route] += 1
+    routes["medic_xref_ambiguous_dropped"] = n_ambiguous
     return out, routes
 
 
@@ -164,11 +170,12 @@ def medic(chebi2chembl: dict) -> tuple[pl.DataFrame, dict]:
         pl.when(treat).then(pl.col("drug")).otherwise(pl.col("mondo_id")).alias("object"),
         pl.lit("MeDIC").alias("source"), pl.lit(source("medic")["version"]).alias("source_version"),
         pl.lit("text_mined").alias("evidence_type"), pl.col("score").cast(pl.Float64),
-        pl.struct("reliability", "jurisdiction", "label_source", "medic_predicate", "chebi").map_elements(
-            lambda r: json.dumps({"reliability": list(r["reliability"]), "jurisdictions": list(r["jurisdiction"]),
-                                  "label_sources": list(r["label_source"]), "medic_predicates": list(r["medic_predicate"]),
-                                  "approved": True, "chebi": r["chebi"],
-                                  "basis": "text-mined from regulatory drug labels"}),
+        pl.struct("reliability", "jurisdiction", "label_source", "medic_predicate", "chebi")
+        .map_elements(
+            lambda r: _j(reliability=list(r["reliability"]), jurisdictions=list(r["jurisdiction"]),
+                         label_sources=list(r["label_source"]), medic_predicates=list(r["medic_predicate"]),
+                         approved=True, chebi=r["chebi"],
+                         basis="text-mined from regulatory drug labels"),
             return_dtype=pl.Utf8).alias("qualifiers"))
     return e, {"kept_rows": len(rows), "dropped": dropped, "disease_mapping": ms, "edges": e.height}
 

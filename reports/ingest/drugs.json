@@ -1,8 +1,9 @@
 {
-  "chebi_to_chembl_one_to_one": 50425,
+  "chebi_to_chembl_one_to_one": 50408,
   "chebi_to_chembl_by_route": {
-    "medic_xref": 1594,
-    "unichem": 48831
+    "medic_xref": 1449,
+    "unichem": 48959,
+    "medic_xref_ambiguous_dropped": 145
   },
   "ot_clinical_indication": {
     "rows": 86451,
@@ -98,12 +99,12 @@
         "mapped": 0,
         "rate": 0.0
       },
-      "NCBITaxon": {
+      "None": {
         "distinct_ids": 1,
         "mapped": 0,
         "rate": 0.0
       },
-      "None": {
+      "NCBITaxon": {
         "distinct_ids": 1,
         "mapped": 0,
         "rate": 0.0
@@ -124,28 +125,28 @@
     "edges": 51675
   },
   "medic": {
-    "kept_rows": 64842,
+    "kept_rows": 63735,
     "dropped": {
       "low_reliability": 40189,
       "non_chebi_drug": 1673,
-      "chebi_unmapped": 3554,
+      "chebi_unmapped": 4661,
       "phenotype_object": 13294,
       "other_predicate": 1019,
-      "disease_unmapped": 17412
+      "disease_unmapped": 17258
     },
     "disease_mapping": {
       "MONDO": {
-        "distinct_ids": 1264,
-        "mapped": 1241,
-        "rate": 0.9818
+        "distinct_ids": 1260,
+        "mapped": 1237,
+        "rate": 0.9817
       },
       "UMLS": {
-        "distinct_ids": 1091,
+        "distinct_ids": 1082,
         "mapped": 2,
         "rate": 0.0018
       }
     },
-    "edges": 5926
+    "edges": 5828
   },
   "cureid": {
     "applied_to_treat_rows": 63,
@@ -176,7 +177,7 @@
         "rate": 1.0
       }
     },
-    "edges": 30
+    "edges": 29
   },
   "DRUG_TARGETS": {
     "edges": 11905,
@@ -184,12 +185,12 @@
     "targets": 1552
   },
   "TREATED_BY": {
-    "edges": 18725,
-    "diseases": 1558,
-    "drugs": 3677,
+    "edges": 18663,
+    "diseases": 1557,
+    "drugs": 3577,
     "by_source": {
       "ChEMBL": 6571,
-      "MeDIC": 4232,
+      "MeDIC": 4170,
       "OpenTargets:clinical_indication": 7922
     }
   },
@@ -203,21 +204,21 @@
     }
   },
   "CONTRAINDICATED_FOR": {
-    "edges": 1694,
-    "diseases": 420,
-    "drugs": 616,
+    "edges": 1658,
+    "diseases": 413,
+    "drugs": 607,
     "by_source": {
-      "MeDIC": 1694
+      "MeDIC": 1658
     }
   },
   "OFF_LABEL": {
-    "edges": 25,
+    "edges": 24,
     "diseases": 10,
-    "drugs": 18,
+    "drugs": 17,
     "by_source": {
-      "CURE ID": 25
+      "CURE ID": 24
     }
   },
-  "drug_nodes": 10592,
-  "drug_nodes_without_ot_record": 370
+  "drug_nodes": 10483,
+  "drug_nodes_without_ot_record": 261
 }

@@ -5,10 +5,15 @@ ENSEMBL and OMIM-gene xrefs). Disease ids go through the MONDO xref index.
 
 Predicate rules (all evidence_type 'curated'):
   CAUSED_BY_GENE        biolink:causes (OMIM, Orphanet, ClinGen);
-                        GenCC Definitive (1.0), Strong (0.8), Moderate (0.6), Supportive (0.5)
+                        GenCC Definitive (1.0), Strong (0.8), Moderate (0.6)
   ASSOCIATED_WITH_GENE  biolink:contributes_to / gene_associated_with_condition /
                         associated_with_increased_likelihood_of (susceptibility, modifiers);
-                        GenCC Limited (0.3)
+                        GenCC Supportive (0.5), Limited (0.3)
+
+GenCC "Supportive" is Orphanet's ungraded submission and carries no association type, so it
+mixes disease-causing and modifier genes (e.g. 18 CF modifier genes such as TGFB1 and MIF next to
+CFTR). Orphanet's *typed* associations come in directly through Monarch, so Supportive stays a
+curated association and never asserts causation on its own.
   dropped               GenCC Disputed / Refuted / No Known Disease Relationship (counted)
 """
 from __future__ import annotations
@@ -23,6 +28,7 @@ from ..idmap import to_mondo
 from .common import save_report, write_edges
 
 GENCC_SCORE = {"Definitive": 1.0, "Strong": 0.8, "Moderate": 0.6, "Supportive": 0.5, "Limited": 0.3}
+CAUSAL_MIN = 0.6  # GenCC Moderate or stronger
 GENCC_DROP = {"Disputed Evidence", "Refuted Evidence", "No Known Disease Relationship"}
 CAUSAL = {"biolink:causes"}
 
@@ -94,7 +100,7 @@ def gencc() -> tuple[pl.DataFrame, dict]:
     )
     edges = agg.select(
         pl.col("mondo_id").alias("subject"),
-        pl.when(pl.col("score") >= 0.5).then(pl.lit("CAUSED_BY_GENE")).otherwise(pl.lit("ASSOCIATED_WITH_GENE"))
+        pl.when(pl.col("score") >= CAUSAL_MIN).then(pl.lit("CAUSED_BY_GENE")).otherwise(pl.lit("ASSOCIATED_WITH_GENE"))
         .alias("predicate"),
         pl.col("gene").alias("object"), pl.lit("GenCC").alias("source"), pl.lit(v).alias("source_version"),
         pl.lit("curated").alias("evidence_type"), "score",

@@ -42,3 +42,13 @@ def test_edge_file_schema_and_domain_range(path):
         ot = {node_type(x) for x in sub["object"].unique().to_list()}
         assert st <= dom, (pred, st - dom)
         assert ot <= rng, (pred, ot - rng)
+
+
+CAUSAL = PROCESSED / "edges_caused_by_gene.parquet"
+
+
+@pytest.mark.skipif(not CAUSAL.exists(), reason="Phase 2 not run")
+def test_cystic_fibrosis_causal_gene_is_only_cftr():
+    """Regression: GenCC 'Supportive' (untyped Orphanet) once made 18 CF modifier genes 'causal'."""
+    e = pl.read_parquet(CAUSAL).filter(pl.col("subject") == "MONDO:0009061")
+    assert set(e["object"]) == {"ENSG00000001626"}  # CFTR

@@ -51,21 +51,21 @@
     "edges": 14034
   },
   "CAUSED_BY_GENE": {
-    "edges": 25443,
-    "distinct_pairs": 13638,
-    "diseases": 8524,
-    "genes": 5401,
+    "edges": 21712,
+    "distinct_pairs": 13415,
+    "diseases": 8504,
+    "genes": 5367,
     "by_source": {
-      "GenCC": 12096,
+      "GenCC": 8365,
       "Monarch:clingen": 174,
       "Monarch:omim": 6653,
       "Monarch:orphanet": 6520
     }
   },
   "ASSOCIATED_WITH_GENE_curated": {
-    "edges": 3657,
+    "edges": 7388,
     "by_source": {
-      "GenCC": 1938,
+      "GenCC": 5669,
       "Monarch:clingen": 35,
       "Monarch:omim": 336,
       "Monarch:orphanet": 1348

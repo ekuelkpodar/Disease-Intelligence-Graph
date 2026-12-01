@@ -67,11 +67,11 @@
     }
   },
   "ASSOCIATED_WITH_GENE": {
-    "edges": 6022122,
-    "diseases": 13566,
+    "edges": 6025853,
+    "diseases": 13742,
     "genes": 30991,
     "by_evidence_type": {
-      "curated": 247321,
+      "curated": 251052,
       "predicted": 3361865,
       "statistical": 362790,
       "text_mined": 2050146

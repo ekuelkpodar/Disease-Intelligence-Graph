@@ -1,0 +1,217 @@
+{
+  "nodes": 231968,
+  "nodes_by_type": {
+    "anatomy": 684,
+    "cpg": 134237,
+    "disease": 22890,
+    "drug": 10483,
+    "gene": 40292,
+    "metabolite": 12,
+    "organism": 459,
+    "pathway": 2889,
+    "phenotype": 19894,
+    "tissue": 128
+  },
+  "edges": 7289558,
+  "edges_by_predicate": {
+    "ASSOCIATED_WITH_GENE": 5984038,
+    "CAUSED_BY_GENE": 13415,
+    "CONTRAINDICATED_FOR": 1658,
+    "CPG_ASSOCIATED": 151997,
+    "DRUG_TARGETS": 11905,
+    "GENE_EXPRESSED_IN": 56497,
+    "GWAS_LOCUS": 194345,
+    "HAS_DIAGNOSTIC_SIGNAL": 20830,
+    "HAS_INFECTIOUS_AGENT": 606,
+    "HAS_PHENOTYPE": 244290,
+    "INTERACTS_WITH": 145815,
+    "INVESTIGATED_FOR": 81539,
+    "ION_ASSOCIATED": 632,
+    "IS_A": 35152,
+    "LOCATED_IN": 2962,
+    "NOT_HAS_PHENOTYPE": 710,
+    "OFF_LABEL": 24,
+    "PARTICIPATES_IN": 56855,
+    "PHENOTYPE_IS_A": 24436,
+    "PROTEIN_IN": 245675,
+    "SUBPATHWAY_OF": 2905,
+    "TREATED_BY": 13272
+  },
+  "edges_by_evidence_type": {
+    "curated": 937442,
+    "predicted": 3361865,
+    "statistical": 912201,
+    "text_mined": 2078050
+  },
+  "edges_by_predicate_evidence": [
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "evidence_type": "curated",
+      "edges": 212765
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "evidence_type": "predicted",
+      "edges": 3361865
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "evidence_type": "statistical",
+      "edges": 359262
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "evidence_type": "text_mined",
+      "edges": 2050146
+    },
+    {
+      "predicate": "CAUSED_BY_GENE",
+      "evidence_type": "curated",
+      "edges": 13415
+    },
+    {
+      "predicate": "CONTRAINDICATED_FOR",
+      "evidence_type": "text_mined",
+      "edges": 1658
+    },
+    {
+      "predicate": "CPG_ASSOCIATED",
+      "evidence_type": "statistical",
+      "edges": 151997
+    },
+    {
+      "predicate": "DRUG_TARGETS",
+      "evidence_type": "curated",
+      "edges": 11905
+    },
+    {
+      "predicate": "GENE_EXPRESSED_IN",
+      "evidence_type": "statistical",
+      "edges": 56497
+    },
+    {
+      "predicate": "GWAS_LOCUS",
+      "evidence_type": "statistical",
+      "edges": 194345
+    },
+    {
+      "predicate": "HAS_DIAGNOSTIC_SIGNAL",
+      "evidence_type": "curated",
+      "edges": 20830
+    },
+    {
+      "predicate": "HAS_INFECTIOUS_AGENT",
+      "evidence_type": "curated",
+      "edges": 606
+    },
+    {
+      "predicate": "HAS_PHENOTYPE",
+      "evidence_type": "curated",
+      "edges": 222214
+    },
+    {
+      "predicate": "HAS_PHENOTYPE",
+      "evidence_type": "text_mined",
+      "edges": 22076
+    },
+    {
+      "predicate": "INTERACTS_WITH",
+      "evidence_type": "statistical",
+      "edges": 145815
+    },
+    {
+      "predicate": "INVESTIGATED_FOR",
+      "evidence_type": "curated",
+      "edges": 81539
+    },
+    {
+      "predicate": "ION_ASSOCIATED",
+      "evidence_type": "curated",
+      "edges": 632
+    },
+    {
+      "predicate": "IS_A",
+      "evidence_type": "curated",
+      "edges": 35152
+    },
+    {
+      "predicate": "LOCATED_IN",
+      "evidence_type": "curated",
+      "edges": 2962
+    },
+    {
+      "predicate": "NOT_HAS_PHENOTYPE",
+      "evidence_type": "curated",
+      "edges": 710
+    },
+    {
+      "predicate": "OFF_LABEL",
+      "evidence_type": "curated",
+      "edges": 24
+    },
+    {
+      "predicate": "PARTICIPATES_IN",
+      "evidence_type": "curated",
+      "edges": 56855
+    },
+    {
+      "predicate": "PHENOTYPE_IS_A",
+      "evidence_type": "curated",
+      "edges": 24436
+    },
+    {
+      "predicate": "PROTEIN_IN",
+      "evidence_type": "curated",
+      "edges": 241390
+    },
+    {
+      "predicate": "PROTEIN_IN",
+      "evidence_type": "statistical",
+      "edges": 4285
+    },
+    {
+      "predicate": "SUBPATHWAY_OF",
+      "evidence_type": "curated",
+      "edges": 2905
+    },
+    {
+      "predicate": "TREATED_BY",
+      "evidence_type": "curated",
+      "edges": 9102
+    },
+    {
+      "predicate": "TREATED_BY",
+      "evidence_type": "text_mined",
+      "edges": 4170
+    }
+  ],
+  "infores_not_in_registry": [
+    "infores:cureid",
+    "infores:ewas-catalog",
+    "infores:medic"
+  ],
+  "source_versions": {
+    "mondo": "v2026-11-03",
+    "monarch_kg": "2026-11-11",
+    "gencc": "export of 2026-11-29",
+    "open_targets": "26.09",
+    "hpo": "v2026-09-01",
+    "chembl": "ChEMBL_37 (released 2026-05-01)",
+    "medic": "v2.0.0",
+    "primekg": "Dataverse v2.1 (2022-05-02)",
+    "gtex": "v10 (RNASeQC 2.4.2)",
+    "hpa": "26.0",
+    "string": "12.5",
+    "reactome": "98",
+    "hmdb": "5.0",
+    "ewas_catalog": "release of 2026-10-13",
+    "clinvar": null,
+    "loinc": null,
+    "disgenet": "26.1 (per secondary source, unverified)",
+    "unichem": "file of 2026-11-21"
+  },
+  "kgx": "data/export/kgx/dig_kgx.tar.gz",
+  "neo4j": "data/export/neo4j",
+  "export_seconds": 86.2,
+  "seconds": 246.5
+}

@@ -8,3 +8,10 @@ node_modules/
 web/dist/
 data/processed/
 data/*.log
+data/graph/
+data/export/
+data/netsci_cache/
+# large row-level analysis tables: reproducible with `make analyze`; numbers live in reports/netsci/*.json
+reports/netsci/embeddings.parquet
+reports/netsci/separation_pairs.parquet
+reports/netsci/drug_proximity.parquet
