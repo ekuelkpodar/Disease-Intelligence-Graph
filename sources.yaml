@@ -95,11 +95,30 @@ chembl:
   api:
     - {endpoint: https://www.ebi.ac.uk/chembl/api/data/drug_indication.json, records: 60055}
     - {endpoint: https://www.ebi.ac.uk/chembl/api/data/mechanism.json,       records: 7561}
-  status: flagged
+  status: ok
   deviation: >
-    The SQLite dump is 5.4 GB, over the 5 GB limit. Proposed path: page through the REST API for drug_indication
+    Approved 2026-12-01: skip the 5.4 GB SQLite dump (over the 5 GB limit). Instead page through the REST API for drug_indication
     (60,055 rows) and mechanism (7,561 rows), cached to disk, which comes to a few tens of MB. Open Targets'
     drug_* tables are also ChEMBL-derived.
+
+medic:
+  name: MeDIC (Medication Indications and Contraindications), Monarch mirror
+  layer: drug -> disease indications and contraindications (TREATED_BY, CONTRAINDICATED_FOR)
+  version: v2.0.0
+  released: 2026-11-01
+  license: >
+    Layered. MeDIC grants no rights over upstream content; each source's terms pass through. Attribution REQUIRED
+    for EMA and PMDA (ship NOTICE.md with any redistribution; mark the data as edited). DailyMed/Orange Book are public domain.
+  files:
+    - {name: medic_edges.jsonl, url: https://data.monarchinitiative.org/medic/v2.0.0/medic_edges.jsonl, bytes: 315331594}
+    - {name: medic_nodes.jsonl, url: https://data.monarchinitiative.org/medic/v2.0.0/medic_nodes.jsonl, bytes: null}
+    - {name: NOTICE.md,         url: https://data.monarchinitiative.org/medic/v2.0.0/NOTICE.md,         bytes: null}
+  status: ok
+  evidence_type: text_mined   # agent_type=text_mining_agent over drug labels; carries a confidence score
+  deviation: >
+    Replaces PrimeKG (approved 2026-12-01: "use a better solution if there is one"). It's current (2026-11 vs 2022),
+    already grounded to MONDO/CHEBI, and has biolink:contraindicated_in from regulatory drug labels (FDA DailyMed,
+    EMA, PMDA), with confidence and reliability fields.
 
 primekg:
   name: PrimeKG
@@ -111,8 +130,9 @@ primekg:
     - {name: kg.csv,    url: "https://dataverse.harvard.edu/api/access/datafile/6180620", bytes: 981751236}
     - {name: nodes.tab, url: "https://dataverse.harvard.edu/api/access/datafile/6180617", bytes: 8893757}
   status: optional
+  enabled: false
   note: >
-    Snapshot from 2022, so it's old. It's still the only open source of contraindication edges. Stream kg.csv and
+    Superseded by MeDIC for contraindications. Snapshot from 2022, so it's old. It's still the only open source of contraindication edges. Stream kg.csv and
     keep only the indication/contraindication/off-label rows.
 
 gtex:
@@ -170,6 +190,9 @@ hmdb:
     - {name: hmdb_metabolites.zip, url: https://hmdb.ca/system/downloads/current/hmdb_metabolites.zip, bytes: null}
   status: manual
   redistribute: false
+  received: >
+    2026-12-01: the user supplied gene.fasta.zip and protein.fasta.zip (HMDB protein/gene sequences, dated 2021-11-02).
+    These do NOT contain metabolite-disease associations. hmdb_metabolites.zip (All Metabolites, XML) is still needed.
   deviation: >
     hmdb.ca returns HTTP 403 to scripted clients, even with a browser user-agent. Download hmdb_metabolites.zip
     in a browser and put it in data/raw/hmdb/. The XML is several GB once unzipped, so it gets stream-parsed (iterparse).

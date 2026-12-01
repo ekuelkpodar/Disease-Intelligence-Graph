@@ -1,0 +1,148 @@
+{
+  "description": "MONDO xref index: (prefix, xref) -> MONDO over all non-obsolete human diseases. Only xrefs MONDO marks as MONDO:equivalentTo are used, then kept only when the mapping is one-to-one in both directions. Rates per source against the actual ingested data are in reports/ingest_summary.json (Phase 2).",
+  "mondo_release": "2026-11-03",
+  "index_rows": 104558,
+  "alt_or_obsolete_mondo_ids": 2156,
+  "per_prefix": {
+    "OMIM": {
+      "xrefs_in_mondo": 9484,
+      "equivalence_xrefs": 9355,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 10,
+      "one_to_one_kept": 9345,
+      "kept_rate_of_equivalence": 0.9989,
+      "kept_rate_of_all_xrefs": 0.9853,
+      "mondo_diseases_reachable": 9345
+    },
+    "ORPHA": {
+      "xrefs_in_mondo": 9038,
+      "equivalence_xrefs": 8362,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 80,
+      "one_to_one_kept": 8282,
+      "kept_rate_of_equivalence": 0.9904,
+      "kept_rate_of_all_xrefs": 0.9164,
+      "mondo_diseases_reachable": 8282
+    },
+    "DOID": {
+      "xrefs_in_mondo": 11832,
+      "equivalence_xrefs": 11719,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 239,
+      "one_to_one_kept": 11480,
+      "kept_rate_of_equivalence": 0.9796,
+      "kept_rate_of_all_xrefs": 0.9703,
+      "mondo_diseases_reachable": 11480
+    },
+    "EFO": {
+      "xrefs_in_mondo": 2349,
+      "equivalence_xrefs": 2349,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 0,
+      "one_to_one_kept": 2349,
+      "kept_rate_of_equivalence": 1.0,
+      "kept_rate_of_all_xrefs": 1.0,
+      "mondo_diseases_reachable": 2349
+    },
+    "MESH": {
+      "xrefs_in_mondo": 7900,
+      "equivalence_xrefs": 7870,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 140,
+      "one_to_one_kept": 7730,
+      "kept_rate_of_equivalence": 0.9822,
+      "kept_rate_of_all_xrefs": 0.9785,
+      "mondo_diseases_reachable": 7730
+    },
+    "UMLS": {
+      "xrefs_in_mondo": 21152,
+      "equivalence_xrefs": 21151,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 0,
+      "one_to_one_kept": 21151,
+      "kept_rate_of_equivalence": 1.0,
+      "kept_rate_of_all_xrefs": 1.0,
+      "mondo_diseases_reachable": 21151
+    },
+    "ICD10CM": {
+      "xrefs_in_mondo": 2144,
+      "equivalence_xrefs": 2079,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 38,
+      "one_to_one_kept": 2041,
+      "kept_rate_of_equivalence": 0.9817,
+      "kept_rate_of_all_xrefs": 0.952,
+      "mondo_diseases_reachable": 2041
+    },
+    "ICD10WHO": {
+      "xrefs_in_mondo": 205,
+      "equivalence_xrefs": 205,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 2,
+      "one_to_one_kept": 203,
+      "kept_rate_of_equivalence": 0.9902,
+      "kept_rate_of_all_xrefs": 0.9902,
+      "mondo_diseases_reachable": 203
+    },
+    "NCIT": {
+      "xrefs_in_mondo": 7291,
+      "equivalence_xrefs": 7162,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 90,
+      "one_to_one_kept": 7072,
+      "kept_rate_of_equivalence": 0.9874,
+      "kept_rate_of_all_xrefs": 0.97,
+      "mondo_diseases_reachable": 7072
+    },
+    "GARD": {
+      "xrefs_in_mondo": 15847,
+      "equivalence_xrefs": 0,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 0,
+      "one_to_one_kept": 0,
+      "kept_rate_of_equivalence": null,
+      "kept_rate_of_all_xrefs": 0.0,
+      "mondo_diseases_reachable": 0
+    },
+    "MEDGEN": {
+      "xrefs_in_mondo": 21152,
+      "equivalence_xrefs": 21151,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 0,
+      "one_to_one_kept": 21151,
+      "kept_rate_of_equivalence": 1.0,
+      "kept_rate_of_all_xrefs": 1.0,
+      "mondo_diseases_reachable": 21151
+    },
+    "SCTID": {
+      "xrefs_in_mondo": 8981,
+      "equivalence_xrefs": 8943,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 200,
+      "one_to_one_kept": 8743,
+      "kept_rate_of_equivalence": 0.9776,
+      "kept_rate_of_all_xrefs": 0.9735,
+      "mondo_diseases_reachable": 8743
+    },
+    "OMIMPS": {
+      "xrefs_in_mondo": 597,
+      "equivalence_xrefs": 591,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 0,
+      "one_to_one_kept": 591,
+      "kept_rate_of_equivalence": 1.0,
+      "kept_rate_of_all_xrefs": 0.9899,
+      "mondo_diseases_reachable": 591
+    },
+    "ICD11": {
+      "xrefs_in_mondo": 4516,
+      "equivalence_xrefs": 4513,
+      "one_to_many_dropped": 0,
+      "many_to_one_dropped": 93,
+      "one_to_one_kept": 4420,
+      "kept_rate_of_equivalence": 0.9794,
+      "kept_rate_of_all_xrefs": 0.9787,
+      "mondo_diseases_reachable": 4420
+    }
+  }
+}
