@@ -12,9 +12,9 @@
     "phenotype": 19894,
     "tissue": 128
   },
-  "edges": 7289558,
+  "edges": 7205536,
   "edges_by_predicate": {
-    "ASSOCIATED_WITH_GENE": 5984038,
+    "ASSOCIATED_WITH_GENE": 5900016,
     "CAUSED_BY_GENE": 13415,
     "CONTRAINDICATED_FOR": 1658,
     "CPG_ASSOCIATED": 151997,
@@ -38,7 +38,7 @@
     "TREATED_BY": 13272
   },
   "edges_by_evidence_type": {
-    "curated": 937442,
+    "curated": 853420,
     "predicted": 3361865,
     "statistical": 912201,
     "text_mined": 2078050
@@ -47,7 +47,7 @@
     {
       "predicate": "ASSOCIATED_WITH_GENE",
       "evidence_type": "curated",
-      "edges": 212765
+      "edges": 128743
     },
     {
       "predicate": "ASSOCIATED_WITH_GENE",
@@ -212,6 +212,6 @@
   },
   "kgx": "data/export/kgx/dig_kgx.tar.gz",
   "neo4j": "data/export/neo4j",
-  "export_seconds": 86.2,
-  "seconds": 246.5
+  "export_seconds": 108.8,
+  "seconds": 332.1
 }

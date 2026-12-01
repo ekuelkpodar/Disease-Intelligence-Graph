@@ -1,0 +1,110 @@
+{
+  "measured": "2026-12-01T14:14:38.340Z",
+  "base": "http://localhost:4173/",
+  "mode": "vite preview (production build), cold context per view",
+  "note": "data_rendered = until the view marks data-ready; full_load = network idle",
+  "views": {
+    "hub": {
+      "url": "#/hub?d=MONDO:0004979&layer=genomics",
+      "first_contentful_paint_ms": 124,
+      "data_rendered_ms": 928,
+      "full_load_ms": 1398,
+      "bytes_decoded": 4257008,
+      "data_files": [
+        "diseases.json",
+        "disease/51.json"
+      ],
+      "errors": []
+    },
+    "explorer": {
+      "url": "#/explorer?d=MONDO:0009061",
+      "first_contentful_paint_ms": 56,
+      "data_rendered_ms": 835,
+      "full_load_ms": 1357,
+      "bytes_decoded": 4223003,
+      "data_files": [
+        "diseases.json",
+        "disease/37.json"
+      ],
+      "errors": []
+    },
+    "diseasome": {
+      "url": "#/diseasome?layer=genes",
+      "first_contentful_paint_ms": 60,
+      "data_rendered_ms": 2011,
+      "full_load_ms": 2414,
+      "bytes_decoded": 4114395,
+      "data_files": [
+        "diseases.json",
+        "diseasome/genes.json",
+        "meta.json"
+      ],
+      "errors": []
+    },
+    "modules": {
+      "url": "#/modules?a=MONDO:0004979&b=MONDO:0005011",
+      "first_contentful_paint_ms": 60,
+      "data_rendered_ms": 825,
+      "full_load_ms": 1339,
+      "bytes_decoded": 7424097,
+      "data_files": [
+        "modules.json",
+        "diseases.json",
+        "interactome.json",
+        "interactome_edges.bin",
+        "sab.bin"
+      ],
+      "errors": []
+    },
+    "repurposing": {
+      "url": "#/repurposing?maxTargets=5",
+      "first_contentful_paint_ms": 56,
+      "data_rendered_ms": 840,
+      "full_load_ms": 1348,
+      "bytes_decoded": 3596233,
+      "data_files": [
+        "proximity.json",
+        "diseases.json"
+      ],
+      "errors": []
+    },
+    "tissue": {
+      "url": "#/tissue",
+      "first_contentful_paint_ms": 52,
+      "data_rendered_ms": 830,
+      "full_load_ms": 1357,
+      "bytes_decoded": 5141329,
+      "data_files": [
+        "tissue.json",
+        "tissue_z.bin",
+        "modules.json",
+        "diseases.json",
+        "interactome.json"
+      ],
+      "errors": []
+    },
+    "embedding": {
+      "url": "#/embedding",
+      "first_contentful_paint_ms": 60,
+      "data_rendered_ms": 839,
+      "full_load_ms": 1342,
+      "bytes_decoded": 4171984,
+      "data_files": [
+        "umap.json",
+        "diseases.json"
+      ],
+      "errors": []
+    },
+    "about": {
+      "url": "#/about",
+      "first_contentful_paint_ms": 56,
+      "data_rendered_ms": 831,
+      "full_load_ms": 1246,
+      "bytes_decoded": 306979,
+      "data_files": [
+        "meta.json"
+      ],
+      "errors": []
+    }
+  }
+}

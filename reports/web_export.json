@@ -1,0 +1,22 @@
+{
+  "bytes_total": 56861950,
+  "bytes": {
+    "diseases": 3256728,
+    "disease_chunks": 46560521,
+    "diseasome": {
+      "genes": 379822,
+      "symptoms": 962126,
+      "drugs": 88331,
+      "multiplex": 549336
+    },
+    "interactome": 368967,
+    "interactome_edges_bin": 581992,
+    "modules": 604503,
+    "sab_bin": 2159042,
+    "tissue_z_bin": 592416,
+    "tissue": 46605,
+    "proximity": 67398,
+    "umap": 644163
+  },
+  "seconds": 76.9
+}

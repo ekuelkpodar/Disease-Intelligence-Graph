@@ -9,7 +9,7 @@
   },
   "associations": {
     "rows": 7522466,
-    "rows_mapped": 6024231,
+    "rows_mapped": 5936409,
     "disease_mapping_summary": {
       "MONDO": {
         "distinct_ids": 13324,
@@ -43,12 +43,21 @@
       }
     },
     "unknown_datasources": [],
+    "excluded_datasources": {
+      "clinical_precedence": {
+        "rows": 106998,
+        "reason": "gene is the target of a drug tried in the disease; not genetic evidence, and already represented by INVESTIGATED_FOR/TREATED_BY + DRUG_TARGETS (e.g. it linked cystic fibrosis to ribosomal proteins via aminoglycoside antibiotics)"
+      },
+      "cancer_biomarkers": {
+        "rows": 469,
+        "reason": "ingested separately as HAS_DIAGNOSTIC_SIGNAL"
+      }
+    },
     "by_datasource": {
       "impc": 3367225,
       "europepmc": 2050464,
       "gwas_credible_sets": 194345,
       "expression_atlas": 152211,
-      "clinical_precedence": 87358,
       "cancer_gene_census": 86872,
       "eva": 29014,
       "crispr_screen": 10951,
@@ -62,16 +71,15 @@
       "intogen": 2573,
       "gene_burden": 2193,
       "eva_somatic": 1739,
-      "crispr": 517,
-      "cancer_biomarkers": 464
+      "crispr": 517
     }
   },
   "ASSOCIATED_WITH_GENE": {
-    "edges": 6025853,
-    "diseases": 13742,
+    "edges": 5938073,
+    "diseases": 13717,
     "genes": 30991,
     "by_evidence_type": {
-      "curated": 251052,
+      "curated": 163272,
       "predicted": 3361865,
       "statistical": 362790,
       "text_mined": 2050146

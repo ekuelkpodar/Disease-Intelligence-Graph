@@ -24,6 +24,14 @@ from ..config import PROCESSED
 from ..idmap import build_ot_bridge, to_mondo
 from .common import OT_VERSION, ot_dataset, ot_scan, save_report, write_edges
 
+# Datasources left out of ASSOCIATED_WITH_GENE (counted in the report):
+EXCLUDED_DATASOURCES = {
+    "clinical_precedence": "gene is the target of a drug tried in the disease; not genetic evidence, and already "
+                           "represented by INVESTIGATED_FOR/TREATED_BY + DRUG_TARGETS (e.g. it linked cystic "
+                           "fibrosis to ribosomal proteins via aminoglycoside antibiotics)",
+    "cancer_biomarkers": "ingested separately as HAS_DIAGNOSTIC_SIGNAL",
+}
+
 DATASOURCE_EVIDENCE = {
     "gwas_credible_sets": "statistical", "gene_burden": "statistical", "expression_atlas": "statistical",
     "intogen": "statistical", "crispr_screen": "statistical", "crispr": "statistical",
@@ -51,7 +59,9 @@ def associations() -> tuple[pl.DataFrame, dict]:
     m, ms = _mondo_lookup(a["diseaseId"])
     a = a.with_columns(pl.col("diseaseId").replace_strict(m, default=None).alias("mondo_id"))
     unknown_ds = set(a["datasourceId"].unique()) - set(DATASOURCE_EVIDENCE)
-    a = a.filter(pl.col("mondo_id").is_not_null())
+    excluded = dict(a.filter(pl.col("datasourceId").is_in(list(EXCLUDED_DATASOURCES)))
+                    .group_by("datasourceId").len().iter_rows())
+    a = a.filter(pl.col("mondo_id").is_not_null() & ~pl.col("datasourceId").is_in(list(EXCLUDED_DATASOURCES)))
     ec = pl.col("evidenceCount").cast(pl.Utf8) if "evidenceCount" in cols else pl.lit("null")
     e = a.select(
         pl.col("mondo_id").alias("subject"), pl.lit("ASSOCIATED_WITH_GENE").alias("predicate"),
@@ -63,6 +73,7 @@ def associations() -> tuple[pl.DataFrame, dict]:
                        pl.lit(', "disease_id_source": "'), pl.col("diseaseId"), pl.lit('"}')]).alias("qualifiers"))
     stats = {"rows": n0, "rows_mapped": a.height, "disease_mapping_summary": {
         k: v for k, v in ms.items() if v["distinct_ids"] >= 50}, "unknown_datasources": sorted(unknown_ds),
+        "excluded_datasources": {k: {"rows": excluded.get(k, 0), "reason": v} for k, v in EXCLUDED_DATASOURCES.items()},
         "by_datasource": dict(a.group_by("datasourceId").len().sort("len", descending=True).iter_rows())}
     return e, stats
 

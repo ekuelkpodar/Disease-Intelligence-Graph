@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup backbone fetch data graph analyze graph analyze web test lint
+.PHONY: setup backbone fetch data graph analyze web web-dev graph analyze web test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -19,6 +19,13 @@ graph:               ## Phase 3: assemble, validate (fails on hard errors), expo
 
 analyze:             ## Phase 4: network-science analyses -> reports/netsci, reports/figures, predictions/
 	$(PY) -m dig.netsci
+
+web:                 ## Phase 5: export static data and build the app -> web/dist
+	$(PY) -m dig.web_export
+	cd web && npm ci && npm run build
+
+web-dev:             ## dev server with hot reload
+	cd web && npm run dev
 
 test:
 	$(PY) -m pytest -q
