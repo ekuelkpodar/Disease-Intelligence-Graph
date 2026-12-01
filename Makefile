@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup backbone data graph analyze web test lint
+.PHONY: setup backbone fetch data graph analyze web test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -8,7 +8,11 @@ setup:
 backbone:            ## Phase 1: MONDO disease backbone + xref index
 	$(PY) -m dig.backbone
 
-data: backbone       ## Phase 2: ingest every relation layer (added in Phase 2)
+fetch:               ## download every raw file (cached, resumable)
+	$(PY) scripts/fetch_all.py
+
+data: backbone fetch ## Phase 2: ingest every relation layer
+	$(PY) -m dig.ingest
 
 test:
 	$(PY) -m pytest -q

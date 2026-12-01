@@ -175,7 +175,7 @@ reactome:
   released: 2026-10-18
   license: CC BY 4.0
   files:
-    - {name: Ensembl2Reactome_All_Levels.txt, url: https://reactome.org/download/current/Ensembl2Reactome_All_Levels.txt, bytes: 526440789, note: "all species; stream-filter to Homo sapiens"}
+    - {name: Ensembl2Reactome.txt,            url: https://reactome.org/download/current/Ensembl2Reactome.txt,            bytes: 191313718, note: "lowest-level pathways, all species; filtered to Homo sapiens. Ancestors come from ReactomePathwaysRelation."}
     - {name: ReactomePathways.txt,            url: https://reactome.org/download/current/ReactomePathways.txt,            bytes: 1596703}
     - {name: ReactomePathwaysRelation.txt,    url: https://reactome.org/download/current/ReactomePathwaysRelation.txt,    bytes: 635604}
   status: ok
@@ -232,3 +232,13 @@ disgenet:
   status: optional
   enabled: false
   redistribute: false
+
+unichem:
+  name: UniChem (EBI) source-to-source mapping, ChEMBL (src 1) <-> ChEBI (src 7)
+  layer: drug id bridge for MeDIC (CHEBI) -> ChEMBL
+  version: file of 2026-11-21
+  license: CC BY-SA 3.0 (derived from ChEMBL/ChEBI)
+  files:
+    - {name: src1src7.txt.gz, url: https://ftp.ebi.ac.uk/pub/databases/chembl/UniChem/data/wholeSourceMapping/src_id1/src1src7.txt.gz, bytes: 354354}
+  status: ok
+  deviation: Added in Phase 2 to join MeDIC (ChEBI ids) with the ChEMBL-keyed drug layer.

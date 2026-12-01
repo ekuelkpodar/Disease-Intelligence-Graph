@@ -1,0 +1,118 @@
+{
+  "source_version": "release of 2026-10-13",
+  "studies": 7639,
+  "studies_mapped_to_mondo": 239,
+  "study_disease_pairs_dropped_as_ancestor": 20,
+  "studies_mapped_by": {
+    "exact_label": 11,
+    "efo_xref": 228
+  },
+  "distinct_traits": 6521,
+  "unmapped_traits": 6399,
+  "efo_id_mapping": {
+    "EFO": {
+      "distinct_ids": 285,
+      "mapped": 69,
+      "rate": 0.2421
+    },
+    "CHEBI": {
+      "distinct_ids": 47,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "NCIT": {
+      "distinct_ids": 13,
+      "mapped": 1,
+      "rate": 0.0769
+    },
+    "MONDO": {
+      "distinct_ids": 11,
+      "mapped": 11,
+      "rate": 1.0
+    },
+    "HP": {
+      "distinct_ids": 10,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "GO": {
+      "distinct_ids": 6,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "ORPHA": {
+      "distinct_ids": 5,
+      "mapped": 4,
+      "rate": 0.8
+    },
+    "UBERON": {
+      "distinct_ids": 3,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "CMO": {
+      "distinct_ids": 3,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "OMIT": {
+      "distinct_ids": 3,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "PATO": {
+      "distinct_ids": 3,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "ExO": {
+      "distinct_ids": 2,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "SO": {
+      "distinct_ids": 1,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "OBI": {
+      "distinct_ids": 1,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "None": {
+      "distinct_ids": 1,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "OPMI": {
+      "distinct_ids": 1,
+      "mapped": 0,
+      "rate": 0.0
+    },
+    "FMA": {
+      "distinct_ids": 1,
+      "mapped": 0,
+      "rate": 0.0
+    }
+  },
+  "result_rows": 8023135,
+  "rows_p_lt_1e-07": 3304238,
+  "CPG_ASSOCIATED": {
+    "edges": 151997,
+    "diseases": 64,
+    "cpgs": 134237
+  },
+  "top_diseases_by_cpgs": {
+    "MONDO:0008383": 47903,
+    "MONDO:0005005": 35537,
+    "MONDO:0005109": 21792,
+    "MONDO:0005202": 13557,
+    "MONDO:0010030": 11541,
+    "MONDO:0005184": 11522,
+    "MONDO:0005090": 5460,
+    "MONDO:0005011": 677,
+    "MONDO:0008608": 652,
+    "MONDO:0004975": 595
+  }
+}

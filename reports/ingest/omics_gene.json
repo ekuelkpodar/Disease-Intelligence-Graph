@@ -1,0 +1,35 @@
+{
+  "STRING": {
+    "version": "12.5",
+    "physical_links_rows": 1296490,
+    "rows_score_ge_700": 291630,
+    "rows_dropped_unmapped_ensp": 0,
+    "edges": 145815,
+    "genes": 14404
+  },
+  "Reactome": {
+    "version": "98",
+    "edges": 56855,
+    "genes": 13193,
+    "pathways_with_genes": 2317,
+    "human_pathways": 2889,
+    "hierarchy_edges": 2905
+  },
+  "GTEx": {
+    "version": "v10 (RNASeQC 2.4.2)",
+    "genes_in_matrix": 58988,
+    "tissues": 68,
+    "edges_tissue_enhanced": 56497,
+    "genes_with_enhanced_tissue": 23834,
+    "genes_tau_ge_0.8": 26215
+  },
+  "HPA": {
+    "version": "26.0",
+    "ihc_rows": 1179586,
+    "ihc_edges_high_medium": 241390,
+    "ihc_genes": 10794,
+    "ihc_tissues": 59,
+    "blood_ms_proteins": 4285,
+    "edges": 245675
+  }
+}

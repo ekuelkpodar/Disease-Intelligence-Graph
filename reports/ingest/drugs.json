@@ -1,0 +1,223 @@
+{
+  "chebi_to_chembl_one_to_one": 50425,
+  "chebi_to_chembl_by_route": {
+    "medic_xref": 1594,
+    "unichem": 48831
+  },
+  "ot_clinical_indication": {
+    "rows": 86451,
+    "disease_mapping": {
+      "MONDO": {
+        "distinct_ids": 2660,
+        "mapped": 2639,
+        "rate": 0.9921
+      },
+      "EFO": {
+        "distinct_ids": 468,
+        "mapped": 4,
+        "rate": 0.0085
+      },
+      "HP": {
+        "distinct_ids": 439,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "GO": {
+        "distinct_ids": 27,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "ORPHA": {
+        "distinct_ids": 23,
+        "mapped": 9,
+        "rate": 0.3913
+      },
+      "OBA": {
+        "distinct_ids": 10,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "MP": {
+        "distinct_ids": 2,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "NCIT": {
+        "distinct_ids": 1,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "OTAR": {
+        "distinct_ids": 1,
+        "mapped": 0,
+        "rate": 0.0
+      }
+    },
+    "edges": 72319
+  },
+  "chembl": {
+    "rows": 60055,
+    "efo_mapping": {
+      "EFO": {
+        "distinct_ids": 1428,
+        "mapped": 1135,
+        "rate": 0.7948
+      },
+      "MONDO": {
+        "distinct_ids": 795,
+        "mapped": 790,
+        "rate": 0.9937
+      },
+      "HP": {
+        "distinct_ids": 275,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "ORPHA": {
+        "distinct_ids": 61,
+        "mapped": 51,
+        "rate": 0.8361
+      },
+      "GO": {
+        "distinct_ids": 6,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "DOID": {
+        "distinct_ids": 5,
+        "mapped": 5,
+        "rate": 1.0
+      },
+      "CHEBI": {
+        "distinct_ids": 4,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "MP": {
+        "distinct_ids": 2,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "NCBITaxon": {
+        "distinct_ids": 1,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "None": {
+        "distinct_ids": 1,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "UBERON": {
+        "distinct_ids": 1,
+        "mapped": 0,
+        "rate": 0.0
+      }
+    },
+    "mesh_mapping": {
+      "MESH": {
+        "distinct_ids": 2178,
+        "mapped": 1536,
+        "rate": 0.7052
+      }
+    },
+    "edges": 51675
+  },
+  "medic": {
+    "kept_rows": 64842,
+    "dropped": {
+      "low_reliability": 40189,
+      "non_chebi_drug": 1673,
+      "chebi_unmapped": 3554,
+      "phenotype_object": 13294,
+      "other_predicate": 1019,
+      "disease_unmapped": 17412
+    },
+    "disease_mapping": {
+      "MONDO": {
+        "distinct_ids": 1264,
+        "mapped": 1241,
+        "rate": 0.9818
+      },
+      "UMLS": {
+        "distinct_ids": 1091,
+        "mapped": 2,
+        "rate": 0.0018
+      }
+    },
+    "edges": 5926
+  },
+  "cureid": {
+    "applied_to_treat_rows": 63,
+    "disease_mapping": {
+      "HP": {
+        "distinct_ids": 13,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "MONDO": {
+        "distinct_ids": 9,
+        "mapped": 9,
+        "rate": 1.0
+      },
+      "UMLS": {
+        "distinct_ids": 2,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "SNOMED": {
+        "distinct_ids": 1,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "ORPHA": {
+        "distinct_ids": 1,
+        "mapped": 1,
+        "rate": 1.0
+      }
+    },
+    "edges": 30
+  },
+  "DRUG_TARGETS": {
+    "edges": 11905,
+    "drugs": 4178,
+    "targets": 1552
+  },
+  "TREATED_BY": {
+    "edges": 18725,
+    "diseases": 1558,
+    "drugs": 3677,
+    "by_source": {
+      "ChEMBL": 6571,
+      "MeDIC": 4232,
+      "OpenTargets:clinical_indication": 7922
+    }
+  },
+  "INVESTIGATED_FOR": {
+    "edges": 107038,
+    "diseases": 2872,
+    "drugs": 9425,
+    "by_source": {
+      "ChEMBL": 45104,
+      "OpenTargets:clinical_indication": 61934
+    }
+  },
+  "CONTRAINDICATED_FOR": {
+    "edges": 1694,
+    "diseases": 420,
+    "drugs": 616,
+    "by_source": {
+      "MeDIC": 1694
+    }
+  },
+  "OFF_LABEL": {
+    "edges": 25,
+    "diseases": 10,
+    "drugs": 18,
+    "by_source": {
+      "CURE ID": 25
+    }
+  },
+  "drug_nodes": 10592,
+  "drug_nodes_without_ot_record": 370
+}

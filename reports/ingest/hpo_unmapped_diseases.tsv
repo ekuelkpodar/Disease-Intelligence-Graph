@@ -1,0 +1,407 @@
+database_id	disease_name
+DECIPHER:1	Wolf-Hirschhorn syndrome
+DECIPHER:14	Prader-Willi syndrome (Type 1)
+DECIPHER:15	Nf1-Microdeletion syndrome
+DECIPHER:16	22q11 deletion syndrome (Velocardiofacial / DiGeorge syndrome)
+DECIPHER:17	Sotos syndrome
+DECIPHER:18	1p36 microdeletion syndrome
+DECIPHER:19	Potocki-Lupski syndrome (17p11.2 duplication syndrome)
+DECIPHER:2	Cri du Chat Syndrome (5p deletion)
+DECIPHER:20	22q13 deletion syndrome (Phelan-Mcdermid syndrome)
+DECIPHER:21	Miller-Dieker syndrome (MDS)
+DECIPHER:29	Charcot-Marie-Tooth syndrome type 1A (CMT1A)
+DECIPHER:3	Williams-Beuren Syndrome (WBS)
+DECIPHER:31	Hereditary Liability to Pressure Palsies (HNPP)
+DECIPHER:32	22q11 duplication syndrome
+DECIPHER:34	Potocki-Shaffer syndrome
+DECIPHER:35	WAGR 11p13 deletion syndrome
+DECIPHER:37	3q29 microdeletion syndrome
+DECIPHER:38	Pelizaeus-Merzbacher disease
+DECIPHER:39	8p23.1 deletion syndrome
+DECIPHER:4	Angelman syndrome (Type 1)
+DECIPHER:42	Cat-Eye Syndrome (Type I)
+DECIPHER:43	7q11.23 duplication syndrome
+DECIPHER:44	2q37 monosomy
+DECIPHER:45	Xq28 (MECP2) duplication
+DECIPHER:46	Split hand/foot malformation 1 (SHFM1)
+DECIPHER:47	RCAD (renal cysts and diabetes)
+DECIPHER:48	Early-onset Alzheimer disease with cerebral amyloid angiopathy
+DECIPHER:51	2q33.1 deletion syndrome
+DECIPHER:52	9q subtelomeric deletion syndrome
+DECIPHER:53	Prader-Willi Syndrome (Type 2)
+DECIPHER:54	Angelman syndrome (Type 2)
+DECIPHER:57	17q21.31 recurrent microdeletion syndrome
+DECIPHER:58	Leri-Weill dyschondrostosis (LWD) - SHOX deletion
+DECIPHER:59	Adult-onset autosomal dominant leukodystrophy (ADLD)
+DECIPHER:62	1q21.1 recurrent microdeletion (susceptibility locus for neurodevelopmental disorders)
+DECIPHER:65	Atr-16 syndrome
+DECIPHER:66	15q24 recurrent microdeletion syndrome
+DECIPHER:67	1q21.1 recurrent microduplication (possible susceptibility locus for neurodevelopmental disorders)
+DECIPHER:68	16p11.2-p12.2 microdeletion syndrome
+DECIPHER:70	2p15-16.1 microdeletion syndrome
+DECIPHER:72	22q11.2 distal deletion syndrome
+DECIPHER:74	15q13.3 microdeletion syndrome
+DECIPHER:76	12q14 microdeletion syndrome
+DECIPHER:8	Smith-Magenis syndrome
+DECIPHER:81	15q26 overgrowth syndrome
+DECIPHER:85	8p23.1 duplication syndrome
+DECIPHER:92	Recurrent 16p12.1 microdeletion (neurodevelopmental susceptibility locus)
+OMIM:100650	Alcohol sensitivity, acute
+OMIM:102300	Restless legs syndrome, susceptibility to, 1
+OMIM:106300	Spondyloarthropathy, susceptibility to, 1
+OMIM:106400	Ankylosing vertebral hyperostosis with tylosisdiffuse idiopathic skeletal hyperostosis, included
+OMIM:107640	Apnea, central sleep
+OMIM:107700	Appendicitis, proneness to
+OMIM:108725	Atherosclerosis susceptibility
+OMIM:111400	#111400 BLOOD GROUP, P1PK SYSTEMP(1) PHENOTYPE, INCLUDED;;P(2) PHENOTYPE, INCLUDED;;P1(k) PHENOTYPE, INCLUDED;;P2(k) PHENOTYPE, INCLUDED;;p PHENOTYPE, INCLUDED;;NOR POLYAGGLUTINATION SYNDROME, INCLUDED
+OMIM:111700	RHESUS BLOOD GROUP, CcEe ANTIGENS; RHCE
+OMIM:120050	Coxsackievirus B3 susceptibility
+OMIM:122460	Coronavirus 229E susceptibility
+OMIM:124060	Cytochrome P450, subfamily I, polypeptide 2
+OMIM:125530	Dermal ridges, nelson syndrome
+OMIM:125852	Diabetes mellitus, insulin-dependent, 2
+OMIM:126200	Multiple sclerosis, susceptibility to
+OMIM:127700	Dyslexia, susceptibility to, 1
+OMIM:129000	Earring holes, natural
+OMIM:129150	Echo virus 11 sensitivity
+OMIM:131200	Endometriosis, susceptibility to, 1
+OMIM:132500	Epistaxis, hereditary
+OMIM:133600	Exostoses of heel
+OMIM:134500	Factor VIII deficiency
+OMIM:136580	Fragile site 16q22
+OMIM:138900	Uric acid concentration, serum, QTL1
+OMIM:140600	Osteoarthritis of distal interphalangeal joints
+OMIM:141749	Fetal hemoglobin quantitative trait locus 1
+OMIM:142000	Hemoglobin-Delta locus
+OMIM:142470	Fetal hemoglobin quantitative trait locus 2
+OMIM:142470	FETAL HEMOGLOBIN QUANTITATIVE TRAIT LOCUS 2
+OMIM:142623	Hirschsprung disease, susceptibility to, 1
+OMIM:145400	HYPERTELORISM
+OMIM:145600	Malignant hyperthermia, susceptibility to, 1
+OMIM:146500	Multiple system atrophy 1, susceptibility to
+OMIM:146850	Immune suppression
+OMIM:154275	Malignant hyperthermia, susceptibility to, 2
+OMIM:154276	Malignant hyperthermia, susceptibility to, 3
+OMIM:157300	Migraine with or without aura, susceptibility to, 1
+OMIM:161600	Accessory navicular bone
+OMIM:161950	IgA NEPHROPATHY, SUSCEPTIBILITY TO, 1
+OMIM:162900	Epidermal nevus, somatic
+OMIM:165720	Osteoarthritis susceptibility 1
+OMIM:166760	Otitis media, susceptibility to
+OMIM:168820	Paraoxonase 1
+OMIM:176780	Pelvic organ prolapse
+OMIM:177650	Exfoliation syndrome
+OMIM:177900	Psoriasis 1, susceptibility to
+OMIM:178400	Pulmonary edema of mountaineers
+OMIM:181000	Sarcoidosis, susceptibility to, 1
+OMIM:181300	Scapula, contour of vertebral border of
+OMIM:181460	Schistosoma mansoni infection, susceptibility/resistance to
+OMIM:181800	Scoliosis, idiopathic, susceptibility to, 1
+OMIM:182940	Neural tube defects, susceptibility to
+OMIM:183840	Spondyloarthropathy, susceptibility to, 2
+OMIM:185100	Strabismus, susceptibility to
+OMIM:187760	Thoracolaryngopelvic dysplasia
+OMIM:188580	Thyrotoxic periodic paralysis, susceptibility to, 1
+OMIM:189000	Toe, fifth, number of phalanges in
+OMIM:190351	Trichorhinophalangeal syndrome, type III
+OMIM:191530	Urate-Binding globulin, decrease in
+OMIM:193200	Vitiligo-associated multiple autoimmune disease susceptibility 6
+OMIM:194470	Zinc, elevated plasma
+OMIM:200300	Acetophenetidin sensitivity
+OMIM:203760	Alpha-2-deficient collagen disease
+OMIM:209950	Immunodeficiency 27A, mycobacteriosis, AR
+OMIM:212050	Candidiasis, familial chronic mucocutaneous, autosomal recessive
+OMIM:212060	Carbimazole sensitivity
+OMIM:212750	Celiac disease, susceptibility to, 1
+OMIM:223200	Disorganization, mouse, homolog of
+OMIM:223380	Dopamine beta-hydroxylase, plasma, thermolability of
+OMIM:226400	Epidermodysplasia verruciformis, susceptibility to, 1
+OMIM:232220	Glycogen storage disease Ib
+OMIM:232240	Glycogen storage disease Ic
+OMIM:235400	Hemolytic uremic syndrome, atypical, susceptibility to, 1
+OMIM:245300	Kuru, susceptibility to
+OMIM:246300	Leprosy, susceptibility to
+OMIM:247420	Blood group, Lutheran null
+OMIM:255600	Myosclerosis, autosomal recessive
+OMIM:256550	Neuraminidase deficiency
+OMIM:258660	Nonarteritic anterior ischemic optic neuropathy, susceptibility to
+OMIM:260100	Pa polymorphism of alpha-2-globulin
+OMIM:266300	SKIN/HAIR/EYE PIGMENTATION, VARIATION IN, 2
+OMIM:267800	Retinal dystrophy, reticular pigmentary, of posterior pole
+OMIM:268240	Rheumatic fever-related antigenrheumatic fever, acute, susceptibility to, included
+OMIM:272120	Sudden infant death syndrome
+OMIM:274190	Thumb agenesis, short stature, and immunodeficiency
+OMIM:275000	Graves disease
+OMIM:300125	Migraine, familial typical, susceptibility to, 2
+OMIM:300425	Autism susceptibility, X-linked 1
+OMIM:300455	Retinitis pigmentosa, X-linked, and sinorespiratory infections, withor without deafness
+OMIM:300495	Autism, susceptibility to, X-linked 2
+OMIM:300496	Autism susceptibility, X-linked 3
+OMIM:300645	Atypical mycobacteriosis, familial, X-linked 2
+OMIM:300830	Autism, susceptibility to, X-linked 4
+OMIM:300872	Autism, susceptibility to, X-linked 6
+OMIM:300909	Acquired angioedema
+OMIM:305435	FETAL HEMOGLOBIN QUANTITATIVE TRAIT LOCUS 3
+OMIM:305435	Fetal hemoglobin quantitative trait locus 3
+OMIM:305690	Genitourinary tract anomalies
+OMIM:306700	Hemophilia A
+OMIM:308905	Leber optic atrophy, susceptibility to
+OMIM:309050	Lutheran suppressor, X-linked
+OMIM:502500	Alzheimer disease, susceptibility to, mitochondrial
+OMIM:600131	Epilepsy, childhood absence, susceptibility to, 1
+OMIM:600155	Hirschsprung disease, susceptibility to, 2
+OMIM:600156	Hirschsprung disease, susceptibility to, 5
+OMIM:600202	Dyslexia, susceptibility to, 2
+OMIM:600263	Helicobacter pylori infection, susceptibility to
+OMIM:600467	Malignant hyperthermia, susceptibility to, 4
+OMIM:600807	Asthma, susceptibility to
+OMIM:600850	Schizophrenia 4
+OMIM:601331	Renal dysplasia, cystic, susceptibility to
+OMIM:601367	Ischemic stroke, susceptibility to
+OMIM:601666	Diabetes mellitus, insulin-dependent, 15
+OMIM:601887	Malignant hyperthermia, susceptibility to, 5
+OMIM:601941	Diabetes mellitus, insulin-dependent, 6
+OMIM:601942	Diabetes mellitus, insulin-dependent, 10
+OMIM:602025	Obesity, severe, susceptibility to, BMIQ9
+OMIM:602068	Leishmaniasis, tegumentary
+OMIM:602197	Cerebellar degeneration-related autoantigen 3
+OMIM:602247	Xanthomatosis, susceptibility to
+OMIM:602477	Febrile seizures, familial, 2
+OMIM:603383	Glaucoma 1, open angle, F
+OMIM:603855	Cystic fibrosis, modifier of, 1
+OMIM:604827	Myoclonic epilepsy, juvenile, 2
+OMIM:605429	Deafness, autosomal recessive 26, modifier of
+OMIM:605462	Basal cell carcinoma, susceptibility to, 1
+OMIM:605803	Dermatitis, atopic, susceptibility to, 2
+OMIM:606053	Intellectual developmental disorder with autism and speech delay
+OMIM:606217	Atrioventricular septal defect, partial, with heterotaxy syndrome
+OMIM:606579	Vitiligo-Associated multiple autoimmune disease susceptibility 1
+OMIM:606798	Blepharospasm, benign essential, susceptibility to
+OMIM:606960	Insulinoma tumor suppressor gene locus
+OMIM:607373	Autism, susceptibility to, 8
+OMIM:607498	Migraine with or without aura, susceptibility to, 3
+OMIM:607499	Bulimia nervosa, susceptibility to, 1
+OMIM:607501	Migraine without aura, susceptibility to, 4
+OMIM:607508	Migraine with or without aura, susceptibility to, 5
+OMIM:607516	Migraine with or without aura, susceptibility to, 6
+OMIM:607628	Epilepsy with grand mal seizures on awakening
+OMIM:607631	Epilepsy, juvenile absence
+OMIM:607682	Epilepsy, idiopathic generalized, susceptibility to, 9
+OMIM:607688	Parkinson disease 11
+OMIM:607832	Focal segmental glomerulosclerosis 3, susceptibility to
+OMIM:607836	Autoimmune disease, susceptibility to, 1
+OMIM:607850	Hand osteoarthritis
+OMIM:608049	Autism, susceptibility to, 3
+OMIM:608175	Autoimmune thyroid disease, susceptibility to, 3
+OMIM:608622	HYPERTENSION, DIASTOLIC, RESISTANCE TO
+OMIM:608631	Asperger syndrome, susceptibility to, 2
+OMIM:608638	Asperger syndrome, susceptibility to, 1
+OMIM:608709	Lipodystrophy, partial, acquired, susceptibility to
+OMIM:608762	Epilepsy, idiopathic generalized, susceptibility to, 3
+OMIM:608808	Transposition of the great arteries, dextro-looped 1
+OMIM:608864	Orofacial cleft 6, susceptibility to
+OMIM:608902	Drug metabolism, poor, cyp2d6-relateddrug metabolism, ultrarapid, cyp2d6-related, included
+OMIM:608907	Alzheimer disease 9, susceptibility to
+OMIM:608957	Cd8 deficiency, familial
+OMIM:608995	Dyslexia, susceptibility to, 8
+OMIM:609265	Li-Fraumeni syndrome 2
+OMIM:609338	Carotid intimal medial thickness 1
+OMIM:609887	Glaucoma 1, open angle, G
+OMIM:609939	Systemic lupus erythematosus, susceptibility to, 6
+OMIM:610208	Migraine with or without aura, susceptibility to, 10
+OMIM:610209	Migraine with or without aura, susceptibility to, 11
+OMIM:610297	Parkinson disease 13
+OMIM:610420	Preauricular tag, isolated, autosomal dominant, 1
+OMIM:610551	Encephalopathy, acute, infection-induced (herpes-specific), susceptibility to, 1
+OMIM:611276	Glaucoma 1, open angle, H
+OMIM:611364	Myoclonic epilepsy, juvenile, susceptibility to, 4
+OMIM:611465	Gallbladder disease 4
+OMIM:611706	Migraine with or without aura, susceptibility to, 12
+OMIM:612227	Diabetes mellitus, ketosis-prone
+OMIM:612269	Epilepsy, childhood absence, susceptibility to, 5
+OMIM:612271	Skin/hair/eye pigmentation, variation in, 11 (Melanesian blond hair)
+OMIM:612387	Sarcoidosis, susceptibility to, 2
+OMIM:612460	Obesity, susceptibility to, BMIQ14
+OMIM:612520	Diabetes mellitus, insulin-dependent, 20
+OMIM:612551	Focal segmental glomerulosclerosis 4, susceptibility to
+OMIM:612556	Adiponectin deficiency
+OMIM:612671	Gout susceptibility 4
+OMIM:612874	AMP deaminase deficiency, erythrocytic
+OMIM:612899	Epilepsy idiopathic generalized, susceptibility to, 8
+OMIM:612975	Short sleep, familial natural, 1
+OMIM:613002	Immunodeficiency 83, susceptibility to viral infections
+OMIM:613003	Attention deficit-hyperactivity disorder, susceptibility to, 7
+OMIM:613060	Epilepsy, idiopathic generalized, 10
+OMIM:613239	Thyrotoxic periodic paralysis, susceptibility to, 2
+OMIM:613353	Mononeuropathy of the median nerve, mild
+OMIM:613387	Fatty liver disease, nonalcoholic, susceptibility to, 2
+OMIM:613399	Familial breast-ovarian cancer-1
+OMIM:613418	Bone mineral density QTL 15
+OMIM:613566	Hereditary persistence of fetal hemoglobin
+OMIM:613643	Parkinson disease 5, susceptibility to
+OMIM:613656	Migraine, with or without aura, susceptibility to, 13
+OMIM:613711	Hirschsprung disease, susceptibility to, 3
+OMIM:613712	Hirschsprung disease, susceptibility to, 4
+OMIM:613793	Blood group, cromer system
+OMIM:613944	IgA NEPHROPATHY, SUSCEPTIBILITY TO, 2
+OMIM:614009	Bleeding disorder, platelet-type, 13, susceptibility to
+OMIM:614090	Sick sinus syndrome 3
+OMIM:614122	Chitotriosidase deficiency
+OMIM:614163	Delayed sleep phase disorder, susceptibility to
+OMIM:614212	Encephalopathy, acute, infection-induced, susceptibility to, 4
+OMIM:614251	Parkinson disease 18
+OMIM:614280	Epilepsy, juvenile myoclonic, susceptibility to, 9
+OMIM:614389	Pregnancy loss, recurrent, susceptibility to, 1
+OMIM:614390	Pregnancy loss, recurrent, susceptibility to, 2
+OMIM:614391	Pregnancy loss, recurrent, susceptibility to, 3
+OMIM:614847	Epilepsy, idiopathic generalized, susceptibility to, 12
+OMIM:614850	Encephalopathy, acute, infection-induced (herpes-specific), susceptibility to, 6
+OMIM:614890	Immunodeficiency 29
+OMIM:614891	Immunodeficiency 30
+OMIM:614892	Immunodeficiency 31A
+OMIM:614893	Immunodeficiency 32A
+OMIM:615022	Ichthyosis, congenital, autosomal recessive 7
+OMIM:615032	Intellectual developmental disorder with autism and macrocephaly
+OMIM:615439	Macular degeneration, age-related, 13
+OMIM:615457	Obesity, susceptibility to, BMIQ18
+OMIM:615529	Craniosynostosis 5, susceptibility to
+OMIM:615591	Macular degeneration, age-related, 15, susceptibility to
+OMIM:615969	Alpha-Fetoprotein deficiency
+OMIM:615970	Alpha-Fetoprotein, hereditary persistence of
+OMIM:615978	Immunodeficiency 27B
+OMIM:616106	Psoriasis 15, pustular, susceptibility to
+OMIM:616126	Immunodeficiency 38 with basal ganglia calcification
+OMIM:616532	Encephalopathy, acute, infection-induced (herpes-specific), susceptibility to, 7
+OMIM:616622	Immunodeficiency 42
+OMIM:616685	Epilepsy, idiopathic generalized, susceptibility to, 14
+OMIM:616754	Bombay phenotype
+OMIM:616814	Preimplantation embryonic lethality 1
+OMIM:616818	Iga nephropathy, susceptibility to, 3
+OMIM:616903	Thiopurines, poor metabolism of, 2
+OMIM:617349	Aortic aneurysm, familial thoracic 11, susceptibility to
+OMIM:617885	Obesity, susceptibility to, BMIQ19
+OMIM:617892	Amyotrophic lateral sclerosis, susceptibility to, 24
+OMIM:617900	Encephalopathy, acute, infection-induced (herpes-specific), susceptibility to, 8
+OMIM:617921	Amyotrophic lateral sclerosis, susceptibility to, 25
+OMIM:617924	Epilepsy, juvenile myoclonic, susceptibility to, 10
+OMIM:617970	Rh-null disease, amorph type
+OMIM:618057	Drug metabolism, altered, CES1-related
+OMIM:618231	Epidermodysplasia verruciformis 2
+OMIM:618267	Epidermodysplasia verruciformis, susceptibility to, 3
+OMIM:618307	Epidermodysplasia verruciformis, susceptibility to, 4
+OMIM:618357	Epilepsy, idiopathic generalized, susceptibility to, 15
+OMIM:618377	Pain sensitivity QTL1
+OMIM:618406	Body mass index quantitative trait locus 20
+OMIM:618412	Global developmental delay, progressive ataxia, and elevated glutamine
+OMIM:618426	Encephalopathy, acute, infection-induced, susceptibility to, 9
+OMIM:618549	Hepatitis, fulminant viral, susceptibility to
+OMIM:618591	Short sleep, familial natural, 2
+OMIM:618596	Epilepsy, idiopathic generalized, susceptibility to, 16
+OMIM:618830	Autism, susceptibility to, 20
+OMIM:619396	Encephalopathy, acute, infection-induced (herpes-specific), susceptibility to, 10
+OMIM:619441	Encephalitis, acute, infection (viral)-induced, susceptibility to, 11
+OMIM:619491	Parkinson disease 24, autosomal dominant, susceptibility to
+OMIM:619521	Epilepsy, idiopathic generalized, susceptibility to, 18
+OMIM:619545	Hypoplastic femurs and pelvis
+OMIM:619613	Delayed puberty, self-limited
+OMIM:620121	Iron overload, susceptibility to
+OMIM:620235	Rhabdomyolysis, susceptibility to, 1
+OMIM:620241	Hydrocephalus, congenital, 5, susceptibility to
+OMIM:620442	Breast-ovarian cancer, familial, susceptibility to, 5
+OMIM:620486	Bleeding disorder, platelet-type, 25
+OMIM:620730	Hyperemesis gravidarum, susceptibility to
+OMIM:620923	Parkinson disease 26, autosomal dominant, susceptibility to
+OMIM:621164	Polycystic kidney disease 9, susceptibility to
+OMIM:621236	Rhabdomyolysis, susceptibility to, 2
+OMIM:621336	Short sleep, familial natural, 3 
+OMIM:621428	Scoliosis, isolated, susceptibility to, 6
+OMIM:621502	Dystonia 38
+OMIM:621558	Retinal dystrophy, Zeitz-Han type
+OMIM:621559	Dentin dysplasia, type IC
+OMIM:621566	Davis-Wells syndrome
+OMIM:621567	Congenital disorder of glycosylation, type 1bb 
+OMIM:621570	Cornelia de Lange syndrome 7
+OMIM:621585	Mendez-Johnson immunoneurologic syndrome
+OMIM:621587	Retinitis pigmentosa 107
+OMIM:621595	Cardiomopathy, dilated, 2N
+OMIM:621600	Paget disease of bone 7, early-onset
+OMIM:621608	Developmental and epileptic encephalopathy 122
+OMIM:621654	Hyposulfatemia with skeletal dysplasia
+OMIM:621656	Retinitis pigmentosa 109
+ORPHA:1055	Congenital left ventricular aneurysm
+ORPHA:113	Bazex-Dupré-Christol syndrome
+ORPHA:137634	Overgrowth-macrocephaly-facial dysmorphism syndrome
+ORPHA:137698	Cytomegalovirus disease in patients with impaired cell mediated immunity deemed at risk
+ORPHA:1568	X-linked intellectual disability-Dandy-Walker malformation-basal ganglia disease-seizures syndrome
+ORPHA:158048	Hemophagocytic syndrome associated with an infection
+ORPHA:1598	Monosomy 18p syndrome
+ORPHA:1600	Monosomy 18q syndrome
+ORPHA:163690	Hypotonia-cystinuria syndrome
+ORPHA:166113	Bazex syndrome
+ORPHA:178145	Moderate multiminicore disease with hand involvement
+ORPHA:1947	Northern epilepsy
+ORPHA:2038	Pulmonary arteriovenous malformation
+ORPHA:2095	Gorlin-Chaudhry-Moss syndrome
+ORPHA:231080	High-grade dysplasia in patients with Barrett esophagus
+ORPHA:236	Trisomy 9p syndrome
+ORPHA:250984	Autosomal recessive Stickler syndrome
+ORPHA:251019	2q32q33 deletion syndrome
+ORPHA:254704	Genetic hyperferritinemia without iron overload
+ORPHA:263516	Progressive myoclonic epilepsy type 3
+ORPHA:2796	Pachydermoperiostosis
+ORPHA:280195	Septopreoptic holoprosencephaly
+ORPHA:2963	Progeroid syndrome, Petty type
+ORPHA:313	Lamellar ichthyosis
+ORPHA:316	Progressive symmetric erythrokeratodermia
+ORPHA:317	Erythrokeratodermia variabilis
+ORPHA:319487	Familial papillary or follicular thyroid carcinoma
+ORPHA:319552	Mendelian susceptibility to mycobacterial diseases due to complete IL12RB1 deficiency
+ORPHA:319600	Mendelian susceptibility to mycobacterial diseases due to partial IRF8 deficiency
+ORPHA:3220	Deafness-enamel hypoplasia-nail defects syndrome
+ORPHA:324604	Classic multiminicore myopathy
+ORPHA:3287	Takayasu arteritis
+ORPHA:33069	Dravet syndrome
+ORPHA:3322	Hoyeraal-Hreidarsson syndrome
+ORPHA:35093	Non-syndromic sagittal craniosynostosis
+ORPHA:35099	Non-syndromic bicoronal craniosynostosis
+ORPHA:353327	Congenital myasthenic syndrome with glycosylation defect
+ORPHA:370959	Congenital muscular dystrophy with cerebellar involvement
+ORPHA:397590	Silver-Russell syndrome due to a point mutation
+ORPHA:399805	Male infertility with azoospermia or oligozoospermia due to single gene mutation
+ORPHA:422	Idiopathic/heritable pulmonary arterial hypertension
+ORPHA:423461	Mucolipidosis type III alpha/beta
+ORPHA:436182	Microcephalic primordial dwarfism-insulin resistance syndrome
+ORPHA:44	Neonatal adrenoleukodystrophy
+ORPHA:465508	Symptomatic form of HFE-related hemochromatosis
+ORPHA:504476	Cerebellar ataxia with neuropathy and bilateral vestibular areflexia syndrome
+ORPHA:505395	Ventilator-induced diaphragmatic dysfunction
+ORPHA:542323	T-cell based immunotherapy-associated cytokine release syndrome
+ORPHA:555874	Congenital tricuspid valve dysplasia
+ORPHA:558	Marfan syndrome
+ORPHA:561854	FOXG1 syndrome
+ORPHA:564178	Primary hypomagnesemia-refractory seizures-intellectual disability syndrome
+ORPHA:576283	SATB2-associated syndrome due to a pathogenic variant
+ORPHA:577	Mucolipidosis type III
+ORPHA:580	Mucopolysaccharidosis type 2
+ORPHA:596448	IgG4-related systemic disease
+ORPHA:70595	Sensory ataxic neuropathy-dysarthria-ophthalmoparesis syndrome
+ORPHA:714652	PCDH19 clustering epilepsy
+ORPHA:715025	Spinal fast-flow vascular malformation
+ORPHA:730396	Invasive meningococcal disease
+ORPHA:75249	Familial isolated restrictive cardiomyopathy
+ORPHA:772	Infantile Refsum disease
+ORPHA:83313	Boutonneuse fever
+ORPHA:85329	X-linked intellectual disability-hypotonia-facial dysmorphism-aggressive behavior syndrome
+ORPHA:88637	Hypomyelination-hypogonadotropic hypogonadism-hypodontia syndrome
+ORPHA:90051	Sepsis in premature infants
+ORPHA:90064	Acute peripheral arterial occlusion
+ORPHA:912	Zellweger syndrome
+ORPHA:93271	Short rib-polydactyly syndrome, Verma-Naumoff type
+ORPHA:93926	Midline interhemispheric variant of holoprosencephaly
+ORPHA:94059	Uremic pruritus
+ORPHA:94147	Spinocerebellar ataxia type 7
+ORPHA:959	Acro-renal-ocular syndrome
+ORPHA:97685	17q11 microdeletion syndrome
+ORPHA:98434	Hereditary combined deficiency of vitamin K-dependent clotting factors
+ORPHA:98827	Unclassified myelodysplastic syndrome
+ORPHA:98911	Distal myotilinopathy

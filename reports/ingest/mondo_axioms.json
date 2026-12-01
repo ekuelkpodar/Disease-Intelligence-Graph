@@ -1,0 +1,14 @@
+{
+  "source_version": "2026-11-03",
+  "HAS_INFECTIOUS_AGENT": {
+    "edges": 606,
+    "diseases": 550,
+    "taxa": 459
+  },
+  "LOCATED_IN": {
+    "edges": 2962,
+    "diseases": 2890,
+    "uberon_terms": 684
+  },
+  "note": "Explicit relationship: lines and intersection_of: axioms are merged into one edge per pair."
+}

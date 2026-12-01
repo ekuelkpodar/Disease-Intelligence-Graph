@@ -1,0 +1,1152 @@
+{
+  "edges_total": 7370659,
+  "nodes": {
+    "anatomy": 684,
+    "cpg": 134237,
+    "disease": 22890,
+    "drug": 10592,
+    "gene": 40292,
+    "metabolite": 12,
+    "organism": 459,
+    "pathway": 2889,
+    "phenotype": 19894,
+    "tissue": 128
+  },
+  "edges_by_predicate": {
+    "ASSOCIATED_WITH_GENE": {
+      "edges": 6022122,
+      "distinct_pairs": 5749389,
+      "sources": 24
+    },
+    "CAUSED_BY_GENE": {
+      "edges": 25443,
+      "distinct_pairs": 13638,
+      "sources": 4
+    },
+    "CONTRAINDICATED_FOR": {
+      "edges": 1694,
+      "distinct_pairs": 1694,
+      "sources": 1
+    },
+    "CPG_ASSOCIATED": {
+      "edges": 151997,
+      "distinct_pairs": 151997,
+      "sources": 1
+    },
+    "DRUG_TARGETS": {
+      "edges": 11905,
+      "distinct_pairs": 11905,
+      "sources": 1
+    },
+    "GENE_EXPRESSED_IN": {
+      "edges": 56497,
+      "distinct_pairs": 56497,
+      "sources": 1
+    },
+    "GWAS_LOCUS": {
+      "edges": 194345,
+      "distinct_pairs": 194345,
+      "sources": 1
+    },
+    "HAS_DIAGNOSTIC_SIGNAL": {
+      "edges": 20830,
+      "distinct_pairs": 20830,
+      "sources": 2
+    },
+    "HAS_INFECTIOUS_AGENT": {
+      "edges": 606,
+      "distinct_pairs": 606,
+      "sources": 1
+    },
+    "HAS_PHENOTYPE": {
+      "edges": 244290,
+      "distinct_pairs": 244290,
+      "sources": 1
+    },
+    "INTERACTS_WITH": {
+      "edges": 145815,
+      "distinct_pairs": 145815,
+      "sources": 1
+    },
+    "INVESTIGATED_FOR": {
+      "edges": 107038,
+      "distinct_pairs": 81539,
+      "sources": 2
+    },
+    "ION_ASSOCIATED": {
+      "edges": 632,
+      "distinct_pairs": 632,
+      "sources": 1
+    },
+    "IS_A": {
+      "edges": 35152,
+      "distinct_pairs": 35152,
+      "sources": 1
+    },
+    "LOCATED_IN": {
+      "edges": 2962,
+      "distinct_pairs": 2962,
+      "sources": 1
+    },
+    "NOT_HAS_PHENOTYPE": {
+      "edges": 710,
+      "distinct_pairs": 710,
+      "sources": 1
+    },
+    "OFF_LABEL": {
+      "edges": 25,
+      "distinct_pairs": 25,
+      "sources": 1
+    },
+    "PARTICIPATES_IN": {
+      "edges": 56855,
+      "distinct_pairs": 56855,
+      "sources": 1
+    },
+    "PHENOTYPE_IS_A": {
+      "edges": 24436,
+      "distinct_pairs": 24436,
+      "sources": 1
+    },
+    "PROTEIN_IN": {
+      "edges": 245675,
+      "distinct_pairs": 245675,
+      "sources": 1
+    },
+    "SUBPATHWAY_OF": {
+      "edges": 2905,
+      "distinct_pairs": 2905,
+      "sources": 1
+    },
+    "TREATED_BY": {
+      "edges": 18725,
+      "distinct_pairs": 11451,
+      "sources": 3
+    }
+  },
+  "edges_by_predicate_source_evidence": [
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "GenCC",
+      "evidence_type": "curated",
+      "edges": 1938
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "Monarch:clingen",
+      "evidence_type": "curated",
+      "edges": 34
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "Monarch:omim",
+      "evidence_type": "curated",
+      "edges": 331
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "Monarch:orphanet",
+      "evidence_type": "curated",
+      "edges": 1347
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:cancer_biomarkers",
+      "evidence_type": "curated",
+      "edges": 464
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:cancer_gene_census",
+      "evidence_type": "curated",
+      "edges": 86872
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:clingen",
+      "evidence_type": "curated",
+      "edges": 3792
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:clinical_precedence",
+      "evidence_type": "curated",
+      "edges": 87316
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:crispr",
+      "evidence_type": "statistical",
+      "edges": 517
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:crispr_screen",
+      "evidence_type": "statistical",
+      "edges": 10951
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:europepmc",
+      "evidence_type": "text_mined",
+      "edges": 2050146
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:eva",
+      "evidence_type": "curated",
+      "edges": 29007
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:eva_somatic",
+      "evidence_type": "curated",
+      "edges": 1739
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:expression_atlas",
+      "evidence_type": "statistical",
+      "edges": 152211
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:gene2phenotype",
+      "evidence_type": "curated",
+      "edges": 4451
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:gene_burden",
+      "evidence_type": "statistical",
+      "edges": 2193
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:genomics_england",
+      "evidence_type": "curated",
+      "edges": 10314
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:gwas_credible_sets",
+      "evidence_type": "statistical",
+      "edges": 194345
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:impc",
+      "evidence_type": "predicted",
+      "edges": 3361865
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:intogen",
+      "evidence_type": "statistical",
+      "edges": 2573
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:orphanet",
+      "evidence_type": "curated",
+      "edges": 6319
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:reactome",
+      "evidence_type": "curated",
+      "edges": 2707
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:uniprot_literature",
+      "evidence_type": "curated",
+      "edges": 6011
+    },
+    {
+      "predicate": "ASSOCIATED_WITH_GENE",
+      "source": "OpenTargets:uniprot_variants",
+      "evidence_type": "curated",
+      "edges": 4679
+    },
+    {
+      "predicate": "CAUSED_BY_GENE",
+      "source": "GenCC",
+      "evidence_type": "curated",
+      "edges": 12096
+    },
+    {
+      "predicate": "CAUSED_BY_GENE",
+      "source": "Monarch:clingen",
+      "evidence_type": "curated",
+      "edges": 174
+    },
+    {
+      "predicate": "CAUSED_BY_GENE",
+      "source": "Monarch:omim",
+      "evidence_type": "curated",
+      "edges": 6653
+    },
+    {
+      "predicate": "CAUSED_BY_GENE",
+      "source": "Monarch:orphanet",
+      "evidence_type": "curated",
+      "edges": 6520
+    },
+    {
+      "predicate": "CONTRAINDICATED_FOR",
+      "source": "MeDIC",
+      "evidence_type": "text_mined",
+      "edges": 1694
+    },
+    {
+      "predicate": "CPG_ASSOCIATED",
+      "source": "EWAS Catalog",
+      "evidence_type": "statistical",
+      "edges": 151997
+    },
+    {
+      "predicate": "DRUG_TARGETS",
+      "source": "OpenTargets:drug_mechanism_of_action",
+      "evidence_type": "curated",
+      "edges": 11905
+    },
+    {
+      "predicate": "GENE_EXPRESSED_IN",
+      "source": "GTEx",
+      "evidence_type": "statistical",
+      "edges": 56497
+    },
+    {
+      "predicate": "GWAS_LOCUS",
+      "source": "OpenTargets:gwas_credible_sets",
+      "evidence_type": "statistical",
+      "edges": 194345
+    },
+    {
+      "predicate": "HAS_DIAGNOSTIC_SIGNAL",
+      "source": "HPO",
+      "evidence_type": "curated",
+      "edges": 20366
+    },
+    {
+      "predicate": "HAS_DIAGNOSTIC_SIGNAL",
+      "source": "OpenTargets:cancer_biomarkers",
+      "evidence_type": "curated",
+      "edges": 464
+    },
+    {
+      "predicate": "HAS_INFECTIOUS_AGENT",
+      "source": "MONDO",
+      "evidence_type": "curated",
+      "edges": 606
+    },
+    {
+      "predicate": "HAS_PHENOTYPE",
+      "source": "HPO",
+      "evidence_type": "curated",
+      "edges": 222214
+    },
+    {
+      "predicate": "HAS_PHENOTYPE",
+      "source": "HPO",
+      "evidence_type": "text_mined",
+      "edges": 22076
+    },
+    {
+      "predicate": "INTERACTS_WITH",
+      "source": "STRING",
+      "evidence_type": "statistical",
+      "edges": 145815
+    },
+    {
+      "predicate": "INVESTIGATED_FOR",
+      "source": "ChEMBL",
+      "evidence_type": "curated",
+      "edges": 45104
+    },
+    {
+      "predicate": "INVESTIGATED_FOR",
+      "source": "OpenTargets:clinical_indication",
+      "evidence_type": "curated",
+      "edges": 61934
+    },
+    {
+      "predicate": "ION_ASSOCIATED",
+      "source": "HPO",
+      "evidence_type": "curated",
+      "edges": 632
+    },
+    {
+      "predicate": "IS_A",
+      "source": "MONDO",
+      "evidence_type": "curated",
+      "edges": 35152
+    },
+    {
+      "predicate": "LOCATED_IN",
+      "source": "MONDO",
+      "evidence_type": "curated",
+      "edges": 2962
+    },
+    {
+      "predicate": "NOT_HAS_PHENOTYPE",
+      "source": "HPO",
+      "evidence_type": "curated",
+      "edges": 710
+    },
+    {
+      "predicate": "OFF_LABEL",
+      "source": "CURE ID",
+      "evidence_type": "curated",
+      "edges": 25
+    },
+    {
+      "predicate": "PARTICIPATES_IN",
+      "source": "Reactome",
+      "evidence_type": "curated",
+      "edges": 56855
+    },
+    {
+      "predicate": "PHENOTYPE_IS_A",
+      "source": "HPO",
+      "evidence_type": "curated",
+      "edges": 24436
+    },
+    {
+      "predicate": "PROTEIN_IN",
+      "source": "HPA",
+      "evidence_type": "curated",
+      "edges": 241390
+    },
+    {
+      "predicate": "PROTEIN_IN",
+      "source": "HPA",
+      "evidence_type": "statistical",
+      "edges": 4285
+    },
+    {
+      "predicate": "SUBPATHWAY_OF",
+      "source": "Reactome",
+      "evidence_type": "curated",
+      "edges": 2905
+    },
+    {
+      "predicate": "TREATED_BY",
+      "source": "ChEMBL",
+      "evidence_type": "curated",
+      "edges": 6571
+    },
+    {
+      "predicate": "TREATED_BY",
+      "source": "MeDIC",
+      "evidence_type": "text_mined",
+      "edges": 4232
+    },
+    {
+      "predicate": "TREATED_BY",
+      "source": "OpenTargets:clinical_indication",
+      "evidence_type": "curated",
+      "edges": 7922
+    }
+  ],
+  "diseases_covered_per_layer": {
+    "anatomy": 2890,
+    "diagnostics": 5471,
+    "epigenomics": 64,
+    "genomics": 15077,
+    "ionomics": 433,
+    "pathogen": 550,
+    "pharmacology": 3251,
+    "phenomics": 10379
+  },
+  "modules": {
+    "drugs": {
+      "chebi_to_chembl_one_to_one": 50425,
+      "chebi_to_chembl_by_route": {
+        "medic_xref": 1594,
+        "unichem": 48831
+      },
+      "ot_clinical_indication": {
+        "rows": 86451,
+        "disease_mapping": {
+          "MONDO": {
+            "distinct_ids": 2660,
+            "mapped": 2639,
+            "rate": 0.9921
+          },
+          "EFO": {
+            "distinct_ids": 468,
+            "mapped": 4,
+            "rate": 0.0085
+          },
+          "HP": {
+            "distinct_ids": 439,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "GO": {
+            "distinct_ids": 27,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "ORPHA": {
+            "distinct_ids": 23,
+            "mapped": 9,
+            "rate": 0.3913
+          },
+          "OBA": {
+            "distinct_ids": 10,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "MP": {
+            "distinct_ids": 2,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "NCIT": {
+            "distinct_ids": 1,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "OTAR": {
+            "distinct_ids": 1,
+            "mapped": 0,
+            "rate": 0.0
+          }
+        },
+        "edges": 72319
+      },
+      "chembl": {
+        "rows": 60055,
+        "efo_mapping": {
+          "EFO": {
+            "distinct_ids": 1428,
+            "mapped": 1135,
+            "rate": 0.7948
+          },
+          "MONDO": {
+            "distinct_ids": 795,
+            "mapped": 790,
+            "rate": 0.9937
+          },
+          "HP": {
+            "distinct_ids": 275,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "ORPHA": {
+            "distinct_ids": 61,
+            "mapped": 51,
+            "rate": 0.8361
+          },
+          "GO": {
+            "distinct_ids": 6,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "DOID": {
+            "distinct_ids": 5,
+            "mapped": 5,
+            "rate": 1.0
+          },
+          "CHEBI": {
+            "distinct_ids": 4,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "MP": {
+            "distinct_ids": 2,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "NCBITaxon": {
+            "distinct_ids": 1,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "None": {
+            "distinct_ids": 1,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "UBERON": {
+            "distinct_ids": 1,
+            "mapped": 0,
+            "rate": 0.0
+          }
+        },
+        "mesh_mapping": {
+          "MESH": {
+            "distinct_ids": 2178,
+            "mapped": 1536,
+            "rate": 0.7052
+          }
+        },
+        "edges": 51675
+      },
+      "medic": {
+        "kept_rows": 64842,
+        "dropped": {
+          "low_reliability": 40189,
+          "non_chebi_drug": 1673,
+          "chebi_unmapped": 3554,
+          "phenotype_object": 13294,
+          "other_predicate": 1019,
+          "disease_unmapped": 17412
+        },
+        "disease_mapping": {
+          "MONDO": {
+            "distinct_ids": 1264,
+            "mapped": 1241,
+            "rate": 0.9818
+          },
+          "UMLS": {
+            "distinct_ids": 1091,
+            "mapped": 2,
+            "rate": 0.0018
+          }
+        },
+        "edges": 5926
+      },
+      "cureid": {
+        "applied_to_treat_rows": 63,
+        "disease_mapping": {
+          "HP": {
+            "distinct_ids": 13,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "MONDO": {
+            "distinct_ids": 9,
+            "mapped": 9,
+            "rate": 1.0
+          },
+          "UMLS": {
+            "distinct_ids": 2,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "SNOMED": {
+            "distinct_ids": 1,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "ORPHA": {
+            "distinct_ids": 1,
+            "mapped": 1,
+            "rate": 1.0
+          }
+        },
+        "edges": 30
+      },
+      "DRUG_TARGETS": {
+        "edges": 11905,
+        "drugs": 4178,
+        "targets": 1552
+      },
+      "TREATED_BY": {
+        "edges": 18725,
+        "diseases": 1558,
+        "drugs": 3677,
+        "by_source": {
+          "ChEMBL": 6571,
+          "MeDIC": 4232,
+          "OpenTargets:clinical_indication": 7922
+        }
+      },
+      "INVESTIGATED_FOR": {
+        "edges": 107038,
+        "diseases": 2872,
+        "drugs": 9425,
+        "by_source": {
+          "ChEMBL": 45104,
+          "OpenTargets:clinical_indication": 61934
+        }
+      },
+      "CONTRAINDICATED_FOR": {
+        "edges": 1694,
+        "diseases": 420,
+        "drugs": 616,
+        "by_source": {
+          "MeDIC": 1694
+        }
+      },
+      "OFF_LABEL": {
+        "edges": 25,
+        "diseases": 10,
+        "drugs": 18,
+        "by_source": {
+          "CURE ID": 25
+        }
+      },
+      "drug_nodes": 10592,
+      "drug_nodes_without_ot_record": 370
+    },
+    "ewas": {
+      "source_version": "release of 2026-10-13",
+      "studies": 7639,
+      "studies_mapped_to_mondo": 239,
+      "study_disease_pairs_dropped_as_ancestor": 20,
+      "studies_mapped_by": {
+        "exact_label": 11,
+        "efo_xref": 228
+      },
+      "distinct_traits": 6521,
+      "unmapped_traits": 6399,
+      "efo_id_mapping": {
+        "EFO": {
+          "distinct_ids": 285,
+          "mapped": 69,
+          "rate": 0.2421
+        },
+        "CHEBI": {
+          "distinct_ids": 47,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "NCIT": {
+          "distinct_ids": 13,
+          "mapped": 1,
+          "rate": 0.0769
+        },
+        "MONDO": {
+          "distinct_ids": 11,
+          "mapped": 11,
+          "rate": 1.0
+        },
+        "HP": {
+          "distinct_ids": 10,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "GO": {
+          "distinct_ids": 6,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "ORPHA": {
+          "distinct_ids": 5,
+          "mapped": 4,
+          "rate": 0.8
+        },
+        "UBERON": {
+          "distinct_ids": 3,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "CMO": {
+          "distinct_ids": 3,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "OMIT": {
+          "distinct_ids": 3,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "PATO": {
+          "distinct_ids": 3,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "ExO": {
+          "distinct_ids": 2,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "SO": {
+          "distinct_ids": 1,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "OBI": {
+          "distinct_ids": 1,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "None": {
+          "distinct_ids": 1,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "OPMI": {
+          "distinct_ids": 1,
+          "mapped": 0,
+          "rate": 0.0
+        },
+        "FMA": {
+          "distinct_ids": 1,
+          "mapped": 0,
+          "rate": 0.0
+        }
+      },
+      "result_rows": 8023135,
+      "rows_p_lt_1e-07": 3304238,
+      "CPG_ASSOCIATED": {
+        "edges": 151997,
+        "diseases": 64,
+        "cpgs": 134237
+      },
+      "top_diseases_by_cpgs": {
+        "MONDO:0008383": 47903,
+        "MONDO:0005005": 35537,
+        "MONDO:0005109": 21792,
+        "MONDO:0005202": 13557,
+        "MONDO:0010030": 11541,
+        "MONDO:0005184": 11522,
+        "MONDO:0005090": 5460,
+        "MONDO:0005011": 677,
+        "MONDO:0008608": 652,
+        "MONDO:0004975": 595
+      }
+    },
+    "genes_curated": {
+      "monarch": {
+        "omim": {
+          "rows": 7752,
+          "gene_mapped": 7706,
+          "disease_mapping": {
+            "OMIM": {
+              "distinct_ids": 6978,
+              "mapped": 6576,
+              "rate": 0.9424
+            }
+          },
+          "edges": 7175
+        },
+        "orphanet": {
+          "rows": 8464,
+          "gene_mapped": 8456,
+          "disease_mapping": {
+            "ORPHA": {
+              "distinct_ids": 4223,
+              "mapped": 3945,
+              "rate": 0.9342
+            }
+          },
+          "edges": 7883
+        },
+        "clingen": {
+          "rows": 227,
+          "gene_mapped": 227,
+          "disease_mapping": {
+            "MONDO": {
+              "distinct_ids": 118,
+              "mapped": 116,
+              "rate": 0.9831
+            }
+          },
+          "edges": 222
+        }
+      },
+      "gencc": {
+        "rows": 31856,
+        "dropped_disputed_refuted_none": 624,
+        "disease_mapping": {
+          "MONDO": {
+            "distinct_ids": 8420,
+            "mapped": 8197,
+            "rate": 0.9735
+          }
+        },
+        "gene_mapped_rows": 31231,
+        "edges": 14034
+      },
+      "CAUSED_BY_GENE": {
+        "edges": 25443,
+        "distinct_pairs": 13638,
+        "diseases": 8524,
+        "genes": 5401,
+        "by_source": {
+          "GenCC": 12096,
+          "Monarch:clingen": 174,
+          "Monarch:omim": 6653,
+          "Monarch:orphanet": 6520
+        }
+      },
+      "ASSOCIATED_WITH_GENE_curated": {
+        "edges": 3657,
+        "by_source": {
+          "GenCC": 1938,
+          "Monarch:clingen": 35,
+          "Monarch:omim": 336,
+          "Monarch:orphanet": 1348
+        }
+      }
+    },
+    "hmdb": {
+      "status": "skipped",
+      "reason": "/Users/ekuekpodar/Desktop/Disease-Intelligence-Graph/data/raw/hmdb/hmdb_metabolites.zip not found (manual download required)"
+    },
+    "hpo": {
+      "source_version": "2026-09-01",
+      "annotation_rows": 286651,
+      "aspect_P_rows": 268906,
+      "id_mapping": {
+        "OMIM": {
+          "distinct_ids": 8478,
+          "mapped": 8198,
+          "rate": 0.967
+        },
+        "ORPHA": {
+          "distinct_ids": 4355,
+          "mapped": 4278,
+          "rate": 0.9823
+        },
+        "DECIPHER": {
+          "distinct_ids": 47,
+          "mapped": 0,
+          "rate": 0.0
+        }
+      },
+      "rows_mapped_rate": 0.9825,
+      "HAS_PHENOTYPE": {
+        "edges": 244290,
+        "diseases": 10379,
+        "phenotypes": 11492,
+        "by_evidence_type": {
+          "curated": 222214,
+          "text_mined": 22076
+        },
+        "with_frequency": 202561
+      },
+      "NOT_HAS_PHENOTYPE": {
+        "edges": 710,
+        "diseases": 352
+      },
+      "HAS_DIAGNOSTIC_SIGNAL_hpo": {
+        "edges": 20366,
+        "diseases": 5415,
+        "hpo_terms": 1743,
+        "lab_terms_available": 2991,
+        "loinc_mapped_hpo_terms": 963
+      },
+      "ION_ASSOCIATED_hpo": {
+        "edges": 632,
+        "diseases": 433,
+        "ions": 12
+      },
+      "phenotype_nodes": 19894
+    },
+    "mondo_axioms": {
+      "source_version": "2026-11-03",
+      "HAS_INFECTIOUS_AGENT": {
+        "edges": 606,
+        "diseases": 550,
+        "taxa": 459
+      },
+      "LOCATED_IN": {
+        "edges": 2962,
+        "diseases": 2890,
+        "uberon_terms": 684
+      },
+      "note": "Explicit relationship: lines and intersection_of: axioms are merged into one edge per pair."
+    },
+    "omics_gene": {
+      "STRING": {
+        "version": "12.5",
+        "physical_links_rows": 1296490,
+        "rows_score_ge_700": 291630,
+        "rows_dropped_unmapped_ensp": 0,
+        "edges": 145815,
+        "genes": 14404
+      },
+      "Reactome": {
+        "version": "98",
+        "edges": 56855,
+        "genes": 13193,
+        "pathways_with_genes": 2317,
+        "human_pathways": 2889,
+        "hierarchy_edges": 2905
+      },
+      "GTEx": {
+        "version": "v10 (RNASeQC 2.4.2)",
+        "genes_in_matrix": 58988,
+        "tissues": 68,
+        "edges_tissue_enhanced": 56497,
+        "genes_with_enhanced_tissue": 23834,
+        "genes_tau_ge_0.8": 26215
+      },
+      "HPA": {
+        "version": "26.0",
+        "ihc_rows": 1179586,
+        "ihc_edges_high_medium": 241390,
+        "ihc_genes": 10794,
+        "ihc_tissues": 59,
+        "blood_ms_proteins": 4285,
+        "edges": 245675
+      }
+    },
+    "open_targets": {
+      "ot_version": "26.09",
+      "efo_bridge": {
+        "rows": 485,
+        "by_route": {
+          "ot_efo_dbxref": 14,
+          "ot_obsolete_term": 471
+        }
+      },
+      "associations": {
+        "rows": 7522466,
+        "rows_mapped": 6024231,
+        "disease_mapping_summary": {
+          "MONDO": {
+            "distinct_ids": 13324,
+            "mapped": 13244,
+            "rate": 0.994
+          },
+          "EFO": {
+            "distinct_ids": 6840,
+            "mapped": 14,
+            "rate": 0.002
+          },
+          "OBA": {
+            "distinct_ids": 3930,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "HP": {
+            "distinct_ids": 1826,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "ORPHA": {
+            "distinct_ids": 151,
+            "mapped": 29,
+            "rate": 0.1921
+          },
+          "GO": {
+            "distinct_ids": 116,
+            "mapped": 0,
+            "rate": 0.0
+          }
+        },
+        "unknown_datasources": [],
+        "by_datasource": {
+          "impc": 3367225,
+          "europepmc": 2050464,
+          "gwas_credible_sets": 194345,
+          "expression_atlas": 152211,
+          "clinical_precedence": 87358,
+          "cancer_gene_census": 86872,
+          "eva": 29014,
+          "crispr_screen": 10951,
+          "genomics_england": 10327,
+          "orphanet": 6326,
+          "uniprot_literature": 6016,
+          "uniprot_variants": 4682,
+          "gene2phenotype": 4453,
+          "clingen": 3794,
+          "reactome": 2707,
+          "intogen": 2573,
+          "gene_burden": 2193,
+          "eva_somatic": 1739,
+          "crispr": 517,
+          "cancer_biomarkers": 464
+        }
+      },
+      "ASSOCIATED_WITH_GENE": {
+        "edges": 6022122,
+        "diseases": 13566,
+        "genes": 30991,
+        "by_evidence_type": {
+          "curated": 247321,
+          "predicted": 3361865,
+          "statistical": 362790,
+          "text_mined": 2050146
+        }
+      },
+      "GWAS_LOCUS": {
+        "evidence_rows": 3445546,
+        "rows_mapped": 365914,
+        "distinct_traits_mapped": 1337,
+        "distinct_traits_total": 11541,
+        "trait_mapping_summary": {
+          "EFO": {
+            "distinct_ids": 5907,
+            "mapped": 3,
+            "rate": 0.0005
+          },
+          "OBA": {
+            "distinct_ids": 3918,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "MONDO": {
+            "distinct_ids": 1349,
+            "mapped": 1332,
+            "rate": 0.9874
+          },
+          "HP": {
+            "distinct_ids": 306,
+            "mapped": 0,
+            "rate": 0.0
+          },
+          "GO": {
+            "distinct_ids": 47,
+            "mapped": 0,
+            "rate": 0.0
+          }
+        },
+        "edges": 194345,
+        "diseases": 1337,
+        "genes": 17319,
+        "edges_l2g_ge_0.5": 54340
+      },
+      "cancer_biomarkers": {
+        "rows": 1301,
+        "edges": 464,
+        "diseases": 73
+      }
+    }
+  },
+  "merge": {
+    "HAS_DIAGNOSTIC_SIGNAL": {
+      "edges": 20830,
+      "diseases": 5471,
+      "by_source": {
+        "HPO": 20366,
+        "OpenTargets:cancer_biomarkers": 464
+      }
+    },
+    "ION_ASSOCIATED": {
+      "edges": 632,
+      "diseases": 433,
+      "by_source": {
+        "HPO": 632
+      }
+    }
+  },
+  "gene_nodes": {
+    "genes": 40292,
+    "by_name_source": {
+      "Open Targets target": 38017,
+      "GTEx": 2234,
+      "HGNC (Monarch)": 41
+    },
+    "protein_coding": 19684
+  },
+  "coverage_heatmap": {
+    "figure": "reports/figures/coverage_heatmap.png",
+    "table": "reports/coverage_heatmap.csv",
+    "diseases_with_any_edge_by_layer": {
+      "Causal genes (curated)": 8524,
+      "Gene assoc. (statistical)": 1562,
+      "GWAS loci": 1337,
+      "Phenotypes (HPO)": 10379,
+      "Diagnostic signals": 5471,
+      "Approved drugs": 1558,
+      "Trial drugs": 2872,
+      "Contra- indications": 420,
+      "Pathogen": 550,
+      "Anatomy": 2890,
+      "Metabolites": 0,
+      "Lipids": 0,
+      "Ions": 433,
+      "CpG sites (EWAS)": 64
+    }
+  },
+  "edges_with_untyped_subject": 0
+}

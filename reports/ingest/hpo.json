@@ -1,0 +1,50 @@
+{
+  "source_version": "2026-09-01",
+  "annotation_rows": 286651,
+  "aspect_P_rows": 268906,
+  "id_mapping": {
+    "OMIM": {
+      "distinct_ids": 8478,
+      "mapped": 8198,
+      "rate": 0.967
+    },
+    "ORPHA": {
+      "distinct_ids": 4355,
+      "mapped": 4278,
+      "rate": 0.9823
+    },
+    "DECIPHER": {
+      "distinct_ids": 47,
+      "mapped": 0,
+      "rate": 0.0
+    }
+  },
+  "rows_mapped_rate": 0.9825,
+  "HAS_PHENOTYPE": {
+    "edges": 244290,
+    "diseases": 10379,
+    "phenotypes": 11492,
+    "by_evidence_type": {
+      "curated": 222214,
+      "text_mined": 22076
+    },
+    "with_frequency": 202561
+  },
+  "NOT_HAS_PHENOTYPE": {
+    "edges": 710,
+    "diseases": 352
+  },
+  "HAS_DIAGNOSTIC_SIGNAL_hpo": {
+    "edges": 20366,
+    "diseases": 5415,
+    "hpo_terms": 1743,
+    "lab_terms_available": 2991,
+    "loinc_mapped_hpo_terms": 963
+  },
+  "ION_ASSOCIATED_hpo": {
+    "edges": 632,
+    "diseases": 433,
+    "ions": 12
+  },
+  "phenotype_nodes": 19894
+}

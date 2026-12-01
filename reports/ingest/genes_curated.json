@@ -1,0 +1,74 @@
+{
+  "monarch": {
+    "omim": {
+      "rows": 7752,
+      "gene_mapped": 7706,
+      "disease_mapping": {
+        "OMIM": {
+          "distinct_ids": 6978,
+          "mapped": 6576,
+          "rate": 0.9424
+        }
+      },
+      "edges": 7175
+    },
+    "orphanet": {
+      "rows": 8464,
+      "gene_mapped": 8456,
+      "disease_mapping": {
+        "ORPHA": {
+          "distinct_ids": 4223,
+          "mapped": 3945,
+          "rate": 0.9342
+        }
+      },
+      "edges": 7883
+    },
+    "clingen": {
+      "rows": 227,
+      "gene_mapped": 227,
+      "disease_mapping": {
+        "MONDO": {
+          "distinct_ids": 118,
+          "mapped": 116,
+          "rate": 0.9831
+        }
+      },
+      "edges": 222
+    }
+  },
+  "gencc": {
+    "rows": 31856,
+    "dropped_disputed_refuted_none": 624,
+    "disease_mapping": {
+      "MONDO": {
+        "distinct_ids": 8420,
+        "mapped": 8197,
+        "rate": 0.9735
+      }
+    },
+    "gene_mapped_rows": 31231,
+    "edges": 14034
+  },
+  "CAUSED_BY_GENE": {
+    "edges": 25443,
+    "distinct_pairs": 13638,
+    "diseases": 8524,
+    "genes": 5401,
+    "by_source": {
+      "GenCC": 12096,
+      "Monarch:clingen": 174,
+      "Monarch:omim": 6653,
+      "Monarch:orphanet": 6520
+    }
+  },
+  "ASSOCIATED_WITH_GENE_curated": {
+    "edges": 3657,
+    "by_source": {
+      "GenCC": 1938,
+      "Monarch:clingen": 35,
+      "Monarch:omim": 336,
+      "Monarch:orphanet": 1348
+    }
+  }
+}

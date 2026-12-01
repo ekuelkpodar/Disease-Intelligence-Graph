@@ -37,9 +37,41 @@ def normalise_curie(expr: pl.Expr) -> pl.Expr:
     return pl.when(prefix.is_null()).then(None).otherwise(pl.concat_str([fixed, pl.lit(":"), local]))
 
 
+BRIDGE = PROCESSED / "xref_bridge_ot.parquet"
+
+
+def build_ot_bridge(ot_disease: pl.DataFrame, version: str) -> dict:
+    """EFO -> MONDO bridge from the Open Targets disease index, used *after* MONDO's own xrefs.
+
+    Two routes: EFO ids OT has retired into a MONDO class (MONDO_x.obsoleteTerms), and EFO
+    classes whose dbXRefs name a MONDO class. Kept only when one-to-one, only for EFO ids the
+    MONDO index doesn't already cover, and only when the target is a current human disease.
+    """
+    xidx = pl.read_parquet(PROCESSED / "xref_index.parquet")
+    human = set(pl.read_parquet(PROCESSED / "nodes_disease.parquet", columns=["id"])["id"])
+    a = (ot_disease.filter(pl.col("id").str.starts_with("MONDO_")).select("id", "obsoleteTerms")
+         .explode("obsoleteTerms").drop_nulls()
+         .filter(pl.col("obsoleteTerms").str.starts_with("EFO_"))
+         .select(pl.col("obsoleteTerms").str.replace("_", ":").alias("xref"),
+                 pl.col("id").str.replace("_", ":").alias("mondo_id"), pl.lit("ot_obsolete_term").alias("route")))
+    b = (ot_disease.filter(pl.col("id").str.starts_with("EFO_")).select("id", "dbXRefs").explode("dbXRefs")
+         .drop_nulls().filter(pl.col("dbXRefs").str.starts_with("MONDO:"))
+         .select(pl.col("id").str.replace("_", ":").alias("xref"), pl.col("dbXRefs").alias("mondo_id"),
+                 pl.lit("ot_efo_dbxref").alias("route")))
+    br = pl.concat([a, b]).unique(["xref", "mondo_id"])
+    br = br.filter(pl.col("mondo_id").is_in(list(human)) & ~pl.col("xref").is_in(xidx["xref"].implode()))
+    br = br.filter(pl.col("mondo_id").n_unique().over("xref") == 1)
+    br = br.with_columns(pl.lit("EFO").alias("prefix"), pl.lit(version).alias("ot_version"))
+    br.write_parquet(BRIDGE)
+    _tables.cache_clear()
+    return {"rows": br.height, "by_route": dict(br.group_by("route").len().iter_rows())}
+
+
 @lru_cache(maxsize=1)
 def _tables() -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     xidx = pl.read_parquet(PROCESSED / "xref_index.parquet")
+    if BRIDGE.exists():
+        xidx = pl.concat([xidx, pl.read_parquet(BRIDGE).select("prefix", "xref", "mondo_id")])
     alt = pl.read_parquet(PROCESSED / "mondo_alt_ids.parquet")
     nodes = pl.read_parquet(PROCESSED / "nodes_disease.parquet", columns=["id", "tier"])
     return xidx, alt, nodes
@@ -77,3 +109,37 @@ def to_mondo(df: pl.DataFrame, col: str, out: str = "mondo_id") -> tuple[pl.Data
 def core_ids() -> set[str]:
     _, _, nodes = _tables()
     return set(nodes.filter(pl.col("tier") == "core")["id"])
+
+
+@lru_cache(maxsize=1)
+def _ancestors() -> dict[str, set[str]]:
+    e = pl.read_parquet(PROCESSED / "edges_isa.parquet", columns=["subject", "object"])
+    par: dict[str, list[str]] = {}
+    for c, p in e.iter_rows():
+        par.setdefault(c, []).append(p)
+    memo: dict[str, set[str]] = {}
+
+    def anc(x: str) -> set[str]:
+        if x not in memo:
+            out: set[str] = set()
+            for p in par.get(x, ()):
+                out.add(p)
+                out |= anc(p)
+            memo[x] = out
+        return memo[x]
+    import sys
+    sys.setrecursionlimit(10000)
+    for x in par:
+        anc(x)
+    return memo
+
+
+def drop_ancestors(df: pl.DataFrame, group: str, col: str = "mondo_id") -> pl.DataFrame:
+    """Within each `group`, drop MONDO ids that are ancestors of another id in the same group."""
+    anc = _ancestors()
+    keep = []
+    for g, sub in df.group_by(group):
+        ids = set(sub[col].drop_nulls())
+        redundant = set().union(*(anc.get(i, set()) for i in ids)) & ids if ids else set()
+        keep.append(sub.filter(~pl.col(col).is_in(list(redundant))))
+    return pl.concat(keep) if keep else df

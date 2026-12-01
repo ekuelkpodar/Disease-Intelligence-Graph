@@ -1,0 +1,122 @@
+{
+  "ot_version": "26.09",
+  "efo_bridge": {
+    "rows": 485,
+    "by_route": {
+      "ot_efo_dbxref": 14,
+      "ot_obsolete_term": 471
+    }
+  },
+  "associations": {
+    "rows": 7522466,
+    "rows_mapped": 6024231,
+    "disease_mapping_summary": {
+      "MONDO": {
+        "distinct_ids": 13324,
+        "mapped": 13244,
+        "rate": 0.994
+      },
+      "EFO": {
+        "distinct_ids": 6840,
+        "mapped": 14,
+        "rate": 0.002
+      },
+      "OBA": {
+        "distinct_ids": 3930,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "HP": {
+        "distinct_ids": 1826,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "ORPHA": {
+        "distinct_ids": 151,
+        "mapped": 29,
+        "rate": 0.1921
+      },
+      "GO": {
+        "distinct_ids": 116,
+        "mapped": 0,
+        "rate": 0.0
+      }
+    },
+    "unknown_datasources": [],
+    "by_datasource": {
+      "impc": 3367225,
+      "europepmc": 2050464,
+      "gwas_credible_sets": 194345,
+      "expression_atlas": 152211,
+      "clinical_precedence": 87358,
+      "cancer_gene_census": 86872,
+      "eva": 29014,
+      "crispr_screen": 10951,
+      "genomics_england": 10327,
+      "orphanet": 6326,
+      "uniprot_literature": 6016,
+      "uniprot_variants": 4682,
+      "gene2phenotype": 4453,
+      "clingen": 3794,
+      "reactome": 2707,
+      "intogen": 2573,
+      "gene_burden": 2193,
+      "eva_somatic": 1739,
+      "crispr": 517,
+      "cancer_biomarkers": 464
+    }
+  },
+  "ASSOCIATED_WITH_GENE": {
+    "edges": 6022122,
+    "diseases": 13566,
+    "genes": 30991,
+    "by_evidence_type": {
+      "curated": 247321,
+      "predicted": 3361865,
+      "statistical": 362790,
+      "text_mined": 2050146
+    }
+  },
+  "GWAS_LOCUS": {
+    "evidence_rows": 3445546,
+    "rows_mapped": 365914,
+    "distinct_traits_mapped": 1337,
+    "distinct_traits_total": 11541,
+    "trait_mapping_summary": {
+      "EFO": {
+        "distinct_ids": 5907,
+        "mapped": 3,
+        "rate": 0.0005
+      },
+      "OBA": {
+        "distinct_ids": 3918,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "MONDO": {
+        "distinct_ids": 1349,
+        "mapped": 1332,
+        "rate": 0.9874
+      },
+      "HP": {
+        "distinct_ids": 306,
+        "mapped": 0,
+        "rate": 0.0
+      },
+      "GO": {
+        "distinct_ids": 47,
+        "mapped": 0,
+        "rate": 0.0
+      }
+    },
+    "edges": 194345,
+    "diseases": 1337,
+    "genes": 17319,
+    "edges_l2g_ge_0.5": 54340
+  },
+  "cancer_biomarkers": {
+    "rows": 1301,
+    "edges": 464,
+    "diseases": 73
+  }
+}
