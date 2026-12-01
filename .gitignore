@@ -1,0 +1,8 @@
+.DS_Store
+data/raw/
+data/cache/
+*.zip
+__pycache__/
+.venv/
+node_modules/
+web/dist/

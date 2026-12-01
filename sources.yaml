@@ -1,0 +1,211 @@
+# Disease Intelligence Graph: data sources
+# Verified 2026-12-01 (Phase 0). Sizes are compressed download sizes from HTTP headers or directory listings.
+# `status`: ok | manual (needs a human download) | optional | flagged (size or access issue; see note)
+# `deviation`: where this differs from the original plan.
+
+mondo:
+  name: Mondo Disease Ontology
+  layer: disease backbone (+ pathogen, anatomical location axioms)
+  version: v2026-11-03
+  released: 2026-11-03
+  license: CC BY 4.0
+  files:
+    - {name: mondo.obo,  url: https://github.com/monarch-initiative/mondo/releases/download/v2026-11-03/mondo.obo,  bytes: 53442278}
+    - {name: mondo.json, url: https://github.com/monarch-initiative/mondo/releases/download/v2026-11-03/mondo.json, bytes: 108100423}
+    - {name: mondo.owl,  url: https://github.com/monarch-initiative/mondo/releases/download/v2026-11-03/mondo.owl,  bytes: 255163272, use: false}
+  status: ok
+  note: >
+    Latest release is still 2026-11-03, matching biokg_mondo_disease_layer.zip. The obo holds the logical axioms
+    as relationship:/intersection_of: lines, so the OWL isn't needed. The JSON is kept as a cross-check only.
+
+monarch_kg:
+  name: Monarch KG (per-ingest KGX TSV)
+  layer: disease->gene (curated causal), ClinVar variants, LOINC<->HPO
+  version: 2026-11-11
+  released: 2026-11-11
+  license: Monarch KG is BSD-3 (code); each upstream source keeps its own terms (OMIM/Orphanet/ClinGen/ClinVar). See NOTICE.md
+  base_url: https://data.monarchinitiative.org/monarch-kg/2026-11-11/transform_output/
+  files:
+    - {name: omim_gene_to_disease_edges.tsv,     bytes: 1457598}
+    - {name: orphanet_gene_to_disease_edges.tsv, bytes: 2444570}
+    - {name: clingen_gene_disease_edges.tsv,     bytes: 47215}
+    - {name: clinvar_variant_edges.tsv,          bytes: 72602100}
+    - {name: loinc_phenotype_edges.tsv,          bytes: null, note: "LOINC->HPO mappings; anchor for HAS_DIAGNOSTIC_SIGNAL"}
+    - {name: hgnc_gene_nodes.tsv,                bytes: null}
+  full_bundle: {name: monarch-kg.tar.gz, bytes: 368326109, use: false}
+  status: ok
+  deviation: >
+    Uses the per-ingest transform_output TSVs (about 80 MB) instead of the full 368 MB tarball. The latest Monarch
+    build has no separate GenCC ingest, so GenCC is pulled directly (below).
+
+gencc:
+  name: GenCC submissions
+  layer: disease->gene (curated, with classification strength)
+  version: export of 2026-11-29
+  license: CC0 1.0
+  files:
+    - {name: gencc-submissions.tsv, url: https://search.thegencc.org/download/action/submissions-export-tsv, bytes: 27536251}
+  status: ok
+  deviation: Added. The plan reached GenCC through Monarch, which doesn't currently ship it.
+
+open_targets:
+  name: Open Targets Platform
+  layer: disease->gene (statistical), GWAS/L2G, Expression Atlas, cancer biomarkers, drugs/indications
+  version: "26.09"
+  base_url: https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/
+  license: CC0 1.0 (OT-generated data); evidence keeps upstream attribution
+  datasets:
+    - {name: disease,                          approx_mb: 6}
+    - {name: target,                           approx_mb: 21}
+    - {name: association_by_datasource_direct, approx_mb: 830, files: 14}
+    - {name: evidence_gwas_credible_sets,      approx_mb: 196, note: "already carries L2G score per locus/gene"}
+    - {name: evidence_expression_atlas,        approx_mb: 11}
+    - {name: evidence_cancer_biomarkers,       approx_mb: 0.1}
+    - {name: evidence_clingen,                 approx_mb: 0.3}
+    - {name: evidence_orphanet,                approx_mb: 0.4}
+    - {name: clinical_indication,              approx_mb: 4.8}
+    - {name: clinical_target,                  approx_mb: 3}
+    - {name: drug_molecule,                    approx_mb: 6}
+    - {name: drug_mechanism_of_action,         approx_mb: 0.3}
+    - {name: drug_warning,                     approx_mb: 0.2}
+  skipped:
+    - {name: l2g_prediction,      approx_mb: 485, reason: "redundant with evidence_gwas_credible_sets for disease-level use"}
+    - {name: credible_set,        approx_mb: 591, reason: same}
+    - {name: baseline_expression, approx_mb: 1412, reason: "GTEx v10 + HPA cover this more cheaply"}
+  status: ok
+  deviation: Latest release is 26.09 (the plan said 26.x). clinical_indication is present, as expected.
+
+hpo:
+  name: Human Phenotype Ontology + annotations
+  layer: disease->phenotype, diagnostic signals, ionomics phenotypes
+  version: v2026-09-01
+  license: HPO license (free to use with attribution; ontology content must not be altered)
+  files:
+    - {name: hp.obo,          url: https://github.com/obophenotype/human-phenotype-ontology/releases/download/v2026-09-01/hp.obo,          bytes: 10863613}
+    - {name: phenotype.hpoa,  url: https://github.com/obophenotype/human-phenotype-ontology/releases/download/v2026-09-01/phenotype.hpoa,  bytes: 35816037}
+  status: ok
+
+chembl:
+  name: ChEMBL
+  layer: drug indications + mechanisms
+  version: ChEMBL_37 (released 2026-05-01)
+  license: CC BY-SA 3.0
+  files:
+    - {name: chembl_37_sqlite.tar.gz, url: https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/latest/chembl_37_sqlite.tar.gz, bytes: 5400000000, use: false}
+  api:
+    - {endpoint: https://www.ebi.ac.uk/chembl/api/data/drug_indication.json, records: 60055}
+    - {endpoint: https://www.ebi.ac.uk/chembl/api/data/mechanism.json,       records: 7561}
+  status: flagged
+  deviation: >
+    The SQLite dump is 5.4 GB, over the 5 GB limit. Proposed path: page through the REST API for drug_indication
+    (60,055 rows) and mechanism (7,561 rows), cached to disk, which comes to a few tens of MB. Open Targets'
+    drug_* tables are also ChEMBL-derived.
+
+primekg:
+  name: PrimeKG
+  layer: indication / contraindication / off-label edges
+  version: Dataverse v2.1 (2022-05-02)
+  doi: 10.7910/DVN/IXA7BM
+  license: CC0 1.0 (upstream sources keep their own terms)
+  files:
+    - {name: kg.csv,    url: "https://dataverse.harvard.edu/api/access/datafile/6180620", bytes: 981751236}
+    - {name: nodes.tab, url: "https://dataverse.harvard.edu/api/access/datafile/6180617", bytes: 8893757}
+  status: optional
+  note: >
+    Snapshot from 2022, so it's old. It's still the only open source of contraindication edges. Stream kg.csv and
+    keep only the indication/contraindication/off-label rows.
+
+gtex:
+  name: GTEx
+  layer: transcriptomics (tissue median TPM, tau)
+  version: v10 (RNASeQC 2.4.2)
+  license: GTEx open-access data (dbGaP open tier); cite GTEx Consortium
+  files:
+    - {name: GTEx_Analysis_v10_RNASeQCv2.4.2_gene_median_tpm.gct.gz, url: https://storage.googleapis.com/adult-gtex/bulk-gex/v10/rna-seq/GTEx_Analysis_v10_RNASeQCv2.4.2_gene_median_tpm.gct.gz, bytes: 8846936}
+  status: ok
+
+hpa:
+  name: Human Protein Atlas
+  layer: proteomics (tissue IHC, blood MS concentration)
+  version: "26.0"
+  license: CC BY-SA 4.0
+  files:
+    - {name: normal_ihc_data.tsv.zip,        url: https://www.proteinatlas.org/download/tsv/normal_ihc_data.tsv.zip,        bytes: 5617166}
+    - {name: blood_ms_concentration.tsv.zip, url: https://www.proteinatlas.org/download/tsv/blood_ms_concentration.tsv.zip, bytes: 38937}
+    - {name: rna_tissue_consensus.tsv.zip,   url: https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip,   bytes: 5293680}
+    - {name: proteinatlas.tsv.zip,           url: https://www.proteinatlas.org/download/proteinatlas.tsv.zip,               bytes: 7225618}
+  status: ok
+  deviation: v26 renamed files (normal_tissue.tsv.zip is now normal_ihc_data.tsv.zip). blood_pea_concentration is no longer published as a TSV.
+
+string:
+  name: STRING
+  layer: interactomics (human physical subnetwork, combined score >= 700)
+  version: "12.5"
+  license: CC BY 4.0
+  files:
+    - {name: 9606.protein.physical.links.v12.5.txt.gz, url: https://stringdb-downloads.org/download/protein.physical.links.v12.5/9606.protein.physical.links.v12.5.txt.gz, bytes: 7334524}
+    - {name: 9606.protein.info.v12.5.txt.gz,           url: https://stringdb-downloads.org/download/protein.info.v12.5/9606.protein.info.v12.5.txt.gz,                     bytes: 1970090}
+    - {name: 9606.protein.aliases.v12.5.txt.gz,        url: https://stringdb-downloads.org/download/protein.aliases.v12.5/9606.protein.aliases.v12.5.txt.gz,               bytes: 19777800, note: "ENSP -> ENSG mapping"}
+  status: ok
+
+reactome:
+  name: Reactome
+  layer: pathways
+  version: "98"
+  released: 2026-10-18
+  license: CC BY 4.0
+  files:
+    - {name: Ensembl2Reactome_All_Levels.txt, url: https://reactome.org/download/current/Ensembl2Reactome_All_Levels.txt, bytes: 526440789, note: "all species; stream-filter to Homo sapiens"}
+    - {name: ReactomePathways.txt,            url: https://reactome.org/download/current/ReactomePathways.txt,            bytes: 1596703}
+    - {name: ReactomePathwaysRelation.txt,    url: https://reactome.org/download/current/ReactomePathwaysRelation.txt,    bytes: 635604}
+  status: ok
+  note: Download the versioned copy so the cache stays reproducible once "current" moves on.
+
+hmdb:
+  name: Human Metabolome Database
+  layer: metabolomics, lipidomics (ClassyFire super_class "Lipids and lipid-like molecules"), ionomics
+  version: "5.0"
+  license: Free for academic/non-commercial use with citation. Commercial use or redistribution needs explicit permission from the HMDB authors.
+  files:
+    - {name: hmdb_metabolites.zip, url: https://hmdb.ca/system/downloads/current/hmdb_metabolites.zip, bytes: null}
+  status: manual
+  redistribute: false
+  deviation: >
+    hmdb.ca returns HTTP 403 to scripted clients, even with a browser user-agent. Download hmdb_metabolites.zip
+    in a browser and put it in data/raw/hmdb/. The XML is several GB once unzipped, so it gets stream-parsed (iterparse).
+    HMDB is excluded from any redistributed data bundle.
+
+ewas_catalog:
+  name: EWAS Catalog (MRC-IEU)
+  layer: epigenomics (CpG -> trait, p < 1e-7)
+  version: release of 2026-10-13
+  license: No access restrictions. Users must cite Battram et al. 2022 (Wellcome Open Res 7:41) and the original study.
+  files:
+    - {name: ewascatalog-results.txt.gz, url: https://www.ewascatalog.org/static//docs/ewascatalog-results.txt.gz, bytes: 173982584}
+    - {name: ewascatalog-studies.txt.gz, url: https://www.ewascatalog.org/static//docs/ewascatalog-studies.txt.gz, bytes: 272310}
+  status: ok
+  note: HTTPS only (the http:// path returns 404). Traits are EFO-annotated, which helps the mapping to MONDO.
+
+clinvar:
+  name: ClinVar (via Monarch transform)
+  layer: genomics (variant -> disease)
+  license: Public domain (NCBI)
+  status: ok
+  note: Covered by monarch_kg/clinvar_variant_edges.tsv.
+
+loinc:
+  name: LOINC
+  layer: diagnostic signals (optional, later)
+  license: Free, but requires an account and accepting the LOINC licence
+  status: optional
+  enabled: false
+  note: Monarch's loinc_phenotype_edges gives LOINC<->HPO links without downloading LOINC itself.
+
+disgenet:
+  name: DisGeNET / DISGENET
+  layer: disease->gene (text-mined + curated)
+  version: "26.1 (per secondary source, unverified)"
+  license: Academic licence on application (free tier limited); no commercial use; account required
+  status: optional
+  enabled: false
+  redistribute: false
