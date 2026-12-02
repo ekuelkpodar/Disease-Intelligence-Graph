@@ -11,8 +11,8 @@ A disease knowledge graph built around the [MONDO Disease Ontology](https://mond
 | | |
 |---|---|
 | Nodes | **231,968** (22,890 diseases · 40,292 genes · 19,894 phenotypes · 10,483 drugs · 134,237 CpG sites · 2,889 pathways · …) |
-| Edges | **7,205,536** |
-| Evidence types | curated 853,420 · statistical 912,201 · text-mined 2,078,050 · predicted 3,361,865 |
+| Edges | **7,208,015** |
+| Evidence types | curated 853,420 · statistical 914,680 · text-mined 2,078,050 · predicted 3,361,865 |
 | Exports | KGX TSV (Biolink predicates) and Neo4j bulk-import CSVs |
 
 Every edge keeps its source, version, licence and evidence type. Curated, statistical, text-mined and predicted evidence are never merged together.

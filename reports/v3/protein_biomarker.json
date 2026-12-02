@@ -1,5 +1,7 @@
 {
   "pairs": 2495,
+  "edges_shipped": 2479,
+  "edges_dropped_disease_not_in_mondo": 16,
   "diseases": 451,
   "genes": 609,
   "proteins_measured": 3213,
@@ -25,22 +27,22 @@
     "pqtl": {
       "pairs": 2495,
       "share_known": 0.024448897795591184,
-      "null_mean": 0.0034901803607214426,
-      "fold": 7.005052824988518,
+      "null_mean": 0.003559519038076152,
+      "fold": 6.8685958788424735,
       "p_perm": 0.000999000999000999
     },
     "pqtl_cis_and_trans": {
       "pairs": 72002,
       "share_known": 0.0014721813282964362,
-      "null_mean": 0.0007548262548262547,
-      "fold": 1.9503578722699593,
+      "null_mean": 0.0007520207772006333,
+      "fold": 1.9576338485973368,
       "p_perm": 0.000999000999000999
     },
     "eqtl": {
       "pairs": 39779,
       "share_known": 0.0049523617989391385,
-      "null_mean": 0.0007955705271625733,
-      "fold": 6.224918633677757,
+      "null_mean": 0.0008000955277910455,
+      "fold": 6.189713136644987,
       "p_perm": 0.000999000999000999
     }
   },
@@ -268,5 +270,5 @@
     "available": false,
     "note": "Deng et al. Cell 2025 tables not present (manual download; CC BY-NC, local only)"
   },
-  "seconds": 52.4
+  "seconds": 42.1
 }

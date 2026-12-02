@@ -324,8 +324,8 @@ def protein_biomarker_md(s: dict | None = None) -> None:
 # Plasma proteins → disease: cis-pQTL × GWAS colocalisation
 
 **Finding.** {s['pairs']:,} protein–disease pairs ({s['genes']:,} proteins, {s['diseases']:,} diseases) share a causal
-variant between a cis-pQTL and a GWAS credible set. These ship as the new `PROTEIN_BIOMARKER_OF` edges (gene → disease,
-statistical). {100 * ks['pqtl']['share_known']:.1f}% of these pairs are disease genes already known from non-GWAS evidence,
+variant between a cis-pQTL and a GWAS credible set. {s['edges_shipped']:,} ship as the new `PROTEIN_BIOMARKER_OF` edges (gene → disease,
+statistical; {s['edges_dropped_disease_not_in_mondo']} pairs dropped because Open Targets maps them to MONDO terms absent from DIG's MONDO release). {100 * ks['pqtl']['share_known']:.1f}% of these pairs are disease genes already known from non-GWAS evidence,
 {ks['pqtl']['fold']:.1f}× the rate with disease labels shuffled (eQTL coloc: {ks['eqtl']['fold']:.1f}×). Including
 trans-pQTLs gives {ct['pairs']:,} pairs but only {ks['pqtl_cis_and_trans']['fold']:.1f}× enrichment, because trans hubs move
 hundreds of proteins at once, so they are not shipped. {len(found)} of {len(tb)} textbook protein–disease pairs colocalise; where

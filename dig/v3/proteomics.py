@@ -163,7 +163,9 @@ def run() -> dict:
     pq_ = summarise(cis)
     eq_ = summarise(p.filter(pl.col("qtl_type") == "eqtl"))
     pq_.with_columns(pl.col("gene").replace_strict(sym, default=None).alias("symbol")).write_parquet(OUT)
-    edges(pq_).write_parquet(EDGES)
+    nodes = set(pl.read_parquet(PROCESSED / "nodes_disease.parquet", columns=["id"])["id"])
+    shipped = pq_.filter(pl.col("disease").is_in(list(nodes)))      # OT uses a few MONDO terms absent from DIG's MONDO
+    edges(shipped).write_parquet(EDGES)
     known = set(genetic_pairs("26.09", R.NON_GWAS, 0.5).iter_rows())
     ks = {"pqtl": known_share(pq_, known), "pqtl_cis_and_trans": known_share(pq_all, known), "eqtl": known_share(eq_, known)}
     full = time_split_genes()
@@ -180,7 +182,7 @@ def run() -> dict:
     pg, eg = set(pq_["gene"]), set(eq_["gene"])
     qg = D._study_maps()[1]
     measured = {qg[s] for s, t in qtl_study_types().items() if t == "pqtl" and s in qg}
-    stats = {"pairs": pq_.height, "diseases": pq_["disease"].n_unique(), "genes": pq_["gene"].n_unique(),
+    stats = {"pairs": pq_.height, "edges_shipped": shipped.height, "edges_dropped_disease_not_in_mondo": pq_.height - shipped.height, "diseases": pq_["disease"].n_unique(), "genes": pq_["gene"].n_unique(),
              "proteins_measured": len(measured),
              "projects": dict(cis.group_by("project").len().iter_rows()),
              "cis_and_trans": {"pairs": pq_all.height, "genes": pq_all["gene"].n_unique(), "diseases": pq_all["disease"].n_unique()},

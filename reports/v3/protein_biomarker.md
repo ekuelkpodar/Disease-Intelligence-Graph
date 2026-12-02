@@ -1,9 +1,9 @@
 # Plasma proteins → disease: cis-pQTL × GWAS colocalisation
 
 **Finding.** 2,495 protein–disease pairs (609 proteins, 451 diseases) share a causal
-variant between a cis-pQTL and a GWAS credible set. These ship as the new `PROTEIN_BIOMARKER_OF` edges (gene → disease,
-statistical). 2.4% of these pairs are disease genes already known from non-GWAS evidence,
-7.0× the rate with disease labels shuffled (eQTL coloc: 6.2×). Including
+variant between a cis-pQTL and a GWAS credible set. 2,479 ship as the new `PROTEIN_BIOMARKER_OF` edges (gene → disease,
+statistical; 16 pairs dropped because Open Targets maps them to MONDO terms absent from DIG's MONDO release). 2.4% of these pairs are disease genes already known from non-GWAS evidence,
+6.9× the rate with disease labels shuffled (eQTL coloc: 6.2×). Including
 trans-pQTLs gives 72,002 pairs but only 2.0× enrichment, because trans hubs move
 hundreds of proteins at once, so they are not shipped. 6 of 8 textbook protein–disease pairs colocalise; where
 the literature fixes the direction, 5 of 5 match it. As a predictor of *new* disease genes it is no better than chance
@@ -15,7 +15,7 @@ associations, not a discovery tool.
 
 | Pairs | n | already known | expected (shuffled) | fold | p |
 |---|---|---|---|---|---|
-| cis-pQTL coloc (shipped) | 2,495 | 2.44% | 0.35% | 7.0× | 0.001 |
+| cis-pQTL coloc (shipped) | 2,495 | 2.44% | 0.36% | 6.9× | 0.001 |
 | cis + trans pQTL coloc | 72,002 | 0.15% | 0.08% | 2.0× | 0.001 |
 | eQTL coloc | 39,779 | 0.50% | 0.08% | 6.2× | 0.001 |
 

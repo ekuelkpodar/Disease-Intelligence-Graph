@@ -77,6 +77,8 @@ def load_nodes() -> pl.DataFrame:
     frames = []
     for p in sorted(glob.glob(str(PROCESSED / "nodes_*.parquet"))):
         t = Path(p).stem.removeprefix("nodes_")
+        if t not in NODE_TYPES:          # e.g. nodes_gene_direction.parquet (v3 Phase 2 annotations, not a node table)
+            continue
         df = pl.read_parquet(p)
         extra = [c for c in df.columns if c not in ("id", "name", "category", "source", "source_version")]
         attrs = pl.struct(extra).struct.json_encode() if extra else pl.lit("{}")
@@ -307,7 +309,7 @@ def stats(nodes: pl.DataFrame, edges: pl.DataFrame) -> dict:
             for a, b, c in edges.group_by("predicate", "evidence_type").len().sort("predicate", "evidence_type")
             .iter_rows()],
         "infores_not_in_registry": sorted(NOT_IN_REGISTRY),
-        "source_versions": {k: v.get("version") for k, v in sources().items()},
+        "source_versions": {k: v.get("version") for k, v in sources().items() if isinstance(v, dict)},
     }
 
 
