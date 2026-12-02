@@ -473,9 +473,9 @@ signor:
   layer: signed/directed signalling (Phase 2c signed proximity)
   version: web service snapshot 2026-12-02 (getData.php?organism=9606)
   url: https://signor.uniroma2.it/getData.php?organism=9606
-  license: recorded as CC BY 4.0 at approval; NOT re-verified (site is JavaScript-rendered, no licence text retrievable automatically)
-  redistribute: assumed yes with attribution, pending re-verification
-  bundle: derived per-hypothesis labels and short signed paths only (no full edge list) until the licence is confirmed
+  license: CC BY 4.0 (verified 2026-12-02 on the homepage news panel, 23-04-2024 entry: "SIGNOR 3.0 is now licensed under Creative Commons Attribution 4.0 International"; no later or conflicting terms on the Downloads page of SIGNOR 4.0)
+  redistribute: yes, with attribution
+  bundle: derived per-hypothesis labels and short signed paths (attributed in the app); full edge list not bundled (not needed)
   bytes: 21,594,215 (TSV) -> data/processed/networks/signor_signed.parquet
   status: ok
   approved: 2026-12-02 (in place of OmniPath, which was not approved)
