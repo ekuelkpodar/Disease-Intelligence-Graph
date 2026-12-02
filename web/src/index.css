@@ -2,12 +2,23 @@
 
 @theme {
   --color-ink: #191919;
-  --color-ink2: #666666;
-  --color-line: #e6e6e6;
-  --color-panel: #f7f7f8;
-  --color-accent: #257de0;
+  --color-ink2: #5c5c5c;
+  --color-line: #e3e3e3;
+  --color-panel: #f6f7f8;
+  --color-accent: #1b64be;
 }
 
-html, body, #root { height: 100%; }
+html, body, #root { min-height: 100%; }
 body { color: var(--color-ink); background: #ffffff; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .tabular { font-variant-numeric: tabular-nums; }
+
+/* links are underlined so they never rely on colour alone (WCAG 1.4.1) */
+.link { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.link:hover { text-decoration-thickness: 2px; }
+
+/* one visible focus style for every interactive element */
+:where(a, button, input, select, textarea, [tabindex], summary):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

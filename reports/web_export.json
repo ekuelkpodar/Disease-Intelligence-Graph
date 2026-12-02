@@ -1,22 +1,37 @@
 {
-  "bytes_total": 56861950,
+  "bytes_total": 210583813,
+  "files": 111821,
   "bytes": {
-    "diseases": 3256728,
-    "disease_chunks": 46560521,
     "diseasome": {
-      "genes": 379822,
-      "symptoms": 962126,
-      "drugs": 88331,
-      "multiplex": 549336
+      "genes": 379925,
+      "symptoms": 961908,
+      "drugs": 88165,
+      "multiplex": 550520
     },
     "interactome": 368967,
     "interactome_edges_bin": 581992,
-    "modules": 604503,
     "sab_bin": 2159042,
-    "tissue_z_bin": 592416,
-    "tissue": 46605,
-    "proximity": 67398,
-    "umap": 644163
+    "sab_ids": 16646,
+    "umap": 644163,
+    "interactome_scores": 145498,
+    "disease": 61473193,
+    "disease_ev": 59596665,
+    "n": 22890,
+    "tissue_profiles": 2663,
+    "gene": 61274579,
+    "n_gene": 32759,
+    "drug": 5979960,
+    "n_drug": 10483,
+    "phenotype": 10450112,
+    "n_phenotype": 19894,
+    "pathway": 3386017,
+    "n_pathway": 2889,
+    "search": 1478697,
+    "xrefs": 695611,
+    "hypotheses": 345091,
+    "home": 2367,
+    "dist": 2083,
+    "seconds_entities": 142.0
   },
-  "seconds": 76.9
+  "seconds": 195.7
 }

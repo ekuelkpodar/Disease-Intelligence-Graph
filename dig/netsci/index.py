@@ -10,6 +10,8 @@ def run() -> str:
           "embeddings")}
     m, s, d, p = j["disease_modules"], j["separation"], j["diamond"], j["drug_proximity"]
     ds, mx, ce, em = j["diseasome"], j["multiplex"], j["centrality"], j["embeddings"]
+    lg_path = c.NETSCI / "locus_to_gene.json"
+    lg = json.loads(lg_path.read_text()) if lg_path.exists() else None
     st = s["stratified_tests"]
     cur, allp = st["both_mostly_curated_genes"]["symptom_sim"], st["all_pairs"]["symptom_sim"]
     gl = {k: v for k, v in ds["layers"].items() if not v.get("too_small")}
@@ -29,6 +31,7 @@ in `reports/figures/`. All numbers below are read from those JSON files by `dig/
 | 6 | Multiplex (Battiston 2014) | highest layer overlap Jaccard {max(mx['layer_overlap_jaccard'].values()):.3f}; {mx['diseases_linked_in_all_layers']} diseases linked in all {len(mx['layers'])} layers | [multiplex.md](multiplex.md) |
 | 7 | Centrality & robustness | 10% hub removal leaves {100 * rc['targeted']:.0f}% giant component vs {100 * rc['random']:.0f}% for random removal | [centrality.md](centrality.md) |
 | 8 | Embeddings & link prediction | AUROC {em['results']['uniform']['embedding_logreg']['auroc']:.3f} (logistic regression, random negatives); {em['results']['popularity']['embedding_cosine']['auroc']:.3f} (cosine, popularity-matched negatives) vs Adamic-Adar {em['results']['uniform']['adamic_adar']['auroc']:.3f} | [embeddings.md](embeddings.md) |
+{f"| 9 | Locus-to-gene vs nearest gene (Mountjoy 2021) | L2G top gene ≠ nearest gene at {100 * lg['fraction_l2g_ne_nearest']:.0f}% of {lg['loci']:,} GWAS loci ({100 * lg['fraction_confident_l2g_ne_nearest']:.0f}% of confident loci); {100 * lg['fraction_l2g_ne_nearest_tss_only']:.0f}% with the TSS-only shortcut | [locus_to_gene.md](locus_to_gene.md) |" if lg else ""}
 
 Predictions (`predictions/`) are hypotheses, kept out of the curated graph:
 `drug_repurposing_hypotheses.parquet`, `gene_disease_link_predictions.parquet`.

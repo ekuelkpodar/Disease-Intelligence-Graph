@@ -1,6 +1,6 @@
 // Visual tokens. Palette = dataviz reference palette (validated light-mode categorical order).
-// Categorical hues are assigned in fixed slot order and never generated; anything past the slots
-// folds into neutral "other".
+// Categorical hues are assigned in fixed slot order and never generated; anything past the slots folds into
+// neutral "other". ACCENT is the darker step of the blue ramp so text and links meet WCAG AA (4.5:1) on white.
 
 export const CAT = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
 export const OTHER = "#b9b9b9";
@@ -8,32 +8,17 @@ export const SEQ = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519
   "#2370cd", "#1b64be", "#1757ac", "#0f4a96", "#0e3d7e"];
 export const DIVERGING = { neg: "#257de0", mid: "#efefef", pos: "#ec4647" };
 export const INK = "#191919";
-export const INK2 = "#666666";
+export const INK2 = "#5c5c5c";
+export const ACCENT = "#1b64be";
 
-// Relation groups in the explorer: 8 groups -> 8 categorical slots, fixed order.
-export const GROUP_STYLE: Record<string, { label: string; color: string }> = {
-  genes: { label: "Genes", color: CAT[0] },
-  phenotypes: { label: "Symptoms / phenotypes", color: CAT[1] },
-  drugs: { label: "Drugs", color: CAT[2] },
-  signals: { label: "Diagnostic signals", color: CAT[3] },
-  metabolites: { label: "Metabolites / lipids / ions", color: CAT[4] },
-  pathogens: { label: "Pathogens", color: CAT[5] },
-  anatomy: { label: "Organs / tissues", color: CAT[6] },
-  cpg: { label: "CpG sites (EWAS)", color: CAT[7] },
-};
-
-// Evidence type -> edge dash pattern (SVG stroke-dasharray). Curated = solid.
-export const EVIDENCE_DASH: Record<string, string> = {
-  curated: "",
-  statistical: "6 4",
-  text_mined: "8 3 2 3",
-  predicted: "1.5 3.5",
-};
-export const EVIDENCE_LABEL: Record<string, string> = {
-  curated: "curated (solid)",
-  statistical: "statistical (dashed)",
-  text_mined: "text-mined (dash-dot)",
-  predicted: "predicted (dotted)",
+// Evidence types are encoded three ways so no reading depends on colour: a marker shape, a line style
+// and a text label. Curated = filled circle + solid line.
+export type Shape = "circle" | "diamond" | "triangle" | "ring";
+export const EVIDENCE_STYLE: Record<string, { label: string; short: string; shape: Shape; dash: string; color: string }> = {
+  curated: { label: "curated", short: "curated", shape: "circle", dash: "", color: "#1f1f1f" },
+  statistical: { label: "statistical", short: "statistical", shape: "diamond", dash: "6 4", color: "#1f1f1f" },
+  text_mined: { label: "text-mined", short: "text-mined", shape: "triangle", dash: "8 3 2 3", color: "#1f1f1f" },
+  predicted: { label: "predicted", short: "predicted", shape: "ring", dash: "1.5 3.5", color: "#1f1f1f" },
 };
 
 export function seqColor(t: number): string {
@@ -54,3 +39,16 @@ export function divColor(v: number, lim: number): string {
 
 export const pretty = (s: string) => s.replace(/_/g, " ");
 export const fmt = (n: number, d = 0) => n.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+export const pct = (f: number, d = 0) => `${(100 * f).toFixed(d)}%`;
+
+const PRED: Record<string, string> = {
+  CAUSED_BY_GENE: "causal gene", GWAS_LOCUS: "GWAS locus", ASSOCIATED_WITH_GENE: "associated gene",
+  HAS_PHENOTYPE: "has phenotype", NOT_HAS_PHENOTYPE: "excluded phenotype", TREATED_BY: "approved treatment",
+  INVESTIGATED_FOR: "in clinical trials", CONTRAINDICATED_FOR: "contraindicated", OFF_LABEL: "off-label use",
+  DRUG_TARGETS: "drug target", INTERACTS_WITH: "protein interaction", PARTICIPATES_IN: "in pathway",
+  HAS_DIAGNOSTIC_SIGNAL: "diagnostic signal", CPG_ASSOCIATED: "CpG association (EWAS)",
+  HAS_INFECTIOUS_AGENT: "infectious agent", LOCATED_IN: "located in", ION_ASSOCIATED: "ion",
+  METABOLITE_ASSOCIATED: "metabolite", LIPID_ASSOCIATED: "lipid", IS_A: "subclass of",
+};
+export const predLabel = (p: string) => PRED[p] ?? pretty(p).toLowerCase();
+export const stageLabel = (s: string | null) => (s ? pretty(s).toLowerCase().replace("approval", "approved") : "");

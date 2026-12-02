@@ -1,22 +1,24 @@
-// Load-time measurement + screenshots for every view, against the production build.
-// Usage: npm run build && npm run preview &  then  node scripts/perf.mjs [outDir]
+// Load-time measurement + screenshots for every page, against the production build served with gzip.
+// Usage: npm run build && npm run serve &  then  node scripts/perf.mjs [outDir]
 // Writes ../reports/web_performance.json. Timings are cold loads (fresh browser context each).
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const BASE = process.env.DIG_URL ?? "http://localhost:4173/";
+const BASE = process.env.DIG_URL ?? "http://localhost:4174/";
 const OUT = process.argv[2] ?? "../reports/figures/app";
 mkdirSync(OUT, { recursive: true });
 
 const VIEWS = [
-  ["hub", "#/hub?d=MONDO:0004979&layer=genomics"],
-  ["explorer", "#/explorer?d=MONDO:0009061"],
-  ["diseasome", "#/diseasome?layer=genes"],
-  ["modules", "#/modules?a=MONDO:0004979&b=MONDO:0005011"],
-  ["repurposing", "#/repurposing?maxTargets=5"],
-  ["tissue", "#/tissue"],
-  ["embedding", "#/embedding"],
-  ["about", "#/about"],
+  ["home", "#/"],
+  ["disease", "#/disease/MONDO:0004975"],
+  ["disease-genes", "#/disease/MONDO:0004975?tab=genes"],
+  ["disease-treatments", "#/disease/MONDO:0015924?tab=treatments&why=CHEMBL491473"],
+  ["gene", "#/gene/ENSG00000130203"],
+  ["drug", "#/drug/CHEMBL1431?tab=proximity"],
+  ["compare", "#/compare?ids=MONDO:0004979,MONDO:0005011"],
+  ["map", "#/map"],
+  ["hypotheses", "#/hypotheses"],
+  ["methods", "#/methods"],
 ];
 
 const browser = await chromium.launch();
@@ -48,5 +50,5 @@ for (const [name, hash] of VIEWS) {
 }
 await browser.close();
 writeFileSync("../reports/web_performance.json", JSON.stringify({
-  measured: new Date().toISOString(), base: BASE, mode: "vite preview (production build), cold context per view",
+  measured: new Date().toISOString(), base: BASE, mode: "scripts/serve.mjs (production build, gzip), cold context per page",
   note: "data_rendered = until the view marks data-ready; full_load = network idle", views: results }, null, 2));

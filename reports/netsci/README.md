@@ -13,6 +13,7 @@ in `reports/figures/`. All numbers below are read from those JSON files by `dig/
 | 6 | Multiplex (Battiston 2014) | highest layer overlap Jaccard 0.084; 10 diseases linked in all 6 layers | [multiplex.md](multiplex.md) |
 | 7 | Centrality & robustness | 10% hub removal leaves 71% giant component vs 85% for random removal | [centrality.md](centrality.md) |
 | 8 | Embeddings & link prediction | AUROC 0.844 (logistic regression, random negatives); 0.810 (cosine, popularity-matched negatives) vs Adamic-Adar 0.586 | [embeddings.md](embeddings.md) |
+| 9 | Locus-to-gene vs nearest gene (Mountjoy 2021) | L2G top gene ≠ nearest gene at 16% of 163,100 GWAS loci (10% of confident loci); 27% with the TSS-only shortcut | [locus_to_gene.md](locus_to_gene.md) |
 
 Predictions (`predictions/`) are hypotheses, kept out of the curated graph:
 `drug_repurposing_hypotheses.parquet`, `gene_disease_link_predictions.parquet`.

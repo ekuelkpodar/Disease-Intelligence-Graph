@@ -1,0 +1,350 @@
+{
+  "method": "L2G top gene vs nearest protein-coding TSS to the lead variant, per (credible set, MONDO disease)",
+  "credible_sets_joined": 163100,
+  "loci": 163100,
+  "loci_l2g_ne_nearest": 25720,
+  "fraction_l2g_ne_nearest": 0.1577,
+  "confident_loci": 104107,
+  "confident_l2g_ne_nearest": 10599,
+  "fraction_confident_l2g_ne_nearest": 0.1018,
+  "nearest_not_scored_by_l2g": 7559,
+  "lead_variant_in_gene_body": 99660,
+  "fraction_l2g_ne_nearest_tss_only": 0.2692,
+  "fraction_confident_l2g_ne_nearest_tss_only": 0.2265,
+  "median_nearest_tss_kb_when_disagree": 41.0,
+  "by_l2g_bin": [
+    {
+      "l2g_from": 0,
+      "l2g_to": 0.1,
+      "loci": 2694,
+      "fraction_disagree": 0.425
+    },
+    {
+      "l2g_from": 0.1,
+      "l2g_to": 0.25,
+      "loci": 12935,
+      "fraction_disagree": 0.3845
+    },
+    {
+      "l2g_from": 0.25,
+      "l2g_to": 0.5,
+      "loci": 43364,
+      "fraction_disagree": 0.2076
+    },
+    {
+      "l2g_from": 0.5,
+      "l2g_to": 0.75,
+      "loci": 53139,
+      "fraction_disagree": 0.1182
+    },
+    {
+      "l2g_from": 0.75,
+      "l2g_to": 1.0,
+      "loci": 50968,
+      "fraction_disagree": 0.0848
+    }
+  ],
+  "diseases": 1337,
+  "per_disease_confident": {
+    "diseases_ge_20_loci": 526,
+    "top": [
+      {
+        "disease": "MONDO:0004950",
+        "disease_name": "gastric carcinoma",
+        "loci": 33,
+        "f": 0.45454545454545453
+      },
+      {
+        "disease": "MONDO:0005607",
+        "disease_name": "chronic bronchitis",
+        "loci": 34,
+        "f": 0.4117647058823529
+      },
+      {
+        "disease": "MONDO:0004849",
+        "disease_name": "pulmonary emphysema",
+        "loci": 26,
+        "f": 0.3076923076923077
+      },
+      {
+        "disease": "MONDO:0006515",
+        "disease_name": "acute pancreatitis",
+        "loci": 25,
+        "f": 0.28
+      },
+      {
+        "disease": "MONDO:0005150",
+        "disease_name": "age-related macular degeneration",
+        "loci": 275,
+        "f": 0.26545454545454544
+      },
+      {
+        "disease": "MONDO:0001336",
+        "disease_name": "familial hyperlipidemia",
+        "loci": 171,
+        "f": 0.2573099415204678
+      },
+      {
+        "disease": "MONDO:0005347",
+        "disease_name": "hypertriglyceridemia",
+        "loci": 39,
+        "f": 0.2564102564102564
+      },
+      {
+        "disease": "MONDO:0007009",
+        "disease_name": "ureterolithiasis",
+        "loci": 47,
+        "f": 0.2553191489361702
+      },
+      {
+        "disease": "MONDO:0002525",
+        "disease_name": "inherited lipid metabolism disorder",
+        "loci": 56,
+        "f": 0.25
+      },
+      {
+        "disease": "MONDO:0003004",
+        "disease_name": "macular degeneration",
+        "loci": 240,
+        "f": 0.25
+      }
+    ],
+    "bottom": [
+      {
+        "disease": "MONDO:0005021",
+        "disease_name": "dilated cardiomyopathy",
+        "loci": 25,
+        "f": 0.0
+      },
+      {
+        "disease": "MONDO:0001718",
+        "disease_name": "scleritis",
+        "loci": 25,
+        "f": 0.0
+      },
+      {
+        "disease": "MONDO:0005246",
+        "disease_name": "osteomyelitis",
+        "loci": 36,
+        "f": 0.0
+      },
+      {
+        "disease": "MONDO:0001176",
+        "disease_name": "lens disorder",
+        "loci": 43,
+        "f": 0.0
+      },
+      {
+        "disease": "MONDO:0005079",
+        "disease_name": "polyp",
+        "loci": 22,
+        "f": 0.0
+      }
+    ]
+  },
+  "story": {
+    "disease": "MONDO:0011122",
+    "title": "Obesity: when the top-ranked gene is not the nearest gene",
+    "loci": 1756,
+    "confident_loci": 1126,
+    "confident_disagree": 107,
+    "confident_disagree_tss_only": 251,
+    "example": {
+      "variant": "5_153779126_G_T",
+      "neg_log10_p": 10.59023589476633,
+      "l2g_gene": "ENSG00000164574",
+      "l2g_symbol": "GALNT10",
+      "l2g_score": 0.9545215964317322,
+      "nearest_gene": "ENSG00000155511",
+      "nearest_symbol": "GRIA1",
+      "nearest_tss_kb": 289.5
+    },
+    "fto": [
+      {
+        "variant": "16_53767042_T_C",
+        "neg_log10_p": 290.2461106848911,
+        "l2g_symbol": "FTO",
+        "l2g_score": 0.9903619289398193,
+        "nearest_symbol": "FTO",
+        "nearest_tss_kb": 65.3,
+        "in_gene_body": true,
+        "nearest_tss_symbol": "RPGRIP1L"
+      },
+      {
+        "variant": "16_53767042_T_C",
+        "neg_log10_p": 245.36673360310655,
+        "l2g_symbol": "FTO",
+        "l2g_score": 0.9910111427307129,
+        "nearest_symbol": "FTO",
+        "nearest_tss_kb": 65.3,
+        "in_gene_body": true,
+        "nearest_tss_symbol": "RPGRIP1L"
+      },
+      {
+        "variant": "16_53768582_C_T",
+        "neg_log10_p": 161.33254703820305,
+        "l2g_symbol": "FTO",
+        "l2g_score": 0.9892005920410156,
+        "nearest_symbol": "FTO",
+        "nearest_tss_kb": 66.9,
+        "in_gene_body": true,
+        "nearest_tss_symbol": "RPGRIP1L"
+      }
+    ]
+  },
+  "examples_obesity": [
+    {
+      "disease": "MONDO:0011122",
+      "disease_name": "obesity disorder",
+      "studyLocusId": "02a85b697ce7ca2f0585c2a59e2716d9",
+      "variant": "5_153779126_G_T",
+      "neg_log10_p": 10.59023589476633,
+      "studyType": "gwas",
+      "l2g_gene": "ENSG00000164574",
+      "l2g_symbol": "GALNT10",
+      "l2g_score": 0.9545215964317322,
+      "nearest_gene": "ENSG00000155511",
+      "nearest_symbol": "GRIA1",
+      "nearest_tss_kb": 289.5,
+      "in_gene_body": true,
+      "nearest_tss_symbol": "FAM114A2",
+      "nearest_rank_in_l2g": 2,
+      "disagree": true,
+      "disagree_tss_only": true
+    },
+    {
+      "disease": "MONDO:0011122",
+      "disease_name": "obesity disorder",
+      "studyLocusId": "bbc929b6597a992860f79e3b3928b018",
+      "variant": "2_135671796_T_C",
+      "neg_log10_p": 11.699404510513071,
+      "studyType": "gwas",
+      "l2g_gene": "ENSG00000115850",
+      "l2g_symbol": "LCT",
+      "l2g_score": 0.9349142909049988,
+      "nearest_gene": "ENSG00000048991",
+      "nearest_symbol": "R3HDM1",
+      "nearest_tss_kb": 140.3,
+      "in_gene_body": true,
+      "nearest_tss_symbol": "UBXN4",
+      "nearest_rank_in_l2g": 5,
+      "disagree": true,
+      "disagree_tss_only": true
+    },
+    {
+      "disease": "MONDO:0011122",
+      "disease_name": "obesity disorder",
+      "studyLocusId": "0a5f44d6f1e8f405fa0d2fd7ffb2ce6d",
+      "variant": "6_131576138_C_T",
+      "neg_log10_p": 9.397940008672037,
+      "studyType": "gwas",
+      "l2g_gene": "ENSG00000118520",
+      "l2g_symbol": "ARG1",
+      "l2g_score": 0.918216347694397,
+      "nearest_gene": "ENSG00000112282",
+      "nearest_symbol": "MED23",
+      "nearest_tss_kb": 52.2,
+      "in_gene_body": true,
+      "nearest_tss_symbol": "ENPP3",
+      "nearest_rank_in_l2g": 2,
+      "disagree": true,
+      "disagree_tss_only": true
+    },
+    {
+      "disease": "MONDO:0011122",
+      "disease_name": "obesity disorder",
+      "studyLocusId": "6af1e3a86669a2afe463ea1949905a30",
+      "variant": "5_154170804_C_T",
+      "neg_log10_p": 8.490931942669166,
+      "studyType": "gwas",
+      "l2g_gene": "ENSG00000164574",
+      "l2g_symbol": "GALNT10",
+      "l2g_score": 0.8988171815872192,
+      "nearest_gene": "ENSG00000037749",
+      "nearest_symbol": "MFAP3",
+      "nearest_tss_kb": 131.8,
+      "in_gene_body": true,
+      "nearest_tss_symbol": "GALNT10",
+      "nearest_rank_in_l2g": 2,
+      "disagree": true,
+      "disagree_tss_only": false
+    },
+    {
+      "disease": "MONDO:0011122",
+      "disease_name": "obesity disorder",
+      "studyLocusId": "a2e41c3b5ff11872f08ac1d84f87c8f0",
+      "variant": "12_21501897_G_T",
+      "neg_log10_p": 9.762959220858903,
+      "studyType": "gwas",
+      "l2g_gene": "ENSG00000004700",
+      "l2g_symbol": "RECQL",
+      "l2g_score": 0.8963699340820312,
+      "nearest_gene": "ENSG00000111711",
+      "nearest_symbol": "GOLT1B",
+      "nearest_tss_kb": 0.1,
+      "in_gene_body": true,
+      "nearest_tss_symbol": "GOLT1B",
+      "nearest_rank_in_l2g": 2,
+      "disagree": true,
+      "disagree_tss_only": true
+    },
+    {
+      "disease": "MONDO:0011122",
+      "disease_name": "obesity disorder",
+      "studyLocusId": "ed208a15f1d461378d1ffd4118a26553",
+      "variant": "1_77984833_C_A",
+      "neg_log10_p": 18.247874690943085,
+      "studyType": "gwas",
+      "l2g_gene": "ENSG00000162613",
+      "l2g_symbol": "FUBP1",
+      "l2g_score": 0.866962194442749,
+      "nearest_gene": "ENSG00000137960",
+      "nearest_symbol": "GIPC2",
+      "nearest_tss_kb": 5.3,
+      "in_gene_body": true,
+      "nearest_tss_symbol": "GIPC2",
+      "nearest_rank_in_l2g": 3,
+      "disagree": true,
+      "disagree_tss_only": true
+    },
+    {
+      "disease": "MONDO:0011122",
+      "disease_name": "obesity disorder",
+      "studyLocusId": "9164f117edb63da58cff2268a75faaad",
+      "variant": "7_93587914_C_T",
+      "neg_log10_p": 9.00930603458101,
+      "studyType": "gwas",
+      "l2g_gene": "ENSG00000004948",
+      "l2g_symbol": "CALCR",
+      "l2g_score": 0.8628304600715637,
+      "nearest_gene": "ENSG00000127928",
+      "nearest_symbol": "GNGT1",
+      "nearest_tss_kb": 3.4,
+      "in_gene_body": false,
+      "nearest_tss_symbol": "GNGT1",
+      "nearest_rank_in_l2g": null,
+      "disagree": true,
+      "disagree_tss_only": true
+    },
+    {
+      "disease": "MONDO:0011122",
+      "disease_name": "obesity disorder",
+      "studyLocusId": "e0ccc09610fe206236d5e1d523e6fe78",
+      "variant": "11_28594153_T_C",
+      "neg_log10_p": 12.522878745280337,
+      "studyType": "gwas",
+      "l2g_gene": "ENSG00000121621",
+      "l2g_symbol": "KIF18A",
+      "l2g_score": 0.855521023273468,
+      "nearest_gene": "ENSG00000169519",
+      "nearest_symbol": "METTL15",
+      "nearest_tss_kb": 485.9,
+      "in_gene_body": false,
+      "nearest_tss_symbol": "METTL15",
+      "nearest_rank_in_l2g": 2,
+      "disagree": true,
+      "disagree_tss_only": true
+    }
+  ],
+  "seconds": 2.7
+}

@@ -23,7 +23,7 @@ FILES = [
 ]
 OT = ["disease", "target", "drug_molecule", "drug_mechanism_of_action", "drug_warning", "clinical_indication",
       "clinical_target", "evidence_cancer_biomarkers", "evidence_expression_atlas", "evidence_clingen",
-      "evidence_orphanet", "evidence_gwas_credible_sets", "association_by_datasource_direct"]
+      "evidence_orphanet", "evidence_gwas_credible_sets", "association_by_datasource_direct", "credible_set"]
 
 failed = []
 for k, n in FILES:

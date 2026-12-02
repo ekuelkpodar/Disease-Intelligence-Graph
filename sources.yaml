@@ -68,9 +68,9 @@ open_targets:
     - {name: drug_molecule,                    approx_mb: 6}
     - {name: drug_mechanism_of_action,         approx_mb: 0.3}
     - {name: drug_warning,                     approx_mb: 0.2}
+    - {name: credible_set,                     approx_mb: 2800, files: 200, note: "v2 (approved 2026-12-01): lead variant position + p-value for the locus-to-gene vs nearest-gene analysis and the GWAS module builder"}
   skipped:
     - {name: l2g_prediction,      approx_mb: 485, reason: "redundant with evidence_gwas_credible_sets for disease-level use"}
-    - {name: credible_set,        approx_mb: 591, reason: same}
     - {name: baseline_expression, approx_mb: 1412, reason: "GTEx v10 + HPA cover this more cheaply"}
   status: ok
   deviation: Latest release is 26.09 (the plan said 26.x). clinical_indication is present, as expected.

@@ -3,10 +3,22 @@ import json
 import sys
 import time
 
-from . import centrality, diamond, diseasome, embeddings, index, modules, multiplex, proximity, separation
+from . import (
+    centrality,
+    diamond,
+    diseasome,
+    embeddings,
+    index,
+    locus_to_gene,
+    modules,
+    multiplex,
+    proximity,
+    separation,
+)
 
 ORDER = [("modules", modules), ("separation", separation), ("diamond", diamond), ("proximity", proximity),
-         ("diseasome", diseasome), ("multiplex", multiplex), ("centrality", centrality), ("embeddings", embeddings), ("index", index)]
+         ("diseasome", diseasome), ("multiplex", multiplex), ("centrality", centrality), ("embeddings", embeddings),
+         ("locus_to_gene", locus_to_gene), ("index", index)]
 
 if __name__ == "__main__":
     want = set(sys.argv[1:]) or {n for n, _ in ORDER}
