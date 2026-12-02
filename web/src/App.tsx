@@ -17,12 +17,19 @@ const pages: Record<Page, React.LazyExoticComponent<() => React.JSX.Element>> = 
   map: lazy(() => import("./pages/Map")),
   hypotheses: lazy(() => import("./pages/Hypotheses")),
   methods: lazy(() => import("./pages/Methods")),
+  tools: lazy(() => import("./pages/Tools")),
+  builder: lazy(() => import("./pages/Builder")),
+  sandbox: lazy(() => import("./pages/Sandbox")),
+  foods: lazy(() => import("./pages/Foodome")),
+  attention: lazy(() => import("./pages/Attention")),
 };
 
 const NAV: { page: Page; label: string }[] = [
   { page: "compare", label: "Compare" }, { page: "map", label: "Map" },
-  { page: "hypotheses", label: "Hypotheses" }, { page: "methods", label: "Methods" },
+  { page: "hypotheses", label: "Hypotheses" }, { page: "tools", label: "Tools" }, { page: "methods", label: "Methods" },
 ];
+
+const TOOLS: Page[] = ["builder", "sandbox", "foods", "attention"];
 
 function Trail({ current }: { current: string | null }) {
   const t = useTrail().filter((c) => c.id !== current);
@@ -53,8 +60,8 @@ export default function App() {
           <a href={href("home")} className="shrink-0 text-[15px] font-semibold tracking-tight">Disease Intelligence Graph</a>
           <nav aria-label="Tools" className="ml-2 hidden items-center gap-1 md:flex">
             {NAV.map((n) => (
-              <a key={n.page} href={href(n.page)} aria-current={route.page === n.page ? "page" : undefined}
-                className={`rounded-md px-2.5 py-1 text-sm ${route.page === n.page ? "bg-panel font-medium text-ink" : "text-ink2 hover:text-ink"}`}>{n.label}</a>
+              <a key={n.page} href={href(n.page)} aria-current={route.page === n.page || (n.page === "tools" && TOOLS.includes(route.page)) ? "page" : undefined}
+                className={`rounded-md px-2.5 py-1 text-sm ${route.page === n.page || (n.page === "tools" && TOOLS.includes(route.page)) ? "bg-panel font-medium text-ink" : "text-ink2 hover:text-ink"}`}>{n.label}</a>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">

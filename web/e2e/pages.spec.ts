@@ -7,7 +7,7 @@ test("disease page: every tab renders", async ({ page }) => {
   await ready(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("asthma");
   await expect(page.getByText("What the graph says")).toBeVisible();
-  for (const t of [/Genes & module/, /Phenotypes/, /Treatments/, /Related diseases/, /Cells & tissues/, /Evidence & sources/]) {
+  for (const t of [/Genes & module/, /Phenotypes/, /Treatments/, /Related diseases/, /Comorbidity/, /Cells & tissues/, /Evidence & sources/]) {
     await page.getByRole("tab", { name: t }).click();
     await expect(page.getByRole("tab", { name: t, selected: true })).toBeVisible();
   }

@@ -19,6 +19,15 @@ const VIEWS = [
   ["map", "#/map"],
   ["hypotheses", "#/hypotheses"],
   ["methods", "#/methods"],
+  ["tools", "#/tools"],
+  ["builder", "#/builder"],
+  ["sandbox", "#/sandbox"],
+  ["foods", "#/foods"],
+  ["attention", "#/attention"],
+  ["disease-comorbidity", "#/disease/MONDO:0005148?tab=comorbidity"],
+  ["disease-cells", "#/disease/MONDO:0004975?tab=cells"],
+  ["drug-safety", "#/drug/CHEMBL248702?tab=safety"],
+  ["drug-targets", "#/drug/CHEMBL491473?tab=targets"],
 ];
 
 const browser = await chromium.launch();

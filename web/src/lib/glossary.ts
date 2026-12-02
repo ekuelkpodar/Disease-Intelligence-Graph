@@ -100,6 +100,42 @@ export const GLOSSARY: Record<string, Term> = {
     formula: "GWAS-only genes / all disease genes (interactome)",
     ref: "reports/netsci/separation.md",
   },
+  endoZ: {
+    term: "Endophenotype proximity z",
+    plain: (v) => v === undefined
+      ? "How close a gene set sits to a shared disease mechanism (inflammation, thrombosis, fibrosis, oxidative stress) in the protein network, compared with random genes."
+      : `z = ${f(v, 2)}: ${v <= -2 ? "closer than chance to" : "not unusually close to"} this mechanism's module. Shared genes make proximity trivial, so check the overlap.`,
+    formula: "Guney closest distance from the disease genes to the GO-defined module; z against degree-matched random sets",
+    ref: "Ghiassian SD et al., Sci Rep 6:27414 (2016); Loscalzo J et al., Mol Syst Biol 3:124 (2007)", higherIs: "weaker",
+  },
+  comorbOR: {
+    term: "Comorbidity odds ratio (Mantel-Haenszel)",
+    plain: (v) => v === undefined
+      ? "How much more often two diagnoses occur in the same hospital patients than expected, adjusted for age, sex and period."
+      : `OR = ${f(v, 1)}: patients with one diagnosis had ${f(v, 1)} times the odds of also having the other, within the same age, sex and period group.`,
+    formula: "Mantel-Haenszel OR over 96 strata (2 sexes × 8 age groups × 6 periods); Benjamini-Hochberg FDR; disparity-filter backbone",
+    ref: "Dervić E et al., Sci Data 12:217 (2025); Serrano MA et al., PNAS 106:6483 (2009)", higherIs: "stronger",
+  },
+  cellFold: {
+    term: "Cell-type enrichment",
+    plain: (v) => `${v === undefined ? "How many times" : `${f(v, 1)} times`} more of the disease's genes are specific to this cell type than expected by chance.`,
+    formula: "(disease genes specific to the cell type / disease genes) ÷ (specific genes / all genes); one-sided hypergeometric test, BH-FDR",
+    ref: "Human Protein Atlas 26.0 single-cell types", higherIs: "stronger",
+  },
+  attention: {
+    term: "Research attention residual",
+    plain: (v) => v === undefined
+      ? "Papers about a disease compared with what diseases with the same genetic evidence usually get."
+      : `${f(v, 2)} on a log10 scale: about ${f(Math.pow(10, Math.abs(v)), 0)}× ${v < 0 ? "fewer" : "more"} papers than diseases with the same number of genes.`,
+    formula: "log10(papers + 1) − (a + b·log10(genes + 1)), OLS fit over diseases with genes and papers",
+    ref: "PubTator3 (NCBI); reports/v2/attention.md",
+  },
+  proxZFull: {
+    term: "Proximity z with off-targets",
+    plain: (v) => `Like the drug–disease proximity z, but the drug's target set includes measured off-targets (activity ≤ 1 µM)${v === undefined ? "" : `: z = ${f(v, 2)}`}.`,
+    formula: "Guney closest-distance z; targets = mechanism targets ∪ DrugCentral and ChEMBL activities with pChEMBL ≥ 6",
+    ref: "Guney E et al., Nat Commun 2016; ChEMBL 37; DrugCentral", higherIs: "weaker",
+  },
 };
 
 export const term = (k: string) => GLOSSARY[k];

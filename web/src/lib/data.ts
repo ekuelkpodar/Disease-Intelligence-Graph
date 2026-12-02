@@ -160,3 +160,59 @@ export interface Meta {
   caveats: string[];
 }
 export const meta = () => json<Meta>("meta.json");
+
+// ------------------------------------------------------------------ v2 (Phase 2 science), written by dig/web_v2.py
+/** Loads a file that exists only for some entities; resolves to null on 404. */
+const optional = <T,>(p: string) => json<T>(p).catch((e) => { if (e instanceof NotFound) return null; throw e; });
+
+/** [ICD-10, name, OR, CI lo, CI hi, q, co-occurring patients, OR by age group, significant by age group,
+ *  shared genes (null = no gene data), s_AB, mean-age difference (partner minus this code), MONDO ids] */
+export type ComorbPartner = [string, string, number, number, number, number, number, (number | null)[], boolean[],
+  number | null, number | null, number, string[]];
+export interface ComorbCode { icd: string; name: string; match: "exact" | "narrower"; meanAge: number; prev: number[];
+  nPartners: number; partners: ComorbPartner[] }
+export interface V2Disease {
+  endo?: Record<string, [number, number, number]>;          // key -> [z, shared genes, d_c]
+  comorb?: ComorbCode[];
+  cells?: [string, number, number, number, number][];       // cell, k, n, fold, q
+  attention?: { papers: number; genes: number; residual: number | null; pct: number | null; concept: string; shared: boolean; prev: number | null };
+  foods?: [string, string, number, number][];               // ChEMBL id, name, z, targets
+  gwasLoci?: number;
+}
+export const v2Disease = (id: string) => optional<V2Disease>(`v2/disease/${fileOf(id)}.json.gz`);
+
+export interface DrugSafety {
+  warnings?: { type: string; class: string | null; country: string | null; year: number | null }[];
+  targetLiabilities?: { gene: string; symbol: string; event: string; source: string; offTarget: boolean }[];
+  targetLiabilitiesTotal?: number;
+  labelEffects?: { labels: number; total: number; top: [string, number, boolean][] };
+  faers?: { total: number; top: [string, number, number][] };
+  aeProximity?: [string, string, number][];
+}
+export interface V2Drug {
+  targetsFull?: [string, string, string, number | null][];  // gene, symbol, source, activity (-log10 M)
+  proxFull?: [string, string, number, number, boolean, boolean][]; // disease, name, z (mechanism), z (full), approved, in trials
+  nTargets?: [number, number];
+  safety?: DrugSafety;
+}
+export const v2Drug = (id: string) => optional<V2Drug>(`v2/drug/${fileOf(id)}.json.gz`);
+
+export interface GwasLoci { cols: string[]; rows: [string, number, string | null, string | null, number, string | null, string | null, boolean][] }
+export const gwasLoci = (id: string) => optional<GwasLoci>(`v2/gwas/${fileOf(id)}.json.gz`);
+
+export interface Netlab { endo: Record<string, { label: string; genes: number[] }>; diseases: { ids: string[]; names: string[]; genes: number[][] } }
+export const netlab = () => json<Netlab>("v2/netlab.json.gz");
+
+export interface HypFull { cols: string[]; rows: [string, string, string, string, number, number, number, number, boolean, [number, number, number, number]][]; safetyCols: string[] }
+export const hypothesesFull = () => json<HypFull>("v2/hypotheses_full.json.gz");
+
+export interface Foodome {
+  compounds: [string, string, number, string[], [string, string, number][], [number, number] | null, string[] | null][];
+  summary: Record<string, unknown>; foodsIncluded: boolean;
+}
+export const foodome = () => json<Foodome>("v2/foodome.json.gz");
+export interface Attention { cols: string[]; rows: [string, string, number, number, number, string, boolean, boolean][]; fit: { fit_slope: number; fit_intercept: number; spearman_papers_genes: number } }
+export const attention = () => json<Attention>("v2/attention.json.gz");
+export interface ComorbNet { codes: [string, string, number, string[]][]; edges: [number, number, number, number][]; ages: string[] }
+export const comorbidityNet = () => json<ComorbNet>("v2/comorbidity.json.gz");
+export const v2Summary = () => json<Record<string, Record<string, unknown>>>("v2/summary.json");

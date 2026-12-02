@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 
 export const ENTITY_PAGES = ["disease", "gene", "drug", "phenotype", "pathway"] as const;
-export const TOOL_PAGES = ["compare", "map", "hypotheses", "methods"] as const;
+export const TOOL_PAGES = ["compare", "map", "hypotheses", "methods", "tools", "builder", "sandbox", "foods", "attention"] as const;
 export type EntityPage = (typeof ENTITY_PAGES)[number];
 export type Page = "home" | EntityPage | (typeof TOOL_PAGES)[number];
 

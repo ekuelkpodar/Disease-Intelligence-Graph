@@ -1,0 +1,244 @@
+{
+  "method": "Guney 2016 proximity of polyphenol targets to disease modules (Do et al. 2021)",
+  "sources": {
+    "foods": "FooDB 1.0 (CC BY-NC 4.0, not redistributed)",
+    "targets": "ChEMBL 37 activities",
+    "validation": "CTD curated therapeutic links (local only, not redistributed)"
+  },
+  "polyphenols_in_foods": 1437,
+  "mapped_to_chembl": 338,
+  "with_targets": 111,
+  "scored": 57,
+  "min_targets": 3,
+  "pchembl_min": 5.0,
+  "diseases": 1039,
+  "pairs": 59223,
+  "proximal_pairs": 3666,
+  "validated_compounds": 30,
+  "min_positives": 5,
+  "median_auroc": 0.575412401915477,
+  "fraction_auroc_above_0_5": 0.7,
+  "egcg": {
+    "compound": "CHEMBL297453",
+    "name": "Epigallocatechin-3-gallate",
+    "targets": 37,
+    "positives": 72,
+    "auroc": 0.6612518671722395
+  },
+  "egcg_chembl": "CHEMBL297453",
+  "egcg_scored": true,
+  "per_compound": [
+    {
+      "compound": "CHEMBL416",
+      "name": "Xanthotoxin",
+      "targets": 5,
+      "positives": 18,
+      "auroc": 0.7681466971378822
+    },
+    {
+      "compound": "CHEMBL164",
+      "name": "Myricetin",
+      "targets": 35,
+      "positives": 10,
+      "auroc": 0.7580174927113702
+    },
+    {
+      "compound": "CHEMBL28626",
+      "name": "Morin",
+      "targets": 19,
+      "positives": 21,
+      "auroc": 0.7573673870333989
+    },
+    {
+      "compound": "CHEMBL8145",
+      "name": "Daidzein",
+      "targets": 5,
+      "positives": 7,
+      "auroc": 0.709440753045404
+    },
+    {
+      "compound": "CHEMBL275638",
+      "name": "Flavones",
+      "targets": 10,
+      "positives": 25,
+      "auroc": 0.7070611439842209
+    },
+    {
+      "compound": "CHEMBL297453",
+      "name": "Epigallocatechin-3-gallate",
+      "targets": 37,
+      "positives": 72,
+      "auroc": 0.6612518671722395
+    },
+    {
+      "compound": "CHEMBL8260",
+      "name": "Baicalein",
+      "targets": 12,
+      "positives": 34,
+      "auroc": 0.6473222124670764
+    },
+    {
+      "compound": "CHEMBL150",
+      "name": "Kaempferol",
+      "targets": 30,
+      "positives": 25,
+      "auroc": 0.6463905325443787
+    },
+    {
+      "compound": "CHEMBL44",
+      "name": "Genistein",
+      "targets": 24,
+      "positives": 77,
+      "auroc": 0.6318951318951319
+    },
+    {
+      "compound": "CHEMBL66879",
+      "name": "trans-p-Coumaric acid",
+      "targets": 8,
+      "positives": 15,
+      "auroc": 0.6216796875
+    },
+    {
+      "compound": "CHEMBL151",
+      "name": "Luteolin",
+      "targets": 41,
+      "positives": 15,
+      "auroc": 0.6116536458333334
+    },
+    {
+      "compound": "CHEMBL32749",
+      "name": "trans-Ferulic acid",
+      "targets": 6,
+      "positives": 22,
+      "auroc": 0.6030660588182711
+    },
+    {
+      "compound": "CHEMBL242341",
+      "name": "Formononetin",
+      "targets": 4,
+      "positives": 7,
+      "auroc": 0.6028516057585824
+    },
+    {
+      "compound": "CHEMBL50",
+      "name": "Quercetin",
+      "targets": 75,
+      "positives": 149,
+      "auroc": 0.5961239725510896
+    },
+    {
+      "compound": "CHEMBL145",
+      "name": "Caffeic acid",
+      "targets": 13,
+      "positives": 11,
+      "auroc": 0.5821542270958613
+    },
+    {
+      "compound": "CHEMBL131921",
+      "name": "Biochanin A",
+      "targets": 5,
+      "positives": 16,
+      "auroc": 0.5686705767350928
+    },
+    {
+      "compound": "CHEMBL6246",
+      "name": "Ellagic acid",
+      "targets": 45,
+      "positives": 18,
+      "auroc": 0.5637719011862009
+    },
+    {
+      "compound": "CHEMBL131770",
+      "name": "Bisdemethoxycurcumin",
+      "targets": 3,
+      "positives": 6,
+      "auroc": 0.5459825750242013
+    },
+    {
+      "compound": "CHEMBL319244",
+      "name": "Caffeic acid ester",
+      "targets": 17,
+      "positives": 52,
+      "auroc": 0.5404878809134128
+    },
+    {
+      "compound": "CHEMBL28",
+      "name": "Apigenin",
+      "targets": 34,
+      "positives": 40,
+      "auroc": 0.5362112112112112
+    },
+    {
+      "compound": "CHEMBL399121",
+      "name": "Hesperetin",
+      "targets": 6,
+      "positives": 18,
+      "auroc": 0.5204048318641854
+    },
+    {
+      "compound": "CHEMBL117",
+      "name": "Chrysin",
+      "targets": 18,
+      "positives": 25,
+      "auroc": 0.49925049309664693
+    },
+    {
+      "compound": "CHEMBL244743",
+      "name": "Aesculetin",
+      "targets": 8,
+      "positives": 6,
+      "auroc": 0.49596644078735075
+    },
+    {
+      "compound": "CHEMBL1466",
+      "name": "Dicoumarol",
+      "targets": 4,
+      "positives": 10,
+      "auroc": 0.495821185617104
+    },
+    {
+      "compound": "CHEMBL9352",
+      "name": "(S)-Naringenin",
+      "targets": 7,
+      "positives": 21,
+      "auroc": 0.4768453550378894
+    },
+    {
+      "compound": "CHEMBL309490",
+      "name": "Galangin",
+      "targets": 14,
+      "positives": 9,
+      "auroc": 0.42675296655879175
+    },
+    {
+      "compound": "CHEMBL226335",
+      "name": "Quercetin 3-rutinoside",
+      "targets": 8,
+      "positives": 57,
+      "auroc": 0.4102976381891592
+    },
+    {
+      "compound": "CHEMBL31574",
+      "name": "Fisetin",
+      "targets": 13,
+      "positives": 9,
+      "auroc": 0.35911542610571734
+    },
+    {
+      "compound": "CHEMBL30707",
+      "name": "Coumestrol",
+      "targets": 5,
+      "positives": 5,
+      "auroc": 0.33558994197292075
+    },
+    {
+      "compound": "CHEMBL486422",
+      "name": "Daidzin",
+      "targets": 4,
+      "positives": 6,
+      "auroc": 0.23830267828331717
+    }
+  ],
+  "n_permutations": 1000,
+  "seconds": 10.1
+}

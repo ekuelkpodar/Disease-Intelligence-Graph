@@ -1,0 +1,36 @@
+import { useEffect } from "react";
+import { href, type Page } from "../lib/router";
+
+const TOOLS: { page: Page; title: string; what: string; how: string }[] = [
+  { page: "builder", title: "GWAS module builder", what: "Build a disease module from GWAS loci at your own thresholds and test whether it clusters in the protein network.",
+    how: "Open Targets credible sets · locus-to-gene vs nearest gene · runs in your browser" },
+  { page: "sandbox", title: "Network sandbox", what: "Paste your own gene list and see whether it forms a module, which disease modules it sits near, and how close it is to inflammation, thrombosis, fibrosis and oxidative stress.",
+    how: "Nothing you paste leaves your browser" },
+  { page: "foods", title: "Foodome", what: "Food polyphenols, their measured protein targets, and the disease modules those targets sit near, with the EGCG validation.",
+    how: "ChEMBL targets · network proximity · CTD check (aggregate only)" },
+  { page: "attention", title: "Research attention", what: "Papers per disease against the genetic evidence for it: which diseases get far more or far fewer papers than their genetics would predict.",
+    how: "PubTator3 · MeSH/OMIM mapping" },
+  { page: "compare", title: "Compare diseases", what: "Two to four diseases side by side: shared genes, module overlap, symptoms and drugs.", how: "" },
+  { page: "map", title: "Disease map", what: "Every disease as a network or an embedding, coloured by category or community.", how: "" },
+];
+
+export default function Tools() {
+  useEffect(() => { document.title = "Tools · Disease Intelligence Graph"; }, []);
+  return (
+    <div className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-5" data-ready="1">
+      <h1 className="text-2xl font-semibold tracking-tight">Tools</h1>
+      <p className="mt-1 text-sm text-ink2">Analyses that take your input or span many diseases. Research tools, not for clinical decision-making.</p>
+      <ul className="mt-5 grid gap-4 md:grid-cols-2">
+        {TOOLS.map((t) => (
+          <li key={t.page}>
+            <a href={href(t.page)} className="block h-full rounded-xl border border-line p-4 hover:border-accent">
+              <h2 className="text-base font-semibold">{t.title}</h2>
+              <p className="mt-1 text-sm leading-relaxed">{t.what}</p>
+              {t.how && <p className="mt-2 text-xs text-ink2">{t.how}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

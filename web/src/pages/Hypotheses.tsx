@@ -1,12 +1,12 @@
 // Every prediction in one place: repurposing (drug proximity), gene-disease link prediction, DIAMOnD module
 // candidates. Each has a confidence, a validation status and a "why?" explainer. None enters the curated graph.
 import type { ColumnDef } from "@tanstack/react-table";
-import { lazy, Suspense, useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { DataTable } from "../components/DataTable";
 import { Metric } from "../components/Metric";
 import { PageTabs } from "../components/rows";
 import { Empty, ErrorBox, Loading, Pill, Stat, useAsync } from "../components/ui";
-import { hypotheses } from "../lib/data";
+import { hypotheses, hypothesesFull, v2Summary, type HypFull } from "../lib/data";
 import { entityHref, setParams, useRoute } from "../lib/router";
 import { fmt } from "../lib/style";
 
@@ -76,7 +76,8 @@ export default function Hypotheses() {
         Network proximity says nothing about efficacy, safety or direction of effect. Not medical advice.
       </div>
       <div className="mt-4">
-        <PageTabs value={params.get("tab") ?? "repurposing"} tabs={[
+        <PageTabs value={params.get("tab") ?? "cards"} tabs={[
+          { key: "cards", label: "Repurposing cards", content: () => <Cards q={q} /> },
           { key: "repurposing", label: `Drug repurposing (${fmt(H.repurposing.rows.length)})`, content: () => (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -91,7 +92,8 @@ export default function Hypotheses() {
             </div>) },
           { key: "links", label: `Gene–disease links (${fmt(H.linkPred.rows.length)})`, content: () => (
             <div className="space-y-3">
-              <p className="text-sm text-ink2">Held-out evaluation: <Metric k="auroc" value={lpEval?.popularity?.embedding_cosine?.auroc}>AUROC
+              <TimeSplitNote />
+              <p className="text-sm text-ink2">Held-out evaluation (random split): <Metric k="auroc" value={lpEval?.popularity?.embedding_cosine?.auroc}>AUROC
                 {" "}{lpEval?.uniform?.embedding_logreg?.auroc.toFixed(3)} against random genes, {lpEval?.popularity?.embedding_cosine?.auroc.toFixed(3)} against
                 popularity-matched genes</Metric> (the harder, more honest test, because well-studied genes are linked to everything).</p>
               {layout(<DataTable data={H.linkPred.rows} columns={linkCols} caption="Link predictions" initialFilter={q} placeholder="Filter by gene or disease"
@@ -107,5 +109,78 @@ export default function Hypotheses() {
         ]} />
       </div>
     </div>
+  );
+}
+
+const SAFETY = ["drug warnings", "target liabilities", "label adverse events", "adverse-event modules nearby"];
+
+function Cards({ q }: { q: string }) {
+  const { data, error, retry } = useAsync(() => Promise.all([hypothesesFull(), v2Summary()]), []);
+  const [text, setText] = useState(q);
+  const [few, setFew] = useState(false);
+  const [trials, setTrials] = useState(false);
+  const [n, setN] = useState(24);
+  const rows = useMemo(() => {
+    if (!data) return [];
+    const t = text.toLowerCase();
+    return data[0].rows.filter((r) => (!t || r[1].toLowerCase().includes(t) || r[3].toLowerCase().includes(t)) && (!few || r[7] <= 5) && (!trials || r[8]));
+  }, [data, text, few, trials]);
+  if (error) return <ErrorBox error={error} retry={retry} what="the repurposing cards" />;
+  if (!data) return <Loading what="repurposing cards" />;
+  const t = data[1].targets as Record<string, number> | undefined;
+  return (
+    <div className="space-y-3">
+      {t && <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <Stat label="Hypotheses with off-targets" value={fmt(t.hypotheses_full)} sub={`${fmt(t.hypotheses_moa)} with mechanism targets only`} />
+        <Stat label="In both" value={fmt(t.hypotheses_in_both)} sub={`${fmt(t.moa_hypotheses_lost_with_off_targets)} drop out with off-targets`} />
+        <Stat label={<>AUROC, + off-targets <Metric k="auroc" value={t.auroc_full} /></>} value={t.auroc_full.toFixed(3)} sub={`mechanism only ${t.auroc_moa.toFixed(3)}`} />
+        <Stat label="Median targets per drug" value={`${t.median_targets_moa} → ${t.median_targets_full}`} sub="mechanism → + measured off-targets" />
+      </div>}
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Filter by drug or disease" aria-label="Filter cards"
+          className="rounded-md border border-line px-2 py-1" />
+        <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={few} onChange={(e) => setFew(e.target.checked)} />≤ 5 targets (easier to interpret)</label>
+        <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={trials} onChange={(e) => setTrials(e.target.checked)} />already in trials</label>
+        <span className="text-ink2">{fmt(rows.length)} hypotheses</span>
+      </div>
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {rows.slice(0, n).map((r) => <Card key={r[0] + r[2]} r={r} />)}
+      </ul>
+      {rows.length > n && <button type="button" className="rounded border border-line px-3 py-1 text-sm hover:border-accent" onClick={() => setN(n + 24)}>Show more</button>}
+    </div>
+  );
+}
+
+function Card({ r }: { r: HypFull["rows"][number] }) {
+  const [drug, dn, dis, disn, zm, zf, nm, nf, inTrials, sf] = r;
+  return (
+    <li className="flex flex-col rounded-xl border border-line p-4 text-sm">
+      <div className="text-[11px] uppercase tracking-wide text-ink2">Hypothesis, not a recommendation</div>
+      <h3 className="mt-1 font-semibold"><a className="link" href={entityHref(drug)}>{dn}</a> → <a className="link" href={entityHref(dis)}>{disn}</a></h3>
+      <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+        <dt className="text-ink2"><Metric k="proxZFull">z with off-targets</Metric></dt><dd className="tabular">{zf.toFixed(2)}</dd>
+        <dt className="text-ink2"><Metric k="proxZ">z, mechanism only</Metric></dt><dd className="tabular">{zm.toFixed(2)}{zm > -2 && <span className="text-ink2"> (not proximal)</span>}</dd>
+        <dt className="text-ink2">Targets</dt><dd className="tabular">{nm} mechanism, {nf} with off-targets{nf === 1 && <span className="text-ink2"> (fragile)</span>}</dd>
+        <dt className="text-ink2">Status</dt><dd>{inTrials ? <Pill tone="good">in clinical trials</Pill> : <Pill tone="warn">untested</Pill>}</dd>
+      </dl>
+      <p className="mt-2 text-xs"><span className="text-ink2">Safety: </span>{sf.some(Boolean)
+        ? sf.map((k, i) => (k ? `${fmt(k)} ${SAFETY[i]}` : null)).filter(Boolean).join(" · ") : "none recorded (absence of records is not evidence of safety)"}</p>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        <a className="link" href={entityHref(dis, { tab: "treatments", why: drug })}>Why? Network paths →</a>
+        <a className="link" href={entityHref(drug, { tab: "safety" })}>Safety record →</a>
+      </div>
+    </li>
+  );
+}
+
+function TimeSplitNote() {
+  const { data } = useAsync(v2Summary, []);
+  const ts = data?.timesplit as { results: Record<string, { median_auroc: number }>; train_release: string; test_release: string; diseases: number } | undefined;
+  if (!ts) return null;
+  const r = ts.results;
+  return (
+    <p className="rounded-md bg-panel px-3 py-2 text-sm">Harder test (time split): trained on Open Targets {ts.train_release} and scored on genetic associations new by {ts.test_release}
+      {" "}({ts.diseases} diseases), gene popularity alone reaches median AUROC {r.popularity.median_auroc.toFixed(2)}, network embeddings {r.multimodal.median_auroc.toFixed(2)}.
+      Read these predictions with that in mind. <a className="link" href={"#/methods#v2-timesplit"}>Details</a></p>
   );
 }

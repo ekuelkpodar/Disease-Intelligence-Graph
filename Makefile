@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup backbone fetch data graph analyze web web-dev graph analyze web test lint
+.PHONY: setup backbone fetch fetch-v2 data graph analyze analyze-v2 web web-dev test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -19,6 +19,12 @@ graph:               ## Phase 3: assemble, validate (fails on hard errors), expo
 
 analyze:             ## Phase 4: network-science analyses -> reports/netsci, reports/figures, predictions/
 	$(PY) -m dig.netsci
+
+fetch-v2:            ## v2 sources approved 2026-12-01 (FooDB is a manual browser download into data/raw/foodb/)
+	$(PY) -m scripts.fetch_v2
+
+analyze-v2:          ## v2 science: comorbidity, endophenotypes, off-targets, safety, GWAS builder, cells, attention, foodome, time split
+	$(PY) -m dig.v2
 
 web:                 ## Phase 5: export static data and build the app -> web/dist
 	$(PY) -m dig.web_export

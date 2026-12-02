@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Histogram } from "../components/Metric";
 import { ErrorBox, Loading, ShapeIcon, Stat, useAsync } from "../components/ui";
-import { dist, EVIDENCE, meta } from "../lib/data";
+import { dist, EVIDENCE, meta, v2Summary } from "../lib/data";
 import { GLOSSARY } from "../lib/glossary";
 import { EVIDENCE_STYLE, fmt, pct, pretty } from "../lib/style";
 
@@ -13,14 +13,14 @@ const EVIDENCE_TEXT: Record<string, string> = {
 };
 
 export default function Methods() {
-  const { data, error, retry } = useAsync(() => Promise.all([meta(), dist()]), []);
+  const { data, error, retry } = useAsync(() => Promise.all([meta(), dist(), v2Summary().catch(() => ({}))]), []);
   useEffect(() => {
     document.title = "Methods · Disease Intelligence Graph";
     if (data && location.hash.includes("#", 1)) document.getElementById(location.hash.split("#").pop()!)?.scrollIntoView();
   }, [data]);
   if (error) return <div className="p-5"><ErrorBox error={error} retry={retry} what="methods" /></div>;
   if (!data) return <Loading what="methods" />;
-  const [m, D] = data;
+  const [m, D, S] = data;
   const n = m.netsci as Record<string, Record<string, unknown>>;
   const l2g = n.locus_to_gene as Record<string, number> | undefined;
   const emb = (n.embeddings?.results ?? {}) as Record<string, Record<string, { auroc: number; auprc: number }>>;
@@ -76,7 +76,7 @@ export default function Methods() {
           <li>Network separation s_AB, compared with symptom, drug and co-expression similarity, stratified by evidence type.</li>
           <li>DIAMOnD module expansion with leave-10%-out validation (Ghiassian et al., PLoS Comput Biol 2015).</li>
           <li>Drug–disease proximity (Guney et al., Nat Commun 2016): AUROC {(n.drug_proximity.auroc_neg_z as number).toFixed(2)} on approved indications.
-            Drug targets are mechanism-of-action targets only (median one per drug), which makes single-target hypotheses fragile.</li>
+            v1 used mechanism-of-action targets only (median one per drug); the v2 re-run with measured off-targets is described below.</li>
           <li>Diseasome projections (Goh 2007; Zhou 2014) with Leiden communities; multiplex participation; node2vec embeddings.</li>
         </ul>
         {emb.uniform && emb.popularity && (
@@ -97,6 +97,8 @@ export default function Methods() {
         )}
       </section>
 
+      <V2Section S={S as Record<string, Record<string, unknown>>} />
+
       <section>
         <h2 className="text-lg font-semibold">Sources, versions and licences</h2>
         <div className="mt-2 overflow-x-auto">
@@ -108,7 +110,8 @@ export default function Methods() {
                 <td className="px-2 py-1.5">{s.version}</td><td className="px-2 py-1.5">{s.license}</td><td className="px-2 py-1.5">{s.status}</td></tr>))}</tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-ink2">Code is MIT-licensed. Data keep each source's own terms. HMDB and DisGeNET are not redistributed.</p>
+        <p className="mt-2 text-xs text-ink2">Code is MIT-licensed. Data keep each source's own terms. HMDB and DisGeNET are not redistributed. FooDB (CC BY-NC 4.0)
+          and CTD (no redistribution) are used on the build machine only: the public bundle carries compound-level results and summary statistics, never their rows.</p>
       </section>
 
       <section>
@@ -127,5 +130,84 @@ export default function Methods() {
         <ul className="mt-2 list-disc space-y-1 pl-5">{m.caveats.map((c) => <li key={c}>{c}</li>)}</ul>
       </section>
     </article>
+  );
+}
+
+type J = Record<string, unknown>;
+const num = (x: unknown, d = 2) => (typeof x === "number" ? x.toFixed(d) : "n/a");
+const int = (x: unknown) => (typeof x === "number" ? fmt(x) : "n/a");
+
+function Box({ id, title, children, report }: { id: string; title: string; children: React.ReactNode; report: string }) {
+  return (
+    <div id={id} className="scroll-mt-20 rounded-lg border border-line p-3">
+      <h3 className="font-semibold">{title}</h3>
+      <div className="mt-1 space-y-1.5">{children}</div>
+      <p className="mt-1.5 text-xs text-ink2">Full report: <code>reports/v2/{report}.md</code></p>
+    </div>
+  );
+}
+
+/** Phase 2 (v2) analyses. Every number is read from reports/v2/*.json via v2/summary.json. */
+function V2Section({ S }: { S: Record<string, J> }) {
+  const c = S.comorbidity, e = S.endophenotypes, t = S.targets, sf = S.safety, g = S.gwas_builder, ct = S.celltype, a = S.attention, f = S.foodome, ts = S.timesplit;
+  if (!c && !e && !t) return null;
+  const tsr = ts?.results as Record<string, { median_auroc: number; mean_hits100: number }> | undefined;
+  const best = g?.t2d_best_in_range as { neg_log10_p: number; l2g_min: number; l2g: { n: number; lcc: number; z: number } } | undefined;
+  const egcg = f?.egcg as { auroc: number; positives: number } | null | undefined;
+  return (
+    <section>
+      <h2 className="text-lg font-semibold">v2 analyses: comorbidity, mechanisms, off-targets, safety, cells, attention, food</h2>
+      <p className="mt-1 text-ink2">Each box states the result, including the ones that came out weaker than the literature.</p>
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        {c && <Box id="v2-comorbidity" title="Population comorbidity (Austria)" report="comorbidity">
+          <p>{int(c.pairs_tested)} ICD-10 pairs tested (≥ {int(c.min_cooccurring_patients)} co-occurring patients); {int(c.significant_positive)} positively associated
+            at FDR &lt; {String(c.q_max)} after Mantel-Haenszel adjustment over {int(c.strata)} age × sex × period strata; the disparity-filter backbone keeps {int(c.backbone_edges)}.
+            {" "}{int(c.asterisk_codes_excluded)} ICD-10 asterisk and agent codes are excluded because coding rules force them to appear together with another diagnosis.</p>
+          <p><b>Non-genetic share:</b> of {int(c.genetic_pairs_backbone)} backbone pairs where both codes have genes, {pct(c.non_genetic_share_backbone as number)} share no gene
+            and have non-overlapping modules. Austria only, hospital stays only, 2003–2014; ICD-10 codes are coarse relative to MONDO.</p>
+        </Box>}
+        {e && <Box id="v2-endophenotypes" title="Endophenotype modules" report="endophenotypes">
+          <p>{int(e.diseases_proximal_to_any)} of {int(e.diseases)} diseases sit closer than chance to at least one of four GO-defined modules (inflammation, thrombosis,
+            fibrosis, oxidative stress); {int(e.diseases_proximal_to_all)} to all four.{" "}
+            {(() => { const r = Object.values((e.results ?? {}) as Record<string, { fraction_proximal: number; fraction_proximal_no_overlap: number | null }>);
+              const shared = r.length > 0 && r.every((x) => (x.fraction_proximal_no_overlap ?? 0) < x.fraction_proximal / 2);
+              return shared ? "Most of the proximity comes from shared genes, so this is weaker support for a \"common core\" than Ghiassian et al. (2016) reported." : ""; })()}</p>
+        </Box>}
+        {t && <Box id="v2-targets" title="Off-targets and the proximity re-run" report="targets">
+          <p>Adding measured off-targets (≤ 1 µM, DrugCentral + ChEMBL) raises the median targets per drug from {String(t.median_targets_moa)} to {String(t.median_targets_full)}
+            {" "}({int(t.drugs_with_off_targets)} of {int(t.drugs)} drugs gain targets). AUROC on approved indications: {num(t.auroc_moa, 3)} → {num(t.auroc_full, 3)}{Math.abs((t.auroc_full as number) - (t.auroc_moa as number)) < 0.02 ? ", a small change" : ""}.
+            Hypotheses: {int(t.hypotheses_moa)} → {int(t.hypotheses_full)}; {int(t.moa_hypotheses_lost_with_off_targets)} mechanism-only hypotheses drop out.</p>
+        </Box>}
+        {sf && <Box id="v2-safety" title="Safety lens" report="safety">
+          <p>Proximity of a drug's targets to an adverse-event disease module predicts that event on its label only weakly: median AUROC {num(sf.median_auroc_onsides_full)} over
+            {" "}{int(sf.panel_size)} adverse events ({int(sf.panel_above_0_6)} above 0.6). Drug pages therefore show the per-drug safety record by evidence type and treat the
+            module flag as a prompt to check.</p>
+        </Box>}
+        {g && <Box id="v2-gwas" title="GWAS module builder" report="gwas_builder">
+          <p>Diseases with more than 500 GWAS genes were not tested in v1. Rebuilding from stricter loci, type 2 diabetes forms a module
+            {best ? <> at −log10 p ≥ {best.neg_log10_p}, L2G ≥ {best.l2g_min}: {best.l2g.n} genes, LCC {best.l2g.lcc}, z = {best.l2g.z.toFixed(1)}</> : null}. The threshold was chosen from a grid
+            after looking, so treat it as exploratory.</p>
+        </Box>}
+        {ct && <Box id="v2-celltype" title="Cell-type lens" report="celltype">
+          <p>{int(ct.diseases_with_enriched_cell_type)} of {int(ct.diseases)} diseases have an enriched cell type (HPA single-cell, FDR &lt; 0.05). Sanity check: the textbook
+            cell type ranks in the top 3 for {int(ct.sanity_top3)} of {int(ct.sanity_n)} testable diseases.</p>
+        </Box>}
+        {a && <Box id="v2-attention" title="Research attention" report="attention">
+          <p>The top 1% of diseases account for {pct(a.share_papers_top1pct_diseases as number)} of disease–paper mentions (Gini {num(a.gini_papers)}). Papers rise with genetic
+            evidence only loosely (Spearman ρ {num(a.spearman_papers_genes)} over {int(a.fit_diseases)} diseases).</p>
+        </Box>}
+        {f && <Box id="v2-foodome" title="Foodome and the EGCG test" report="foodome">
+          <p>{int(f.scored)} food polyphenols with ≥ {String(f.min_targets)} measured targets were scored against {int(f.diseases)} disease modules.
+            {egcg ? <> EGCG ranks its {egcg.positives} curated therapeutic diseases (CTD) with AUROC {egcg.auroc.toFixed(2)}.</> : " EGCG could not be scored."}
+            {" "}Median AUROC over {int(f.validated_compounds)} checked polyphenols: {num(f.median_auroc)}.</p>
+        </Box>}
+        {tsr && <Box id="v2-timesplit" title="Time-split holdout" report="timesplit">
+          <p>Trained on Open Targets {String(ts.train_release)}, scored on {int(ts.new_pairs_evaluated)} genetic associations new in {String(ts.test_release)}: gene popularity reaches
+            median AUROC {tsr.popularity.median_auroc.toFixed(3)}; the best network scorer (multimodal embeddings) {tsr.multimodal.median_auroc.toFixed(3)}; random walk with restart
+            {" "}{tsr.RWR.median_auroc.toFixed(3)}. {Math.max(tsr.multimodal.median_auroc, tsr.RWR.median_auroc) < tsr.popularity.median_auroc
+              ? "Network methods do not beat popularity on this test, which the random splits used in v1 could not show." : "Network methods beat popularity on this test."}</p>
+        </Box>}
+      </div>
+    </section>
   );
 }

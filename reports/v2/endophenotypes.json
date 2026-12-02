@@ -1,0 +1,332 @@
+{
+  "method": "Guney 2016 closest distance to GO endophenotype modules",
+  "n_permutations": 1000,
+  "seed": 20261203,
+  "disease_gene_range": [
+    10,
+    1000
+  ],
+  "diseases": 1488,
+  "proximal_z": -2.0,
+  "go_version": "2026-07-26",
+  "sets": {
+    "inflammation": {
+      "label": "Inflammation",
+      "go_roots": [
+        "GO:0006954"
+      ],
+      "go_terms": 71,
+      "genes": 206,
+      "in_interactome": 183,
+      "lcc": 102,
+      "lcc_z": 47.65401295620073
+    },
+    "thrombosis": {
+      "label": "Thrombosis",
+      "go_roots": [
+        "GO:0007596",
+        "GO:0030168"
+      ],
+      "go_terms": 8,
+      "genes": 111,
+      "in_interactome": 102,
+      "lcc": 65,
+      "lcc_z": 34.54220520617202
+    },
+    "fibrosis": {
+      "label": "Fibrosis",
+      "go_roots": [
+        "GO:0030198",
+        "GO:0030199"
+      ],
+      "go_terms": 24,
+      "genes": 82,
+      "in_interactome": 64,
+      "lcc": 27,
+      "lcc_z": 49.44109461155086
+    },
+    "oxidative": {
+      "label": "Oxidative stress",
+      "go_roots": [
+        "GO:0006979"
+      ],
+      "go_terms": 41,
+      "genes": 204,
+      "in_interactome": 179,
+      "lcc": 94,
+      "lcc_z": 6.513885786437792
+    }
+  },
+  "evidence_codes": [
+    "EXP",
+    "HDA",
+    "HEP",
+    "HGI",
+    "HMP",
+    "HTP",
+    "IC",
+    "IDA",
+    "IEP",
+    "IGI",
+    "IMP",
+    "IPI",
+    "TAS"
+  ],
+  "results": {
+    "inflammation": {
+      "label": "Inflammation",
+      "diseases": 1488,
+      "fraction_proximal": 0.09946236559139784,
+      "fraction_proximal_no_overlap": 0.013630731102850062,
+      "median_z": 0.36888288863717716,
+      "keyword_regex": "inflammat|itis\\b",
+      "keyword_diseases": 100,
+      "keyword_auroc": 0.6619164265129683,
+      "keyword_auroc_no_overlap": 0.5513709677419354,
+      "most_proximal": [
+        {
+          "name": "inborn error of immunity",
+          "z": -8.010159901297584,
+          "overlap": 15
+        },
+        {
+          "name": "immunodeficiency disease",
+          "z": -7.021903279055746,
+          "overlap": 18
+        },
+        {
+          "name": "complement deficiency",
+          "z": -6.426507713157897,
+          "overlap": 3
+        },
+        {
+          "name": "hereditary amyloidosis",
+          "z": -5.645723211236747,
+          "overlap": 3
+        },
+        {
+          "name": "coagulation protein disease",
+          "z": -5.445116175208957,
+          "overlap": 2
+        },
+        {
+          "name": "inherited blood coagulation disorder",
+          "z": -4.940791295122263,
+          "overlap": 4
+        },
+        {
+          "name": "psoriasis",
+          "z": -4.8833233018595,
+          "overlap": 13
+        },
+        {
+          "name": "B cell deficiency",
+          "z": -4.736754113106709,
+          "overlap": 6
+        },
+        {
+          "name": "sclerosing cholangitis",
+          "z": -4.682771832708395,
+          "overlap": 9
+        },
+        {
+          "name": "hemorrhagic disease",
+          "z": -4.643952799916674,
+          "overlap": 4
+        }
+      ]
+    },
+    "thrombosis": {
+      "label": "Thrombosis",
+      "diseases": 1488,
+      "fraction_proximal": 0.07258064516129033,
+      "fraction_proximal_no_overlap": 0.034523809523809526,
+      "median_z": 0.25655124115433914,
+      "keyword_regex": "thromb|coagul|hemophilia|bleeding|platelet",
+      "keyword_diseases": 16,
+      "keyword_auroc": 0.938391644021739,
+      "keyword_auroc_no_overlap": 0.7925129430505774,
+      "most_proximal": [
+        {
+          "name": "inherited blood coagulation disorder",
+          "z": -15.560658166446546,
+          "overlap": 27
+        },
+        {
+          "name": "coagulation protein disease",
+          "z": -15.161163723006792,
+          "overlap": 21
+        },
+        {
+          "name": "hemorrhagic disease",
+          "z": -14.904260628292604,
+          "overlap": 33
+        },
+        {
+          "name": "inherited thrombophilia",
+          "z": -10.370374578414566,
+          "overlap": 8
+        },
+        {
+          "name": "blood coagulation disease",
+          "z": -9.975278272064438,
+          "overlap": 31
+        },
+        {
+          "name": "inherited bleeding disorder, platelet-type",
+          "z": -8.130685469263994,
+          "overlap": 10
+        },
+        {
+          "name": "pulmonary embolism",
+          "z": -7.5256105168799525,
+          "overlap": 13
+        },
+        {
+          "name": "blood platelet disease",
+          "z": -6.451182238204234,
+          "overlap": 17
+        },
+        {
+          "name": "inherited thrombocytopenia",
+          "z": -6.3653832182767545,
+          "overlap": 13
+        },
+        {
+          "name": "complement deficiency",
+          "z": -6.281065625009467,
+          "overlap": 1
+        }
+      ]
+    },
+    "fibrosis": {
+      "label": "Fibrosis",
+      "diseases": 1488,
+      "fraction_proximal": 0.03763440860215054,
+      "fraction_proximal_no_overlap": 0.007534983853606028,
+      "median_z": 1.1800555029618303,
+      "keyword_regex": "fibros",
+      "keyword_diseases": 2,
+      "keyword_auroc": 0.6853970390309556,
+      "keyword_auroc_no_overlap": 0.7038834951456311,
+      "most_proximal": [
+        {
+          "name": "Ehlers-Danlos syndrome",
+          "z": -8.096437781071975,
+          "overlap": 6
+        },
+        {
+          "name": "familial thoracic aortic aneurysm and aortic dissection",
+          "z": -6.773241700469837,
+          "overlap": 3
+        },
+        {
+          "name": "Marfan and Marfan-related disorder",
+          "z": -5.7214806088488235,
+          "overlap": 1
+        },
+        {
+          "name": "vitreoretinal degeneration",
+          "z": -4.319298608009984,
+          "overlap": 1
+        },
+        {
+          "name": "vitreous disorder",
+          "z": -4.295995579730216,
+          "overlap": 1
+        },
+        {
+          "name": "vitreous syneresis",
+          "z": -4.061495624333012,
+          "overlap": 1
+        },
+        {
+          "name": "complement deficiency",
+          "z": -4.040211814195886,
+          "overlap": 0
+        },
+        {
+          "name": "aortic aneurysm",
+          "z": -3.960701348710579,
+          "overlap": 3
+        },
+        {
+          "name": "phagocytic cell dysfunction",
+          "z": -3.9293330477473796,
+          "overlap": 0
+        },
+        {
+          "name": "thoracic aortic aneurysm",
+          "z": -3.8627666278917285,
+          "overlap": 1
+        }
+      ]
+    },
+    "oxidative": {
+      "label": "Oxidative stress",
+      "diseases": 1488,
+      "fraction_proximal": 0.09005376344086022,
+      "fraction_proximal_no_overlap": 0.012012012012012012,
+      "median_z": -0.288722469907067,
+      "keyword_regex": "oxidative|glutathione|mitochondrial",
+      "keyword_diseases": 14,
+      "keyword_auroc": 0.2128804031789106,
+      "keyword_auroc_no_overlap": 0.41337386018237077,
+      "most_proximal": [
+        {
+          "name": "peroxisomal disease",
+          "z": -8.723694348428177,
+          "overlap": 7
+        },
+        {
+          "name": "Zellweger spectrum disorders",
+          "z": -7.7573049792665225,
+          "overlap": 6
+        },
+        {
+          "name": "peroxisome biogenesis disorder",
+          "z": -7.323308631661242,
+          "overlap": 6
+        },
+        {
+          "name": "peroxisomal single enzyme/protein defect",
+          "z": -5.4904198723330015,
+          "overlap": 2
+        },
+        {
+          "name": "progeroid syndrome",
+          "z": -4.985435268769708,
+          "overlap": 5
+        },
+        {
+          "name": "leukodystrophy",
+          "z": -4.8136054335045095,
+          "overlap": 8
+        },
+        {
+          "name": "anemia due to enzyme disorder",
+          "z": -4.26459273065121,
+          "overlap": 2
+        },
+        {
+          "name": "DNA repair disease",
+          "z": -4.0632431215054226,
+          "overlap": 6
+        },
+        {
+          "name": "leukemia",
+          "z": -3.9839329065277216,
+          "overlap": 5
+        },
+        {
+          "name": "cholangitis",
+          "z": -3.8127484830824523,
+          "overlap": 2
+        }
+      ]
+    }
+  },
+  "diseases_proximal_to_any": 320,
+  "diseases_proximal_to_all": 0,
+  "seconds": 201.0
+}

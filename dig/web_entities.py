@@ -72,7 +72,11 @@ def _w(path: Path, obj) -> int:
 
 
 def _r(x, d=3):
-    return None if x is None else round(float(x), d)
+    """Round for JSON; None, NaN and infinities become null (JSON has no NaN)."""
+    if x is None:
+        return None
+    x = float(x)
+    return round(x, d) if np.isfinite(x) else None
 
 
 def _hist(v: np.ndarray, bins: int = 40, lo: float | None = None, hi: float | None = None) -> dict:
@@ -651,7 +655,7 @@ def home(ctx: Ctx, stories: list[dict]) -> int:
     return _w(OUT / "home.json", {
         "built": time.strftime("%Y-%m-%d"), "nodes": gs["nodes"], "edges": gs["edges"],
         "nodesByType": gs["nodes_by_type"], "edgesByEvidence": gs["edges_by_evidence_type"],
-        "sources": sorted({v["name"] for v in src.values() if v.get("status") in ("ok", "optional")}),
+        "sources": sorted({v["name"] for v in src.values() if isinstance(v, dict) and v.get("status") in ("ok", "optional")}),
         "stories": stories})
 
 

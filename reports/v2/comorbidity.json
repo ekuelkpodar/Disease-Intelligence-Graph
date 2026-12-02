@@ -1,0 +1,39 @@
+{
+  "source": "Dervic et al., Sci Data 2025 (figshare 27102553 v2, CC BY 4.0)",
+  "icd_codes": 1080,
+  "asterisk_codes_excluded": 83,
+  "strata": 96,
+  "pairs_total": 582660,
+  "pairs_tested": 36303,
+  "min_cooccurring_patients": 10,
+  "q_max": 0.01,
+  "significant_positive": 12568,
+  "fraction_tested_significant": 0.3461972839710217,
+  "backbone_alpha": 0.05,
+  "backbone_edges": 1476,
+  "backbone_median_or": 4.007892102532752,
+  "significant_median_or": 2.4366931015184687,
+  "codes_mapped_to_mondo": 682,
+  "mapping": {
+    "narrower": {
+      "codes": 357,
+      "mondo": 966
+    },
+    "exact": {
+      "codes": 325,
+      "mondo": 331
+    }
+  },
+  "codes_with_genes": 370,
+  "genetic_pairs_tested": 9295,
+  "genetic_pairs_backbone": 373,
+  "non_genetic_share_backbone": 0.3780160857908847,
+  "no_shared_gene_share_backbone": 0.38873994638069703,
+  "backbone_rate_if_genetic_link": 0.052393857271906055,
+  "backbone_rate_if_no_genetic_link": 0.02897061845079104,
+  "median_or_genetic_link": 0.7958362378317546,
+  "median_or_no_genetic_link": 0.7451316097678423,
+  "mannwhitney_p_or_genetic_gt_not": 0.0003099353515339672,
+  "age_ordered_backbone_edges": 564,
+  "seconds": 10.7
+}

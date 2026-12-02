@@ -1,0 +1,59 @@
+{
+  "train_release": "21.09",
+  "test_release": "26.09",
+  "score_min": 0.5,
+  "restart": 0.5,
+  "dim": 64,
+  "train_pairs": 17373,
+  "test_pairs_all": 45135,
+  "new_pairs_evaluated": 8254,
+  "diseases": 277,
+  "min_train": 5,
+  "min_new": 3,
+  "results": {
+    "popularity": {
+      "median_auroc": 0.7450834834834835,
+      "mean_auroc": 0.7415345397979265,
+      "mean_hits100": 0.07831499749084149
+    },
+    "RWR": {
+      "median_auroc": 0.6155193507142533,
+      "mean_auroc": 0.6287648066964534,
+      "mean_hits100": 0.10403381333859993
+    },
+    "PPI": {
+      "median_auroc": 0.5913413413413413,
+      "mean_auroc": 0.5939912290500675,
+      "mean_hits100": 0.036033028222930086
+    },
+    "expression": {
+      "median_auroc": 0.6423364632531369,
+      "mean_auroc": 0.6414523068116844,
+      "mean_hits100": 0.05308577303366948
+    },
+    "pathways": {
+      "median_auroc": 0.6169484846313678,
+      "mean_auroc": 0.6299851306767896,
+      "mean_hits100": 0.0756934639712339
+    },
+    "multimodal": {
+      "median_auroc": 0.6485284902976836,
+      "mean_auroc": 0.6502448987261384,
+      "mean_hits100": 0.07208070789647579
+    },
+    "multimodal+popularity": {
+      "median_auroc": 0.7582546306464601,
+      "mean_auroc": 0.749448224395476,
+      "mean_hits100": 0.11554562708490604
+    }
+  },
+  "fraction_diseases_beating_popularity": {
+    "RWR": 0.18411552346570398,
+    "PPI": 0.11913357400722022,
+    "expression": 0.27075812274368233,
+    "pathways": 0.17689530685920576,
+    "multimodal": 0.2527075812274368,
+    "multimodal+popularity": 0.5451263537906137
+  },
+  "seconds": 15.9
+}

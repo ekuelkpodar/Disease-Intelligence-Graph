@@ -1,0 +1,167 @@
+{
+  "source": "PubTator3 disease annotations (NCBI), MeSH/OMIM -> MONDO",
+  "concepts": 12841,
+  "diseases_with_papers": 8790,
+  "diseases_total": 22890,
+  "diseases_with_genes": 9577,
+  "fit_diseases": 4556,
+  "fit_slope": 1.7110733744541826,
+  "fit_intercept": 1.7290237832359079,
+  "spearman_papers_genes": 0.5729542447506908,
+  "spearman_papers_genes_p": 0.0,
+  "spearman_papers_hospital_prev": 0.6007836079178048,
+  "prevalence_diseases": 248,
+  "gini_papers": 0.8920126014242572,
+  "share_papers_top1pct_diseases": 0.38781595545073816,
+  "diseases_with_genes_no_papers": 5021,
+  "under_studied": [
+    {
+      "name": "thrombocytopenia 4",
+      "papers": 44,
+      "genes": 26,
+      "residual": -2.5249796954715227
+    },
+    {
+      "name": "placenta praevia",
+      "papers": 11267,
+      "genes": 647,
+      "residual": -2.4879880777482066
+    },
+    {
+      "name": "placental abruption",
+      "papers": 13373,
+      "genes": 638,
+      "residual": -2.4031802847752246
+    },
+    {
+      "name": "urolithiasis",
+      "papers": 15710,
+      "genes": 614,
+      "residual": -2.3047899098959004
+    },
+    {
+      "name": "hearing loss, autosomal recessive",
+      "papers": 507,
+      "genes": 74,
+      "residual": -2.231527474211947
+    },
+    {
+      "name": "microphthalmia, isolated, with coloboma",
+      "papers": 33,
+      "genes": 11,
+      "residual": -2.0441031625160315
+    },
+    {
+      "name": "ocular hypotension",
+      "papers": 4081,
+      "genes": 191,
+      "residual": -2.0250467211490197
+    },
+    {
+      "name": "sialolithiasis",
+      "papers": 2241,
+      "genes": 121,
+      "residual": -1.9483029307752515
+    },
+    {
+      "name": "refractive error",
+      "papers": 28020,
+      "genes": 484,
+      "residual": -1.8770413326991653
+    },
+    {
+      "name": "non-syndromic X-linked intellectual disability",
+      "papers": 286,
+      "genes": 32,
+      "residual": -1.8694306577644877
+    },
+    {
+      "name": "hyperpituitarism",
+      "papers": 1900,
+      "genes": 92,
+      "residual": -1.8182604277081662
+    },
+    {
+      "name": "dyshidrosis",
+      "papers": 766,
+      "genes": 53,
+      "residual": -1.808481255790583
+    }
+  ],
+  "over_studied": [
+    {
+      "name": "neoplasm",
+      "papers": 4418881,
+      "genes": 22,
+      "residual": 2.586272377797923
+    },
+    {
+      "name": "non-small cell lung carcinoma",
+      "papers": 233156,
+      "genes": 10,
+      "residual": 1.8567253795127288
+    },
+    {
+      "name": "metabolic syndrome X",
+      "papers": 231752,
+      "genes": 10,
+      "residual": 1.8541022855536937
+    },
+    {
+      "name": "bacterial infectious disease",
+      "papers": 345401,
+      "genes": 13,
+      "residual": 1.8481918991572823
+    },
+    {
+      "name": "viral infectious disease",
+      "papers": 411676,
+      "genes": 16,
+      "residual": 1.7801444328260438
+    },
+    {
+      "name": "neurodegenerative disease",
+      "papers": 496488,
+      "genes": 22,
+      "residual": 1.6368696041946666
+    },
+    {
+      "name": "brain disorder",
+      "papers": 322403,
+      "genes": 18,
+      "residual": 1.5913353990549313
+    },
+    {
+      "name": "hepatitis B virus infection",
+      "papers": 182029,
+      "genes": 13,
+      "residual": 1.5700100202877922
+    },
+    {
+      "name": "kidney cancer",
+      "papers": 142109,
+      "genes": 12,
+      "residual": 1.5175620454292473
+    },
+    {
+      "name": "intellectual disability",
+      "papers": 246207,
+      "genes": 17,
+      "residual": 1.5144150158881255
+    },
+    {
+      "name": "alcohol-related disorders",
+      "papers": 140634,
+      "genes": 12,
+      "residual": 1.5130308235022079
+    },
+    {
+      "name": "intracerebral hemorrhage",
+      "papers": 115471,
+      "genes": 11,
+      "residual": 1.4868946083954113
+    }
+  ],
+  "min_genes_for_list": 10,
+  "seconds": 0.1
+}

@@ -1,0 +1,131 @@
+{
+  "source": "HPA 26.0 single-cell type consensus (nCPM)",
+  "cell_types": 155,
+  "genes": 20162,
+  "specificity": {
+    "z_min": 2.0,
+    "ncpm_min": 10.0,
+    "median_specific_genes_per_cell": 374.0
+  },
+  "diseases": 2198,
+  "min_genes": 5,
+  "q_max": 0.05,
+  "diseases_with_enriched_cell_type": 1399,
+  "tests": 340690,
+  "sanity_checks": [
+    {
+      "disease": "retinitis pigmentosa",
+      "expected": "rod photoreceptor",
+      "found": true,
+      "genes": 110,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "rod photoreceptor cells",
+      "q": 4.265292426713314e-42,
+      "top_cell": "rod photoreceptor cells"
+    },
+    {
+      "disease": "Alzheimer disease",
+      "expected": "microglia",
+      "found": true,
+      "genes": 521,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "microglia",
+      "q": 4.521957344894609e-05,
+      "top_cell": "microglia"
+    },
+    {
+      "disease": "type 1 diabetes mellitus",
+      "expected": "T-cells|pancreatic endocrine|beta",
+      "found": true,
+      "genes": 244,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "t-cells",
+      "q": 5.49530871518893e-12,
+      "top_cell": "t-cells"
+    },
+    {
+      "disease": "atrial fibrillation",
+      "expected": "cardiomyocyte",
+      "found": true,
+      "genes": 822,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "cardiomyocytes",
+      "q": 3.965402291235717e-19,
+      "top_cell": "cardiomyocytes"
+    },
+    {
+      "disease": "celiac disease",
+      "expected": "T-cells",
+      "found": true,
+      "genes": 110,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "t-cells",
+      "q": 4.889591770936e-09,
+      "top_cell": "t-cells"
+    },
+    {
+      "disease": "familial hypercholesterolemia",
+      "expected": "hepatocytes",
+      "found": true,
+      "genes": 42,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "hepatocytes",
+      "q": 3.789121736870639e-08,
+      "top_cell": "hepatocytes"
+    },
+    {
+      "disease": "nephronophthisis",
+      "expected": "proximal tubule|collecting duct|distal convoluted|connecting tubule",
+      "found": true,
+      "genes": 18,
+      "best_rank": 8,
+      "of": 155,
+      "cell": "renal connecting tubule cells",
+      "q": 0.7471468190551452,
+      "top_cell": "respiratory ciliated cells"
+    },
+    {
+      "disease": "epidermolysis bullosa",
+      "expected": "basal keratinocytes|keratinocytes",
+      "found": true,
+      "genes": 19,
+      "best_rank": 4,
+      "of": 155,
+      "cell": "basal keratinocytes",
+      "q": 0.00030536522596083526,
+      "top_cell": "epididymal basal cells"
+    },
+    {
+      "disease": "congenital myasthenic syndrome",
+      "expected": "myonuclei|myosatellite",
+      "found": true,
+      "genes": 29,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "myonuclei",
+      "q": 0.0015912319025155797,
+      "top_cell": "myonuclei"
+    },
+    {
+      "disease": "Hirschsprung disease",
+      "expected": "enteric neurons|enteric glia",
+      "found": true,
+      "genes": 10,
+      "best_rank": null,
+      "of": 155,
+      "cell": null,
+      "q": null,
+      "top_cell": "respiratory ionocytes"
+    }
+  ],
+  "sanity_top3": 7,
+  "sanity_top10": 9,
+  "sanity_n": 9,
+  "seconds": 5.6
+}

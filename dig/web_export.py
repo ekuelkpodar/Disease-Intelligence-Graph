@@ -66,7 +66,7 @@ def meta(stats: dict) -> dict:
     keep = ["name", "layer", "version", "license", "status", "note", "deviation"]
     out = {
         "built": time.strftime("%Y-%m-%d"),
-        "sources": {k: {f: v.get(f) for f in keep if v.get(f)} for k, v in src.items()},
+        "sources": {k: {f: v.get(f) for f in keep if v.get(f)} for k, v in src.items() if isinstance(v, dict)},
         "graph": json.loads((REPORTS / "graph_stats.json").read_text()),
         "id_mapping": json.loads((REPORTS / "id_mapping.json").read_text())["per_prefix"],
         "ingest_mapping": {k: v.get("id_mapping") or v.get("disease_mapping")
@@ -82,9 +82,21 @@ def meta(stats: dict) -> dict:
             "Repurposing pairs and predicted gene links are hypotheses, not recommendations.",
             "The interactome is incomplete and biased toward well-studied genes.",
             "ID mapping between sources is lossy; unmapped records are logged in reports/ingest/.",
+            ("Comorbidity comes from Austrian hospital stays (2003-2014) coded in three-character ICD-10; it is population "
+             "association, not shared biology, and ICD codes map coarsely to MONDO."),
+            "Off-target binding is measured in assays; it does not show that a drug reaches that target in patients.",
+            "Network proximity cannot tell a drug that treats a disease from one that causes it.",
+            "FooDB (non-commercial) and CTD (no redistribution) are used on the build machine only.",
         ],
         "export_stats": stats,
     }
+    ts = REPORTS / "v2" / "timesplit.json"
+    if ts.exists():
+        r = json.loads(ts.read_text())["results"]
+        best = max(v["median_auroc"] for k, v in r.items() if k not in ("popularity", "multimodal+popularity"))
+        if best < r["popularity"]["median_auroc"]:
+            out["caveats"].append("In a time-split test (Open Targets 21.09 -> 26.09), gene popularity predicts new gene-disease "
+                                  "links better than any network method here (reports/v2/timesplit.md).")
     for k in ("netsci",):  # trim bulky lists
         out[k]["drug_proximity"].pop("top_hypotheses", None)
         out[k]["separation"].pop("tests", None)
@@ -184,6 +196,8 @@ def run() -> dict:
     sizes.update(interactome_and_sab(index_ids, names))
     sizes["umap"] = umap(index_ids)
     sizes.update(web_entities.run())
+    from . import web_v2
+    sizes.update(web_v2.run())
     total = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     nfiles = sum(1 for p in OUT.rglob("*") if p.is_file())
     stats = {"bytes_total": total, "files": nfiles, "bytes": sizes, "seconds": round(time.time() - t0, 1)}

@@ -1,0 +1,116 @@
+{
+  "method": "Guney 2016 closest-distance proximity, mechanism vs mechanism + measured off-targets",
+  "activity_threshold_neg_log10_M": 6.0,
+  "n_permutations": 1000,
+  "seed": 20261206,
+  "drugs": 1674,
+  "diseases": 531,
+  "pairs": 888894,
+  "known_indication_pairs": 9796,
+  "target_edges_by_source": [
+    {
+      "source": "mechanism",
+      "edges": 11905,
+      "drugs": 4178
+    },
+    {
+      "source": "DrugCentral 2021-09-01",
+      "edges": 5725,
+      "drugs": 1010
+    },
+    {
+      "source": "ChEMBL 37 activity",
+      "edges": 12433,
+      "drugs": 1841
+    }
+  ],
+  "median_targets_moa": 1.0,
+  "median_targets_full": 2.0,
+  "drugs_with_off_targets": 655,
+  "auroc_moa": 0.645216700241936,
+  "auroc_full": 0.6527394764899808,
+  "auprc_moa": 0.023230389457574302,
+  "auprc_full": 0.023187521855069657,
+  "auprc_baseline": 0.011020436632489363,
+  "auroc_moa_drugs_with_off_targets": 0.6425019965085879,
+  "auroc_full_drugs_with_off_targets": 0.6577953904958679,
+  "hypotheses_moa": 7343,
+  "hypotheses_full": 9445,
+  "hypotheses_in_both": 6450,
+  "hypotheses_full_in_trials": 38,
+  "moa_hypotheses_lost_with_off_targets": 893,
+  "largest_target_gain": [
+    {
+      "drug": "CHEMBL603469",
+      "moa": 6,
+      "full": 282,
+      "gain": 276,
+      "name": "LESTAURTINIB"
+    },
+    {
+      "drug": "CHEMBL535",
+      "moa": 9,
+      "full": 195,
+      "gain": 186,
+      "name": "SUNITINIB"
+    },
+    {
+      "drug": "CHEMBL502835",
+      "moa": 9,
+      "full": 164,
+      "gain": 155,
+      "name": "NINTEDANIB"
+    },
+    {
+      "drug": "CHEMBL1287853",
+      "moa": 2,
+      "full": 137,
+      "gain": 135,
+      "name": "FEDRATINIB"
+    },
+    {
+      "drug": "CHEMBL608533",
+      "moa": 16,
+      "full": 141,
+      "gain": 125,
+      "name": "MIDOSTAURIN"
+    },
+    {
+      "drug": "CHEMBL288441",
+      "moa": 5,
+      "full": 126,
+      "gain": 121,
+      "name": "BOSUTINIB"
+    },
+    {
+      "drug": "CHEMBL601719",
+      "moa": 6,
+      "full": 109,
+      "gain": 103,
+      "name": "CRIZOTINIB"
+    },
+    {
+      "drug": "CHEMBL1336",
+      "moa": 9,
+      "full": 78,
+      "gain": 69,
+      "name": "SORAFENIB"
+    },
+    {
+      "drug": "CHEMBL3545311",
+      "moa": 2,
+      "full": 70,
+      "gain": 68,
+      "name": "BRIGATINIB"
+    },
+    {
+      "drug": "CHEMBL1789941",
+      "moa": 4,
+      "full": 64,
+      "gain": 60,
+      "name": "RUXOLITINIB"
+    }
+  ],
+  "label": "hypothesis, not a recommendation",
+  "seconds": 752.6
+}

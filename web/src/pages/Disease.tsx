@@ -9,6 +9,7 @@ import { diseaseEv, entity, EVIDENCE, vocab, type Disease, type Evidence, type H
 import { entityHref, href, setParams, useRoute } from "../lib/router";
 import { EVIDENCE_STYLE, fmt, pct, predLabel, pretty } from "../lib/style";
 import { visit } from "../lib/trail";
+import { CellTypes, ComorbidityTab, EndoPanel, FoodsPanel, HypFullPanel, useV2, V2Facts } from "../components/V2Disease";
 
 const ModuleGraph = lazy(() => import("../components/ModuleGraph").then((m) => ({ default: m.ModuleGraph })));
 const PathExplainer = lazy(() => import("../components/PathExplainer").then((m) => ({ default: m.PathExplainer })));
@@ -30,6 +31,7 @@ export default function DiseasePage() {
         { key: "phenotypes", label: <>Phenotypes <Count n={d.counts.phenotypes} /></>, content: () => <Phenotypes d={d} v={v} /> },
         { key: "treatments", label: <>Treatments <Count n={(d.counts.approved ?? 0) + d.hyps.length} /></>, content: () => <Treatments d={d} why={params.get("why")} /> },
         { key: "related", label: "Related diseases", content: () => <Related d={d} /> },
+        { key: "comorbidity", label: "Comorbidity", content: () => <ComorbidityTab id={d.id} name={d.name} /> },
         { key: "cells", label: "Cells & tissues", content: () => <Cells d={d} v={v} /> },
         { key: "evidence", label: <>Evidence & sources <Count n={d.evTotal} /></>, content: () => <EvidenceTab d={d} /> },
       ]} />
@@ -101,7 +103,7 @@ function Overview({ d, v }: { d: Disease; v: Vocab }) {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <section aria-labelledby="summary-h" className="rounded-lg border border-line p-4">
         <h2 id="summary-h" className="text-base font-semibold">What the graph says</h2>
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">{sentences.map((s, i) => <li key={i}>{s}</li>)}</ul>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">{sentences.map((s, i) => <li key={i}>{s}</li>)}<V2Facts id={d.id} name={d.name} /></ul>
         <p className="mt-3 text-xs text-ink2">Generated from graph facts only. Statistical, text-mined and predicted links are associations, not causes.</p>
       </section>
       <aside className="space-y-3">
@@ -172,8 +174,20 @@ function Genes({ d }: { d: Disease }) {
               : "DIAMOnD module expansion was run for 10 showcase diseases only; none shown here."}</p>
           </>
         ) : <Empty>{m ? `No module view: ${m.reason}.` : "This disease has no genes in the protein interactome, so there is no module."}</Empty>}
+        <GenesV2 id={d.id} />
       </div>
     </div>
+  );
+}
+
+function GenesV2({ id }: { id: string }) {
+  const { data } = useV2(id);
+  const v = data?.v ?? null;
+  return (
+    <>
+      <EndoPanel v={v} />
+      {v?.gwasLoci ? <p className="text-sm"><a className="link" href={href("builder", null, { d: id })}>Build a module from this disease's {fmt(v.gwasLoci)} GWAS loci at your own thresholds →</a></p> : null}
+    </>
   );
 }
 
@@ -253,6 +267,7 @@ function Treatments({ d, why }: { d: Disease; why: string | null }) {
         <DrugList title="Contraindicated" rows={d.drugs.contraindicated} total={c.contraindicated} note="From drug labels (MeDIC); never hidden behind an indication" />
         <DrugList title="Off-label use" rows={d.drugs.offLabel} total={c.offLabel} note="CURE ID case reports (FDA/NCATS)" />
       </div>
+      <TreatV2 id={d.id} />
       {d.hyps.length > 0 && (
         <section aria-labelledby="hyp-h" className="space-y-3">
           <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">
@@ -268,6 +283,13 @@ function Treatments({ d, why }: { d: Disease; why: string | null }) {
       )}
     </div>
   );
+}
+
+function TreatV2({ id }: { id: string }) {
+  const { data } = useV2(id);
+  const v = data?.v ?? null;
+  if (!v) return null;
+  return <div className="space-y-4"><HypFullPanel v={v} /><FoodsPanel v={v} /></div>;
 }
 
 function HypList({ hyps, sel }: { hyps: Hyp[]; sel: string | null }) {
@@ -333,27 +355,29 @@ function Related({ d }: { d: Disease }) {
           </ul>
         ) : <p className="p-4 text-sm text-ink2">None for this disease.</p>}
       </Panel>
-      <p className="text-xs text-ink2">Clinical comorbidity neighbours are planned (v2 Phase 2C) and depend on openly licensed population data.</p>
+      <p className="text-sm"><a className="link" href={href("disease", d.id, { tab: "comorbidity" })}>Clinical comorbidity (Austrian hospital data) →</a></p>
     </div>
   );
 }
 
 // ------------------------------------------------------------------ cells & tissues
 function Cells({ d, v }: { d: Disease; v: Vocab }) {
-  if (!d.tissue) return <Empty>Fewer than 3 of this disease's genes have GTEx expression, so there is no tissue profile.</Empty>;
+  const { data } = useV2(d.id);
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-      <Panel title="Tissue lens" name={`tissue_${d.id.replace(":", "_")}`} svg
-        subtitle={<>Mean <Metric k="tissueZ">expression z</Metric> of {d.tissue.n} disease genes per GTEx v10 tissue</>}>
-        <div className="p-3"><TissueBars z={d.tissue.z} tissues={v.tissues} /></div>
-      </Panel>
+      {d.tissue ? (
+        <Panel title="Tissue lens" name={`tissue_${d.id.replace(":", "_")}`} svg
+          subtitle={<>Mean <Metric k="tissueZ">expression z</Metric> of {d.tissue.n} disease genes per GTEx v10 tissue</>}>
+          <div className="p-3"><TissueBars z={d.tissue.z} tissues={v.tissues} /></div>
+        </Panel>
+      ) : <Empty>Fewer than 3 of this disease's genes have GTEx expression, so there is no tissue profile.</Empty>}
       <div className="space-y-3">
-        {d.tissue.top.map(([t, genes]) => (
+        {data ? <CellTypes v={data.v} /> : <Loading what="cell types" />}
+        {d.tissue?.top.map(([t, genes]) => (
           <Panel key={t} title={v.tissues[t]} subtitle="Disease genes most expressed here (gene z)">
             <ul className="tabular grid grid-cols-2 gap-x-4 px-4 py-2 text-xs">{genes.map(([g, z]) => <li key={g} className="flex justify-between"><span>{g}</span><span className="text-ink2">{z.toFixed(2)}</span></li>)}</ul>
           </Panel>
         ))}
-        <Empty>Cell-type resolution (Human Protein Atlas single-cell data) is planned for v2 Phase 2D.</Empty>
       </div>
     </div>
   );

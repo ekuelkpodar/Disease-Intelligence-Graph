@@ -20,6 +20,7 @@ dependencies = [
   "scikit-learn>=1.4",
   "gensim>=4.3",
   "umap-learn>=0.5",
+  "rdata>=0.11",  # reads the Austrian comorbidity contingency tables (.rds)
 ]
 
 [project.optional-dependencies]

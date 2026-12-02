@@ -1,0 +1,248 @@
+{
+  "method": "Guney 2016 proximity of drug targets to adverse-event disease modules",
+  "n_permutations": 1000,
+  "seed": 20261209,
+  "drugs": 1674,
+  "panel": {
+    "MONDO:0002442": {
+      "label": "QT prolongation",
+      "meddra_terms": [
+        "Electrocardiogram QT prolonged",
+        "Long QT syndrome",
+        "Torsade de pointes"
+      ],
+      "module_genes": 18,
+      "onsides_drugs": 934,
+      "onsides_positive": 46,
+      "auroc_onsides_full": 0.6210095965530749,
+      "auroc_onsides_moa": 0.5635404426165296,
+      "faers_positive": 154,
+      "auroc_faers_full": 0.602637987012987,
+      "auroc_faers_moa": 0.5990024777853726,
+      "proximal_drugs_full": 172
+    },
+    "MONDO:0001751": {
+      "label": "Cholestasis",
+      "meddra_terms": [
+        "Cholestasis",
+        "Hepatitis cholestatic",
+        "Jaundice cholestatic"
+      ],
+      "module_genes": 15,
+      "onsides_drugs": 934,
+      "onsides_positive": 30,
+      "auroc_onsides_full": 0.6002581120943953,
+      "auroc_onsides_moa": 0.6596238938053097,
+      "faers_positive": 44,
+      "auroc_faers_full": 0.435659509202454,
+      "auroc_faers_moa": 0.44277746793084216,
+      "proximal_drugs_full": 72
+    },
+    "MONDO:0002251": {
+      "label": "Hepatitis / liver injury",
+      "meddra_terms": [
+        "Hepatitis",
+        "Drug-induced liver injury",
+        "Hepatotoxicity",
+        "Hepatic failure",
+        "Hepatitis acute"
+      ],
+      "module_genes": 21,
+      "onsides_drugs": 934,
+      "onsides_positive": 255,
+      "auroc_onsides_full": 0.5682462675791966,
+      "auroc_onsides_moa": 0.5674983395420024,
+      "faers_positive": 88,
+      "auroc_faers_full": 0.5250415568038519,
+      "auroc_faers_moa": 0.544788203599679,
+      "proximal_drugs_full": 119
+    },
+    "MONDO:0015925": {
+      "label": "Interstitial lung disease",
+      "meddra_terms": [
+        "Interstitial lung disease",
+        "Pneumonitis",
+        "Pulmonary fibrosis"
+      ],
+      "module_genes": 51,
+      "onsides_drugs": 934,
+      "onsides_positive": 108,
+      "auroc_onsides_full": 0.3829252981795355,
+      "auroc_onsides_moa": 0.3835194152990763,
+      "faers_positive": 104,
+      "auroc_faers_full": 0.45721766291033805,
+      "auroc_faers_moa": 0.46659725624693776,
+      "proximal_drugs_full": 206
+    },
+    "MONDO:0005244": {
+      "label": "Peripheral neuropathy",
+      "meddra_terms": [
+        "Neuropathy peripheral",
+        "Peripheral sensory neuropathy",
+        "Polyneuropathy"
+      ],
+      "module_genes": 431,
+      "onsides_drugs": 934,
+      "onsides_positive": 43,
+      "auroc_onsides_full": 0.5793333855349359,
+      "auroc_onsides_moa": 0.5511184193354736,
+      "faers_positive": 50,
+      "auroc_faers_full": 0.6069950738916255,
+      "auroc_faers_moa": 0.6190578817733989,
+      "proximal_drugs_full": 133
+    },
+    "MONDO:0005420": {
+      "label": "Hypothyroidism",
+      "meddra_terms": [
+        "Hypothyroidism"
+      ],
+      "module_genes": 509,
+      "onsides_drugs": 934,
+      "onsides_positive": 51,
+      "auroc_onsides_full": 0.6644904847556237,
+      "auroc_onsides_moa": 0.6608487109453068,
+      "faers_positive": 35,
+      "auroc_faers_full": 0.7162904209884076,
+      "auroc_faers_moa": 0.7155582672361195,
+      "proximal_drugs_full": 257
+    },
+    "MONDO:0004982": {
+      "label": "Pancreatitis",
+      "meddra_terms": [
+        "Pancreatitis",
+        "Pancreatitis acute"
+      ],
+      "module_genes": 30,
+      "onsides_drugs": 934,
+      "onsides_positive": 161,
+      "auroc_onsides_full": 0.5310358127164472,
+      "auroc_onsides_moa": 0.5548520324941946,
+      "faers_positive": 37,
+      "auroc_faers_full": 0.4920834090046064,
+      "auroc_faers_moa": 0.4964585844243755,
+      "proximal_drugs_full": 360
+    },
+    "MONDO:0005252": {
+      "label": "Heart failure",
+      "meddra_terms": [
+        "Cardiac failure",
+        "Cardiac failure congestive"
+      ],
+      "module_genes": 207,
+      "onsides_drugs": 934,
+      "onsides_positive": 89,
+      "auroc_onsides_full": 0.5480420184828136,
+      "auroc_onsides_moa": 0.494780932118875,
+      "faers_positive": 73,
+      "auroc_faers_full": 0.6155998391416324,
+      "auroc_faers_moa": 0.6060253437491978,
+      "proximal_drugs_full": 270
+    },
+    "MONDO:0005027": {
+      "label": "Seizures",
+      "meddra_terms": [
+        "Seizure",
+        "Convulsion",
+        "Epilepsy"
+      ],
+      "module_genes": 219,
+      "onsides_drugs": 934,
+      "onsides_positive": 256,
+      "auroc_onsides_full": 0.6312684365781711,
+      "auroc_onsides_moa": 0.6460580291297935,
+      "faers_positive": 92,
+      "auroc_faers_full": 0.7086379376683339,
+      "auroc_faers_moa": 0.6982355851151543,
+      "proximal_drugs_full": 297
+    },
+    "MONDO:0005336": {
+      "label": "Myopathy",
+      "meddra_terms": [
+        "Myopathy",
+        "Rhabdomyolysis"
+      ],
+      "module_genes": 239,
+      "onsides_drugs": 934,
+      "onsides_positive": 104,
+      "auroc_onsides_full": 0.5205630213160334,
+      "auroc_onsides_moa": 0.5115558387395738,
+      "faers_positive": 91,
+      "auroc_faers_full": 0.5082157261563452,
+      "auroc_faers_moa": 0.5168930879606811,
+      "proximal_drugs_full": 127
+    },
+    "MONDO:0001475": {
+      "label": "Neutropenia",
+      "meddra_terms": [
+        "Neutropenia",
+        "Agranulocytosis",
+        "Febrile neutropenia"
+      ],
+      "module_genes": 40,
+      "onsides_drugs": 934,
+      "onsides_positive": 273,
+      "auroc_onsides_full": 0.5708688689021517,
+      "auroc_onsides_moa": 0.5436900467157654,
+      "faers_positive": 182,
+      "auroc_faers_full": 0.5195898270630175,
+      "auroc_faers_moa": 0.5217368087676398,
+      "proximal_drugs_full": 206
+    },
+    "MONDO:0002049": {
+      "label": "Thrombocytopenia",
+      "meddra_terms": [
+        "Thrombocytopenia"
+      ],
+      "module_genes": 93,
+      "onsides_drugs": 934,
+      "onsides_positive": 252,
+      "auroc_onsides_full": 0.5657700274635759,
+      "auroc_onsides_moa": 0.5561955965181771,
+      "faers_positive": 127,
+      "auroc_faers_full": 0.5948368444894615,
+      "auroc_faers_moa": 0.5923606268673429,
+      "proximal_drugs_full": 192
+    },
+    "MONDO:0005149": {
+      "label": "Pulmonary hypertension",
+      "meddra_terms": [
+        "Pulmonary hypertension",
+        "Pulmonary arterial hypertension"
+      ],
+      "module_genes": 26,
+      "onsides_drugs": 934,
+      "onsides_positive": 19,
+      "auroc_onsides_full": 0.4823123382226057,
+      "auroc_onsides_moa": 0.3891285591026747,
+      "faers_positive": 29,
+      "auroc_faers_full": 0.5857038046326382,
+      "auroc_faers_moa": 0.509946546483597,
+      "proximal_drugs_full": 471
+    },
+    "MONDO:0005298": {
+      "label": "Osteoporosis",
+      "meddra_terms": [
+        "Osteoporosis"
+      ],
+      "module_genes": 53,
+      "onsides_drugs": 934,
+      "onsides_positive": 24,
+      "auroc_onsides_full": 0.52760989010989,
+      "auroc_onsides_moa": 0.5183608058608058,
+      "faers_positive": 19,
+      "auroc_faers_full": 0.5922722213388456,
+      "auroc_faers_moa": 0.6480521545555732,
+      "proximal_drugs_full": 172
+    }
+  },
+  "median_auroc_onsides_full": 0.5670081475213862,
+  "panel_above_0_6": 4,
+  "panel_size": 14,
+  "onsides_drugs_mapped": 1045,
+  "onsides_drug_effect_pairs": 74674,
+  "faers_drugs": 3799,
+  "faers_pairs": 118247,
+  "drugs_with_target_liability": 2751,
+  "drugs_with_warning": 1260,
+  "seconds": 65.8
+}

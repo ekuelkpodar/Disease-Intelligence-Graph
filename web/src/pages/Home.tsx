@@ -21,8 +21,8 @@ export default function Home() {
 
       <section aria-labelledby="start-h">
         <h2 id="start-h" className="mb-3 text-lg font-semibold">Start here</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {h ? h.stories.map((s) => <StoryCard key={s.key} s={s} />) : [0, 1].map((i) => <div key={i} className="h-[330px] animate-pulse rounded-xl bg-panel" />)}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {h ? h.stories.map((s) => <StoryCard key={s.key} s={s} />) : [0, 1, 2].map((i) => <div key={i} className="h-[330px] animate-pulse rounded-xl bg-panel" />)}
         </div>
       </section>
 
@@ -78,7 +78,31 @@ interface ADStory extends Story {
     genes: { id: string; symbol: string; edges: [string, string, number][] }[] };
 }
 
+interface PAHStory extends Story {
+  facts: { nGenes: number; lcc: number; z: number; fdr: number; nedd9: { id: string; edges: [string, string, number][] };
+    approved: number; hypotheses: number; withdrawn: number; causes: { id: string; name: string; year: number; z: number; rank: number }[];
+    top: [string, string, number][]; endoClosest: [string, number] | null };
+}
+
 function StoryCard({ s }: { s: Story }) {
+  if (s.key === "pah") {
+    const f = (s as PAHStory).facts, c = f.causes[0];
+    const ev = f.nedd9.edges.map(([, e]) => e.replace("_", "-"));
+    return (
+      <Card eyebrow="Repurposing · rare lung disease" title="Pulmonary arterial hypertension: why a hypothesis is not a lead" links={[
+        ["Hypotheses & safety", entityHref(s.disease, { tab: "treatments" })], ["Module", entityHref(s.disease, { tab: "genes" })],
+        ["NEDD9 evidence", entityHref(f.nedd9.id)]]}>
+        <p>Its {f.nGenes} disease genes form a <Metric k="moduleZ" value={f.z}>significant</Metric> but tiny module: only {f.lcc} are connected.
+          {" "}{f.approved} drugs are approved; network proximity with measured off-targets proposes {f.hypotheses} more.</p>
+        {c && <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-950 ring-1 ring-amber-200">Hypothesis #{c.rank} is{" "}
+          <a className="link" href={entityHref(c.id, { tab: "safety" })}>{c.name.toLowerCase()}</a> (<Metric k="proxZFull" value={c.z}>z {c.z.toFixed(1)}</Metric>),
+          withdrawn in {c.year} because it <i>causes</i> pulmonary arterial hypertension. Proximity finds drugs that act on the disease's biology,
+          in either direction. {f.withdrawn} of the {f.hypotheses} hypothesised drugs carry a withdrawal.</p>}
+        <p className="text-xs text-ink2">NEDD9, a gene studied in PAH, is linked here only by {ev.length ? ev.join(" and ") : "no"} evidence (literature co-mentions, score{" "}
+          {f.nedd9.edges[0]?.[2].toFixed(2) ?? "n/a"}): no curated or GWAS link yet.</p>
+      </Card>
+    );
+  }
   if (s.key === "l2g") {
     const o = s as L2GStory, e = o.example, f0 = o.fto[0];
     return (
