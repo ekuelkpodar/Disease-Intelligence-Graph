@@ -546,7 +546,7 @@ pinnacle_embeddings:
   status: ok
   approved: 2026-12-02
 
-# ------------------------------------------------------------------ v3 Phase 4 licence gate (candidates; nothing downloaded)
+# ------------------------------------------------------------------ v3 Phase 4 (approved 2026-12-02)
 ot_pqtl_ukb_ppp:
   name: UKB-PPP and Sun 2018 pQTL credible sets (already in Open Targets 26.09 study + credible_set)
   layer: proteomics -> disease (4a, shippable PROTEIN_BIOMARKER_OF via pQTL x GWAS colocalisation)
@@ -556,7 +556,8 @@ ot_pqtl_ukb_ppp:
   redistribute: yes
   bundle: yes (derived gene -> disease edges)
   bytes: 0 (already downloaded)
-  status: candidate
+  status: ok
+  approved: 2026-12-02
   note: No new download; listed so the new predicate's provenance passes the gate.
 
 deng_plasma_proteome_atlas:
@@ -570,7 +571,8 @@ deng_plasma_proteome_atlas:
   redistribute: no (non-commercial)
   bundle: none (local validation and report statistics only; never web/public/data or docs/)
   bytes: ~10-50 MB (xlsx), estimate
-  status: candidate
+  status: ok
+  approved: 2026-12-02
   note: >-
     Cell's site usually refuses scripted downloads, so this may need a manual browser download into
     data/raw/deng_proteome/.
@@ -584,18 +586,22 @@ gwas_catalog_metabolite_traits:
   redistribute: yes for CC0 studies; others are metadata only
   bundle: none (report only, per plan)
   bytes: 0 (already downloaded)
-  status: candidate
+  status: ok
+  approved: 2026-12-02
 
 metabolights_annotations:
   name: MetaboLights study annotations (disease/organism-part factors, metabolite assignments)
   layer: metabolomics -> disease (4b, report only)
   version: web service snapshot at download (pinned by date)
   url: https://www.ebi.ac.uk/metabolights/ws/studies
-  license: CC0 per the MetaboLights data policy (to confirm on the site before download; the API returns no licence field)
-  redistribute: yes, if CC0 is confirmed
+  license: >-
+    CC0 for studies submitted from April 2025; EMBL-EBI terms of use (no extra restrictions) before that
+    (LIPIDMAPS resource page and EBI licensing page, checked 2026-12-02); the API has no per-study licence field
+  redistribute: study-level counts only (report)
   bundle: none (report only)
   bytes: ~50-200 MB of study metadata (ISA-Tab investigation/assay files only, no raw spectra), estimate
-  status: candidate
+  status: ok
+  approved: 2026-12-02
 
 nightingale_nmr_atlas:
   name: Nightingale/UK Biobank NMR biomarker atlas (Julkunen et al., Nat Commun 2023), 249 biomarkers x >700 diseases
@@ -604,7 +610,8 @@ nightingale_nmr_atlas:
   license: academic use via a webtool; no bulk download or redistribution terms found (paper text, 2026-12-02)
   redistribute: no
   bundle: none
-  status: candidate
+  status: skipped
+  decision: 2026-12-02 skipped on recommendation (no open bulk download)
   recommendation: skip unless a bulk file under an open licence turns up; scraping the webtool is not appropriate.
 
 lincs_l1000_consensus:
@@ -616,7 +623,8 @@ lincs_l1000_consensus:
   redistribute: yes, with attribution
   bundle: derived connectivity scores only
   bytes: ~1-2 GB (consensi-drugbank.tsv.bz2 and related), estimate
-  status: candidate
+  status: ok
+  approved: 2026-12-02
   note: >-
     SigCom LINCS (API) and CLUE are alternatives. SigCom's own terms were not found, and CLUE needs a login, so the
     figshare consensus is the cleanest licence. Its compounds are DrugBank-keyed, so they need mapping to ChEMBL via
@@ -634,7 +642,8 @@ tahoe_100m_pseudobulk_de:
     86.5 GB over 1,026 parquet shards (~90 MB each). They are STREAMED one shard at a time and never stored; derived
     output is a consensus stat per drug x gene (+ per cell line) on the 978 L1000 landmark genes, <= 1 GB. Single cells
     (~250 GB) are not touched.
-  status: candidate
+  status: ok
+  approved: 2026-12-02
 
 mofapy2:
   name: MOFA+ (mofapy2) Python package
@@ -642,4 +651,5 @@ mofapy2:
   url: https://github.com/bioFAM/mofapy2
   license: LGPL-3.0 (to confirm from the package metadata at install)
   redistribute: n/a (dependency only; outputs are DIG's)
-  status: candidate
+  status: ok
+  approved: 2026-12-02

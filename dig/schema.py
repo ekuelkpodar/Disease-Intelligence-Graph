@@ -74,6 +74,8 @@ PREDICATES: dict[str, tuple[set[str], set[str], str, set[str]]] = {
     "ION_ASSOCIATED":        ({"disease"}, {"metabolite"}, "biolink:associated_with", {"curated", "statistical"}),
     "CPG_ASSOCIATED":        ({"disease"}, {"cpg"}, "biolink:associated_with", {"statistical"}),
     "PHENOTYPE_IS_A":        ({"phenotype"}, {"phenotype"}, "biolink:subclass_of", {"curated"}),
+    # v3 Phase 4a: plasma protein level and disease share a causal variant (cis-pQTL x GWAS colocalisation)
+    "PROTEIN_BIOMARKER_OF":  ({"gene"}, {"disease"}, "biolink:biomarker_for", {"statistical"}),
 }
 
 # Which omics/evidence layer each predicate belongs to (coverage heatmap, multiplex analysis, web hub)
@@ -83,7 +85,7 @@ LAYER_OF = {
     "TREATED_BY": "pharmacology", "INVESTIGATED_FOR": "pharmacology", "CONTRAINDICATED_FOR": "pharmacology",
     "OFF_LABEL": "pharmacology", "HAS_INFECTIOUS_AGENT": "pathogen", "LOCATED_IN": "anatomy",
     "METABOLITE_ASSOCIATED": "metabolomics", "LIPID_ASSOCIATED": "lipidomics", "ION_ASSOCIATED": "ionomics",
-    "CPG_ASSOCIATED": "epigenomics",
+    "CPG_ASSOCIATED": "epigenomics", "PROTEIN_BIOMARKER_OF": "proteomics",
 }
 
 

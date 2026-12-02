@@ -296,3 +296,76 @@ be airway or epidermal, so that pair counts as not found. Mendelian diseases are
 so for them this is a weighted expression lens rather than a GWAS one. Tabula Sapiens lacks some cell types (e.g. few
 retinal and enteric neural cells), which caps what any lens can find there.
 """)
+
+
+def protein_biomarker_md(s: dict | None = None) -> None:
+    s = s or load_json("protein_biomarker")
+    ks, tb, ct = s["known_share"], s["textbook"], s["cis_and_trans"]
+    ts = s["time_split"]["time_split_genes_non_gwas"]
+    lab = {"popularity": "Popularity (21.09 degree)", "l2g": "L2G (max over loci)", "eqtl_coloc": "eQTL coloc (max CLPP)",
+           "pqtl_coloc": "cis-pQTL coloc (max CLPP)", "pqtl_cis_and_trans": "cis + trans pQTL coloc"}
+    rows = []
+    for n in ("popularity", "l2g", "eqtl_coloc", "pqtl_coloc", "pqtl_cis_and_trans"):
+        v = ts["scorers"][n]
+        d = "" if n == "popularity" else f"{v['delta_vs_popularity_mean']:+.3f} ({v['delta_vs_popularity_ci'][0]:+.3f} to {v['delta_vs_popularity_ci'][1]:+.3f})"
+        rows.append(f"| {lab[n]} | {_au(v)} | {d} | {100 * v['positives_with_score']:.1f}% |")
+    krow = {"pqtl": "cis-pQTL coloc (shipped)", "pqtl_cis_and_trans": "cis + trans pQTL coloc", "eqtl": "eQTL coloc"}
+    krows = "\n".join(f"| {krow[k]} | {v['pairs']:,} | {100 * v['share_known']:.2f}% | {100 * v['null_mean']:.2f}% | {v['fold']:.1f}× | {v['p_perm']:.3f} |"
+                      for k, v in ks.items())
+    found = [t for t in tb if t["found"]]
+    signed = [t for t in found if t.get("expected") is not None]
+    agree = [t for t in signed if t["direction"] == t["expected"]]
+    arrow = {1: "↑ risk", -1: "↓ risk", 0: "split"}
+    exp = {1: "↑ risk", -1: "↓ risk", None: "not settled"}
+    tbrows = "\n".join(f"| {t['gene']} | {t['disease']} | " + (f"{t['clpp']:.2f} | {arrow[t['direction']]} |" if t["found"] else "not colocalising | |")
+                       + f" {exp[t.get('expected')]} |" for t in tb)
+    dg = s["deng"]
+    write_md("protein_biomarker", f"""
+# Plasma proteins → disease: cis-pQTL × GWAS colocalisation
+
+**Finding.** {s['pairs']:,} protein–disease pairs ({s['genes']:,} proteins, {s['diseases']:,} diseases) share a causal
+variant between a cis-pQTL and a GWAS credible set. These ship as the new `PROTEIN_BIOMARKER_OF` edges (gene → disease,
+statistical). {100 * ks['pqtl']['share_known']:.1f}% of these pairs are disease genes already known from non-GWAS evidence,
+{ks['pqtl']['fold']:.1f}× the rate with disease labels shuffled (eQTL coloc: {ks['eqtl']['fold']:.1f}×). Including
+trans-pQTLs gives {ct['pairs']:,} pairs but only {ks['pqtl_cis_and_trans']['fold']:.1f}× enrichment, because trans hubs move
+hundreds of proteins at once, so they are not shipped. {len(found)} of {len(tb)} textbook protein–disease pairs colocalise; where
+the literature fixes the direction, {len(agree)} of {len(signed)} match it. As a predictor of *new* disease genes it is no better than chance
+(scores {100 * ts['scorers']['pqtl_coloc']['positives_with_score']:.1f}% of positives). Read it as a mechanism label on known
+associations, not a discovery tool.
+
+**Known disease genes among colocalising pairs** (non-GWAS Open Targets 26.09 evidence, score ≥ 0.5;
+1,000 permutations of disease labels)
+
+| Pairs | n | already known | expected (shuffled) | fold | p |
+|---|---|---|---|---|---|
+{krows}
+
+**Textbook pairs** (direction: effect on disease risk of alleles that raise the plasma protein)
+
+| Protein | Disease | max CLPP | direction | expected |
+|---|---|---|---|---|
+{tbrows}
+
+**Time split, new associations from non-GWAS sources** ({ts['diseases']} diseases, {ts['positives']:,} positives)
+
+| Scorer | median AUROC (95% CI) | Δ AUROC vs popularity (95% CI) | positives with a score |
+|---|---|---|---|
+{chr(10).join(rows)}
+
+**Coverage.** {s['proteins_measured']:,} proteins have pQTL studies (UKB-PPP EUR, Sun 2018). Of the {s['genes']:,} colocalising
+proteins, {s['gene_overlap_with_eqtl']:,} also colocalise through an eQTL for some disease and {s['genes_pqtl_only']:,} only
+through the pQTL; {s['pairs_also_eqtl']:,} of the {s['pairs']:,} pairs are also eQTL-coloc pairs. Direction: {s['direction']['risk_up']:,}
+pairs raise risk with higher protein, {s['direction']['risk_down']:,} lower it.
+
+**Observational check (Deng et al., Cell 2025).** {dg['note'] if not dg['available'] else 'Tables present: ' + ', '.join(dg['files'])}.
+That source is CC BY-NC: it can only validate locally and never ships.
+
+**Method.** eCAVIAR CLPP = Σ over shared 95%-set variants of PP_GWAS × PP_pQTL; pairs with CLPP ≥ 0.01. cis = Open Targets
+`isTransQtl` false. Edge score = max CLPP over locus pairs; direction = sign of the CLPP-weighted product of effect signs.
+Time-split scores are propagated up MONDO (max).
+
+**Caveats.** Colocalisation is not Mendelian randomisation: LD with a nearby causal gene, and pQTLs that are really
+protein-altering variants changing antibody binding (epitope effects on the Olink assay), both give colocalisation
+without the protein level mattering. UKB-PPP is European-ancestry Olink; plasma levels need not reflect tissue
+levels. The GWAS side uses 26.09 credible sets, so the time split is not fully prospective.
+""")

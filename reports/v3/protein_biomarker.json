@@ -1,0 +1,272 @@
+{
+  "pairs": 2495,
+  "diseases": 451,
+  "genes": 609,
+  "proteins_measured": 3213,
+  "projects": {
+    "UKB_PPP_EUR": 5948,
+    "Sun_2018": 1755
+  },
+  "cis_and_trans": {
+    "pairs": 72002,
+    "genes": 2063,
+    "diseases": 690
+  },
+  "direction": {
+    "risk_up": 1232,
+    "risk_down": 1262,
+    "split": 1
+  },
+  "eqtl_pairs": 39779,
+  "gene_overlap_with_eqtl": 451,
+  "genes_pqtl_only": 158,
+  "pairs_also_eqtl": 1094,
+  "known_share": {
+    "pqtl": {
+      "pairs": 2495,
+      "share_known": 0.024448897795591184,
+      "null_mean": 0.0034901803607214426,
+      "fold": 7.005052824988518,
+      "p_perm": 0.000999000999000999
+    },
+    "pqtl_cis_and_trans": {
+      "pairs": 72002,
+      "share_known": 0.0014721813282964362,
+      "null_mean": 0.0007548262548262547,
+      "fold": 1.9503578722699593,
+      "p_perm": 0.000999000999000999
+    },
+    "eqtl": {
+      "pairs": 39779,
+      "share_known": 0.0049523617989391385,
+      "null_mean": 0.0007955705271625733,
+      "fold": 6.224918633677757,
+      "p_perm": 0.000999000999000999
+    }
+  },
+  "time_split": {
+    "time_split_genes": {
+      "diseases": 277,
+      "positives": 8254,
+      "scorers": {
+        "popularity": {
+          "median_auroc": 0.7558200791651674,
+          "auroc_ci": [
+            0.7424606946339166,
+            0.7752844291380842
+          ],
+          "median_auprc": 0.006899927182715996,
+          "positives_with_score": 0.7398230271350835,
+          "median_residual_auroc": null
+        },
+        "pqtl_coloc": {
+          "median_auroc": 0.5238341294205002,
+          "auroc_ci": [
+            0.5107330894853434,
+            0.5351635868453175
+          ],
+          "median_auprc": 0.0017535334489002365,
+          "positives_with_score": 0.03231129416987404,
+          "median_residual_auroc": 0.5238920112906263,
+          "delta_vs_popularity_mean": -0.2193567825402085,
+          "delta_vs_popularity_ci": [
+            -0.23727162667456564,
+            -0.20217352269764635
+          ]
+        },
+        "pqtl_cis_and_trans": {
+          "median_auroc": 0.525239852398524,
+          "auroc_ci": [
+            0.5118854831898935,
+            0.5329085473728197
+          ],
+          "median_auprc": 0.0017158877463711159,
+          "positives_with_score": 0.044552822493182175,
+          "median_residual_auroc": 0.5234744863619252,
+          "delta_vs_popularity_mean": -0.2177596070412324,
+          "delta_vs_popularity_ci": [
+            -0.236278096562109,
+            -0.20117230050015747
+          ]
+        },
+        "eqtl_coloc": {
+          "median_auroc": 0.5846826256064798,
+          "auroc_ci": [
+            0.564385020168308,
+            0.6037896697471166
+          ],
+          "median_auprc": 0.004062401828859365,
+          "positives_with_score": 0.15785452793289664,
+          "median_residual_auroc": 0.5846849268006161,
+          "delta_vs_popularity_mean": -0.1606508031508523,
+          "delta_vs_popularity_ci": [
+            -0.1819698297772833,
+            -0.14084475663949955
+          ]
+        },
+        "l2g": {
+          "median_auroc": 0.7790324509170912,
+          "auroc_ci": [
+            0.670788976371926,
+            0.8726849983666725
+          ],
+          "median_auprc": 0.12620084098822115,
+          "positives_with_score": 0.4742128184087134,
+          "median_residual_auroc": 0.7749606637104849,
+          "delta_vs_popularity_mean": -0.0030478365869352976,
+          "delta_vs_popularity_ci": [
+            -0.036287032679177385,
+            0.027663519187498042
+          ]
+        }
+      }
+    },
+    "time_split_genes_non_gwas": {
+      "diseases": 219,
+      "positives": 2695,
+      "scorers": {
+        "popularity": {
+          "median_auroc": 0.8001222493887531,
+          "auroc_ci": [
+            0.7844965915506437,
+            0.8289142679811958
+          ],
+          "median_auprc": 0.0030684783894128036,
+          "positives_with_score": 0.7798181349449612,
+          "median_residual_auroc": null
+        },
+        "pqtl_coloc": {
+          "median_auroc": 0.5121238923949767,
+          "auroc_ci": [
+            0.49434131753560107,
+            0.525466638060502
+          ],
+          "median_auprc": 0.0006393649505834252,
+          "positives_with_score": 0.010856020038745834,
+          "median_residual_auroc": 0.5117747471595602,
+          "delta_vs_popularity_mean": -0.26426608175450744,
+          "delta_vs_popularity_ci": [
+            -0.29239065597941094,
+            -0.23546894060392318
+          ]
+        },
+        "pqtl_cis_and_trans": {
+          "median_auroc": 0.5121238923949767,
+          "auroc_ci": [
+            0.49588609859054156,
+            0.5292684674356953
+          ],
+          "median_auprc": 0.0006743982303824476,
+          "positives_with_score": 0.03070978716439594,
+          "median_residual_auroc": 0.5120707323467029,
+          "delta_vs_popularity_mean": -0.25714562604066776,
+          "delta_vs_popularity_ci": [
+            -0.28678749867001513,
+            -0.225008507082641
+          ]
+        },
+        "eqtl_coloc": {
+          "median_auroc": 0.5158257374578339,
+          "auroc_ci": [
+            0.49984884006137664,
+            0.5315333094127497
+          ],
+          "median_auprc": 0.0006972077084635707,
+          "positives_with_score": 0.03299362926713751,
+          "median_residual_auroc": 0.5144650264625947,
+          "delta_vs_popularity_mean": -0.25602111430085056,
+          "delta_vs_popularity_ci": [
+            -0.2815374437165113,
+            -0.22670353206114488
+          ]
+        },
+        "l2g": {
+          "median_auroc": 0.5296469740634006,
+          "auroc_ci": [
+            0.5132153075822604,
+            0.5496991156468375
+          ],
+          "median_auprc": 0.0007741239205326913,
+          "positives_with_score": 0.11666172506087573,
+          "median_residual_auroc": 0.5268171629843099,
+          "delta_vs_popularity_mean": -0.21872248118355056,
+          "delta_vs_popularity_ci": [
+            -0.2446027612466766,
+            -0.1891272250860848
+          ]
+        }
+      }
+    }
+  },
+  "textbook": [
+    {
+      "gene": "PCSK9",
+      "disease": "coronary artery disease",
+      "found": true,
+      "clpp": 1.0,
+      "direction": 1,
+      "expected": 1
+    },
+    {
+      "gene": "LPA",
+      "disease": "coronary artery disease",
+      "found": true,
+      "clpp": 1.0,
+      "direction": 1,
+      "expected": 1
+    },
+    {
+      "gene": "APOE",
+      "disease": "Alzheimer disease",
+      "found": true,
+      "clpp": 1.0,
+      "direction": -1,
+      "expected": -1
+    },
+    {
+      "gene": "IL6R",
+      "disease": "coronary artery disease",
+      "found": true,
+      "clpp": 0.0793626899974485,
+      "direction": -1,
+      "expected": -1
+    },
+    {
+      "gene": "IL1RL1",
+      "disease": "asthma",
+      "found": false,
+      "clpp": null,
+      "direction": null,
+      "expected": null
+    },
+    {
+      "gene": "TYK2",
+      "disease": "Crohn disease",
+      "found": false,
+      "clpp": null,
+      "direction": null,
+      "expected": null
+    },
+    {
+      "gene": "CFH",
+      "disease": "age-related macular degeneration",
+      "found": true,
+      "clpp": 0.999999999999993,
+      "direction": -1,
+      "expected": -1
+    },
+    {
+      "gene": "SORT1",
+      "disease": "coronary artery disease",
+      "found": true,
+      "clpp": 0.20276230200666684,
+      "direction": -1,
+      "expected": null
+    }
+  ],
+  "deng": {
+    "available": false,
+    "note": "Deng et al. Cell 2025 tables not present (manual download; CC BY-NC, local only)"
+  },
+  "seconds": 52.4
+}

@@ -46,7 +46,7 @@ const PRED: Record<string, string> = {
   HAS_PHENOTYPE: "has phenotype", NOT_HAS_PHENOTYPE: "excluded phenotype", TREATED_BY: "approved treatment",
   INVESTIGATED_FOR: "in clinical trials", CONTRAINDICATED_FOR: "contraindicated", OFF_LABEL: "off-label use",
   DRUG_TARGETS: "drug target", INTERACTS_WITH: "protein interaction", PARTICIPATES_IN: "in pathway",
-  HAS_DIAGNOSTIC_SIGNAL: "diagnostic signal", CPG_ASSOCIATED: "CpG association (EWAS)",
+  HAS_DIAGNOSTIC_SIGNAL: "diagnostic signal", CPG_ASSOCIATED: "CpG association (EWAS)", PROTEIN_BIOMARKER_OF: "plasma protein (pQTL coloc)",
   HAS_INFECTIOUS_AGENT: "infectious agent", LOCATED_IN: "located in", ION_ASSOCIATED: "ion",
   METABOLITE_ASSOCIATED: "metabolite", LIPID_ASSOCIATED: "lipid", IS_A: "subclass of",
 };
