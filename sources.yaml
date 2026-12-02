@@ -273,6 +273,7 @@ pubtator3_disease:
   redistribute: true
   files:
     - {name: disease2pubtator3.gz, url: https://ftp.ncbi.nlm.nih.gov/pub/lu/PubTator3/disease2pubtator3.gz, bytes: 2185751131}
+    - {name: gene2pubtator3.gz, url: https://ftp.ncbi.nlm.nih.gov/pub/lu/PubTator3/gene2pubtator3.gz, bytes: 758802311, note: "Phase 3: papers per gene for the understudied-gene overlay (same source and licence as approved)"}
   status: ok
   approved: 2026-12-01
   bundle: per-disease paper counts only

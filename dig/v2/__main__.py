@@ -5,7 +5,7 @@ import sys
 import time
 
 ORDER = ["comorbidity", "endophenotypes", "targets", "safety", "gwas_builder", "celltype", "attention", "foodome",
-         "timesplit", "index"]
+         "timesplit", "map", "index"]
 
 if __name__ == "__main__":
     want = sys.argv[1:] or ORDER

@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import os
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import numpy as np
 import polars as pl
@@ -250,13 +250,92 @@ def _clean(o):
 
 def summary() -> int:
     out = {}
-    for n in ("comorbidity", "endophenotypes", "targets", "safety", "gwas_builder", "celltype", "attention", "foodome", "timesplit"):
+    for n in ("comorbidity", "endophenotypes", "targets", "safety", "gwas_builder", "celltype", "attention", "foodome", "timesplit",
+              "map"):
         j = v2.load_json(n)
         if j:
             out[n] = {k: v for k, v in j.items() if not isinstance(v, (list, dict)) or k in
                       ("results", "mapping", "panel", "sets", "sanity_checks", "egcg", "fraction_diseases_beating_popularity",
-                       "t2d_best_in_range")}
+                       "t2d_best_in_range", "evaluation", "projection_audit", "sweep_genes_layer", "network_layers",
+                       "understudied")}
     return _w(V2OUT / "summary.json", _clean(out))
+
+
+def map_files(name: dict[str, str]) -> dict:
+    """Phase 3 Map: fused-embedding layout with labelled regions, network layers with per-edge alpha, per-disease
+    overlays and lasso-summary lists."""
+    um = v2.V2 / "map_fused_umap.parquet"
+    if not um.exists():
+        return {}
+    sizes = {}
+    u = pl.read_parquet(um)
+    regs = _load("map_regions.json")
+    sizes["map_embedding"] = _w(V2OUT / "map" / "embedding.json.gz", {
+        "ids": u["id"].to_list(), "x": np.round(u["x"].to_numpy(), 3).tolist(), "y": np.round(u["y"].to_numpy(), 3).tolist(),
+        "region": u["region"].to_list(), "regions": _clean(regs)})
+    nets = _load("map_networks.json")
+    for k, v in nets.items():
+        sizes[f"map_net_{k}"] = _w(V2OUT / "map" / f"net_{k}.json.gz", _clean(v))
+    ids = sorted(set(u["id"]) | {n for v in nets.values() for n in v["nodes"]})
+    want = set(ids)
+    e = nc.edges()
+    ev = dict(pl.concat([e.select(pl.col("subject").alias("d")), e.select(pl.col("object").alias("d"))])
+              .filter(pl.col("d").is_in(want)).group_by("d").len().iter_rows())
+    endo = defaultdict(dict)
+    p = v2.V2 / "endophenotypes.parquet"
+    if p.exists():
+        for d, k, z in pl.read_parquet(p).select("disease", "endo", "z").iter_rows():
+            endo[d][k] = z
+    # non-genetic share per disease: comorbidity partners with gene data that share no gene and no module overlap
+    cm = _load("comorbidity_by_code.json")
+    ng = {}
+    if cm:
+        mp = pl.read_parquet(v2.V2 / "icd10_mondo_map.parquet")
+        for icd, m, _ in mp.iter_rows():
+            ps = [q for q in cm["partners"].get(icd, []) if q["shared"] is not None]
+            if len(ps) >= 3:
+                f = sum(1 for q in ps if q["shared"] == 0 and not (q["sab"] is not None and q["sab"] < 0)) / len(ps)
+                ng[m] = max(ng.get(m, 0), f)
+    us = _load("understudied_by_disease.json")
+    fw = _load("foodome_web.json").get("byDisease", {})
+    cols = ["evidence", "nonGenetic", "inflammation", "thrombosis", "fibrosis", "oxidative", "understudied", "foods"]
+    rows = [[ev.get(d, 0), _r(ng.get(d), 3), *[_r(endo[d].get(k), 2) for k in ("inflammation", "thrombosis", "fibrosis", "oxidative")],
+             len(us[d]) if d in us else None, len(fw.get(d, []))] for d in ids]
+    sizes["map_overlays"] = _w(V2OUT / "map" / "overlays.json.gz", {"ids": ids, "cols": cols, "rows": _clean(rows)})
+    # lasso summaries: top genes, Reactome pathways and approved drugs per disease, as indices into shared vocabularies
+    allg = defaultdict(list)
+    # curated causal genes first (most-cited sources first), then GWAS genes by locus-to-gene score
+    cur = (e.filter(pl.col("predicate") == "CAUSED_BY_GENE").select("subject", "object", pl.lit(0).alias("r"), pl.lit(1.0).alias("s"))
+           .group_by("subject", "object", "r").agg(pl.len().cast(pl.Float64).alias("s")))
+    gw = (e.filter((pl.col("predicate") == "GWAS_LOCUS") & (pl.col("score") >= nc.L2G_MIN))
+          .group_by("subject", "object").agg(pl.col("score").max().alias("s")).with_columns(pl.lit(1).alias("r")).select("subject", "object", "r", "s"))
+    for d, g, pr, _ in pl.concat([cur.select("subject", "object", pl.col("r").cast(pl.Int32), "s"), gw.select("subject", "object", pl.col("r").cast(pl.Int32), "s")]) \
+            .filter(pl.col("subject").is_in(want)).sort(["r", "s"], descending=[False, True]).iter_rows():
+        if g not in allg[d]:
+            allg[d].append(g)
+    pw = e.filter(pl.col("predicate") == "PARTICIPATES_IN").select("subject", "object")
+    psize = dict(pw.group_by("object").len().iter_rows())
+    g2p = defaultdict(list)
+    for g, pth in pw.iter_rows():
+        if 10 <= psize[pth] <= 300:
+            g2p[g].append(pth)
+    drugs = defaultdict(list)
+    for d, x in e.filter((pl.col("predicate") == "TREATED_BY") & (pl.col("evidence_type") == "curated") & pl.col("subject").is_in(want)) \
+            .select("subject", "object").unique().iter_rows():
+        drugs[d].append(x)
+    vg, vp, vd = {}, {}, {}
+    ix = lambda v, k: v.setdefault(k, len(v))
+    recs = []
+    for d in ids:
+        gs = allg.get(d, [])
+        cnt = Counter(pth for g in gs for pth in g2p.get(g, ()))
+        recs.append([[ix(vg, g) for g in gs[:15]], [ix(vp, pth) for pth, _ in cnt.most_common(8)],
+                     [ix(vd, x) for x in sorted(drugs.get(d, []))[:8]], len(gs)])
+    sizes["map_summary"] = _w(V2OUT / "map" / "summary.json.gz", {
+        "ids": ids, "rows": recs,
+        "genes": [[g, name.get(g, g)] for g in vg], "pathways": [name.get(p_, p_) for p_ in vp],
+        "drugs": [[x, name.get(x, x)] for x in vd]})
+    return sizes
 
 
 def run() -> dict:
@@ -268,6 +347,7 @@ def run() -> dict:
     sizes["hypotheses_full"] = hypotheses_full(name)
     sizes["netlab"] = netlab()
     sizes.update(tools(name))
+    sizes.update(map_files(name))
     sizes["summary"] = summary()
     sizes["home_pah"] = patch_home(pah_story(name))
     sizes["noncommercial_included"] = NONCOMMERCIAL

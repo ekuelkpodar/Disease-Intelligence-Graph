@@ -45,12 +45,12 @@ test("compare shows separation for two module-tested diseases", async ({ page })
   await expect(page.getByText("Shared disease genes")).toBeVisible();
 });
 
-test("map renders the network and the embedding", async ({ page }) => {
+test("map renders the similarity map and a network layer", async ({ page }) => {
   await page.goto("./#/map");
   await ready(page);
   await expect(page.locator("canvas").first()).toBeVisible();
-  await page.getByRole("button", { name: "Embedding" }).click();
-  await expect(page.getByText("Embedding space")).toBeVisible();
+  await page.getByRole("button", { name: "Shared genes" }).click();
+  await expect(page.getByText(/links kept/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("hypotheses: three prediction tables", async ({ page }) => {
@@ -67,6 +67,8 @@ test("v1 links redirect", async ({ page }) => {
   await expect(page).toHaveURL(/#\/disease\/MONDO:0009061/);
   await page.goto("./#/repurposing");
   await expect(page).toHaveURL(/#\/hypotheses/);
+  await page.goto("./#/diseasome?layer=drugs");
+  await expect(page).toHaveURL(/#\/map\?layer=drugs/);
 });
 
 test("unknown entity shows a helpful empty state", async ({ page }) => {

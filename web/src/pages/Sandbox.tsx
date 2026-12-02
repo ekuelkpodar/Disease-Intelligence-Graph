@@ -7,7 +7,8 @@ import { Metric } from "../components/Metric";
 import { Empty, Loading, Panel, Pill, Stat, useAsync } from "../components/ui";
 import { interactome, netlab } from "../lib/data";
 import { sandbox, type SandboxResult } from "../lib/netlab";
-import { entityHref } from "../lib/router";
+import { entityHref, href } from "../lib/router";
+import { setSandboxOverlay } from "../lib/sandboxStore";
 import { fmt } from "../lib/style";
 
 const EXAMPLES: [string, string][] = [
@@ -92,6 +93,9 @@ export default function Sandbox() {
                     { id: "s", header: "Shared genes", accessorFn: (x) => x[3] },
                   ]} />
               </Panel>
+              <button type="button" className="rounded-md border border-line px-3 py-1.5 text-sm hover:border-accent hover:text-accent"
+                onClick={() => { setSandboxOverlay({ label: "Your genes", z: new Map(r.diseases.map(([i, , z]) => [N!.diseases.ids[i], z])) }); location.hash = href("map", null, { overlay: "sandbox" }); }}>
+                Show this result on the map →</button>
               <p className="text-xs text-ink2">Proximity is computed from each disease's genes to your set; shared genes make a disease close by construction.
                 {I && " Results stay on this page and are lost when you leave it."}</p>
             </>

@@ -1,15 +1,15 @@
 {
-  "measured": "2026-12-02T05:51:10.314Z",
+  "measured": "2026-12-02T06:31:09.287Z",
   "base": "http://localhost:4174/",
   "mode": "scripts/serve.mjs (production build, gzip), cold context per page",
   "note": "data_rendered = until the view marks data-ready; full_load = network idle",
   "views": {
     "home": {
       "url": "#/",
-      "first_contentful_paint_ms": 64,
-      "data_rendered_ms": 864,
-      "full_load_ms": 1273,
-      "bytes_decoded": 374534,
+      "first_contentful_paint_ms": 56,
+      "data_rendered_ms": 856,
+      "full_load_ms": 1262,
+      "bytes_decoded": 376106,
       "data_files": [
         "home.json"
       ],
@@ -18,9 +18,9 @@
     "disease": {
       "url": "#/disease/MONDO:0004975",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 843,
-      "full_load_ms": 1303,
-      "bytes_decoded": 496351,
+      "data_rendered_ms": 839,
+      "full_load_ms": 1269,
+      "bytes_decoded": 497958,
       "data_files": [
         "e/disease/MONDO_0004975.json.gz",
         "vocab.json",
@@ -31,9 +31,9 @@
     "disease-genes": {
       "url": "#/disease/MONDO:0004975?tab=genes",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 976,
-      "full_load_ms": 1378,
-      "bytes_decoded": 680658,
+      "data_rendered_ms": 922,
+      "full_load_ms": 1324,
+      "bytes_decoded": 682364,
       "data_files": [
         "e/disease/MONDO_0004975.json.gz",
         "vocab.json",
@@ -44,9 +44,9 @@
     "disease-treatments": {
       "url": "#/disease/MONDO:0015924?tab=treatments&why=CHEMBL491473",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 832,
+      "data_rendered_ms": 830,
       "full_load_ms": 1630,
-      "bytes_decoded": 1593677,
+      "bytes_decoded": 1595284,
       "data_files": [
         "e/disease/MONDO_0015924.json.gz",
         "vocab.json",
@@ -61,9 +61,9 @@
     "gene": {
       "url": "#/gene/ENSG00000130203",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 834,
-      "full_load_ms": 1247,
-      "bytes_decoded": 453252,
+      "data_rendered_ms": 846,
+      "full_load_ms": 1248,
+      "bytes_decoded": 454824,
       "data_files": [
         "e/gene/ENSG00000130203.json.gz",
         "vocab.json"
@@ -73,9 +73,9 @@
     "drug": {
       "url": "#/drug/CHEMBL1431?tab=proximity",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 843,
-      "full_load_ms": 1246,
-      "bytes_decoded": 453469,
+      "data_rendered_ms": 832,
+      "full_load_ms": 1248,
+      "bytes_decoded": 455041,
       "data_files": [
         "e/drug/CHEMBL1431.json.gz",
         "v2/drug/CHEMBL1431.json.gz"
@@ -85,9 +85,9 @@
     "compare": {
       "url": "#/compare?ids=MONDO:0004979,MONDO:0005011",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 1000,
-      "full_load_ms": 1428,
-      "bytes_decoded": 3873184,
+      "data_rendered_ms": 985,
+      "full_load_ms": 1415,
+      "bytes_decoded": 3874886,
       "data_files": [
         "e/disease/MONDO_0004979.json.gz",
         "e/disease/MONDO_0005011.json.gz",
@@ -103,22 +103,87 @@
     "map": {
       "url": "#/map",
       "first_contentful_paint_ms": 60,
-      "data_rendered_ms": 1472,
-      "full_load_ms": 1873,
-      "bytes_decoded": 2404884,
+      "data_rendered_ms": 1962,
+      "full_load_ms": 2365,
+      "bytes_decoded": 2258816,
       "data_files": [
-        "diseasome/genes.json",
+        "v2/map/embedding.json.gz",
         "search.json.gz",
-        "meta.json"
+        "v2/map/overlays.json.gz"
+      ],
+      "errors": []
+    },
+    "map-close": {
+      "url": "#/map?focus=MONDO:0004975",
+      "first_contentful_paint_ms": 56,
+      "data_rendered_ms": 1938,
+      "full_load_ms": 2340,
+      "bytes_decoded": 2258816,
+      "data_files": [
+        "v2/map/embedding.json.gz",
+        "search.json.gz",
+        "v2/map/overlays.json.gz"
+      ],
+      "errors": []
+    },
+    "map-genes-backbone": {
+      "url": "#/map?layer=genes&alpha=0.2",
+      "first_contentful_paint_ms": 60,
+      "data_rendered_ms": 1563,
+      "full_load_ms": 1964,
+      "bytes_decoded": 2304028,
+      "data_files": [
+        "v2/map/net_genes.json.gz",
+        "search.json.gz",
+        "v2/map/overlays.json.gz"
+      ],
+      "errors": []
+    },
+    "map-comorbidity": {
+      "url": "#/map?layer=comorbidity&alpha=0.5",
+      "first_contentful_paint_ms": 56,
+      "data_rendered_ms": 847,
+      "full_load_ms": 1303,
+      "bytes_decoded": 2145531,
+      "data_files": [
+        "v2/map/net_comorbidity.json.gz",
+        "search.json.gz",
+        "v2/map/overlays.json.gz"
+      ],
+      "errors": []
+    },
+    "map-fibrosis": {
+      "url": "#/map?overlay=fibrosis&only=1",
+      "first_contentful_paint_ms": 60,
+      "data_rendered_ms": 1948,
+      "full_load_ms": 2351,
+      "bytes_decoded": 2258816,
+      "data_files": [
+        "v2/map/embedding.json.gz",
+        "search.json.gz",
+        "v2/map/overlays.json.gz"
+      ],
+      "errors": []
+    },
+    "map-nongenetic": {
+      "url": "#/map?overlay=nonGenetic",
+      "first_contentful_paint_ms": 60,
+      "data_rendered_ms": 2002,
+      "full_load_ms": 2404,
+      "bytes_decoded": 2258816,
+      "data_files": [
+        "v2/map/embedding.json.gz",
+        "search.json.gz",
+        "v2/map/overlays.json.gz"
       ],
       "errors": []
     },
     "hypotheses": {
       "url": "#/hypotheses",
-      "first_contentful_paint_ms": 60,
-      "data_rendered_ms": 846,
+      "first_contentful_paint_ms": 56,
+      "data_rendered_ms": 835,
       "full_load_ms": 1299,
-      "bytes_decoded": 998289,
+      "bytes_decoded": 1003657,
       "data_files": [
         "hypotheses.json.gz",
         "v2/hypotheses_full.json.gz",
@@ -128,10 +193,10 @@
     },
     "methods": {
       "url": "#/methods",
-      "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 847,
-      "full_load_ms": 1252,
-      "bytes_decoded": 441804,
+      "first_contentful_paint_ms": 52,
+      "data_rendered_ms": 836,
+      "full_load_ms": 1246,
+      "bytes_decoded": 450741,
       "data_files": [
         "meta.json",
         "dist.json",
@@ -141,19 +206,19 @@
     },
     "tools": {
       "url": "#/tools",
-      "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 832,
-      "full_load_ms": 1235,
-      "bytes_decoded": 323373,
+      "first_contentful_paint_ms": 52,
+      "data_rendered_ms": 830,
+      "full_load_ms": 1232,
+      "bytes_decoded": 324425,
       "data_files": [],
       "errors": []
     },
     "builder": {
       "url": "#/builder",
-      "first_contentful_paint_ms": 60,
-      "data_rendered_ms": 838,
-      "full_load_ms": 1289,
-      "bytes_decoded": 1699724,
+      "first_contentful_paint_ms": 56,
+      "data_rendered_ms": 845,
+      "full_load_ms": 1279,
+      "bytes_decoded": 1705092,
       "data_files": [
         "v2/gwas/MONDO_0005148.json.gz",
         "e/disease/MONDO_0005148.json.gz",
@@ -168,8 +233,8 @@
       "url": "#/sandbox",
       "first_contentful_paint_ms": 56,
       "data_rendered_ms": 844,
-      "full_load_ms": 1282,
-      "bytes_decoded": 1815722,
+      "full_load_ms": 1278,
+      "bytes_decoded": 1817811,
       "data_files": [
         "interactome.json",
         "interactome_edges.bin",
@@ -181,9 +246,9 @@
     "foods": {
       "url": "#/foods",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 849,
-      "full_load_ms": 1250,
-      "bytes_decoded": 431538,
+      "data_rendered_ms": 830,
+      "full_load_ms": 1245,
+      "bytes_decoded": 433110,
       "data_files": [
         "v2/foodome.json.gz"
       ],
@@ -191,10 +256,10 @@
     },
     "attention": {
       "url": "#/attention",
-      "first_contentful_paint_ms": 60,
-      "data_rendered_ms": 845,
-      "full_load_ms": 1259,
-      "bytes_decoded": 515138,
+      "first_contentful_paint_ms": 56,
+      "data_rendered_ms": 836,
+      "full_load_ms": 1250,
+      "bytes_decoded": 516710,
       "data_files": [
         "v2/attention.json.gz"
       ],
@@ -203,9 +268,9 @@
     "disease-comorbidity": {
       "url": "#/disease/MONDO:0005148?tab=comorbidity",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 835,
+      "data_rendered_ms": 832,
       "full_load_ms": 1284,
-      "bytes_decoded": 489945,
+      "bytes_decoded": 491552,
       "data_files": [
         "e/disease/MONDO_0005148.json.gz",
         "vocab.json",
@@ -216,9 +281,9 @@
     "disease-cells": {
       "url": "#/disease/MONDO:0004975?tab=cells",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 841,
-      "full_load_ms": 1289,
-      "bytes_decoded": 496351,
+      "data_rendered_ms": 845,
+      "full_load_ms": 1293,
+      "bytes_decoded": 497958,
       "data_files": [
         "e/disease/MONDO_0004975.json.gz",
         "vocab.json",
@@ -229,9 +294,9 @@
     "drug-safety": {
       "url": "#/drug/CHEMBL248702?tab=safety",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 832,
-      "full_load_ms": 1246,
-      "bytes_decoded": 449905,
+      "data_rendered_ms": 842,
+      "full_load_ms": 1245,
+      "bytes_decoded": 451477,
       "data_files": [
         "e/drug/CHEMBL248702.json.gz",
         "v2/drug/CHEMBL248702.json.gz"
@@ -241,9 +306,9 @@
     "drug-targets": {
       "url": "#/drug/CHEMBL491473?tab=targets",
       "first_contentful_paint_ms": 56,
-      "data_rendered_ms": 840,
-      "full_load_ms": 1243,
-      "bytes_decoded": 452492,
+      "data_rendered_ms": 831,
+      "full_load_ms": 1245,
+      "bytes_decoded": 454064,
       "data_files": [
         "e/drug/CHEMBL491473.json.gz",
         "v2/drug/CHEMBL491473.json.gz"

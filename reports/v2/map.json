@@ -1,0 +1,244 @@
+{
+  "diseases": 15283,
+  "blocks": {
+    "graph": 64,
+    "text": 64,
+    "phenotype": 32,
+    "fused_pca": 50
+  },
+  "diseases_with_phenotypes": 9977,
+  "evaluation": {
+    "graph": {
+      "knn10_share_gene": 0.08652398871119472,
+      "knn10_same_category": 0.5261532421644965,
+      "auroc_shared_gene_pairs": 0.8472932027993325
+    },
+    "text": {
+      "knn10_share_gene": 0.035124647224835374,
+      "knn10_same_category": 0.5935222142249558,
+      "auroc_shared_gene_pairs": 0.7774529550977418
+    },
+    "phenotype": {
+      "knn10_share_gene": 0.03150282220131703,
+      "knn10_same_category": 0.38021985212327425,
+      "auroc_shared_gene_pairs": 0.5996632819191798
+    },
+    "fused": {
+      "knn10_share_gene": 0.045084666039510814,
+      "knn10_same_category": 0.6534253745992279,
+      "auroc_shared_gene_pairs": 0.8714772684301023
+    }
+  },
+  "regions": 35,
+  "regions_ge_20": 35,
+  "regions_with_pathway_label": 35,
+  "median_region_category_share": 0.717479674796748,
+  "projection_audit": {
+    "genes": {
+      "edges": 19850,
+      "fdr_significant": 19265,
+      "backbone_0_05": 127
+    },
+    "drugs": {
+      "edges": 13001,
+      "fdr_significant": 10143,
+      "backbone_0_05": 428
+    },
+    "symptoms": {
+      "edges": 130892,
+      "fdr_significant": null,
+      "backbone_0_05": 0
+    }
+  },
+  "sweep_genes_layer": [
+    {
+      "alpha": 0.01,
+      "edges": 55,
+      "diseases": 61,
+      "fdr_significant": 55,
+      "precision_shared_drug": 0.03636363636363636,
+      "shared_drug_pairs": 2,
+      "precision_comorbid": null,
+      "comorbid_testable_edges": 0
+    },
+    {
+      "alpha": 0.05,
+      "edges": 127,
+      "diseases": 130,
+      "fdr_significant": 127,
+      "precision_shared_drug": 0.03937007874015748,
+      "shared_drug_pairs": 5,
+      "precision_comorbid": null,
+      "comorbid_testable_edges": 0
+    },
+    {
+      "alpha": 0.1,
+      "edges": 247,
+      "diseases": 214,
+      "fdr_significant": 244,
+      "precision_shared_drug": 0.02834008097165992,
+      "shared_drug_pairs": 7,
+      "precision_comorbid": 0.0,
+      "comorbid_testable_edges": 1
+    },
+    {
+      "alpha": 0.2,
+      "edges": 660,
+      "diseases": 484,
+      "fdr_significant": 648,
+      "precision_shared_drug": 0.013636363636363636,
+      "shared_drug_pairs": 9,
+      "precision_comorbid": 0.0,
+      "comorbid_testable_edges": 2
+    },
+    {
+      "alpha": 0.5,
+      "edges": 19348,
+      "diseases": 6242,
+      "fdr_significant": 18784,
+      "precision_shared_drug": 0.004031424436634278,
+      "shared_drug_pairs": 78,
+      "precision_comorbid": 0.0,
+      "comorbid_testable_edges": 9
+    },
+    {
+      "alpha": 1.0,
+      "edges": 19850,
+      "diseases": 7014,
+      "fdr_significant": 19265,
+      "precision_shared_drug": 0.00397984886649874,
+      "shared_drug_pairs": 79,
+      "precision_comorbid": 0.0,
+      "comorbid_testable_edges": 9
+    }
+  ],
+  "network_layers": {
+    "genes": {
+      "nodes": 6242,
+      "edges_shipped": 19388,
+      "edges_total": 19850,
+      "communities_ge_10": 57
+    },
+    "drugs": {
+      "nodes": 1097,
+      "edges_shipped": 12969,
+      "edges_total": 13001,
+      "communities_ge_10": 13
+    },
+    "symptoms": {
+      "nodes": 9915,
+      "edges_shipped": 21950,
+      "edges_total": 130892,
+      "communities_ge_10": 30
+    },
+    "comorbidity": {
+      "nodes": 178,
+      "edges_shipped": 1278,
+      "edges_total": 1299,
+      "communities_ge_10": 8
+    }
+  },
+  "understudied": {
+    "available": true,
+    "genes_protein_coding": 19684,
+    "papers_cutoff_q25": 114.0,
+    "genes_mapped_with_papers": 19030,
+    "genes_unmapped": 654,
+    "understudied_genes": 4790,
+    "significant_modules": 620,
+    "modules_with_understudied": 458,
+    "top_understudied_module_genes": [
+      {
+        "gene": "ENSG00000214290",
+        "symbol": "POU2AF3",
+        "modules": 60,
+        "papers": 105
+      },
+      {
+        "gene": "ENSG00000166965",
+        "symbol": "RCCD1",
+        "modules": 48,
+        "papers": 96
+      },
+      {
+        "gene": "ENSG00000155749",
+        "symbol": "FLACC1",
+        "modules": 40,
+        "papers": 99
+      },
+      {
+        "gene": "ENSG00000100376",
+        "symbol": "SIRAL2",
+        "modules": 38,
+        "papers": 99
+      },
+      {
+        "gene": "ENSG00000158286",
+        "symbol": "RNF207",
+        "modules": 32,
+        "papers": 99
+      },
+      {
+        "gene": "ENSG00000224578",
+        "symbol": "HNRNPA1L3",
+        "modules": 30,
+        "papers": 8
+      },
+      {
+        "gene": "ENSG00000100249",
+        "symbol": "C22orf31",
+        "modules": 27,
+        "papers": 24
+      },
+      {
+        "gene": "ENSG00000218305",
+        "symbol": "CDC14C",
+        "modules": 26,
+        "papers": 31
+      },
+      {
+        "gene": "ENSG00000104427",
+        "symbol": "ZC2HC1A",
+        "modules": 26,
+        "papers": 109
+      },
+      {
+        "gene": "ENSG00000170382",
+        "symbol": "LRRN2",
+        "modules": 26,
+        "papers": 108
+      },
+      {
+        "gene": "ENSG00000180592",
+        "symbol": "SKIDA1",
+        "modules": 25,
+        "papers": 102
+      },
+      {
+        "gene": "ENSG00000183137",
+        "symbol": "CEP57L1",
+        "modules": 25,
+        "papers": 62
+      },
+      {
+        "gene": "ENSG00000197134",
+        "symbol": "ZNF257",
+        "modules": 23,
+        "papers": 66
+      },
+      {
+        "gene": "ENSG00000214595",
+        "symbol": "EML6",
+        "modules": 22,
+        "papers": 109
+      },
+      {
+        "gene": "ENSG00000144460",
+        "symbol": "NYAP2",
+        "modules": 21,
+        "papers": 61
+      }
+    ]
+  },
+  "seconds": 80.4
+}

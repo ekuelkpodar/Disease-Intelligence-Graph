@@ -130,6 +130,12 @@ export const GLOSSARY: Record<string, Term> = {
     formula: "log10(papers + 1) − (a + b·log10(genes + 1)), OLS fit over diseases with genes and papers",
     ref: "PubTator3 (NCBI); reports/v2/attention.md",
   },
+  disparity: {
+    term: "Disparity-filter backbone (α)",
+    plain: (v) => `Keeps a link only if it carries an unusually large share of at least one disease's total link weight${v === undefined ? "" : `; at α ≤ ${v.toPrecision(2)} only links that would be unlikely under an even split of weight are kept`}. Smaller α = sparser, more specific network.`,
+    formula: "α_ij = (1 − w_ij / s_i)^(k_i − 1), kept if min(α_ij, α_ji) ≤ threshold; s = strength, k = degree",
+    ref: "Serrano MA, Boguñá M, Vespignani A, PNAS 106:6483 (2009)", higherIs: "weaker",
+  },
   proxZFull: {
     term: "Proximity z with off-targets",
     plain: (v) => `Like the drug–disease proximity z, but the drug's target set includes measured off-targets (activity ≤ 1 µM)${v === undefined ? "" : `: z = ${f(v, 2)}`}.`,

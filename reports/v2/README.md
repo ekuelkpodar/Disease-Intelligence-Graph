@@ -15,6 +15,7 @@ caveats) and usually a figure in `reports/figures/`. Every number below is read 
 | Research attention iceberg | top 1% of diseases hold 39% of mentions; papers vs genes rho 0.57 | [attention.md](attention.md) |
 | Foodome, EGCG test | EGCG AUROC 0.66; median 0.58 over 30 polyphenols | [foodome.md](foodome.md) |
 | Time-split holdout (21.09 -> 26.09) | popularity 0.745 vs multimodal 0.649 vs RWR 0.616 median AUROC | [timesplit.md](timesplit.md) |
+| The Map (Phase 3): fused embedding, regions, projection audit | 35 regions; fused 10-NN same category 0.65; shared-gene backbone at alpha 0.05 keeps 127 of 19,850 links | [map.md](map.md) |
 
 Predictions stay in `predictions/` and the `*.parquet` files here, outside the curated graph. FooDB and CTD are
 used on the build machine only (licences); their rows are never exported.

@@ -216,3 +216,16 @@ export const attention = () => json<Attention>("v2/attention.json.gz");
 export interface ComorbNet { codes: [string, string, number, string[]][]; edges: [number, number, number, number][]; ages: string[] }
 export const comorbidityNet = () => json<ComorbNet>("v2/comorbidity.json.gz");
 export const v2Summary = () => json<Record<string, Record<string, unknown>>>("v2/summary.json");
+
+// ------------------------------------------------------------------ Phase 3 map (dig/web_v2.py map_files)
+export interface MapRegion { id: number; size: number; category: string; category_share: number; x: number; y: number; genes: number;
+  pathway: string | null; pathways: { name: string; hits: number; q: number }[]; label: string }
+export interface MapEmbedding { ids: string[]; x: number[]; y: number[]; region: number[]; regions: MapRegion[] }
+export interface MapNet { nodes: string[]; x: number[]; y: number[]; community: number[]; groups: MapRegion[];
+  edges: [number, number, number, number, number | null][]; layoutAlpha: number; alphaMax: number; edgesTotal: number }
+export interface MapOverlays { ids: string[]; cols: string[]; rows: (number | null)[][] }
+export interface MapSummary { ids: string[]; rows: [number[], number[], number[], number][]; genes: [string, string][]; pathways: string[]; drugs: [string, string][] }
+export const mapEmbedding = () => json<MapEmbedding>("v2/map/embedding.json.gz");
+export const mapNet = (layer: string) => json<MapNet>(`v2/map/net_${layer}.json.gz`);
+export const mapOverlays = () => json<MapOverlays>("v2/map/overlays.json.gz");
+export const mapSummary = () => json<MapSummary>("v2/map/summary.json.gz");

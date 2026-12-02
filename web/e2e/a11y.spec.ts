@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const PAGES = ["./", "./#/disease/MONDO:0004975", "./#/disease/MONDO:0004975?tab=genes", "./#/disease/MONDO:0004975?tab=treatments",
   "./#/gene/ENSG00000130203", "./#/drug/CHEMBL1431", "./#/phenotype/HP:0001250", "./#/compare?ids=MONDO:0004979,MONDO:0005011",
-  "./#/map", "./#/hypotheses", "./#/methods", "./#/tools", "./#/builder", "./#/sandbox", "./#/foods", "./#/attention",
+  "./#/map", "./#/map?layer=genes", "./#/hypotheses", "./#/methods", "./#/tools", "./#/builder", "./#/sandbox", "./#/foods", "./#/attention",
   "./#/disease/MONDO:0005148?tab=comorbidity", "./#/disease/MONDO:0004975?tab=cells", "./#/drug/CHEMBL248702?tab=safety"];
 
 for (const url of PAGES) {

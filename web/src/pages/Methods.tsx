@@ -149,6 +149,7 @@ function Box({ id, title, children, report }: { id: string; title: string; child
 
 /** Phase 2 (v2) analyses. Every number is read from reports/v2/*.json via v2/summary.json. */
 function V2Section({ S }: { S: Record<string, J> }) {
+  const mp = S.map;
   const c = S.comorbidity, e = S.endophenotypes, t = S.targets, sf = S.safety, g = S.gwas_builder, ct = S.celltype, a = S.attention, f = S.foodome, ts = S.timesplit;
   if (!c && !e && !t) return null;
   const tsr = ts?.results as Record<string, { median_auroc: number; mean_hits100: number }> | undefined;
@@ -201,6 +202,7 @@ function V2Section({ S }: { S: Record<string, J> }) {
             {egcg ? <> EGCG ranks its {egcg.positives} curated therapeutic diseases (CTD) with AUROC {egcg.auroc.toFixed(2)}.</> : " EGCG could not be scored."}
             {" "}Median AUROC over {int(f.validated_compounds)} checked polyphenols: {num(f.median_auroc)}.</p>
         </Box>}
+        {mp && <MapBox mp={mp} />}
         {tsr && <Box id="v2-timesplit" title="Time-split holdout" report="timesplit">
           <p>Trained on Open Targets {String(ts.train_release)}, scored on {int(ts.new_pairs_evaluated)} genetic associations new in {String(ts.test_release)}: gene popularity reaches
             median AUROC {tsr.popularity.median_auroc.toFixed(3)}; the best network scorer (multimodal embeddings) {tsr.multimodal.median_auroc.toFixed(3)}; random walk with restart
@@ -209,5 +211,39 @@ function V2Section({ S }: { S: Record<string, J> }) {
         </Box>}
       </div>
     </section>
+  );
+}
+
+function MapBox({ mp }: { mp: J }) {
+  const ev = mp.evaluation as Record<string, { knn10_share_gene: number; knn10_same_category: number; auroc_shared_gene_pairs: number }>;
+  const sw = mp.sweep_genes_layer as { alpha: number; edges: number; diseases: number; fdr_significant: number; precision_shared_drug: number | null }[];
+  const us = mp.understudied as { available: boolean; understudied_genes: number; papers_cutoff_q25: number; modules_with_understudied: number; significant_modules: number } | undefined;
+  return (
+    <div id="v2-map" className="scroll-mt-20 rounded-lg border border-line p-3 md:col-span-2">
+      <h3 className="font-semibold">The Map: fused embedding and the backbone threshold</h3>
+      <p className="mt-1">The similarity map fuses three views of each disease: its graph neighbourhood (node2vec), its MONDO text (TF-IDF, a lexical embedding)
+        and its symptom profile (HPO). How each view's 10 nearest neighbours behave:</p>
+      <table className="mt-2 w-full text-left text-xs"><thead className="bg-panel text-ink2"><tr>
+        {["Embedding", "neighbours share a curated gene", "neighbours share a MONDO category", "AUROC, gene-sharing pairs"].map((h) => <th key={h} scope="col" className="px-2 py-1">{h}</th>)}</tr></thead>
+        <tbody>{Object.entries(ev).map(([k, v]) => <tr key={k} className="border-t border-line"><td className="px-2 py-1 font-medium">{k}</td>
+          <td className="tabular px-2 py-1">{v.knn10_share_gene.toFixed(3)}</td><td className="tabular px-2 py-1">{v.knn10_same_category.toFixed(3)}</td>
+          <td className="tabular px-2 py-1">{v.auroc_shared_gene_pairs.toFixed(3)}</td></tr>)}</tbody></table>
+      <p className="mt-2 text-xs text-ink2">The graph view was trained on a graph that contains the disease–gene edges, so its gene scores are optimistic; text reads disease names,
+        so its category score is partly a leak. The fused map is for navigation, not evidence.</p>
+      <p className="mt-3">Backbone slider (shared-gene network): how many links survive each disparity threshold, and how often a kept link joins two diseases that
+        share an approved drug:</p>
+      <table className="mt-2 w-full text-left text-xs"><thead className="bg-panel text-ink2"><tr>
+        {["α ≤", "links", "diseases", "FDR < 0.05", "share an approved drug"].map((h) => <th key={h} scope="col" className="px-2 py-1">{h}</th>)}</tr></thead>
+        <tbody>{sw.map((r) => <tr key={r.alpha} className="border-t border-line tabular"><td className="px-2 py-1">{r.alpha}</td><td className="px-2 py-1">{fmt(r.edges)}</td>
+          <td className="px-2 py-1">{fmt(r.diseases)}</td><td className="px-2 py-1">{fmt(r.fdr_significant)}</td>
+          <td className="px-2 py-1">{r.precision_shared_drug == null ? "n/a" : pct(r.precision_shared_drug, 1)}</td></tr>)}</tbody></table>
+      <p className="mt-2 text-xs text-ink2">There is no single true network.{" "}
+        {(sw[0]?.precision_shared_drug ?? 0) > (sw[sw.length - 1]?.precision_shared_drug ?? 0)
+          ? "Stricter thresholds keep fewer links that are more often shared-drug pairs; looser ones cover more diseases."
+          : "On this task stricter thresholds do not make links more predictive; they only make the network sparser."}</p>
+      {us?.available && <p className="mt-2">Understudied genes: {fmt(us.understudied_genes)} protein-coding genes have ≤ {fmt(us.papers_cutoff_q25)} papers (bottom quartile, PubTator3);
+        {" "}{fmt(us.modules_with_understudied)} of {fmt(us.significant_modules)} significant disease modules contain at least one (the Map's understudied overlay).</p>}
+      <p className="mt-1.5 text-xs text-ink2">Full report: <code>reports/v2/map.md</code></p>
+    </div>
   );
 }

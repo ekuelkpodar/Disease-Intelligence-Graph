@@ -31,8 +31,8 @@ function legacy(path: string, q: URLSearchParams): string | null {
     case "modules": return q.get("b") && d ? `#/compare?ids=${d},${q.get("b")}` : `#/disease/${d ?? "MONDO:0004979"}?tab=genes`;
     case "repurposing": return "#/hypotheses";
     case "tissue": return d ? `#/disease/${d}?tab=cells` : "#/map";
-    case "diseasome": return "#/map?mode=network" + (q.get("layer") ? `&layer=${q.get("layer")}` : "");
-    case "embedding": return "#/map?mode=embedding";
+    case "diseasome": return `#/map?layer=${["drugs", "symptoms"].includes(q.get("layer") ?? "") ? q.get("layer") : "genes"}`;
+    case "embedding": return "#/map";
     case "about": return "#/methods";
     default: return null;
   }

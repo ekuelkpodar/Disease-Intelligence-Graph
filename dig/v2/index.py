@@ -4,7 +4,7 @@ from . import common as c
 
 def run() -> str:
     j = {n: c.load_json(n) for n in ("comorbidity", "endophenotypes", "targets", "safety", "gwas_builder", "celltype",
-                                     "attention", "foodome", "timesplit")}
+                                     "attention", "foodome", "timesplit", "map")}
     rows = []
 
     def add(k, title, text):
@@ -42,6 +42,10 @@ def run() -> str:
     add("timesplit", "Time-split holdout (21.09 -> 26.09)", ts and
         f"popularity {ts['results']['popularity']['median_auroc']:.3f} vs multimodal {ts['results']['multimodal']['median_auroc']:.3f} "
         f"vs RWR {ts['results']['RWR']['median_auroc']:.3f} median AUROC")
+    mp = j["map"]
+    add("map", "The Map (Phase 3): fused embedding, regions, projection audit", mp and
+        f"{mp['regions']} regions; fused 10-NN same category {mp['evaluation']['fused']['knn10_same_category']:.2f}; "
+        f"shared-gene backbone at alpha 0.05 keeps {mp['projection_audit']['genes']['backbone_0_05']:,} of {mp['projection_audit']['genes']['edges']:,} links")
     text = ("# v2 science results (Phase 2)\n\nEach analysis has a JSON report (numbers), a markdown summary (finding, method,\n"
             "caveats) and usually a figure in `reports/figures/`. Every number below is read from the JSON files by\n"
             "`dig/v2/index.py`.\n\n| Analysis | Headline | Report |\n|---|---|---|\n" + "\n".join(rows) + "\n\n"
