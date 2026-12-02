@@ -1,0 +1,24 @@
+{
+  "coloc_pairs": 1043135,
+  "burden_evidence": 11412,
+  "expression_evidence": 220904,
+  "direct": {
+    "coloc_calls": 102078,
+    "coloc_conflicting": 9943,
+    "burden_calls": 2030,
+    "genetic_calls": 103874,
+    "coloc_vs_burden_both": 168,
+    "coloc_agrees_burden": 102
+  },
+  "propagated": {
+    "genetic_pairs": 341579,
+    "genetic_diseases": 1681,
+    "expression_pairs": 1285614
+  },
+  "genetic_vs_expression": {
+    "pairs": 46927,
+    "agree": 24646,
+    "fraction": 0.5251987128944957
+  },
+  "seconds": 262.7
+}

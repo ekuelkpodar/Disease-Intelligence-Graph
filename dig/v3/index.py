@@ -74,3 +74,86 @@ is partly shared data, and the consensus network contains STRING edges, so it is
 The predicted-structure network (Cong/Baker 2025, CC0) is approved but Dryad refuses automated downloads; it needs a
 manual download into `data/raw/ppi_predicted_2025/`.
 """)
+
+
+def _or(v: dict) -> str:
+    return f"{v['odds_ratio']:.2f} ({v['ci'][0]:.2f}–{v['ci'][1]:.2f})"
+
+
+def signed_md(s: dict | None = None) -> None:
+    s = s or load_json("signed")
+    p, net, gd, dt, cov, val, sens, hyp = (s["params"], s["signed_network"], s["gene_direction"], s["drug_targets"],
+                                          s["coverage"], s["validation"], s["sensitivity"], s["hypotheses"])
+    gdd, gdp = gd["direct"], gd["propagated"]
+    ge = gd["genetic_vs_expression"]
+    names = {"contraindication": "MeDIC / curated contraindications", "onsides_adverse_event": "OnSIDES label adverse events",
+             "faers_adverse_event": "FAERS significant ADRs (OT)",
+             "onsides_adverse_event_excl_indicated": "OnSIDES adverse events, excluding pairs approved in the disease lineage",
+             "faers_adverse_event_excl_indicated": "FAERS significant ADRs, excluding pairs approved in the disease lineage", "time_split_indication": "New phase ≥ 3 indications after 21.09 (time split)",
+             "approved_indication": "Approved indications (sanity check, not held out)"}
+    rows = "\n".join(
+        f"| {names[k]} | {v['a'].replace('likely_', '')} vs {v['b'].replace('likely_', '')} | {v['pairs_a']:,} / {v['pairs_b']:,} "
+        f"| {100 * v['rate_a']:.2f}% / {100 * v['rate_b']:.2f}% / {100 * v['rate_unknown']:.2f}% | {_or(v)} | {v['diseases_with_both']:,} |"
+        for k, v in val.items())
+
+    def verdict(v: dict) -> str:
+        return "yes" if v["ci"][0] > 1 else ("reversed" if v["ci"][1] < 1 else "not significant")
+    vd = "; ".join(f"{names[k].split(' (')[0]}: {verdict(v)}" for k, v in val.items())
+    srows = "\n".join(f"| {name.replace('_', ' ')} | {_or(v['contraindication'])} | {_or(v['approved_indication'])} |"
+                      for name, v in sens.items())
+    lab = cov["labels"]
+    by = hyp["by_label"]
+    rob = hyp["network_robust_by_label"]
+    held_out = [k for k in val if k not in ("approved_indication",)]
+    ok = [k for k in held_out if val[k]["ci"][0] > 1]
+    headline = ("The direction labels do not predict any held-out outcome: they are exploratory, not validated."
+                if not ok else f"The direction labels predict {len(ok)} of {len(held_out)} held-out outcomes.")
+    write_md("signed", f"""
+# Signed therapeutic hypotheses: does the drug push disease genes the right way?
+
+**Finding.** {headline} Do the labels point the right way (odds-ratio 95% CI above 1)? {vd}.
+Of {cov['pairs_scored']:,} drug-disease pairs with at least one informative gene, {lab['likely_therapeutic']:,} are labelled
+likely_therapeutic, {lab['likely_harmful']:,} likely_harmful and {lab['direction_unknown']:,} direction_unknown. Of the
+{hyp['hypotheses']:,} v1 repurposing hypotheses: {', '.join(f'{k} {v:,}' for k, v in sorted(by.items()))}
+(network-robust subset: {', '.join(f'{k} {v:,}' for k, v in sorted(rob.items()))}).
+
+| Outcome | comparison (a vs b) | pairs a / b | outcome rate a / b / unknown | odds ratio a vs b (95% CI) | diseases with both labels |
+|---|---|---|---|---|---|
+{rows}
+
+**Sensitivity** (odds ratios: harmful vs therapeutic for contraindications, therapeutic vs harmful for approved indications):
+
+| Setting | contraindication | approved indication |
+|---|---|---|
+| main (depth {p['max_depth']}, ≥ {p['min_genes']} gene, genetic direction) | {_or(val['contraindication'])} | {_or(val['approved_indication'])} |
+{srows}
+
+**Inputs.**
+- Signed network: SIGNOR, {net['edges']:,} directed protein → protein edges over {net['genes']:,} genes
+  ({net['positive']:,} activating, {net['negative']:,} inhibiting; {net['conflicting_pairs_dropped']:,} pairs with both signs dropped).
+- Gene risk direction (genetic): {gdd['coloc_calls']:,} disease-gene calls from GWAS × molecular-QTL colocalisation
+  ({gd['coloc_pairs']:,} colocalising credible-set pairs, CLPP ≥ {p['clpp_min']}) and {gdd['burden_calls']:,} from LoF gene burden;
+  {gdd['genetic_calls']:,} combined. Where both exist they agree on {gdd['coloc_agrees_burden']:,} of {gdd['coloc_vs_burden_both']:,} pairs.
+  After propagation up MONDO: {gdp['genetic_pairs']:,} pairs over {gdp['genetic_diseases']:,} diseases.
+  Expression direction (Expression Atlas) agrees with the genetic direction on {ge['agree']:,} of {ge['pairs']:,} pairs
+  ({100 * (ge['fraction'] or 0):.0f}%); it is used only as a sensitivity analysis.
+- Drug direction: {dt['signed']:,} of {dt['edges']:,} drug-target edges signed from ChEMBL action type
+  ({dt['inhibiting']:,} inhibiting, {dt['activating']:,} activating).
+- Coverage: {cov['diseases_with_direction_in_network']:,} diseases have a directed risk gene in SIGNOR; {cov['drugs_with_signed_seed']:,} drugs
+  have a signed target in it.
+
+**Method.** A drug sets its targets' activity to its action sign; the sign is propagated along shortest directed
+SIGNOR paths (≤ {p['max_depth']} edges; per gene, the majority over all shortest paths, with the agreement fraction).
+Therapeutic consistency = mean over reached genes with a genetic risk direction r of (propagated sign × −1 × r).
+Labels were fixed before validation: likely_therapeutic if consistency ≥ {p['label_threshold']}, likely_harmful if
+≤ −{p['label_threshold']}, otherwise direction_unknown. Outcomes count for a disease when recorded for it or a MONDO
+subtype. Odds ratios use a 0.5 Haldane correction; 95% CIs come from {p['n_boot']:,} bootstrap resamples of diseases.
+
+**Caveats.** Coverage is the main limit: SIGNOR is curated signalling, so most drug-disease pairs are not reachable,
+and "direction_unknown" usually means "not testable". The GWAS × QTL colocalisation is a lightweight eCAVIAR CLPP on
+the 95% credible sets, not OT's coloc/COLOC-PIP table, and its eQTL direction is tissue-agnostic. Adverse-event
+outcomes match MedDRA terms to disease names exactly and miss most synonyms, and they are confounded by indication
+(a label or FAERS report often names the disease the drug is given for); the "excluding pairs approved in the
+disease lineage" rows remove the known indications and were added after the first run showed this pattern. Approved indications are not held out
+(the drugs were often developed against these genes), so that row is a sanity check, not a test.
+""")
