@@ -641,7 +641,7 @@ tahoe_100m_pseudobulk_de:
   redistribute: yes
   bundle: derived connectivity scores only
   bytes: >-
-    86.5 GB over 1,026 parquet shards (~90 MB each). They are STREAMED one shard at a time and never stored; derived
+    88.9 GB read (measured 2026-12-02) over 1,026 parquet shards (~87 MB each). They are STREAMED one shard at a time and never stored; derived
     output is a consensus stat per drug x gene (+ per cell line) on the 978 L1000 landmark genes, <= 1 GB. Single cells
     (~250 GB) are not touched.
   status: ok
@@ -655,3 +655,92 @@ mofapy2:
   redistribute: n/a (dependency only; outputs are DIG's)
   status: ok
   approved: 2026-12-02
+
+# ---------------------------------------------------------------- Phase 5 licence gate (candidates, NOT downloaded)
+pubmedbert_base_embeddings:
+  name: NeuML/pubmedbert-base-embeddings (sentence-transformers, PubMedBERT fine-tuned for sentence embeddings)
+  layer: text encoder (5a) for MONDO label+definition+synonyms and gene summaries
+  version: huggingface NeuML/pubmedbert-base-embeddings@b79526d6ef3645e0df4530322e266f24c829f5ef
+  url: https://huggingface.co/NeuML/pubmedbert-base-embeddings
+  license: Apache-2.0 (model card)
+  redistribute: yes (model not redistributed; only DIG's embeddings / map coordinates ship)
+  bundle: 2-D map coordinates and nearest neighbours only
+  bytes: 438 MB (safetensors)
+  status: candidate
+  note: Primary 5a encoder. CPU inference over ~25k diseases + ~20k genes.
+
+sapbert_pubmedbert:
+  name: cambridgeltl/SapBERT-from-PubMedBERT-fulltext
+  layer: text encoder (5a), ablation (entity-name encoder)
+  version: huggingface cambridgeltl/SapBERT-from-PubMedBERT-fulltext@090663c3ae57bf35ffe4d0d468a2a88d03051a4d
+  url: https://huggingface.co/cambridgeltl/SapBERT-from-PubMedBERT-fulltext
+  license: Apache-2.0 (model card). Trained on UMLS synonym pairs; the released weights carry Apache-2.0.
+  redistribute: yes (weights not redistributed)
+  bundle: none (ablation only)
+  bytes: 438 MB
+  status: candidate
+
+biolord_2023:
+  name: FremyCompany/BioLORD-2023
+  layer: text encoder (5a)
+  license: other (MIT for the author's code, but use requires UMLS and SNOMED CT licences per the model card)
+  status: rejected
+  note: Needs a UMLS/SNOMED account and annual usage reports, so it is not usable without your own UMLS licence.
+
+ncbi_gene_summaries:
+  name: NCBI Gene summaries (RefSeq-curated gene summary text) via E-utilities esummary
+  layer: gene text (5a, GenePT idea)
+  version: snapshot on download date (E-utilities, db=gene)
+  url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=gene
+  license: NCBI places no restrictions on use or distribution of its molecular databases (NCBI policies page); attribution
+  redistribute: yes
+  bundle: none (text stays local; only embeddings-derived coordinates ship)
+  bytes: ~30 MB (about 19k protein-coding genes, 500 ids per request, <= 3 requests/s, ~40 requests)
+  status: candidate
+  note: UniProt function text (CC BY 4.0) is already local in the OT target table and will be used as a second gene text.
+
+torch_cpu:
+  name: PyTorch (CPU/MPS wheels) + sentence-transformers
+  layer: dependency for 5a (encoder inference) and 5b (path-based KG completion)
+  version: torch 2.x, sentence-transformers 3.x/5.x (pinned at install)
+  license: BSD-3-Clause (torch); Apache-2.0 (sentence-transformers)
+  redistribute: n/a (dependency only)
+  bytes: ~250 MB installed
+  status: candidate
+
+biopathnet_nbfnet:
+  name: BioPathNet / NBFNet (path-based KG completion)
+  layer: method (5b); code, not data
+  url: https://github.com/emyyue/BioPathNet ; https://github.com/DeepGraphLearning/NBFNet
+  license: MIT (both repos)
+  redistribute: n/a
+  status: candidate
+  note: >-
+    Both depend on TorchDrug, which is unmaintained and hard to install on current torch. Plan: reimplement the NBFNet
+    Bellman-Ford message passing (DistMult/sum, relation-conditioned) in plain PyTorch in dig/v3/, citing both;
+    no code is vendored.
+
+txgnn_predictions:
+  name: TxGNN published predictions (Huang et al., Nat Med 2024)
+  layer: comparator (5c)
+  url: http://txgnn.org ; code https://github.com/mims-harvard/TxGNN (MIT); KG doi:10.7910/DVN/IXA7BM (PrimeKG, CC0)
+  status: rejected
+  note: >-
+    No bulk prediction file is published: txgnn.org is a browse-only explorer, and neither the GitHub repo nor its
+    releases nor Dataverse carry predictions. Scraping the explorer is not appropriate. Per the plan, 5c falls back to
+    reproducing the zero-shot protocol only (DIG's zero_shot_disease split already follows it).
+
+clinicaltrials_gov:
+  name: ClinicalTrials.gov full study records (API v2 bulk download, JSON zip)
+  layer: clinical-trial labels (5f), drug-disease pairs with phase, overall status, whyStopped
+  version: API 2.0.5, data timestamp on download date
+  url: https://clinicaltrials.gov/api/v2/studies/download?format=json.zip
+  license: >-
+    US government (NLM) resource; ClinicalTrials.gov terms ask for attribution and note some records may carry
+    third-party copyright. The live terms page renders client-side and was not read in full: confirm before shipping.
+  redistribute: treat as local-only until the terms are confirmed
+  bundle: none (terminated-for-efficacy pairs used as hard negatives in evaluation; never graph edges)
+  bytes: unknown until download (no Content-Length); expected ~1-2 GB zip. STREAMED member by member; only
+    interventions, conditions, phase, status and whyStopped kept (<= 100 MB parquet)
+  status: candidate
+  note: AACT's downloads page now returns 404, so the CT.gov API bulk export replaces it (same source data).
