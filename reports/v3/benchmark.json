@@ -1,0 +1,1707 @@
+{
+  "splits": {
+    "time_split_genes": {
+      "split": "time_split_genes",
+      "task": "gene",
+      "k": 100,
+      "diseases": 277,
+      "candidates": 13996,
+      "positives": 8254,
+      "folds": 1,
+      "notes": [
+        "Features (STRING 12.5, GTEx v10, Reactome 98, PubTator) are newer than 2021; popularity is from 21.09."
+      ],
+      "meta": {
+        "train_release": "21.09",
+        "test_release": "26.09",
+        "score_min": 0.5,
+        "train_pairs": 17373,
+        "test_pairs_all": 45135,
+        "min_train": 5,
+        "min_new": 3
+      },
+      "leaderboard": [
+        {
+          "scorer": "node2vec",
+          "kind": "embedding",
+          "leaky": true,
+          "median_auroc": 0.8965079016502777,
+          "median_auroc_ci": [
+            0.8815136177392143,
+            0.9138567479432553
+          ],
+          "mean_auroc": 0.8345965318081685,
+          "mean_auroc_ci": [
+            0.816311894278428,
+            0.8518095179683185
+          ],
+          "mean_auprc": 0.1016344910809304,
+          "mean_hits_k": 0.2901886551350296,
+          "mean_mrr": 0.05074771246729253,
+          "median_auroc_resid_pop": 0.9139938626074803,
+          "median_auroc_pop_matched": 0.9076923076923077,
+          "median_auroc_lit_matched": 0.9048179535467671,
+          "seconds": 0.5,
+          "beats_popularity_share": 0.7328519855595668,
+          "delta_vs_popularity_mean": 0.09306199201024218,
+          "delta_vs_popularity_ci": [
+            0.06794091277326014,
+            0.1160228848286852
+          ]
+        },
+        {
+          "scorer": "multimodal+popularity",
+          "kind": "combination",
+          "leaky": false,
+          "median_auroc": 0.7582546306464601,
+          "median_auroc_ci": [
+            0.732761087267525,
+            0.7707726231982099
+          ],
+          "mean_auroc": 0.7494485599089183,
+          "mean_auroc_ci": [
+            0.7360365215408124,
+            0.7636404419564585
+          ],
+          "mean_auprc": 0.026735657840728386,
+          "mean_hits_k": 0.1150943635469999,
+          "mean_mrr": 0.01580612230469492,
+          "median_auroc_resid_pop": 0.6110081064656017,
+          "median_auroc_pop_matched": 0.6222222222222221,
+          "median_auroc_lit_matched": 0.7130821917808219,
+          "seconds": 0.5,
+          "beats_popularity_share": 0.5451263537906137,
+          "delta_vs_popularity_mean": 0.007914020110991881,
+          "delta_vs_popularity_ci": [
+            -0.0024667244823708984,
+            0.017818911329543767
+          ]
+        },
+        {
+          "scorer": "popularity",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.7450834834834835,
+          "median_auroc_ci": [
+            0.7311424110642804,
+            0.7681765354021705
+          ],
+          "mean_auroc": 0.7415345397979265,
+          "mean_auroc_ci": [
+            0.7274284223641757,
+            0.7558426601183565
+          ],
+          "mean_auprc": 0.01833571119826279,
+          "mean_hits_k": 0.07837468850697132,
+          "mean_mrr": 0.010956514827314415,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5278637770897833,
+          "median_auroc_lit_matched": 0.6972222222222222,
+          "seconds": 0.0
+        },
+        {
+          "scorer": "literature",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.6887226500678515,
+          "median_auroc_ci": [
+            0.6747551843317973,
+            0.7017125387778659
+          ],
+          "mean_auroc": 0.6809906616782688,
+          "mean_auroc_ci": [
+            0.6655573271719959,
+            0.6958517419754966
+          ],
+          "mean_auprc": 0.006618907248606247,
+          "mean_hits_k": 0.029883905160498766,
+          "mean_mrr": 0.0024186158935591597,
+          "median_auroc_resid_pop": 0.5966611459158445,
+          "median_auroc_pop_matched": 0.5902225296898419,
+          "median_auroc_lit_matched": 0.5083326036832735,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.26714801444043323,
+          "delta_vs_popularity_mean": -0.060543878119657536,
+          "delta_vs_popularity_ci": [
+            -0.07344826103832691,
+            -0.04894864954235835
+          ]
+        },
+        {
+          "scorer": "multimodal",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6485309767959977,
+          "median_auroc_ci": [
+            0.6393689523208189,
+            0.6605603448275861
+          ],
+          "mean_auroc": 0.6502446474522072,
+          "mean_auroc_ci": [
+            0.6347476279054779,
+            0.6661336498997696
+          ],
+          "mean_auprc": 0.017695205406192484,
+          "mean_hits_k": 0.07208070789647578,
+          "mean_mrr": 0.011677168660267405,
+          "median_auroc_resid_pop": 0.6465459663184009,
+          "median_auroc_pop_matched": 0.6469135802469135,
+          "median_auroc_lit_matched": 0.6393414016021993,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.2527075812274368,
+          "delta_vs_popularity_mean": -0.09128989234571915,
+          "delta_vs_popularity_ci": [
+            -0.11126299427080132,
+            -0.07205152427088865
+          ]
+        },
+        {
+          "scorer": "expression",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6423364632531369,
+          "median_auroc_ci": [
+            0.6179064205060995,
+            0.6577685536391612
+          ],
+          "mean_auroc": 0.6414522428856688,
+          "mean_auroc_ci": [
+            0.6250166777459496,
+            0.6572741309603006
+          ],
+          "mean_auprc": 0.011985095644603155,
+          "mean_hits_k": 0.05308577303366948,
+          "mean_mrr": 0.006625919729443737,
+          "median_auroc_resid_pop": 0.63295853326649,
+          "median_auroc_pop_matched": 0.63510101010101,
+          "median_auroc_lit_matched": 0.6277777777777778,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.27075812274368233,
+          "delta_vs_popularity_mean": -0.10008229691225759,
+          "delta_vs_popularity_ci": [
+            -0.12153697992113341,
+            -0.07859236713335761
+          ]
+        },
+        {
+          "scorer": "pathways",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6164598184542033,
+          "median_auroc_ci": [
+            0.6028493783267437,
+            0.6334970037469113
+          ],
+          "mean_auroc": 0.6291746156336436,
+          "mean_auroc_ci": [
+            0.6136150790776999,
+            0.643432956479755
+          ],
+          "mean_auprc": 0.017160950312082347,
+          "mean_hits_k": 0.07605447480155882,
+          "mean_mrr": 0.012081874595636897,
+          "median_auroc_resid_pop": 0.5869861321674157,
+          "median_auroc_pop_matched": 0.5958762886597939,
+          "median_auroc_lit_matched": 0.5756045519203413,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.17689530685920576,
+          "delta_vs_popularity_mean": -0.11235992416428288,
+          "delta_vs_popularity_ci": [
+            -0.13073950179482277,
+            -0.09445045149409383
+          ]
+        },
+        {
+          "scorer": "rwr",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.6155193507142532,
+          "median_auroc_ci": [
+            0.595093340962735,
+            0.6328993553008596
+          ],
+          "mean_auroc": 0.6287630349217845,
+          "mean_auroc_ci": [
+            0.6116456130619015,
+            0.6448681840954771
+          ],
+          "mean_auprc": 0.018357738501560833,
+          "mean_hits_k": 0.1040338133385999,
+          "mean_mrr": 0.011995237039604669,
+          "median_auroc_resid_pop": 0.5926600063526095,
+          "median_auroc_pop_matched": 0.5969060670816687,
+          "median_auroc_lit_matched": 0.5576388888888889,
+          "seconds": 2.7,
+          "beats_popularity_share": 0.18411552346570398,
+          "delta_vs_popularity_mean": -0.11277150487614195,
+          "delta_vs_popularity_ci": [
+            -0.13065795783293818,
+            -0.09483475244750475
+          ]
+        },
+        {
+          "scorer": "adamic_adar",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.5964956284936218,
+          "median_auroc_ci": [
+            0.5777001375494994,
+            0.6041402351349066
+          ],
+          "mean_auroc": 0.6133048465833505,
+          "mean_auroc_ci": [
+            0.59806827115314,
+            0.6276405202242207
+          ],
+          "mean_auprc": 0.017431394229760748,
+          "mean_hits_k": 0.07779600590429578,
+          "mean_mrr": 0.012186491087266715,
+          "median_auroc_resid_pop": 0.5177796844463511,
+          "median_auroc_pop_matched": 0.5816231052336098,
+          "median_auroc_lit_matched": 0.5595088161209067,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.148014440433213,
+          "delta_vs_popularity_mean": -0.12822969321457592,
+          "delta_vs_popularity_ci": [
+            -0.14569024961151758,
+            -0.11155811556891122
+          ]
+        },
+        {
+          "scorer": "ppi_embedding",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.5913413413413413,
+          "median_auroc_ci": [
+            0.5776703821440368,
+            0.6066551087375288
+          ],
+          "mean_auroc": 0.5939918679089563,
+          "mean_auroc_ci": [
+            0.5790967264129366,
+            0.6085232549971403
+          ],
+          "mean_auprc": 0.006714968410916255,
+          "mean_hits_k": 0.036033028222930086,
+          "mean_mrr": 0.0034424492385891556,
+          "median_auroc_resid_pop": 0.5873765440666204,
+          "median_auroc_pop_matched": 0.5851862980769231,
+          "median_auroc_lit_matched": 0.5744485294117647,
+          "seconds": 2.1,
+          "beats_popularity_share": 0.11913357400722022,
+          "delta_vs_popularity_mean": -0.1475426718889702,
+          "delta_vs_popularity_ci": [
+            -0.16688658731427133,
+            -0.12889026380021018
+          ]
+        },
+        {
+          "scorer": "distance",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.5891196669502857,
+          "median_auroc_ci": [
+            0.5770709853517939,
+            0.6082057914780484
+          ],
+          "mean_auroc": 0.6071798542909841,
+          "mean_auroc_ci": [
+            0.5911612094998405,
+            0.6233067034005515
+          ],
+          "mean_auprc": 0.005145137384258254,
+          "mean_hits_k": 0.07030701161365677,
+          "mean_mrr": 0.0020660116624026765,
+          "median_auroc_resid_pop": 0.5205925743791493,
+          "median_auroc_pop_matched": 0.58545197740113,
+          "median_auroc_lit_matched": 0.552,
+          "seconds": 0.3,
+          "beats_popularity_share": 0.1624548736462094,
+          "delta_vs_popularity_mean": -0.1343546855069424,
+          "delta_vs_popularity_ci": [
+            -0.15241347246505654,
+            -0.11636555768056893
+          ]
+        },
+        {
+          "scorer": "diamond",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.5777402645084565,
+          "median_auroc_ci": [
+            0.5639370263301821,
+            0.5902473411591626
+          ],
+          "mean_auroc": 0.5982562741994849,
+          "mean_auroc_ci": [
+            0.5839585983933618,
+            0.6125498539324904
+          ],
+          "mean_auprc": 0.018744819221534422,
+          "mean_hits_k": 0.07925118764736894,
+          "mean_mrr": 0.013713326029849099,
+          "median_auroc_resid_pop": 0.4743820278596945,
+          "median_auroc_pop_matched": 0.5675233361619589,
+          "median_auroc_lit_matched": 0.552,
+          "seconds": 6.6,
+          "beats_popularity_share": 0.1371841155234657,
+          "delta_vs_popularity_mean": -0.14327826559844145,
+          "delta_vs_popularity_ci": [
+            -0.16165729643908475,
+            -0.12497091695368585
+          ]
+        },
+        {
+          "scorer": "random",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.497638471446973,
+          "median_auroc_ci": [
+            0.48694256250803275,
+            0.5067723135700728
+          ],
+          "mean_auroc": 0.5014854522180823,
+          "mean_auroc_ci": [
+            0.49081584447552157,
+            0.5133033504508218
+          ],
+          "mean_auprc": 0.003368344428417504,
+          "mean_hits_k": 0.007578678833399499,
+          "mean_mrr": 0.0012650459197979676,
+          "median_auroc_resid_pop": 0.49538152610441766,
+          "median_auroc_pop_matched": 0.49563046192259674,
+          "median_auroc_lit_matched": 0.502494229766957,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.05415162454873646,
+          "delta_vs_popularity_mean": -0.2400490875798441,
+          "delta_vs_popularity_ci": [
+            -0.2580165040805008,
+            -0.22221481673518884
+          ]
+        }
+      ]
+    },
+    "time_split_indications": {
+      "split": "time_split_indications",
+      "task": "drug",
+      "k": 25,
+      "diseases": 175,
+      "candidates": 3143,
+      "positives": 1232,
+      "folds": 1,
+      "notes": [
+        "Drug targets are ChEMBL 37 mechanisms (current), not a 2021 snapshot.",
+        "Disease genes are 21.09 genetic associations, propagated up MONDO."
+      ],
+      "meta": {
+        "train_release": "21.09",
+        "test_release": "26.09",
+        "late_phase": 3.0,
+        "candidate_drugs": 3143,
+        "new_late_pairs_evaluated": 1232,
+        "new_late_pairs_all": 2834,
+        "relabelled_pairs_dropped": 2514,
+        "min_positives": 2,
+        "min_seeds": 5
+      },
+      "leaderboard": [
+        {
+          "scorer": "node2vec",
+          "kind": "embedding",
+          "leaky": true,
+          "median_auroc": 0.8112640916651266,
+          "median_auroc_ci": [
+            0.7660184890022315,
+            0.8591010519604718
+          ],
+          "mean_auroc": 0.7784963483751158,
+          "mean_auroc_ci": [
+            0.7475958852196439,
+            0.8046450392789757
+          ],
+          "mean_auprc": 0.17595410998328412,
+          "mean_hits_k": 0.3015944751337421,
+          "mean_mrr": 0.1453752943295782,
+          "median_auroc_resid_pop": 0.8216271113961942,
+          "median_auroc_pop_matched": 0.8222222222222222,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.6742857142857143,
+          "delta_vs_popularity_mean": 0.09276516291643952,
+          "delta_vs_popularity_ci": [
+            0.04940113219963355,
+            0.13135222632753907
+          ]
+        },
+        {
+          "scorer": "similar_diseases",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.7097133757961783,
+          "median_auroc_ci": [
+            0.6893079833547753,
+            0.7272254501111829
+          ],
+          "mean_auroc": 0.7042337489345815,
+          "mean_auroc_ci": [
+            0.6805364280566498,
+            0.7264787835652549
+          ],
+          "mean_auprc": 0.03556153853026818,
+          "mean_hits_k": 0.08653975198865878,
+          "mean_mrr": 0.026519748681201893,
+          "median_auroc_resid_pop": 0.664033956587148,
+          "median_auroc_pop_matched": 0.6500000000000001,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.5657142857142857,
+          "delta_vs_popularity_mean": 0.01850256347590532,
+          "delta_vs_popularity_ci": [
+            -0.006830244907166515,
+            0.04306290096467876
+          ]
+        },
+        {
+          "scorer": "popularity",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.7075032952821507,
+          "median_auroc_ci": [
+            0.6835625199872082,
+            0.7284521515735389
+          ],
+          "mean_auroc": 0.6857311854586762,
+          "mean_auroc_ci": [
+            0.6631654858532002,
+            0.7053669701538142
+          ],
+          "mean_auprc": 0.022920878684257486,
+          "mean_hits_k": 0.05202637254141014,
+          "mean_mrr": 0.0176384130014285,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5222222222222223,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0
+        },
+        {
+          "scorer": "expression",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6368752402921953,
+          "median_auroc_ci": [
+            0.6095988538681949,
+            0.6536413356361543
+          ],
+          "mean_auroc": 0.6282375701567177,
+          "mean_auroc_ci": [
+            0.6002357886582619,
+            0.6542184482455727
+          ],
+          "mean_auprc": 0.020066897900786317,
+          "mean_hits_k": 0.03799308352103383,
+          "mean_mrr": 0.0142971325214006,
+          "median_auroc_resid_pop": 0.639344832382807,
+          "median_auroc_pop_matched": 0.6365546218487395,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.3485714285714286,
+          "delta_vs_popularity_mean": -0.05749361530195861,
+          "delta_vs_popularity_ci": [
+            -0.09526603185387997,
+            -0.017410885321951775
+          ]
+        },
+        {
+          "scorer": "pathways",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6098351472471191,
+          "median_auroc_ci": [
+            0.5749040570175439,
+            0.643833227380455
+          ],
+          "mean_auroc": 0.6106818909889916,
+          "mean_auroc_ci": [
+            0.5856937588842491,
+            0.6369783008141355
+          ],
+          "mean_auprc": 0.02043657438198407,
+          "mean_hits_k": 0.03773350959817125,
+          "mean_mrr": 0.01476987243596666,
+          "median_auroc_resid_pop": 0.611368112490267,
+          "median_auroc_pop_matched": 0.6129943502824858,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.3314285714285714,
+          "delta_vs_popularity_mean": -0.07504929446968463,
+          "delta_vs_popularity_ci": [
+            -0.11144341791654083,
+            -0.03431899232915135
+          ]
+        },
+        {
+          "scorer": "multimodal",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6081085882812778,
+          "median_auroc_ci": [
+            0.5587514647917332,
+            0.6516248276517853
+          ],
+          "mean_auroc": 0.605369530652734,
+          "mean_auroc_ci": [
+            0.5761099454017122,
+            0.633543643091925
+          ],
+          "mean_auprc": 0.0201337819489638,
+          "mean_hits_k": 0.04535622535113911,
+          "mean_mrr": 0.01409447931522643,
+          "median_auroc_resid_pop": 0.5844748858447488,
+          "median_auroc_pop_matched": 0.6,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.3485714285714286,
+          "delta_vs_popularity_mean": -0.08036165480594225,
+          "delta_vs_popularity_ci": [
+            -0.1189953690700854,
+            -0.039798138494611265
+          ]
+        },
+        {
+          "scorer": "proximity_z_lit",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.6035822913146334,
+          "median_auroc_ci": [
+            0.5699496561015387,
+            0.6295885743748714
+          ],
+          "mean_auroc": 0.5967244675297791,
+          "mean_auroc_ci": [
+            0.5681743394829187,
+            0.6269953826775182
+          ],
+          "mean_auprc": 0.011267870388928732,
+          "mean_hits_k": 0.03432672295188881,
+          "mean_mrr": 0.007345883375928451,
+          "median_auroc_resid_pop": 0.602580927384077,
+          "median_auroc_pop_matched": 0.5986193293885601,
+          "median_auroc_lit_matched": null,
+          "seconds": 4.8,
+          "beats_popularity_share": 0.3314285714285714,
+          "delta_vs_popularity_mean": -0.0890067179288971,
+          "delta_vs_popularity_ci": [
+            -0.12782930090790665,
+            -0.04888174307152227
+          ]
+        },
+        {
+          "scorer": "proximity_z",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.6027214277796253,
+          "median_auroc_ci": [
+            0.5778529980657641,
+            0.6414060645064705
+          ],
+          "mean_auroc": 0.5987762457026149,
+          "mean_auroc_ci": [
+            0.5686907771902571,
+            0.6286239458479278
+          ],
+          "mean_auprc": 0.011625064004018016,
+          "mean_hits_k": 0.035356550267430405,
+          "mean_mrr": 0.007679304529584119,
+          "median_auroc_resid_pop": 0.596897049390635,
+          "median_auroc_pop_matched": 0.6,
+          "median_auroc_lit_matched": null,
+          "seconds": 4.6,
+          "beats_popularity_share": 0.33714285714285713,
+          "delta_vs_popularity_mean": -0.08695493975606117,
+          "delta_vs_popularity_ci": [
+            -0.12581151009092595,
+            -0.046576970253900486
+          ]
+        },
+        {
+          "scorer": "proximity_closest",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.5957811328836063,
+          "median_auroc_ci": [
+            0.5527268418280106,
+            0.6264305783991228
+          ],
+          "mean_auroc": 0.5884588545262956,
+          "mean_auroc_ci": [
+            0.5576313186847088,
+            0.6180488859671764
+          ],
+          "mean_auprc": 0.01018110637990903,
+          "mean_hits_k": 0.04232116265309543,
+          "mean_mrr": 0.008520560155042826,
+          "median_auroc_resid_pop": 0.5273176170755018,
+          "median_auroc_pop_matched": 0.5746021220159151,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.2,
+          "beats_popularity_share": 0.3142857142857143,
+          "delta_vs_popularity_mean": -0.09727233093238055,
+          "delta_vs_popularity_ci": [
+            -0.13766225935936424,
+            -0.055621848303461896
+          ]
+        },
+        {
+          "scorer": "rwr",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.5680152914941063,
+          "median_auroc_ci": [
+            0.5332058229731165,
+            0.5945859872611465
+          ],
+          "mean_auroc": 0.5777544044307332,
+          "mean_auroc_ci": [
+            0.5455898022514678,
+            0.6074351254917494
+          ],
+          "mean_auprc": 0.01587647804847352,
+          "mean_hits_k": 0.04813052733464056,
+          "mean_mrr": 0.012376751027801312,
+          "median_auroc_resid_pop": 0.5474451708628923,
+          "median_auroc_pop_matched": 0.5348643503093765,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.9,
+          "beats_popularity_share": 0.32,
+          "delta_vs_popularity_mean": -0.10797678102794302,
+          "delta_vs_popularity_ci": [
+            -0.14872420112038906,
+            -0.06648799335682012
+          ]
+        },
+        {
+          "scorer": "diamond",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.567914267434421,
+          "median_auroc_ci": [
+            0.5400605288308378,
+            0.6045373596593108
+          ],
+          "mean_auroc": 0.5746138637923766,
+          "mean_auroc_ci": [
+            0.5475821528161419,
+            0.6008289479213462
+          ],
+          "mean_auprc": 0.01064427449645849,
+          "mean_hits_k": 0.042273543605476374,
+          "mean_mrr": 0.008600472839173654,
+          "median_auroc_resid_pop": 0.51407401891429,
+          "median_auroc_pop_matched": 0.55,
+          "median_auroc_lit_matched": null,
+          "seconds": 4.6,
+          "beats_popularity_share": 0.3028571428571429,
+          "delta_vs_popularity_mean": -0.11111732166629963,
+          "delta_vs_popularity_ci": [
+            -0.14985063203444396,
+            -0.07337334234334904
+          ]
+        },
+        {
+          "scorer": "adamic_adar",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.5650938189845475,
+          "median_auroc_ci": [
+            0.5287935431160407,
+            0.6082390953150243
+          ],
+          "mean_auroc": 0.5726910824512801,
+          "mean_auroc_ci": [
+            0.5442430604311571,
+            0.6004938415683501
+          ],
+          "mean_auprc": 0.008456208023898761,
+          "mean_hits_k": 0.025714988559526374,
+          "mean_mrr": 0.005409685776491275,
+          "median_auroc_resid_pop": 0.5216120745022479,
+          "median_auroc_pop_matched": 0.5415778251599148,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.29714285714285715,
+          "delta_vs_popularity_mean": -0.11304010300739621,
+          "delta_vs_popularity_ci": [
+            -0.15168216129365986,
+            -0.07416184474151605
+          ]
+        },
+        {
+          "scorer": "ppi_embedding",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.5558739255014327,
+          "median_auroc_ci": [
+            0.5008805635606788,
+            0.588587132234077
+          ],
+          "mean_auroc": 0.5427022400176509,
+          "mean_auroc_ci": [
+            0.5169313763358376,
+            0.5696043221869629
+          ],
+          "mean_auprc": 0.009654662972261967,
+          "mean_hits_k": 0.011259259259259259,
+          "mean_mrr": 0.007340112492086552,
+          "median_auroc_resid_pop": 0.5440791573571656,
+          "median_auroc_pop_matched": 0.5256410256410257,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.26285714285714284,
+          "delta_vs_popularity_mean": -0.14302894544102537,
+          "delta_vs_popularity_ci": [
+            -0.17879951376096426,
+            -0.10626084305902289
+          ]
+        },
+        {
+          "scorer": "earlier_trial",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.5384594825742998,
+          "median_auroc_ci": [
+            0.5,
+            0.5764367816091954
+          ],
+          "mean_auroc": 0.5898723305868924,
+          "mean_auroc_ci": [
+            0.5729426177989753,
+            0.6073591602043646
+          ],
+          "mean_auprc": 0.026130947130953933,
+          "mean_hits_k": 0.1288006618830129,
+          "mean_mrr": 0.026188765086009376,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5374649859943977,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.2857142857142857,
+          "delta_vs_popularity_mean": -0.09585885487178387,
+          "delta_vs_popularity_ci": [
+            -0.12190398447023452,
+            -0.06752557573611832
+          ]
+        },
+        {
+          "scorer": "random",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.5201482914248872,
+          "median_auroc_ci": [
+            0.4978051213834387,
+            0.5312997769990443
+          ],
+          "mean_auroc": 0.5017283744386558,
+          "mean_auroc_ci": [
+            0.48039279702930693,
+            0.5223215267329052
+          ],
+          "mean_auprc": 0.01045417669018572,
+          "mean_hits_k": 0.018610244097639055,
+          "mean_mrr": 0.008454646606947896,
+          "median_auroc_resid_pop": 0.5186976144422952,
+          "median_auroc_pop_matched": 0.5,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.18285714285714286,
+          "delta_vs_popularity_mean": -0.1840028110200204,
+          "delta_vs_popularity_ci": [
+            -0.2138121144315869,
+            -0.1535453915257128
+          ]
+        }
+      ]
+    },
+    "zero_shot_disease": {
+      "split": "zero_shot_disease",
+      "task": "drug",
+      "k": 25,
+      "diseases": 490,
+      "candidates": 2144,
+      "positives": 8115,
+      "folds": 21,
+      "notes": [
+        "Disease genes come from the current graph (allowed: the hidden labels are indications, not genes).",
+        "Folds are MONDO top-level categories, so similar diseases are usually hidden together."
+      ],
+      "meta": {
+        "indication_pairs": 11213,
+        "candidate_drugs": 2144,
+        "folds": 21,
+        "late_phase": 3.0,
+        "train_pairs_per_fold": {
+          "endocrine": 10034,
+          "reproductive": 11113,
+          "cardiovascular": 9458,
+          "cancer_or_benign_tumor": 7066,
+          "nervous_system": 9068,
+          "psychiatric": 10207,
+          "hematologic": 10960,
+          "visual": 10806,
+          "urinary": 10768,
+          "digestive": 10914,
+          "respiratory": 10335,
+          "metabolic": 10459,
+          "immune": 9336,
+          "infectious": 10784,
+          "integumentary": 10769,
+          "musculoskeletal": 10438,
+          "other": 11045,
+          "connective_tissue": 10848,
+          "auditory_ent": 11203,
+          "nutritional": 11145,
+          "syndromic": 11202
+        }
+      },
+      "leaderboard": [
+        {
+          "scorer": "node2vec",
+          "kind": "embedding",
+          "leaky": true,
+          "median_auroc": 0.8717530575865977,
+          "median_auroc_ci": [
+            0.8584899126988299,
+            0.8846302760384952
+          ],
+          "mean_auroc": 0.8227991448310156,
+          "mean_auroc_ci": [
+            0.8072851276659546,
+            0.8386561800503266
+          ],
+          "mean_auprc": 0.30312222084369256,
+          "mean_hits_k": 0.3766459086593574,
+          "mean_mrr": 0.21819787946732805,
+          "median_auroc_resid_pop": 0.8632320822884569,
+          "median_auroc_pop_matched": 0.8552831082681829,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.810204081632653,
+          "delta_vs_popularity_mean": 0.2784146445500406,
+          "delta_vs_popularity_ci": [
+            0.24854803150958837,
+            0.30704399027319773
+          ]
+        },
+        {
+          "scorer": "multimodal",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.635399072442304,
+          "median_auroc_ci": [
+            0.6095282578234469,
+            0.6679173305208533
+          ],
+          "mean_auroc": 0.618103963748756,
+          "mean_auroc_ci": [
+            0.6004109640472535,
+            0.6343887697202024
+          ],
+          "mean_auprc": 0.03214849608148913,
+          "mean_hits_k": 0.04144027433679204,
+          "mean_mrr": 0.013907620773345366,
+          "median_auroc_resid_pop": 0.6316896921022099,
+          "median_auroc_pop_matched": 0.6066923137364431,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.5755102040816327,
+          "delta_vs_popularity_mean": 0.07371946346778094,
+          "delta_vs_popularity_ci": [
+            0.046118361890933365,
+            0.10089402964086325
+          ]
+        },
+        {
+          "scorer": "rwr",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.6307086615158428,
+          "median_auroc_ci": [
+            0.6052864477275974,
+            0.6510391141554799
+          ],
+          "mean_auroc": 0.6212228415461326,
+          "mean_auroc_ci": [
+            0.6048387412107911,
+            0.6361530938147191
+          ],
+          "mean_auprc": 0.045591466357518956,
+          "mean_hits_k": 0.07329408781324856,
+          "mean_mrr": 0.024304839971541477,
+          "median_auroc_resid_pop": 0.6161144360332383,
+          "median_auroc_pop_matched": 0.5942258261933905,
+          "median_auroc_lit_matched": null,
+          "seconds": 2.4,
+          "beats_popularity_share": 0.573469387755102,
+          "delta_vs_popularity_mean": 0.07683834126515753,
+          "delta_vs_popularity_ci": [
+            0.04854682116570032,
+            0.10396007294040095
+          ]
+        },
+        {
+          "scorer": "expression",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.629621288062761,
+          "median_auroc_ci": [
+            0.6104881310598462,
+            0.6535975232198141
+          ],
+          "mean_auroc": 0.627300820603934,
+          "mean_auroc_ci": [
+            0.6126580021654069,
+            0.6430739839661012
+          ],
+          "mean_auprc": 0.026934918052679384,
+          "mean_hits_k": 0.03229824526050002,
+          "mean_mrr": 0.010363460741049381,
+          "median_auroc_resid_pop": 0.6252638330191387,
+          "median_auroc_pop_matched": 0.6127554211843202,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.5959183673469388,
+          "delta_vs_popularity_mean": 0.08291632032295893,
+          "delta_vs_popularity_ci": [
+            0.05494929593897866,
+            0.11070015299713991
+          ]
+        },
+        {
+          "scorer": "proximity_closest",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.6291345473266373,
+          "median_auroc_ci": [
+            0.6092566619915848,
+            0.6433702330712298
+          ],
+          "mean_auroc": 0.6170568427265438,
+          "mean_auroc_ci": [
+            0.6020667274274051,
+            0.6326102625077402
+          ],
+          "mean_auprc": 0.03105166464233095,
+          "mean_hits_k": 0.07268935579184489,
+          "mean_mrr": 0.015651743211385873,
+          "median_auroc_resid_pop": 0.606954526324673,
+          "median_auroc_pop_matched": 0.596046875,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.4,
+          "beats_popularity_share": 0.5857142857142857,
+          "delta_vs_popularity_mean": 0.07267234244556874,
+          "delta_vs_popularity_ci": [
+            0.04488303175952477,
+            0.10014511744227127
+          ]
+        },
+        {
+          "scorer": "proximity_z_lit",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.6114773229151668,
+          "median_auroc_ci": [
+            0.5895296665950464,
+            0.6277597683437306
+          ],
+          "mean_auroc": 0.6030410994207237,
+          "mean_auroc_ci": [
+            0.5868244658896248,
+            0.6196977697321152
+          ],
+          "mean_auprc": 0.02901653063393549,
+          "mean_hits_k": 0.04373807443909243,
+          "mean_mrr": 0.013403303839078992,
+          "median_auroc_resid_pop": 0.6000117806427911,
+          "median_auroc_pop_matched": 0.5809821650541755,
+          "median_auroc_lit_matched": null,
+          "seconds": 3.7,
+          "beats_popularity_share": 0.5836734693877551,
+          "delta_vs_popularity_mean": 0.05865659913974866,
+          "delta_vs_popularity_ci": [
+            0.02772580212564759,
+            0.08912245471242594
+          ]
+        },
+        {
+          "scorer": "proximity_z",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.6106469307411753,
+          "median_auroc_ci": [
+            0.5946613358419567,
+            0.6280386916205698
+          ],
+          "mean_auroc": 0.6066660204557969,
+          "mean_auroc_ci": [
+            0.5912917597071469,
+            0.6232077699127052
+          ],
+          "mean_auprc": 0.029203747159050265,
+          "mean_hits_k": 0.0434032622275994,
+          "mean_mrr": 0.013803849450004298,
+          "median_auroc_resid_pop": 0.6031250071080856,
+          "median_auroc_pop_matched": 0.5877237118000683,
+          "median_auroc_lit_matched": null,
+          "seconds": 3.3,
+          "beats_popularity_share": 0.5795918367346938,
+          "delta_vs_popularity_mean": 0.06228152017482172,
+          "delta_vs_popularity_ci": [
+            0.031282945775237644,
+            0.09277103983325422
+          ]
+        },
+        {
+          "scorer": "adamic_adar",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.604393681711129,
+          "median_auroc_ci": [
+            0.5836287653536286,
+            0.6262914043942487
+          ],
+          "mean_auroc": 0.6054120018296022,
+          "mean_auroc_ci": [
+            0.5902117547409111,
+            0.6200582341144931
+          ],
+          "mean_auprc": 0.027872211334207635,
+          "mean_hits_k": 0.03641255559516771,
+          "mean_mrr": 0.012080070164392703,
+          "median_auroc_resid_pop": 0.5938574264512066,
+          "median_auroc_pop_matched": 0.5664261731543987,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.5653061224489796,
+          "delta_vs_popularity_mean": 0.06102750154862716,
+          "delta_vs_popularity_ci": [
+            0.03302315386380424,
+            0.087148088656777
+          ]
+        },
+        {
+          "scorer": "diamond",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.6035388575082828,
+          "median_auroc_ci": [
+            0.5870488313962426,
+            0.616383255163116
+          ],
+          "mean_auroc": 0.6046622295714879,
+          "mean_auroc_ci": [
+            0.5907247834190442,
+            0.6182361540209039
+          ],
+          "mean_auprc": 0.033715582577880085,
+          "mean_hits_k": 0.06032014611954746,
+          "mean_mrr": 0.016563666297116177,
+          "median_auroc_resid_pop": 0.6052651389546286,
+          "median_auroc_pop_matched": 0.5737240731667483,
+          "median_auroc_lit_matched": null,
+          "seconds": 16.3,
+          "beats_popularity_share": 0.5755102040816327,
+          "delta_vs_popularity_mean": 0.060277729290512845,
+          "delta_vs_popularity_ci": [
+            0.031656771698843046,
+            0.0876753874700517
+          ]
+        },
+        {
+          "scorer": "ppi_embedding",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6020842877649502,
+          "median_auroc_ci": [
+            0.575802182356381,
+            0.6277148253068934
+          ],
+          "mean_auroc": 0.5745045510964021,
+          "mean_auroc_ci": [
+            0.5585277013541102,
+            0.5904248679267389
+          ],
+          "mean_auprc": 0.019337957878111666,
+          "mean_hits_k": 0.0236981038431055,
+          "mean_mrr": 0.006941722052042127,
+          "median_auroc_resid_pop": 0.6016725952956001,
+          "median_auroc_pop_matched": 0.5559034690799397,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.5061224489795918,
+          "delta_vs_popularity_mean": 0.03012005081542702,
+          "delta_vs_popularity_ci": [
+            0.002859205373278541,
+            0.05525665322754526
+          ]
+        },
+        {
+          "scorer": "pathways",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.5989781212085179,
+          "median_auroc_ci": [
+            0.5811173236469489,
+            0.6214474422153068
+          ],
+          "mean_auroc": 0.5999229338759742,
+          "mean_auroc_ci": [
+            0.5836899314495021,
+            0.6171543867948224
+          ],
+          "mean_auprc": 0.03081232551833274,
+          "mean_hits_k": 0.04075178251183534,
+          "mean_mrr": 0.01322761938590532,
+          "median_auroc_resid_pop": 0.5982657427069824,
+          "median_auroc_pop_matched": 0.5859503614431598,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.5816326530612245,
+          "delta_vs_popularity_mean": 0.05553843359499907,
+          "delta_vs_popularity_ci": [
+            0.029390441279646608,
+            0.08161324527831504
+          ]
+        },
+        {
+          "scorer": "similar_diseases",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.5771751843616284,
+          "median_auroc_ci": [
+            0.5474318879308234,
+            0.6009980537439308
+          ],
+          "mean_auroc": 0.5975352048282297,
+          "mean_auroc_ci": [
+            0.5844614455151728,
+            0.6114159382086798
+          ],
+          "mean_auprc": 0.061253482872728054,
+          "mean_hits_k": 0.11301737057829069,
+          "mean_mrr": 0.039301970638827156,
+          "median_auroc_resid_pop": 0.6498435974355998,
+          "median_auroc_pop_matched": 0.5433770303672316,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.5,
+          "beats_popularity_share": 0.6408163265306123,
+          "delta_vs_popularity_mean": 0.05315070454725464,
+          "delta_vs_popularity_ci": [
+            0.03672102884973344,
+            0.0681435335530032
+          ]
+        },
+        {
+          "scorer": "popularity",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.5460513118237704,
+          "median_auroc_ci": [
+            0.5088396686424859,
+            0.569451755032344
+          ],
+          "mean_auroc": 0.5443845002809751,
+          "mean_auroc_ci": [
+            0.5228155798778613,
+            0.5656506322431943
+          ],
+          "mean_auprc": 0.06792261614089111,
+          "mean_hits_k": 0.10293970233261356,
+          "mean_mrr": 0.04973861804735793,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.49734194850265356,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0
+        },
+        {
+          "scorer": "random",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.503560819404622,
+          "median_auroc_ci": [
+            0.4968578379929849,
+            0.5130187167656658
+          ],
+          "mean_auroc": 0.5067638485934536,
+          "mean_auroc_ci": [
+            0.49558884977601925,
+            0.5176986812346636
+          ],
+          "mean_auprc": 0.01131923452040314,
+          "mean_hits_k": 0.011321079623279676,
+          "mean_mrr": 0.004058692641687924,
+          "median_auroc_resid_pop": 0.5052466581141214,
+          "median_auroc_pop_matched": 0.5074016114535183,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.4489795918367347,
+          "delta_vs_popularity_mean": -0.03762065168752157,
+          "delta_vs_popularity_ci": [
+            -0.06033008544768486,
+            -0.015053786411949393
+          ]
+        },
+        {
+          "scorer": "earlier_trial",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.5,
+          "median_auroc_ci": [
+            0.5,
+            0.5
+          ],
+          "mean_auroc": 0.5,
+          "mean_auroc_ci": [
+            0.5,
+            0.5
+          ],
+          "mean_auprc": 0.007724451720986902,
+          "mean_hits_k": 0.009616094680287898,
+          "mean_mrr": 0.0009393636472765055,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.4326530612244898,
+          "delta_vs_popularity_mean": -0.04438450028097508,
+          "delta_vs_popularity_ci": [
+            -0.06565063224319427,
+            -0.02281557987786135
+          ]
+        }
+      ]
+    },
+    "random_edge": {
+      "split": "random_edge",
+      "task": "gene",
+      "k": 100,
+      "diseases": 400,
+      "candidates": 13996,
+      "positives": 3042,
+      "folds": 1,
+      "notes": [
+        "Legacy comparison only: random hold-out lets 2026 knowledge train the model that is scored on it."
+      ],
+      "meta": {
+        "frac": 0.2,
+        "eligible_diseases": 724,
+        "sampled": 400,
+        "min_genes": 8
+      },
+      "leaderboard": [
+        {
+          "scorer": "node2vec",
+          "kind": "embedding",
+          "leaky": true,
+          "median_auroc": 0.9509167673403052,
+          "median_auroc_ci": [
+            0.9347169772701688,
+            0.9640759915316001
+          ],
+          "mean_auroc": 0.8704902934675728,
+          "mean_auroc_ci": [
+            0.8537337400067259,
+            0.8878030973608626
+          ],
+          "mean_auprc": 0.11203337332439889,
+          "mean_hits_k": 0.4127140890886036,
+          "mean_mrr": 0.09120803037057916,
+          "median_auroc_resid_pop": 0.9657392263775242,
+          "median_auroc_pop_matched": 0.95,
+          "median_auroc_lit_matched": 0.9555555555555556,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.675,
+          "delta_vs_popularity_mean": 0.017770773519386416,
+          "delta_vs_popularity_ci": [
+            -0.0030246900060798745,
+            0.037813359655121115
+          ]
+        },
+        {
+          "scorer": "popularity",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.8752875946033685,
+          "median_auroc_ci": [
+            0.8646926682306475,
+            0.8901033102166298
+          ],
+          "mean_auroc": 0.8527195199481864,
+          "mean_auroc_ci": [
+            0.841877520541299,
+            0.863866904248797
+          ],
+          "mean_auprc": 0.02386429273946604,
+          "mean_hits_k": 0.1421298387161446,
+          "mean_mrr": 0.019635601102874968,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5746835443037974,
+          "median_auroc_lit_matched": 0.8210340619694397,
+          "seconds": 0.0
+        },
+        {
+          "scorer": "multimodal+popularity",
+          "kind": "combination",
+          "leaky": false,
+          "median_auroc": 0.8678192159105464,
+          "median_auroc_ci": [
+            0.8476167594742067,
+            0.8840300850558269
+          ],
+          "mean_auroc": 0.8436458752022149,
+          "mean_auroc_ci": [
+            0.8315301476277634,
+            0.8562190761030194
+          ],
+          "mean_auprc": 0.04500190226689507,
+          "mean_hits_k": 0.20023592670291956,
+          "mean_mrr": 0.03730193926732344,
+          "median_auroc_resid_pop": 0.6408587849031686,
+          "median_auroc_pop_matched": 0.6760598141695703,
+          "median_auroc_lit_matched": 0.8233560090702947,
+          "seconds": 0.7,
+          "beats_popularity_share": 0.46,
+          "delta_vs_popularity_mean": -0.009073644745971577,
+          "delta_vs_popularity_ci": [
+            -0.020069896991198065,
+            0.0022827075020818662
+          ]
+        },
+        {
+          "scorer": "literature",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.727416616804857,
+          "median_auroc_ci": [
+            0.7058682014398893,
+            0.7422100715497816
+          ],
+          "mean_auroc": 0.7157714328339608,
+          "mean_auroc_ci": [
+            0.7015081879718881,
+            0.7300371957255046
+          ],
+          "mean_auprc": 0.003837732716423125,
+          "mean_hits_k": 0.030743343631525123,
+          "mean_mrr": 0.0026594063793834964,
+          "median_auroc_resid_pop": 0.5919961392721813,
+          "median_auroc_pop_matched": 0.5658694249455221,
+          "median_auroc_lit_matched": 0.514174567597588,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.115,
+          "delta_vs_popularity_mean": -0.13694808711422574,
+          "delta_vs_popularity_ci": [
+            -0.15152001106028917,
+            -0.123010369459823
+          ]
+        },
+        {
+          "scorer": "pathways",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.7133863702829812,
+          "median_auroc_ci": [
+            0.6930798503183414,
+            0.733506277915161
+          ],
+          "mean_auroc": 0.698542285347532,
+          "mean_auroc_ci": [
+            0.6794822646764805,
+            0.7184099985035037
+          ],
+          "mean_auprc": 0.03291248144893619,
+          "mean_hits_k": 0.15642955385461702,
+          "mean_mrr": 0.029554476071581456,
+          "median_auroc_resid_pop": 0.6598309325885439,
+          "median_auroc_pop_matched": 0.6632747933884298,
+          "median_auroc_lit_matched": 0.6639030612244898,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.215,
+          "delta_vs_popularity_mean": -0.1541772346006544,
+          "delta_vs_popularity_ci": [
+            -0.17483408956693391,
+            -0.13285168227450683
+          ]
+        },
+        {
+          "scorer": "expression",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6964914684851802,
+          "median_auroc_ci": [
+            0.6786516315928082,
+            0.7186873035557542
+          ],
+          "mean_auroc": 0.6870132679667335,
+          "mean_auroc_ci": [
+            0.6683449452492718,
+            0.7058814160748544
+          ],
+          "mean_auprc": 0.018793815762499968,
+          "mean_hits_k": 0.07980372827914059,
+          "mean_mrr": 0.01568843047440198,
+          "median_auroc_resid_pop": 0.6854938891672149,
+          "median_auroc_pop_matched": 0.6861677215189873,
+          "median_auroc_lit_matched": 0.6889756944444445,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.2125,
+          "delta_vs_popularity_mean": -0.16570625198145286,
+          "delta_vs_popularity_ci": [
+            -0.18777322866992793,
+            -0.14426928513912762
+          ]
+        },
+        {
+          "scorer": "multimodal",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6909479815563712,
+          "median_auroc_ci": [
+            0.6750762606900685,
+            0.7287278974872933
+          ],
+          "mean_auroc": 0.703133216968777,
+          "mean_auroc_ci": [
+            0.6846048738002675,
+            0.722272958511924
+          ],
+          "mean_auprc": 0.033299249098818554,
+          "mean_hits_k": 0.13595649819930597,
+          "mean_mrr": 0.028921424552304426,
+          "median_auroc_resid_pop": 0.6848006997721283,
+          "median_auroc_pop_matched": 0.6991620111731843,
+          "median_auroc_lit_matched": 0.6888888888888889,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.2625,
+          "delta_vs_popularity_mean": -0.14958630297940956,
+          "delta_vs_popularity_ci": [
+            -0.17078378502493394,
+            -0.12897181702578078
+          ]
+        },
+        {
+          "scorer": "rwr",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.6796587486043393,
+          "median_auroc_ci": [
+            0.6577440595476668,
+            0.71943386737553
+          ],
+          "mean_auroc": 0.6858115348389754,
+          "mean_auroc_ci": [
+            0.6660144673417083,
+            0.7050335744127334
+          ],
+          "mean_auprc": 0.04958518619734173,
+          "mean_hits_k": 0.20298903098825152,
+          "mean_mrr": 0.04285011789119797,
+          "median_auroc_resid_pop": 0.6432704310496604,
+          "median_auroc_pop_matched": 0.6602277432712216,
+          "median_auroc_lit_matched": 0.625,
+          "seconds": 1.9,
+          "beats_popularity_share": 0.2275,
+          "delta_vs_popularity_mean": -0.16690798510921095,
+          "delta_vs_popularity_ci": [
+            -0.18785853536727018,
+            -0.14573347536922754
+          ]
+        },
+        {
+          "scorer": "distance",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.6601596505717102,
+          "median_auroc_ci": [
+            0.6335206651257013,
+            0.6824452662515381
+          ],
+          "mean_auroc": 0.6599319359860039,
+          "mean_auroc_ci": [
+            0.6410134755157502,
+            0.6795890450905797
+          ],
+          "mean_auprc": 0.004244309422469026,
+          "mean_hits_k": 0.12566680328583452,
+          "mean_mrr": 0.003490455129083373,
+          "median_auroc_resid_pop": 0.5545084794988057,
+          "median_auroc_pop_matched": 0.6399832482911331,
+          "median_auroc_lit_matched": 0.6032048252045068,
+          "seconds": 0.3,
+          "beats_popularity_share": 0.18,
+          "delta_vs_popularity_mean": -0.19278758396218254,
+          "delta_vs_popularity_ci": [
+            -0.21326327462059327,
+            -0.17207801799233027
+          ]
+        },
+        {
+          "scorer": "adamic_adar",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.6585727849732457,
+          "median_auroc_ci": [
+            0.6371097859849979,
+            0.6791229680349811
+          ],
+          "mean_auroc": 0.6647233551064784,
+          "mean_auroc_ci": [
+            0.6482569484564605,
+            0.6825058053044245
+          ],
+          "mean_auprc": 0.0410528172881327,
+          "mean_hits_k": 0.15045366387488268,
+          "mean_mrr": 0.03695061151716584,
+          "median_auroc_resid_pop": 0.5464141658018831,
+          "median_auroc_pop_matched": 0.632796875,
+          "median_auroc_lit_matched": 0.6020034722222223,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.18,
+          "delta_vs_popularity_mean": -0.18799616484170806,
+          "delta_vs_popularity_ci": [
+            -0.20789213455609964,
+            -0.16706995370689065
+          ]
+        },
+        {
+          "scorer": "diamond",
+          "kind": "network",
+          "leaky": false,
+          "median_auroc": 0.6581163410326727,
+          "median_auroc_ci": [
+            0.629529493683401,
+            0.6738811269300737
+          ],
+          "mean_auroc": 0.662631782362375,
+          "mean_auroc_ci": [
+            0.6450325723481601,
+            0.6813297345903166
+          ],
+          "mean_auprc": 0.06462010923574213,
+          "mean_hits_k": 0.17149468388494193,
+          "mean_mrr": 0.05826072160283191,
+          "median_auroc_resid_pop": 0.49504838869353096,
+          "median_auroc_pop_matched": 0.6305460903873745,
+          "median_auroc_lit_matched": 0.6106894841269841,
+          "seconds": 9.5,
+          "beats_popularity_share": 0.185,
+          "delta_vs_popularity_mean": -0.1900877375858115,
+          "delta_vs_popularity_ci": [
+            -0.20936107320984146,
+            -0.16988760669592107
+          ]
+        },
+        {
+          "scorer": "ppi_embedding",
+          "kind": "embedding",
+          "leaky": false,
+          "median_auroc": 0.6135778718268935,
+          "median_auroc_ci": [
+            0.591833844890611,
+            0.6308902395423668
+          ],
+          "mean_auroc": 0.622040789300789,
+          "mean_auroc_ci": [
+            0.6039642695487141,
+            0.6405403633960863
+          ],
+          "mean_auprc": 0.010518598689988676,
+          "mean_hits_k": 0.05573655192089642,
+          "mean_mrr": 0.008817281458390528,
+          "median_auroc_resid_pop": 0.5967759915000592,
+          "median_auroc_pop_matched": 0.6,
+          "median_auroc_lit_matched": 0.5774499654934437,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.145,
+          "delta_vs_popularity_mean": -0.23067873064739747,
+          "delta_vs_popularity_ci": [
+            -0.2507855496108833,
+            -0.20927865834237505
+          ]
+        },
+        {
+          "scorer": "random",
+          "kind": "baseline",
+          "leaky": false,
+          "median_auroc": 0.48313957253680667,
+          "median_auroc_ci": [
+            0.46787888970148894,
+            0.5012003726530028
+          ],
+          "mean_auroc": 0.4833674575970662,
+          "mean_auroc_ci": [
+            0.4671383438035448,
+            0.49994549635595015
+          ],
+          "mean_auprc": 0.0009472182779981463,
+          "mean_hits_k": 0.005627219895646475,
+          "mean_mrr": 0.0004559554500296313,
+          "median_auroc_resid_pop": 0.48375782578238813,
+          "median_auroc_pop_matched": 0.4893413304464087,
+          "median_auroc_lit_matched": 0.4766439909297052,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.045,
+          "delta_vs_popularity_mean": -0.36935206235112017,
+          "delta_vs_popularity_ci": [
+            -0.38920652430899444,
+            -0.34964871419756965
+          ]
+        }
+      ]
+    }
+  },
+  "reproduction": {
+    "checked": true,
+    "tolerance": 0.005,
+    "max_abs_diff": 0.0008105150431459984,
+    "passed": true,
+    "diffs": {
+      "popularity": {
+        "median_auroc": 0.0,
+        "mean_auroc": 0.0,
+        "mean_hits100": 5.9691016129834185e-05
+      },
+      "RWR": {
+        "median_auroc": 1.1102230246251565e-16,
+        "mean_auroc": 1.7717746688683533e-06,
+        "mean_hits100": 2.7755575615628914e-17
+      },
+      "PPI": {
+        "median_auroc": 0.0,
+        "mean_auroc": 6.388588887906721e-07,
+        "mean_hits100": 0.0
+      },
+      "expression": {
+        "median_auroc": 0.0,
+        "mean_auroc": 6.392601559213063e-08,
+        "mean_hits100": 0.0
+      },
+      "pathways": {
+        "median_auroc": 0.0004886661771644762,
+        "mean_auroc": 0.0008105150431459984,
+        "mean_hits100": 0.0003610108303249149
+      },
+      "multimodal": {
+        "median_auroc": 2.486498314135943e-06,
+        "mean_auroc": 2.5127393121771036e-07,
+        "mean_hits100": 1.3877787807814457e-17
+      },
+      "multimodal+popularity": {
+        "median_auroc": 0.0,
+        "mean_auroc": 3.355134423621564e-07,
+        "mean_hits100": 0.0004512635379061436
+      }
+    },
+    "diseases_v2": 277,
+    "diseases_v3": 277
+  },
+  "seconds": 220.1
+}

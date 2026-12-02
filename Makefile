@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup backbone fetch fetch-v2 data graph analyze analyze-v2 web web-dev test lint
+.PHONY: setup backbone fetch fetch-v2 data graph analyze analyze-v2 bench web web-dev test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -25,6 +25,9 @@ fetch-v2:            ## v2 sources approved 2026-12-01 (FooDB is a manual browse
 
 analyze-v2:          ## v2 science: comorbidity, endophenotypes, off-targets, safety, GWAS builder, cells, attention, foodome, time split
 	$(PY) -m dig.v2
+
+bench:               ## v3: every scorer on every split (time, zero-shot, random) -> reports/v3/benchmark.*
+	$(PY) -m dig.eval
 
 web:                 ## Phase 5: export static data and build the app -> web/dist
 	$(PY) -m dig.web_export
