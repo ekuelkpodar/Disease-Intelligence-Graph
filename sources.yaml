@@ -656,7 +656,7 @@ mofapy2:
   status: ok
   approved: 2026-12-02
 
-# ---------------------------------------------------------------- Phase 5 licence gate (candidates, NOT downloaded)
+# ---------------------------------------------------------------- Phase 5 licence gate (approved 2026-12-02)
 pubmedbert_base_embeddings:
   name: NeuML/pubmedbert-base-embeddings (sentence-transformers, PubMedBERT fine-tuned for sentence embeddings)
   layer: text encoder (5a) for MONDO label+definition+synonyms and gene summaries
@@ -666,7 +666,8 @@ pubmedbert_base_embeddings:
   redistribute: yes (model not redistributed; only DIG's embeddings / map coordinates ship)
   bundle: 2-D map coordinates and nearest neighbours only
   bytes: 438 MB (safetensors)
-  status: candidate
+  status: ok
+  approved: 2026-12-02
   note: Primary 5a encoder. CPU inference over ~25k diseases + ~20k genes.
 
 sapbert_pubmedbert:
@@ -678,7 +679,8 @@ sapbert_pubmedbert:
   redistribute: yes (weights not redistributed)
   bundle: none (ablation only)
   bytes: 438 MB
-  status: candidate
+  status: ok
+  approved: 2026-12-02
 
 biolord_2023:
   name: FremyCompany/BioLORD-2023
@@ -696,7 +698,8 @@ ncbi_gene_summaries:
   redistribute: yes
   bundle: none (text stays local; only embeddings-derived coordinates ship)
   bytes: ~30 MB (about 19k protein-coding genes, 500 ids per request, <= 3 requests/s, ~40 requests)
-  status: candidate
+  status: ok
+  approved: 2026-12-02
   note: UniProt function text (CC BY 4.0) is already local in the OT target table and will be used as a second gene text.
 
 torch_cpu:
@@ -706,7 +709,8 @@ torch_cpu:
   license: BSD-3-Clause (torch); Apache-2.0 (sentence-transformers)
   redistribute: n/a (dependency only)
   bytes: ~250 MB installed
-  status: candidate
+  status: ok
+  approved: 2026-12-02
 
 biopathnet_nbfnet:
   name: BioPathNet / NBFNet (path-based KG completion)
@@ -714,7 +718,8 @@ biopathnet_nbfnet:
   url: https://github.com/emyyue/BioPathNet ; https://github.com/DeepGraphLearning/NBFNet
   license: MIT (both repos)
   redistribute: n/a
-  status: candidate
+  status: ok
+  approved: 2026-12-02
   note: >-
     Both depend on TorchDrug, which is unmaintained and hard to install on current torch. Plan: reimplement the NBFNet
     Bellman-Ford message passing (DistMult/sum, relation-conditioned) in plain PyTorch in dig/v3/, citing both;
@@ -740,7 +745,9 @@ clinicaltrials_gov:
     third-party copyright. The live terms page renders client-side and was not read in full: confirm before shipping.
   redistribute: treat as local-only until the terms are confirmed
   bundle: none (terminated-for-efficacy pairs used as hard negatives in evaluation; never graph edges)
-  bytes: unknown until download (no Content-Length); expected ~1-2 GB zip. STREAMED member by member; only
-    interventions, conditions, phase, status and whyStopped kept (<= 100 MB parquet)
-  status: candidate
+  bytes: >-
+    2.80 GB zip (2,802,890,028 bytes; 614,407 study JSON files, 10.6 GB unzipped), downloaded 2026-12-02. Never
+    unzipped: streamed member by member; only interventions, conditions, phase, status and whyStopped are kept
+  status: ok
+  approved: 2026-12-02
   note: AACT's downloads page now returns 404, so the CT.gov API bulk export replaces it (same source data).

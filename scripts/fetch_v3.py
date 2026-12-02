@@ -9,6 +9,8 @@
   pinnacle             PINNACLE embeddings, figshare 22708126 (CC BY 4.0, 1.2 GB) (Phase 3c)
   lincs                LINCS L1000 consensus signatures, figshare 3085426: genes.tsv + consensi-drugbank (CC BY 4.0) (Phase 4c)
   metabolights         MetaboLights EB-eye study dump + metabolite list (EBI terms / CC0 since 2025-04) (Phase 4b, report only)
+  ncbi_gene            NCBI Homo_sapiens.gene_info + E-utilities gene summaries (Phase 5a; NCBI, no restrictions)
+  ctgov                ClinicalTrials.gov API v2 bulk JSON export (Phase 5f; NLM, local only)
 Tahoe-100M (Phase 4c) is not fetched: dig/v3/perturbation.py streams its shards and keeps only derived values.
 OmniPath was not approved; it is not fetched. OT colocalisation (15.8 GB) is not fetched: direction of effect is
 derived from the local credible sets instead (dig/v3/direction.py).
@@ -70,6 +72,40 @@ def ot_dataset(name: str) -> None:
         fetch(OT + name + "/" + p, d / p)
     (d / "_COMPLETE").write_text("\n".join(parts))
 
+GENE_INFO = "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Mammalia/Homo_sapiens.gene_info.gz"
+ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
+CTGOV = "https://clinicaltrials.gov/api/v2/studies/download?format=json.zip"
+
+
+def ncbi_gene_summaries(batch: int = 400) -> None:
+    """GeneID -> summary for protein-coding human genes (E-utilities esummary, POST, <= 3 requests/s). Resumable."""
+    import gzip
+    import json
+    import time
+
+    import polars as pl
+    info = fetch(GENE_INFO, RAW / "ncbi_gene" / "Homo_sapiens.gene_info.gz")
+    out = RAW / "ncbi_gene" / "gene_summaries.jsonl"
+    with gzip.open(info, "rt") as fh:
+        df = pl.read_csv(fh.read().encode(), separator="\t", columns=["GeneID", "type_of_gene"], infer_schema=False)
+    ids = df.filter(pl.col("type_of_gene") == "protein-coding")["GeneID"].to_list()
+    done = set()
+    if out.exists():
+        done = {json.loads(x)["GeneID"] for x in out.read_text().splitlines()}
+    todo = [i for i in ids if i not in done]
+    with open(out, "a") as fh:
+        for k in range(0, len(todo), batch):
+            chunk = todo[k:k + batch]
+            r = requests.post(ESUMMARY, data={"db": "gene", "id": ",".join(chunk), "retmode": "json"},
+                              headers={"User-Agent": UA}, timeout=120)
+            r.raise_for_status()
+            res = r.json()["result"]
+            for i in chunk:
+                x = res.get(i, {})
+                fh.write(json.dumps({"GeneID": i, "symbol": x.get("name"), "summary": x.get("summary") or ""}) + "\n")
+            time.sleep(0.4)
+            print(f"  {min(k + batch, len(todo))}/{len(todo)} gene summaries", flush=True)
+
 
 def main(which: set[str]) -> None:
     if not which or "ppi_predicted_2025" in which:
@@ -94,6 +130,10 @@ def main(which: set[str]) -> None:
     if not which or "metabolights" in which:
         for name in MTBLS_FILES:
             fetch(MTBLS + name, RAW / "metabolights" / name)
+    if "ncbi_gene" in which:                      # Phase 5a (explicit only)
+        ncbi_gene_summaries()
+    if "ctgov" in which:                          # Phase 5f (explicit only)
+        fetch(CTGOV, RAW / "clinicaltrials_gov" / "ctg-studies.json.zip", timeout=600)
     if not which or "bioplex" in which:
         for name, url in BIOPLEX.items():
             fetch(url, RAW / "bioplex" / name)
