@@ -193,8 +193,16 @@ export interface V3Disease {
   biosamples?: [string, number, number][];     // biosample, z, enrichment
   loci?: number;
   genes?: [string, string, number, string][];  // gene id, symbol, rE2G support, biosample of the strongest link
+  factors?: [number, number][];                // MOFA+ factor, score standardised over the 330 fitted diseases
 }
 export const v3Disease = (id: string) => optional<V3Disease>(`v3/disease/${fileOf(id)}.json.gz`);
+
+// v3 Phase 4d: MOFA+ factor summaries.
+export interface MofaFactor {
+  factor: number; r2: number; eta2: number; views: Record<string, number>;
+  features: Record<string, string[]>; high: string[]; low: string[];
+}
+export const v3Factors = () => json<{ diseases: number; factors: MofaFactor[] }>("v3/factors.json.gz");
 
 export interface DrugSafety {
   warnings?: { type: string; class: string | null; country: string | null; year: number | null }[];

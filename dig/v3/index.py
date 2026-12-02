@@ -415,3 +415,122 @@ coloc already records, checked against known biology (higher urate → gout).
 and by large disease GWAS. Ranks use raw locus counts, so diseases with large GWAS are favoured. Not
 Mendelian randomisation.
 """)
+
+
+def perturbation_md(s: dict | None = None) -> None:
+    s = s or load_json("perturbation")
+    ev, rp, ta = s["evaluation"], s.get("replicability_lincs_vs_tahoe"), s["tahoe"]
+    lab = {"reversal_lincs": "LINCS L1000 consensus", "reversal_tahoe": "Tahoe-100M pseudobulk"}
+    split_lab = {"time_split_indications": "Time split (new late-phase indications, 21.09 → 26.09)",
+                 "zero_shot_disease": "Zero-shot disease (category held out)"}
+    rows, beats, chance = [], [], []
+    for sp, by in ev.items():
+        for k, r in by.items():
+            if "scorers" not in r:
+                rows.append(f"| {split_lab[sp]} | {lab[k]} | {r['diseases']} | | | {r['note']} |")
+                continue
+            v, p = r["scorers"][k], r["scorers"]["popularity"]
+            d = f"{v['delta_vs_popularity_mean']:+.3f} ({v['delta_vs_popularity_ci'][0]:+.3f} to {v['delta_vs_popularity_ci'][1]:+.3f})"
+            rows.append(f"| {split_lab[sp]} | {lab[k]} | {r['diseases']} / {r['candidate_drugs']:,} | {_au(v)} | {_au(p)} | {d} |")
+            if v["delta_vs_popularity_ci"][0] > 0:
+                beats.append(f"{lab[k]} on {sp}")
+            if v["auroc_ci"][0] > 0.5:
+                chance.append(f"{lab[k]} on {split_lab[sp].split(' (')[0].lower()}")
+    rep = ("" if not rp or "same_drug_median_cosine" not in rp else
+           f"""**Do the two drug sources agree?** For the {rp['shared_drugs']} drugs profiled by both, the same drug's LINCS and Tahoe
+signatures have median cosine {rp['same_drug_median_cosine']:.3f}, against {rp['random_pair_median_cosine']:.3f} for random drug pairs;
+{100 * rp['share_same_above_null_95pct']:.0f}% of same-drug pairs exceed the 95th percentile of random pairs
+(one-sided Mann–Whitney p = {rp['p_mannwhitney']:.1e}). Different cell lines, platforms and doses, so low agreement is expected.
+""")
+    write_md("perturbation", f"""
+# Perturbation signatures: does reversing a disease's expression signature find its drugs?
+
+**Finding.** {('Beats popularity: ' + '; '.join(beats) + '.') if beats else 'No signature source beats the popularity baseline on either split.'}
+{('Better than chance (AUROC CI above 0.5): ' + '; '.join(chance) + '.') if chance else 'No source is distinguishable from chance.'}
+Signature reversal is a weak, largely independent signal, kept as one input for the Phase 5 ensemble rather than
+a stand-alone predictor.
+
+**Data.** {s['disease_signatures']} diseases have an Expression Atlas signature with ≥ 10 differentially expressed landmark
+genes (of {s['landmark_genes']} L1000 landmarks). Drugs: LINCS {s['lincs']['drugs']:,} (ChEMBL-mapped DrugBank consensus
+signatures); Tahoe-100M {ta.get('drugs', 0)} drugs over {ta.get('cell_lines', 0)} cancer cell lines from {ta['shards']:,} streamed
+shards, {ta.get('drugs_mapped_to_chembl', 0)} matched to ChEMBL by name ({ta['drugs_with_signature']} with a signature after merging salts).
+
+| Split | Drug signatures | diseases / drugs evaluated | reversal AUROC (95% CI) | popularity AUROC | Δ vs popularity (95% CI) |
+|---|---|---|---|---|---|
+{chr(10).join(rows)}
+
+{rep}
+**Method.** Disease signature = mean log2 fold change per landmark gene over Expression Atlas contrasts (OT 26.09 evidence;
+genes not called differentially expressed = 0). LINCS: consensus moderated z (Himmelstein et al., figshare 3085426,
+from GSE92742 level 5). Tahoe: DESeq2 Wald statistic vs DMSO at each drug × cell line's highest dose, averaged over cell
+lines; the 86.5 GB table was streamed shard by shard and only landmark rows kept. Drug signatures are z-scored across
+genes. Reversal = −cosine(disease, drug). Each source is evaluated only on the drugs it covers and on diseases with a
+signature and ≥ 1 positive among those drugs, against popularity on the same restricted split.
+
+**Caveats.** Expression Atlas gives only significant genes, so disease signatures are sparse. Tahoe profiles cancer
+cell lines and LINCS mostly cancer lines too: non-cancer disease tissue is not modelled. Drug name matching to ChEMBL
+can miss or mis-map salts and synonyms. Few diseases pass all filters on the time split, so CIs are wide.
+""")
+
+
+def _lead(x: dict) -> str:
+    """A factor's top three features over its two strongest layers (from the JSON, not hand-labelled)."""
+    vs = sorted(x["top_features"], key=lambda v: -x["r2_per_view"][v])[:2]
+    return "; ".join(", ".join(t[0] for t in x["top_features"][v][:3]) for v in vs if x["top_features"][v])
+
+
+def omics_integration_md(s: dict | None = None) -> None:
+    s = s or load_json("omics_integration")
+    f, V = s["factors"], s["views"]
+    cross = [x for x in f if x["factor"] in s["cross_category_factors"]]
+    e2 = sorted(x["eta2_category"] for x in f)
+    med = e2[len(e2) // 2]
+
+    def feats(x: dict) -> str:
+        return "; ".join(f"*{v.replace('_', ' ')}*: " + ", ".join(t[0] for t in ts[:4]) for v, ts in x["top_features"].items() if ts)
+    rows = "\n".join(f"| {x['factor']} | {x['r2_total']:.1f} | " + " | ".join(f"{x['r2_per_view'][v]:.1f}" for v in V)
+                     + f" | {x['eta2_category']:.2f} | {', '.join(x['top_diseases'][:3])} |" for x in f)
+    detail = "\n".join(f"- **Factor {x['factor']}** ({x['r2_total']:.1f}% variance; η² {x['eta2_category']:.2f}). {feats(x)}. "
+                       f"High: {', '.join(x['top_diseases'][:4])}. Low: {', '.join(x['bottom_diseases'][:3])}." for x in f)
+    hist = ", ".join(f"{n} layers: {c}" for n, c in s["layer_count_histogram"].items())
+    dropped = "; ".join(f"{v} ({why})" for v, why in s.get("views_dropped", {}).items()) or "none"
+    write_md("omics_integration", f"""
+# Multi-omics integration (MOFA+): shared axes across disease layers
+
+**Finding.** {s['factors_fitted']} factors over {s['diseases']:,} diseases with ≥ 3 independent layers ({hist}).
+{sum(1 for x in f if x['eta2_category'] >= s['eta2_threshold'])} of {len(f)} factors have η² ≥ {s['eta2_threshold']} by MONDO top-level category
+(median {med:.2f}, so category explains a modest share even of those); {len(cross)} cut across categories
+(η² < {s['eta2_threshold']} with ≥ 1% variance explained: factors {', '.join(str(x['factor']) for x in cross) or 'none'}), and those are
+small ({', '.join(f"{x['r2_total']:.1f}%" for x in cross) or '–'} of variance). The two largest factors are led by
+{_lead(f[0])} and by {_lead(f[1])}, which reflects what the cohort is: {s['samples_per_view']['metabolites']:,} of the {s['diseases']:,} diseases have
+metabolite-GWAS colocalisation and {s['samples_per_view']['proteins']:,} have cis-pQTL colocalisation, but only
+{s['samples_per_view'].get('phenotypes', 0)} have HPO phenotypes. This is an integration of common-disease GWAS seen through
+several lenses, not an independent multi-omics atlas.
+
+**Variance explained (%) per layer and factor**, η² by MONDO category, top diseases
+
+| Factor | total | {' | '.join(v.replace('_', ' ') for v in V)} | η² | highest-loading diseases |
+|---|---|{'---|' * len(V)}---|---|
+{rows}
+
+**Factors in detail** (top-weighted features per layer, for layers where the factor explains ≥ 0.5%)
+
+{detail}
+
+**Coverage.** Diseases per layer: {', '.join(f"{v.replace('_', ' ')} {n:,}" for v, n in s['samples_per_view'].items())}.
+Features per layer: {', '.join(f"{v.replace('_', ' ')} {n:,}" for v, n in s['features_per_view'].items())}. Dropped views: {dropped}.
+
+**Method.** MOFA+ (mofapy2) with {s['factors_fitted']} factors, ARD and spike-and-slab priors on weights, views scaled to
+unit variance, Gaussian likelihood for every view (the Bernoulli likelihood diverged on these sparse binary matrices).
+Diseases are direct MONDO annotations (no propagation). Binary layers keep features seen in ≥ 5 diseases (≤ 500 most
+frequent). Missing layers are missing values, not zeros. η² = share of a factor's variance explained by the disease's
+MONDO top-level category.
+
+**Deviation.** The plan counts ≥ 3 layers. Tissues and cell types are computed from the disease genes, so they are fitted
+but not counted; proteins and metabolites are GWAS colocalisations and also share the genes' GWAS origin, which is
+why these layers co-occur.
+
+**Caveats.** Factor numbering and signs are arbitrary. Parent and child MONDO terms (e.g. "coronary artery disorder"
+and "coronary atherosclerosis") both enter when both carry direct annotations, so some factors are partly
+redundant disease groupings. A single seed and K; factors with < 1% variance are not robust.
+""")

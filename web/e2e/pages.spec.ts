@@ -78,6 +78,13 @@ test("disease page: where does the genetics act (v3)", async ({ page }) => {
     await expect(page.getByRole("region", { name: s })).toBeVisible();
 });
 
+test("disease page: multi-omics factor membership (v3)", async ({ page }) => {
+  await page.goto("./#/disease/MONDO:0005010?tab=cells");
+  await ready(page);
+  await expect(page.getByRole("heading", { name: "Shared multi-omics axes" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/^Factor \d+/).first()).toBeVisible();
+});
+
 test("v1 links redirect", async ({ page }) => {
   await page.goto("./#/explorer?d=MONDO:0009061");
   await expect(page).toHaveURL(/#\/disease\/MONDO:0009061/);
