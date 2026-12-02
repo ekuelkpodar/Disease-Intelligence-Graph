@@ -35,7 +35,7 @@ V2_NAMES = {"popularity": "popularity", "RWR": "rwr", "PPI": "ppi_embedding", "e
 TOL = 0.005
 
 
-def evaluate(split: Split, names: list[str] | None = None) -> tuple[dict, pl.DataFrame]:
+def evaluate(split: Split, names: list[str] | None = None, scorers: list | None = None) -> tuple[dict, pl.DataFrame]:
     rng = np.random.default_rng(SEED)
     pops = {f: popularity_vector(split, f) for f in split.by_fold()}
     lit = None
@@ -56,16 +56,31 @@ def evaluate(split: Split, names: list[str] | None = None) -> tuple[dict, pl.Dat
         nm_lit = neg.matched(y, lit[mask], rng) if lit is not None else None
         prep.append((mask, y, np.log1p(pop), nm_pop, nm_lit))
     rows, timing = [], {}
-    for sc in applicable(split, names):
+    for sc in scorers if scorers is not None else applicable(split, names):
         t0 = time.time()
         S = sc.score(split)
         timing[sc.name] = round(time.time() - t0, 1)
         for i, d in enumerate(split.diseases):
             mask, y, lp, nm_pop, nm_lit = prep[i]
             s = np.asarray(S[i], dtype=float)[mask]
+            cov = np.isfinite(s)
+            pop_same = None
+            if not cov.all():
+                # partial coverage (e.g. a scorer on HuRI): evaluate on covered candidates only, and record
+                # popularity's AUROC on exactly those candidates as this row's comparator
+                if cov.sum() < 2 or y[cov].sum() == 0 or y[cov].all():
+                    continue
+                ycov = y[cov]
+                pop_same = M.auroc(lp[cov], ycov)
+                keep = np.flatnonzero(cov)
+                remap = -np.ones(len(y), dtype=int)
+                remap[keep] = np.arange(len(keep))
+                nm_pop = remap[nm_pop][remap[nm_pop] >= 0]
+                nm_lit = remap[nm_lit][remap[nm_lit] >= 0] if nm_lit is not None else None
+                s, y, lp = s[cov], ycov, lp[cov]
             pos = np.flatnonzero(y)
             r = {"split": split.name, "scorer": sc.name, "disease": d, "fold": split.folds[d],
-                 "n_pos": int(y.sum()), "n_cand": len(y),
+                 "n_pos": int(y.sum()), "n_cand": len(y), "coverage": float(cov.mean()), "pop_auroc_same_candidates": np.nan if pop_same is None else pop_same,
                  "auroc": M.auroc(s, y), "auprc": M.auprc(s, y), "hits_k": M.hits_at_k(s, y, K[split.task]),
                  "mrr": M.mrr(s, y), "auroc_resid_pop": M.residual_auroc(s, lp, y),
                  "auroc_pop_matched": M.auroc(s[np.r_[pos, nm_pop]], y[np.r_[pos, nm_pop]]) if len(nm_pop) else np.nan,
@@ -75,25 +90,37 @@ def evaluate(split: Split, names: list[str] | None = None) -> tuple[dict, pl.Dat
         print(f"  {split.name:24s} {sc.name:22s} {timing[sc.name]:6.1f}s  median AUROC "
               f"{np.median([r['auroc'] for r in rows if r['scorer'] == sc.name]):.3f}", flush=True)
     per = pl.DataFrame(rows)
-    return summarise(split, per, timing), per
+    return summarise(split, per, timing, scorers), per
 
 
-def summarise(split: Split, per: pl.DataFrame, timing: dict) -> dict:
+def _median(x: pl.Series) -> float | None:
+    x = x.cast(pl.Float64).drop_nulls().drop_nans()
+    return float(x.median()) if x.len() else None
+
+
+def summarise(split: Split, per: pl.DataFrame, timing: dict, scorers: list | None = None) -> dict:
     by = {s: per.filter(pl.col("scorer") == s).sort("disease") for s in per["scorer"].unique(maintain_order=True)}
-    pop = by["popularity"]["auroc"].to_numpy()
+    popd = dict(zip(by["popularity"]["disease"], by["popularity"]["auroc"]))
     from .registry import REGISTRY
     board = []
     for s, df in by.items():
         a = df["auroc"].to_numpy()
-        row = {"scorer": s, "kind": REGISTRY[s].kind, "leaky": REGISTRY[s].leaky,
+        # comparator: popularity on the same diseases, and on the same candidates when coverage was partial
+        same = df["pop_auroc_same_candidates"].to_numpy() if "pop_auroc_same_candidates" in df.columns else None
+        pop = np.array([popd[d] for d in df["disease"]])
+        if same is not None:
+            pop = np.where(np.isnan(same.astype(float)), pop, same.astype(float))
+        meta = REGISTRY.get(s) or next(x for x in (scorers or []) if x.name == s)
+        row = {"scorer": s, "kind": meta.kind, "leaky": meta.leaky,
+               "diseases": df.height, "mean_coverage": float(df["coverage"].mean()),
+               "popularity_median_auroc_same": float(np.median(pop)),
                "median_auroc": float(np.median(a)), "median_auroc_ci": M.bootstrap_ci(a, np.median, seed=SEED),
                "mean_auroc": float(np.mean(a)), "mean_auroc_ci": M.bootstrap_ci(a, np.mean, seed=SEED),
                "mean_auprc": float(df["auprc"].mean()), "mean_hits_k": float(df["hits_k"].mean()),
                "mean_mrr": float(df["mrr"].mean()),
                "median_auroc_resid_pop": float(df["auroc_resid_pop"].median()),
-               "median_auroc_pop_matched": float(df["auroc_pop_matched"].drop_nans().median()),
-               "median_auroc_lit_matched": (float(df["auroc_lit_matched"].drop_nans().median())
-                                            if df["auroc_lit_matched"].drop_nans().len() else None),
+               "median_auroc_pop_matched": _median(df["auroc_pop_matched"]),
+               "median_auroc_lit_matched": _median(df["auroc_lit_matched"]),
                "seconds": timing.get(s)}
         if s != "popularity":
             row["beats_popularity_share"] = float(np.mean(a > pop))

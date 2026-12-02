@@ -1,0 +1,221 @@
+{
+  "n_perm": 200,
+  "networks": {
+    "string": {
+      "lcc_genes": 13996,
+      "lcc_edges": 145498,
+      "module_diseases": 1039,
+      "proximity_pairs": 888894,
+      "seconds": 150.2
+    },
+    "huri": {
+      "lcc_genes": 7562,
+      "lcc_edges": 46747,
+      "module_diseases": 696,
+      "proximity_pairs": 288120,
+      "seconds": 80.0
+    },
+    "bioplex": {
+      "lcc_genes": 13743,
+      "lcc_edges": 152659,
+      "module_diseases": 1035,
+      "proximity_pairs": 674100,
+      "seconds": 153.6
+    },
+    "consensus": {
+      "lcc_genes": 8614,
+      "lcc_edges": 27698,
+      "module_diseases": 780,
+      "proximity_pairs": 282555,
+      "seconds": 80.7
+    }
+  },
+  "modules": {
+    "significant": {
+      "string|degree": {
+        "tested": 1039,
+        "significant": 726,
+        "fraction": 0.6987487969201155,
+        "median_z": 4.126115973263429
+      },
+      "string|degree+literature": {
+        "tested": 1039,
+        "significant": 652,
+        "fraction": 0.6275264677574591,
+        "median_z": 3.034248972675285
+      },
+      "huri|degree": {
+        "tested": 696,
+        "significant": 28,
+        "fraction": 0.040229885057471264,
+        "median_z": 0.06932643539364863
+      },
+      "huri|degree+literature": {
+        "tested": 696,
+        "significant": 33,
+        "fraction": 0.04741379310344827,
+        "median_z": 0.12129133822469679
+      },
+      "bioplex|degree": {
+        "tested": 1035,
+        "significant": 177,
+        "fraction": 0.17101449275362318,
+        "median_z": 0.413258459739028
+      },
+      "bioplex|degree+literature": {
+        "tested": 1035,
+        "significant": 170,
+        "fraction": 0.1642512077294686,
+        "median_z": 0.37778325658256745
+      },
+      "consensus|degree": {
+        "tested": 780,
+        "significant": 286,
+        "fraction": 0.36666666666666664,
+        "median_z": 1.3533948112621927
+      },
+      "consensus|degree+literature": {
+        "tested": 780,
+        "significant": 277,
+        "fraction": 0.35512820512820514,
+        "median_z": 1.2316916837449792
+      }
+    },
+    "jaccard": {
+      "string|huri": {
+        "tested_on_both": 642,
+        "jaccard": 0.054279749478079335,
+        "sig_a": 477,
+        "sig_b": 28,
+        "sig_both": 26
+      },
+      "string|bioplex": {
+        "tested_on_both": 1005,
+        "jaccard": 0.21478382147838215,
+        "sig_a": 701,
+        "sig_b": 170,
+        "sig_both": 154
+      },
+      "string|consensus": {
+        "tested_on_both": 749,
+        "jaccard": 0.43485915492957744,
+        "sig_a": 537,
+        "sig_b": 278,
+        "sig_both": 247
+      },
+      "huri|bioplex": {
+        "tested_on_both": 649,
+        "jaccard": 0.09734513274336283,
+        "sig_a": 28,
+        "sig_b": 96,
+        "sig_both": 11
+      },
+      "huri|consensus": {
+        "tested_on_both": 659,
+        "jaccard": 0.053061224489795916,
+        "sig_a": 23,
+        "sig_b": 235,
+        "sig_both": 13
+      },
+      "bioplex|consensus": {
+        "tested_on_both": 756,
+        "jaccard": 0.2838709677419355,
+        "sig_a": 119,
+        "sig_b": 279,
+        "sig_both": 88
+      }
+    },
+    "literature_null_effect": {
+      "string": {
+        "median_z_degree": 4.126115973263429,
+        "median_z_degree_lit": 3.034248972675285,
+        "significant_degree_only": 77,
+        "significant_lit_only": 3
+      },
+      "huri": {
+        "median_z_degree": 0.06932643539364863,
+        "median_z_degree_lit": 0.12129133822469679,
+        "significant_degree_only": 3,
+        "significant_lit_only": 8
+      },
+      "bioplex": {
+        "median_z_degree": 0.413258459739028,
+        "median_z_degree_lit": 0.37778325658256745,
+        "significant_degree_only": 12,
+        "significant_lit_only": 5
+      },
+      "consensus": {
+        "median_z_degree": 1.3533948112621927,
+        "median_z_degree_lit": 1.2316916837449792,
+        "significant_degree_only": 28,
+        "significant_lit_only": 19
+      }
+    }
+  },
+  "proximity": {
+    "auroc_known_neg_z": {
+      "string": {
+        "pairs": 888894,
+        "known": 9796,
+        "auroc": 0.6501924454028128
+      },
+      "huri": {
+        "pairs": 288120,
+        "known": 3488,
+        "auroc": 0.561931497242633
+      },
+      "bioplex": {
+        "pairs": 674100,
+        "known": 7869,
+        "auroc": 0.6176996977284472
+      },
+      "consensus": {
+        "pairs": 282555,
+        "known": 4530,
+        "auroc": 0.616993606154099
+      }
+    },
+    "spearman_z": {
+      "string|huri": {
+        "pairs": 272580,
+        "rho": 0.08710837578105748
+      },
+      "string|bioplex": {
+        "pairs": 651525,
+        "rho": 0.20124626380526303
+      },
+      "string|consensus": {
+        "pairs": 282555,
+        "rho": 0.3314235899134944
+      },
+      "huri|bioplex": {
+        "pairs": 254940,
+        "rho": 0.09767853251953544
+      },
+      "huri|consensus": {
+        "pairs": 156040,
+        "rho": 0.19845776336078527
+      },
+      "bioplex|consensus": {
+        "pairs": 281190,
+        "rho": 0.3166062040840059
+      }
+    }
+  },
+  "hypotheses": {
+    "hypotheses": 7315,
+    "z_threshold": -2.0,
+    "robust_min_networks": 3,
+    "network_robust": 1085,
+    "supported_on_string_reproduced": 6659,
+    "by_n_networks_supporting": {
+      "0": 603,
+      "1": 4069,
+      "2": 1558,
+      "3": 872,
+      "4": 213
+    },
+    "tested_on_all_networks": 1963
+  },
+  "seconds": 469.2
+}

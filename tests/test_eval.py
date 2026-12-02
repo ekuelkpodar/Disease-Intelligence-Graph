@@ -117,3 +117,33 @@ def test_split_bins_by_covariate():
     assert [m.tolist() for m in sub] == [[3, 1, 5], [2, 0, 4], [7, 9], [6, 8]]  # sorted by cov within each bin
     assert parent.tolist() == [0, 0, 1, 1]
     assert bin_of.tolist() == [1, 0, 1, 0, 1, 0, 3, 2, 3, 2]
+
+
+def test_partial_coverage_compares_with_popularity_on_the_same_candidates():
+    from dig.eval.baselines import Scorer
+    from dig.eval.bench import evaluate
+
+    class Perfect(Scorer):
+        name, tasks = "perfect", ("drug",)
+
+        def score(self, split):
+            return np.array([[6, 5, 4, 3, 2, 1.0]])
+
+    class Partial(Scorer):
+        name, tasks = "partial", ("drug",)
+
+        def score(self, split):
+            return np.array([[6, 5, 4, 3, np.nan, np.nan]])   # candidates 4 and 5 not covered
+
+    sp_ = Split(name="toy", task="drug", candidates=list("abcdef"), diseases=["D"], seeds={"D": np.array([0])},
+                test={"D": {0, 1}}, exclude={"D": set()}, folds={"D": "f"},
+                # popularity: a=0, b=0, c..f = 1 -> on all 6 candidates popularity ranks the positives last
+                fold_train={"f": {"X": {2, 3, 4, 5}}})
+    res, _ = evaluate(sp_, scorers=[Popularity(), Perfect(), Partial()])
+    lb = {r["scorer"]: r for r in res["leaderboard"]}
+    assert lb["popularity"]["median_auroc"] == 0.0
+    assert lb["perfect"]["median_auroc"] == 1.0 and lb["perfect"]["mean_coverage"] == 1.0
+    assert lb["partial"]["median_auroc"] == 1.0
+    assert lb["partial"]["mean_coverage"] == pytest.approx(4 / 6)
+    assert lb["partial"]["popularity_median_auroc_same"] == 0.0   # popularity re-scored on the 4 covered candidates
+    assert lb["partial"]["delta_vs_popularity_mean"] == pytest.approx(1.0)

@@ -29,6 +29,9 @@ def table(s: dict) -> str:
     rows = []
     for r in s["leaderboard"]:
         name = r["scorer"] + (" ⚠ leaky" if r["leaky"] else "")
+        if r.get("mean_coverage", 1) < 0.999:
+            name += (f" (covers {100 * r['mean_coverage']:.0f}% of candidates, {r['diseases']} diseases; popularity "
+                     f"{r['popularity_median_auroc_same']:.3f} on the same candidates)")
         if r["scorer"] == "popularity":
             name = f"**{name}**"
         delta = (f"{r['delta_vs_popularity_mean']:+.3f} ({r['delta_vs_popularity_ci'][0]:+.3f} to "
@@ -96,6 +99,8 @@ def benchmark_md() -> None:
   popularity. Popularity itself is exactly 0.5.
 - **⚠ leaky**: node2vec was trained on the current (2026) graph, which contains the held-out labels; shown only to
   show how much a leak inflates a number.
+- **Partial coverage** (scorers on HuRI / BioPlex / consensus): only candidates the network covers are ranked, and
+  the Δ vs popularity compares against popularity on exactly those candidates.
 - Gene tasks rank all interactome genes; drug tasks rank drugs with at least one interactome target, and score a
   drug by averaging gene scores over its targets.
 """)

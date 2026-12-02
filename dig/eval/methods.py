@@ -256,6 +256,60 @@ class SimilarDiseases(Scorer):
         return out
 
 
+# ---------------------------------------------------------------- the same scorers on another interactome (v3 Phase 1)
+class OnNetwork(Scorer):
+    """rwr / distance / proximity_closest computed on another interactome (HuRI, BioPlex, consensus), mapped back
+    onto the split's candidates by gene id. Candidates the network does not cover (gene absent; drug with no target
+    in it) and diseases with no disease gene in it score NaN: the harness then evaluates the scorer, and popularity
+    as its comparator, on the covered candidates only (coverage would otherwise masquerade as signal)."""
+    kind = "network"
+
+    def __init__(self, base: str, net: str):
+        self.base, self.net = base, net
+        self.name = f"{base}@{net}"
+        self.tasks = {"rwr": ("gene", "drug"), "distance": ("gene",), "proximity_closest": ("drug",)}[base]
+        self.description = f"{base} on the {net} interactome"
+
+    def score(self, split):
+        from .baselines import rwr_matrix
+        names = nc.interactome().names
+        seeds = {d: [names[i] for i in split.seeds[d]] for d in split.diseases}
+        tnames = [[names[i] for i in t] for t in split.targets] if split.task == "drug" else None
+        cand = split.candidates
+        with nc.use_network(self.net) as I:
+            Nn = I.A.shape[0]
+            S = [np.array(sorted(I.index[g] for g in seeds[d] if g in I.index), dtype=int) for d in split.diseases]
+            ok = np.array([len(x) > 0 for x in S])
+            if self.base == "rwr":
+                X = np.zeros((Nn, len(S)))
+                for j, x in enumerate(S):
+                    X[x, j] = 1.0
+                G = rwr_matrix(I.A.astype(np.float64), X)            # D x Nn
+                floor = np.nan
+            else:
+                G = np.full((len(S), Nn), np.nan)
+                if ok.any():
+                    G[ok] = -nc.bfs_to_sets([x for x in S if len(x)]).astype(np.float64)
+                floor = np.nan
+            if split.task == "gene":
+                pos = np.array([I.index.get(g, -1) for g in cand])
+                out = np.full((len(S), len(cand)), floor)
+                have = pos >= 0
+                out[:, have] = G[:, pos[have]]
+            else:
+                out = np.full((len(S), len(cand)), floor)
+                for j, tn in enumerate(tnames):
+                    ti = [I.index[g] for g in tn if g in I.index]
+                    if ti:
+                        out[:, j] = G[:, ti].mean(1)
+        out[~ok] = floor
+        return out
+
+
+NETWORK_SCORERS = [OnNetwork(b, n) for n in ("huri", "bioplex", "consensus")
+                   for b in ("rwr", "distance", "proximity_closest")]
+
+
 # ---------------------------------------------------------------- leaky reference
 @lru_cache(maxsize=1)
 def node2vec_vectors() -> dict[str, np.ndarray]:
@@ -280,4 +334,4 @@ class Node2Vec(Scorer):
 
 METHODS = [Distance(), Diamond(), Embedding("PPI"), Embedding("expression"), Embedding("pathways"),
            Embedding("multimodal"), MultimodalPopularity(), ProximityClosest(), ProximityZ(), ProximityZ("degree+literature"), SimilarDiseases(),
-           Node2Vec()]
+           Node2Vec(), *NETWORK_SCORERS]
