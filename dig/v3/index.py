@@ -234,3 +234,65 @@ GWAS positives are L2G ≥ 0.5). OT keeps only rE2G links at score ≥ 0.6. Bios
 S-LDSC; enhancer-dense biosamples (immune cells) have more power. Biosamples are ENCODE samples (cell lines,
 primary cells, tissues), not single-cell types; Phase 3b adds the single-cell view.
 """)
+
+
+def celltype_genetic_md(s: dict | None = None) -> None:
+    s = s or load_json("celltype_genetic")
+    hpa = {x["disease"]: x for x in s.get("hpa_lens", [])}
+    tb = s["textbook"]
+    tested = [t for t in tb if t["tested"]]
+    top3 = sum(1 for t in tested if t["rank"] and t["rank"] <= 3)
+    top10 = sum(1 for t in tested if t["rank"] and t["rank"] <= 10)
+    h_top3 = sum(1 for t in tested if (hpa.get(t["disease"], {}).get("best_rank") or 999) <= 3)
+    fc = s.get("cell_level_check", [])
+    rho = sorted(x["spearman_z"] for x in fc)
+    same_top = sum(1 for x in fc if x["top_cell_level"] == x["top_pseudobulk"])
+    fid = (f"For the {len(fc)} textbook disease terms, the full per-cell scDRS normalisation and the pseudobulk shortcut give "
+           f"cell-type z-scores with Spearman ρ {rho[0]:.3f}–{rho[-1]:.3f} (median {rho[len(rho) // 2]:.3f}) and the same top cell type "
+           f"in {same_top} of {len(fc)}.") if fc else ""
+
+    def row(t: dict) -> str:
+        h = hpa.get(t["disease"], {})
+        hr = f"{h['best_rank']} of {h['of']}" if h.get("best_rank") else "–"
+        if not t["tested"]:
+            return f"| {t['disease']} | not tested (too few weighted genes) | | | {hr} |"
+        r = f"{t['rank']} of {t['of']}" if t["rank"] else f"not found ({t['of']} types)"
+        q = f"{t['best_q']:.3f}" if t.get("best_q") is not None else ""
+        return f"| {t['disease']} | {r} | {q} | {'; '.join(t['top3'])} | {hr} |"
+    write_md("celltype_genetic", f"""
+# Genetics-weighted cell types (scDRS-style) on Tabula Sapiens
+
+**Finding.** The expected cell type ranks in the top 3 for {top3} of {len(tested)} textbook diseases (top 10: {top10});
+the expression-only HPA lens (v2) puts it in the top 3 for {h_top3} of the same {len(tested)}.
+{s['diseases_with_significant_type']:,} of {s['diseases']:,} diseases have at least one cell type at FDR ≤ 5%
+({s['significant']:,} of {s['tests']:,} disease × cell-type tests). The test is calibrated: for {s['calibration']['random_sets']} random gene
+sets, {100 * s['calibration']['share_p_below_005_pooled']:.1f}% of cell types have p < 0.05 (normal-tail p:
+{100 * s['calibration']['share_p_below_005_normal_tail']:.1f}%). So almost every disease has *some* cell type
+where its genes are more specific than mean- and variance-matched control genes; read the ranking, not the p-value.
+
+| Disease | rank of expected cell type | q | top 3 cell types (Tabula Sapiens) | HPA lens rank (v2) |
+|---|---|---|---|---|
+{chr(10).join(row(t) for t in tb)}
+
+**Data.** Tabula Sapiens in CZ CELLxGENE Census {s['census_version']} (CC BY 4.0): {s['cells']:,} primary 10x cells sampled
+(≤ {s['n_per_type']} per cell type) over {s['cell_types']} cell types and {s['tissues']} tissues; {s['genes']:,} protein-coding
+genes; log1p counts per 10k.
+
+**Method.** scDRS (Zhang et al. 2022) with two documented approximations: gene weights are curated causal genes
+(1.0) and GWAS L2G scores (max over credible sets, propagated up MONDO; weight ≥ {s['w_min']}, top {s['max_genes']}),
+instead of MAGMA z-scores; genes are standardised across cells instead of scDRS's technical-variance model. Per cell:
+weighted mean standardised expression of the disease genes, normalised by {s['k_ctrl']} control gene sets matched on
+mean and variance bins; per cell type: mean score, z and Monte-Carlo p against the same statistic for the control
+sets, a pooled-null p (every control set's z in every cell type) and Benjamini-Hochberg over all tests. Third deviation: scDRS normalises every cell by its own control scores before
+averaging; skipping that makes the cell-type mean linear, so it is computed from a cell type × gene pseudobulk
+(seconds per disease instead of minutes). {fid}
+
+**Caveats.** Cells are sampled per cell type, so rare and common types weigh equally. Controls match genes on mean and variance, not on
+cell-type specificity, so tissue-restricted disease genes produce many significant cell types; medullary thymic
+epithelial cells, which express thousands of tissue-restricted antigens (AIRE), rank high for many diseases for that
+reason. The textbook patterns were fixed before the
+run: Tabula Sapiens has no "basal cell of epidermis", and its generic "basal cell" (2nd for epidermolysis bullosa) may
+be airway or epidermal, so that pair counts as not found. Mendelian diseases are driven by their curated genes,
+so for them this is a weighted expression lens rather than a GWAS one. Tabula Sapiens lacks some cell types (e.g. few
+retinal and enteric neural cells), which caps what any lens can find there.
+""")
