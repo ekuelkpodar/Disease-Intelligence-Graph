@@ -5,6 +5,7 @@
   bioplex              BioPlex 3.0 293T and HCT116 networks (no stated licence: local analysis only, never bundled)
   signor               SIGNOR human causal interactions (CC BY 4.0), approved 2026-12-02 (Phase 2)
   ot_study             Open Targets 26.09 `study` (CC0): study -> trait / QTL gene, for direction of effect (Phase 2)
+  ot_regulatory        Open Targets 26.09 `biosample` + `enhancer_to_gene` (ENCODE-rE2G, CC0, 1.7 GB) (Phase 3a)
 OmniPath was not approved; it is not fetched. OT colocalisation (15.8 GB) is not fetched: direction of effect is
 derived from the local credible sets instead (dig/v3/direction.py).
 """
@@ -72,6 +73,9 @@ def main(which: set[str]) -> None:
     if not which or "ot_study" in which:
         ot_dataset("study")
         ot_dataset("evidence_gene_burden")
+    if not which or "ot_regulatory" in which:      # Phase 3a
+        ot_dataset("biosample")
+        ot_dataset("enhancer_to_gene")
     if not which or "bioplex" in which:
         for name, url in BIOPLEX.items():
             fetch(url, RAW / "bioplex" / name)

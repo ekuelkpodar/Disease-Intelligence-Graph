@@ -157,3 +157,80 @@ outcomes match MedDRA terms to disease names exactly and miss most synonyms, and
 disease lineage" rows remove the known indications and were added after the first run showed this pattern. Approved indications are not held out
 (the drugs were often developed against these genes), so that row is a sanity check, not a test.
 """)
+
+
+def _au(v: dict) -> str:
+    return f"{v['median_auroc']:.3f} ({v['auroc_ci'][0]:.3f}–{v['auroc_ci'][1]:.3f})"
+
+
+def regulatory_md(s: dict | None = None) -> None:
+    s = s or load_json("regulatory")
+    b, a, ts, tb = s["build"], s["locus_agreement"], s["time_split"], s["textbook"]
+    lab = {"popularity": "Popularity (21.09 degree)", "l2g": "L2G (max over loci)", "re2g": "rE2G support (max over loci)",
+           "re2g_or_l2g": "max(rE2G, L2G)"}
+
+    def table(k: str) -> str:
+        sc = ts[k]["scorers"]
+        rows = []
+        for n in ("popularity", "l2g", "re2g", "re2g_or_l2g"):
+            v = sc[n]
+            d = "" if n == "popularity" else f"{v['delta_vs_popularity_mean']:+.3f} ({v['delta_vs_popularity_ci'][0]:+.3f} to {v['delta_vs_popularity_ci'][1]:+.3f})"
+            r = "" if v.get("median_residual_auroc") is None else f"{v['median_residual_auroc']:.3f}"
+            rows.append(f"| {lab[n]} | {_au(v)} | {v['median_auprc']:.3f} | {d} | {r} | {100 * v['positives_with_score']:.0f}% |")
+        return "\n".join(rows)
+    fair = ts["time_split_genes_non_gwas"]["scorers"]
+    dd = fair["re2g_minus_l2g"]
+    verdict = ("rE2G beats L2G" if dd["ci"][0] > 0 else "L2G beats rE2G" if dd["ci"][1] < 0 else "rE2G and L2G are indistinguishable")
+    beat = [n for n in ("l2g", "re2g") if fair[n]["delta_vs_popularity_ci"][0] > 0]
+    tested = [t for t in tb if t["tested"]]
+    hits = [t for t in tested if t.get("best_expected_rank") and t["best_expected_rank"] <= 10]
+    tbrows = "\n".join(f"| {t['name']} | {t['expected']} | " + (f"{t['best_expected_rank'] or '–'} of {t['biosamples']} | {'; '.join(t['top5'][:3])} |"
+                                                            if t["tested"] else "not tested (too few loci) | |") for t in tb)
+    write_md("regulatory", f"""
+# Enhancer → gene (ENCODE-rE2G) on GWAS loci: does it add to L2G?
+
+**Finding.** On new gene-disease associations from non-GWAS evidence (the fair test), {verdict}
+(per-disease AUROC difference {dd['mean']:+.3f}, 95% CI {dd['ci'][0]:+.3f} to {dd['ci'][1]:+.3f}, {ts['time_split_genes_non_gwas']['diseases']} diseases).
+{('Beats popularity: ' + ', '.join(lab[n] for n in beat) + '.') if beat else 'Neither beats the popularity baseline.'}
+At loci scored by both, the top rE2G gene is the top L2G gene in {100 * a['fraction']:.0f}% ({a['top_gene_agrees']:,} of
+{a['loci_with_both']:,}); where they disagree, the rE2G gene has an L2G score in {a['disagree_re2g_gene_has_l2g']:,} loci
+(median L2G {a['disagree_re2g_gene_median_l2g']:.2f}). The expected cell type or tissue ranks in the top 10 biosamples for
+{len(hits)} of {len(tested)} textbook diseases.
+
+**Coverage.** {b['loci_with_enhancer_link']:,} of {b['gwas_loci_mapped_to_mondo']:,} GWAS credible sets mapped to MONDO have a
+95%-set variant inside an rE2G enhancer ({b['locus_gene_links']:,} locus-gene links to {b['genes_linked']:,} genes over
+{b['biosamples']} biosamples); {s['disease_gene_pairs']:,} disease-gene pairs over {s['diseases_with_support']:,} diseases after
+propagation up MONDO.
+
+**Time split, new associations from non-GWAS sources** ({ts['time_split_genes_non_gwas']['diseases']} diseases,
+{ts['time_split_genes_non_gwas']['positives']:,} positives)
+
+| Scorer | median AUROC (95% CI) | median AUPRC | Δ AUROC vs popularity (95% CI) | residual AUROC over popularity | positives with a score |
+|---|---|---|---|---|---|
+{table('time_split_genes_non_gwas')}
+
+**Time split, all new associations** ({ts['time_split_genes']['diseases']} diseases; circular for L2G, shown for completeness)
+
+| Scorer | median AUROC (95% CI) | median AUPRC | Δ AUROC vs popularity (95% CI) | residual AUROC over popularity | positives with a score |
+|---|---|---|---|---|---|
+{table('time_split_genes')}
+
+**Where does the genetics act? Textbook check** (biosamples ranked by enrichment z of the disease's locus PP mass in
+their enhancers)
+
+| Disease | expected (pattern) | rank of best matching biosample | top 3 biosamples |
+|---|---|---|---|
+{tbrows}
+
+**Method.** support(locus, gene) = Σ over 95%-set variants of PP × the best rE2G score of an enhancer of that gene
+containing the variant; disease support = max over loci, propagated up MONDO. Disease × biosample enrichment = share of
+the disease's locus PP mass inside the biosample's enhancers ÷ the fraction of the genome those enhancers cover (merged
+intervals); z from a binomial approximation over loci. Scores are compared within each disease, excluding genes
+already associated in 21.09; zero-score ties are broken at random; CIs bootstrap diseases.
+
+**Caveats.** Both L2G and rE2G use 26.09 GWAS, which includes studies published after 21.09, so neither is a clean
+prospective test; the comparison between them is like for like. The all-associations split is circular for L2G (its
+GWAS positives are L2G ≥ 0.5). OT keeps only rE2G links at score ≥ 0.6. Biosample enrichment is a heuristic, not
+S-LDSC; enhancer-dense biosamples (immune cells) have more power. Biosamples are ENCODE samples (cell lines,
+primary cells, tissues), not single-cell types; Phase 3b adds the single-cell view.
+""")

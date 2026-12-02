@@ -485,8 +485,8 @@ signor:
     Protein -> protein edges only (complexes, families and small molecules not expanded); a directed pair annotated
     with both up- and down-regulation is dropped. Not merged into the core graph.
 
-# ------------------------------------------------------------------ v3 Phase 3 candidates (licence gate, 2026-12-02)
-# status: candidate = proposed, NOT downloaded; waiting for approval.
+# ------------------------------------------------------------------ v3 Phase 3 sources (licence gate, 2026-12-02)
+# all four approved 2026-12-02.
 
 ot_enhancer_to_gene:
   name: Open Targets 26.09 enhancer_to_gene (ENCODE-rE2G enhancer -> gene links per biosample)
@@ -499,7 +499,8 @@ ot_enhancer_to_gene:
   bytes: >-
     ~1,688 MB (30 parquet parts, directory listing 2026-12-02); streamed part by part, filtered to intervals
     overlapping 95% credible-set variants; raw parts deleted after filtering unless kept under the 5 GB rule
-  status: candidate
+  status: ok
+  approved: 2026-12-02
 
 ot_biosample:
   name: Open Targets 26.09 biosample (biosample -> Cell Ontology / UBERON)
@@ -510,7 +511,8 @@ ot_biosample:
   redistribute: yes
   bundle: cell-type names/ids only
   bytes: ~6 MB (1 parquet)
-  status: candidate
+  status: ok
+  approved: 2026-12-02
 
 tabula_sapiens_census:
   name: Tabula Sapiens via CZ CELLxGENE Discover Census (LTS, python API cellxgene-census)
@@ -520,15 +522,17 @@ tabula_sapiens_census:
     e5f58829-1a66-40b5-a624-9046778e74f5 (35 datasets, 3,408,625 cells, revised 2026-06-11)
   url: https://chanzuckerberg.github.io/cellxgene-census/
   license: >-
-    UNVERIFIED for the Census copy (no licence field in the Discover API or on the Census docs pages);
-    Tabula Sapiens release 1.0 on figshare (doi 10.6084/m9.figshare.14267219) is CC BY 4.0 (figshare API)
-  redistribute: CC BY 4.0 with attribution if confirmed
+    CC BY 4.0 (verified 2026-12-02: CELLxGENE Discover Data Submission Policy, docs "Contribute and Publish Data",
+    publicly published data are accessible "subject to a CC-BY 4.0 license", attribution to the data contributors);
+    Tabula Sapiens release 1.0 on figshare (doi 10.6084/m9.figshare.14267219) is also CC BY 4.0
+  redistribute: yes, with attribution (Tabula Sapiens Consortium; CZ CELLxGENE Discover)
   bundle: derived only (per-cell-type statistics, disease x cell-type z-scores); no cell-level data
   bytes: >-
     streamed subset, at most 2M cells in total, sampled per cell type (estimated 1-4 GB transferred, nothing raw
     kept). Alternative is figshare per-tissue h5ad (15.6 GB total, largest 1.5 GB per tissue), one at a time
   dependency: cellxgene-census (pulls tiledbsoma)
-  status: candidate
+  status: ok
+  approved: 2026-12-02 (Census route; licence confirmed the same day)
 
 pinnacle_embeddings:
   name: PINNACLE cell-type-contextual protein embeddings (Li, Zitnik et al., Nat Methods 2024)
@@ -539,4 +543,5 @@ pinnacle_embeddings:
   redistribute: yes, with attribution
   bundle: none (model features; only derived scores would ship)
   bytes: pinnacle_embeds.zip 1,225 MB (+ networks.zip 12 MB)
-  status: candidate
+  status: ok
+  approved: 2026-12-02
