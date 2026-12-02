@@ -420,6 +420,7 @@ Mendelian randomisation.
 def perturbation_md(s: dict | None = None) -> None:
     s = s or load_json("perturbation")
     ev, rp, ta = s["evaluation"], s.get("replicability_lincs_vs_tahoe"), s["tahoe"]
+    gb = f"{ta['stream']['gb_read']:.1f} GB" if ta.get("stream") else "full"
     lab = {"reversal_lincs": "LINCS L1000 consensus", "reversal_tahoe": "Tahoe-100M pseudobulk"}
     split_lab = {"time_split_indications": "Time split (new late-phase indications, 21.09 → 26.09)",
                  "zero_shot_disease": "Zero-shot disease (category held out)"}
@@ -463,7 +464,7 @@ shards, {ta.get('drugs_mapped_to_chembl', 0)} matched to ChEMBL by name ({ta['dr
 **Method.** Disease signature = mean log2 fold change per landmark gene over Expression Atlas contrasts (OT 26.09 evidence;
 genes not called differentially expressed = 0). LINCS: consensus moderated z (Himmelstein et al., figshare 3085426,
 from GSE92742 level 5). Tahoe: DESeq2 Wald statistic vs DMSO at each drug × cell line's highest dose, averaged over cell
-lines; the 86.5 GB table was streamed shard by shard and only landmark rows kept. Drug signatures are z-scored across
+lines; the {gb} table was streamed shard by shard and only landmark rows kept. Drug signatures are z-scored across
 genes. Reversal = −cosine(disease, drug). Each source is evaluated only on the drugs it covers and on diseases with a
 signature and ≥ 1 positive among those drugs, against popularity on the same restricted split.
 
