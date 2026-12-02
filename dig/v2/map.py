@@ -4,8 +4,9 @@ of the disease-disease projections (2C) that the Map's backbone slider exposes.
 Fused embedding (2D, Kellis "geometry of meaning"): three blocks per disease, each L2-normalised, concatenated,
 reduced by PCA to 50 dimensions, then UMAP to 2-D:
   graph       node2vec (v1, 64-d; core graph without the MONDO hierarchy)
-  text        TF-IDF of the MONDO name, synonyms and definition, truncated SVD to 64-d (a lexical text embedding;
-              no external language model, so it runs offline and is reproducible)
+  text        v3 (Phase 5a): PubMedBERT sentence embedding (NeuML/pubmedbert-base-embeddings, local, pinned) of the
+              MONDO name, synonyms and definition, PCA to 64-d. Falls back to TF-IDF + truncated SVD (64-d) when
+              the encoder cache is absent; TF-IDF is always evaluated as an ablation ("text_tfidf").
   phenotype   IDF-weighted HPO profile (true-path propagated), truncated SVD to 32-d
 Evaluated on held-out structure: does a disease's 10 nearest neighbours share curated genes (biology) or a MONDO
 top category (taxonomy)? Text sees disease names, so it is expected to win on taxonomy; that is a leak, not insight.
@@ -54,11 +55,15 @@ def blocks(ids: list[str]) -> dict[str, np.ndarray]:
     emb = pl.read_parquet(nc.NETSCI / "embeddings.parquet").filter(pl.col("id").is_in(ids))
     vec = dict(zip(emb["id"], emb["vector"]))
     G = np.stack([np.asarray(vec[d], dtype=float) for d in ids])
-    nd = pl.read_parquet(PROCESSED / "nodes_disease.parquet", columns=["id", "name", "synonyms", "definition"])
-    txt = {r["id"]: " ".join([r["name"] or "", " ".join(r["synonyms"] or []), r["definition"] or ""]) for r in nd.iter_rows(named=True)}
-    tf = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, stop_words="english")
-    X = tf.fit_transform([txt.get(d, "") for d in ids])
-    T = TruncatedSVD(64, random_state=c.SEED).fit_transform(X)
+    T_tfidf = tfidf_block(ids)
+    T = T_tfidf
+    try:  # v3 Phase 5a: a biomedical sentence encoder replaces TF-IDF when its cache exists (TF-IDF kept as ablation)
+        from ..v3 import text as tx
+        if tx.path("disease").exists():
+            E, has = tx.matrix("disease", ids)
+            T = PCA(64, random_state=c.SEED).fit_transform(E) * has[:, None]
+    except ImportError:
+        pass
     # phenotypes: HPO propagated up the HPO hierarchy (as in separation.py)
     e = nc.edges()
     par = defaultdict(list)
@@ -91,7 +96,18 @@ def blocks(ids: list[str]) -> dict[str, np.ndarray]:
     has_ph = np.asarray(P.sum(1)).ravel() > 0
     out = {"graph": unit(G), "text": unit(T), "phenotype": unit(Ph) * has_ph[:, None]}
     out["fused"] = PCA(50, random_state=c.SEED).fit_transform(np.hstack([out["graph"], out["text"], out["phenotype"]]))
+    if T is not T_tfidf:
+        out["text_tfidf"] = unit(T_tfidf)  # ablation only; not part of the fused embedding
     return out
+
+
+def tfidf_block(ids: list[str]) -> np.ndarray:
+    """TF-IDF (1-2 grams) of MONDO name + synonyms + definition, truncated SVD to 64-d."""
+    nd = pl.read_parquet(PROCESSED / "nodes_disease.parquet", columns=["id", "name", "synonyms", "definition"])
+    txt = {r["id"]: " ".join([r["name"] or "", " ".join(r["synonyms"] or []), r["definition"] or ""]) for r in nd.iter_rows(named=True)}
+    tf = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, stop_words="english")
+    X = tf.fit_transform([txt.get(d, "") for d in ids])
+    return unit(TruncatedSVD(64, random_state=c.SEED).fit_transform(X))
 
 
 def evaluate(ids: list[str], B: dict[str, np.ndarray], genes: dict[str, set], cat: dict[str, str]) -> dict:
@@ -525,7 +541,7 @@ There is no single "true" network: stricter thresholds keep fewer, more specific
 **Understudied genes.** {ustext}
 
 **Caveats.** The graph block was trained on a graph that contains the disease-gene edges, so its gene-sharing scores are
-optimistic. TF-IDF is a lexical text embedding, not a language model. UMAP distances between far-apart regions are not
+optimistic. The text block reads disease names and definitions, so its category agreement is partly lexical. UMAP distances between far-apart regions are not
 meaningful. Region labels are automatic summaries.
 """)
 

@@ -14,9 +14,9 @@
       "auroc_shared_gene_pairs": 0.8472932027993325
     },
     "text": {
-      "knn10_share_gene": 0.035124647224835374,
-      "knn10_same_category": 0.5935222142249558,
-      "auroc_shared_gene_pairs": 0.7774529550977418
+      "knn10_share_gene": 0.07576434619002821,
+      "knn10_same_category": 0.722057187724923,
+      "auroc_shared_gene_pairs": 0.829524484007893
     },
     "phenotype": {
       "knn10_share_gene": 0.03150282220131703,
@@ -24,15 +24,20 @@
       "auroc_shared_gene_pairs": 0.5996632819191798
     },
     "fused": {
-      "knn10_share_gene": 0.045084666039510814,
-      "knn10_same_category": 0.6534253745992279,
-      "auroc_shared_gene_pairs": 0.8714772684301023
+      "knn10_share_gene": 0.06750940733772343,
+      "knn10_same_category": 0.7070535889550481,
+      "auroc_shared_gene_pairs": 0.8871758998534348
+    },
+    "text_tfidf": {
+      "knn10_share_gene": 0.035124647224835374,
+      "knn10_same_category": 0.5935222142249558,
+      "auroc_shared_gene_pairs": 0.7774529550977418
     }
   },
-  "regions": 35,
-  "regions_ge_20": 35,
-  "regions_with_pathway_label": 35,
-  "median_region_category_share": 0.717479674796748,
+  "regions": 32,
+  "regions_ge_20": 32,
+  "regions_with_pathway_label": 32,
+  "median_region_category_share": 0.6521230411697303,
   "projection_audit": {
     "genes": {
       "edges": 19850,
@@ -246,5 +251,5 @@
       }
     ]
   },
-  "seconds": 81.1
+  "seconds": 63.7
 }

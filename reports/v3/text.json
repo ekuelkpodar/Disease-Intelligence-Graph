@@ -1,0 +1,60 @@
+{
+  "encoders": {
+    "pubmedbert": {
+      "model": "NeuML/pubmedbert-base-embeddings",
+      "revision": "b79526d6ef3645e0df4530322e266f24c829f5ef",
+      "pooling": "mean"
+    },
+    "sapbert": {
+      "model": "cambridgeltl/SapBERT-from-PubMedBERT-fulltext",
+      "revision": "090663c3ae57bf35ffe4d0d468a2a88d03051a4d",
+      "pooling": "cls"
+    }
+  },
+  "encoding": {
+    "disease_pubmedbert": {
+      "rows": 22890,
+      "seconds": 0.0
+    },
+    "disease_sapbert": {
+      "rows": 22890,
+      "seconds": 293.2
+    },
+    "gene_pubmedbert": {
+      "rows": 19331,
+      "seconds": 619.8
+    }
+  },
+  "gene_text": {
+    "genes": 19331,
+    "with_ncbi_summary": 18817
+  },
+  "map_ablation": {
+    "diseases": 15283,
+    "blocks": {
+      "tfidf": {
+        "knn10_share_gene": 0.035124647224835374,
+        "knn10_same_category": 0.5935222142249558,
+        "auroc_shared_gene_pairs": 0.7774529550977418
+      },
+      "pubmedbert": {
+        "knn10_share_gene": 0.07938617121354656,
+        "knn10_same_category": 0.7226918798665184,
+        "auroc_shared_gene_pairs": 0.8029696819344072
+      },
+      "sapbert": {
+        "knn10_share_gene": 0.08264346190028223,
+        "knn10_same_category": 0.7100700124321141,
+        "auroc_shared_gene_pairs": 0.7924267370518181
+      }
+    }
+  },
+  "leakage": {
+    "positives": 8254,
+    "share_positive_text_names_disease": 0.017203779985461593,
+    "share_random_pair": 0.000969227041434456,
+    "share_training_pair": 0.10161360662887048,
+    "ratio_positive_vs_random": 17.75
+  },
+  "seconds": 930.0
+}
