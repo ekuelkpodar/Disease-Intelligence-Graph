@@ -545,3 +545,101 @@ pinnacle_embeddings:
   bytes: pinnacle_embeds.zip 1,225 MB (+ networks.zip 12 MB)
   status: ok
   approved: 2026-12-02
+
+# ------------------------------------------------------------------ v3 Phase 4 licence gate (candidates; nothing downloaded)
+ot_pqtl_ukb_ppp:
+  name: UKB-PPP and Sun 2018 pQTL credible sets (already in Open Targets 26.09 study + credible_set)
+  layer: proteomics -> disease (4a, shippable PROTEIN_BIOMARKER_OF via pQTL x GWAS colocalisation)
+  version: Open Targets Platform 26.09 (2,953 UKB_PPP_EUR + 802 Sun_2018 pQTL studies)
+  url: https://platform.opentargets.org/downloads
+  license: CC0 1.0
+  redistribute: yes
+  bundle: yes (derived gene -> disease edges)
+  bytes: 0 (already downloaded)
+  status: candidate
+  note: No new download; listed so the new predicate's provenance passes the gate.
+
+deng_plasma_proteome_atlas:
+  name: Atlas of the plasma proteome in health and disease in 53,026 adults (Deng et al., Cell 2025) supplementary tables
+  layer: proteomics -> disease (4a, observational protein-disease associations; validation only)
+  version: Cell 188(1):253-271.e7, doi:10.1016/j.cell.2024.10.045, Table S2/S3 (prevalent and incident disease)
+  url: https://doi.org/10.1016/j.cell.2024.10.045
+  license: >-
+    Article CC BY-NC 4.0 (WRAP record); supplementary tables assumed the same; the proteome-phenome-atlas.com
+    web resource has no stated licence
+  redistribute: no (non-commercial)
+  bundle: none (local validation and report statistics only; never web/public/data or docs/)
+  bytes: ~10-50 MB (xlsx), estimate
+  status: candidate
+  note: >-
+    Cell's site usually refuses scripted downloads, so this may need a manual browser download into
+    data/raw/deng_proteome/.
+
+gwas_catalog_metabolite_traits:
+  name: GWAS Catalog metabolite-measurement studies (via the Open Targets study table, EFO -> ChEBI xrefs)
+  layer: metabolomics -> disease (4b, report only)
+  version: Open Targets Platform 26.09 study table; EFO 3.x xrefs
+  url: https://www.ebi.ac.uk/gwas/
+  license: EMBL-EBI terms of use, with summary statistics CC0 since 2022 (per-study licence column)
+  redistribute: yes for CC0 studies; others are metadata only
+  bundle: none (report only, per plan)
+  bytes: 0 (already downloaded)
+  status: candidate
+
+metabolights_annotations:
+  name: MetaboLights study annotations (disease/organism-part factors, metabolite assignments)
+  layer: metabolomics -> disease (4b, report only)
+  version: web service snapshot at download (pinned by date)
+  url: https://www.ebi.ac.uk/metabolights/ws/studies
+  license: CC0 per the MetaboLights data policy (to confirm on the site before download; the API returns no licence field)
+  redistribute: yes, if CC0 is confirmed
+  bundle: none (report only)
+  bytes: ~50-200 MB of study metadata (ISA-Tab investigation/assay files only, no raw spectra), estimate
+  status: candidate
+
+nightingale_nmr_atlas:
+  name: Nightingale/UK Biobank NMR biomarker atlas (Julkunen et al., Nat Commun 2023), 249 biomarkers x >700 diseases
+  layer: metabolomics -> disease (4b, report only)
+  url: https://biomarker-atlas.nightingale.cloud
+  license: academic use via a webtool; no bulk download or redistribution terms found (paper text, 2026-12-02)
+  redistribute: no
+  bundle: none
+  status: candidate
+  recommendation: skip unless a bulk file under an open licence turns up; scraping the webtool is not appropriate.
+
+lincs_l1000_consensus:
+  name: LINCS L1000 consensus drug signatures (Himmelstein et al. figshare 3085426, from GSE92742 level 5)
+  layer: perturbation signatures (4c, drug signatures for signature reversal)
+  version: figshare 3085426 (v2.0)
+  url: https://figshare.com/articles/dataset/Consensus_signatures_for_LINCS_L1000_perturbations/3085426
+  license: CC BY 4.0 for the LINCS data and derivatives (dhimmel/lincs README); NIH LINCS data release policy (attribution)
+  redistribute: yes, with attribution
+  bundle: derived connectivity scores only
+  bytes: ~1-2 GB (consensi-drugbank.tsv.bz2 and related), estimate
+  status: candidate
+  note: >-
+    SigCom LINCS (API) and CLUE are alternatives. SigCom's own terms were not found, and CLUE needs a login, so the
+    figshare consensus is the cleanest licence. Its compounds are DrugBank-keyed, so they need mapping to ChEMBL via
+    UniChem (already in DIG).
+
+tahoe_100m_pseudobulk_de:
+  name: Tahoe-100M pseudobulk differential expression (DESeq2 per drug x cell line x dose vs DMSO)
+  layer: perturbation signatures (4c, 379 drugs x 50 cancer cell lines)
+  version: huggingface tahoebio/Tahoe-100M@349e2a5 (2026-10-14), config pseudobulk_differential_expression
+  url: https://huggingface.co/datasets/tahoebio/Tahoe-100M
+  license: CC0 1.0 (LICENSE.md in the repo and the HF licence tag, checked 2026-12-02)
+  redistribute: yes
+  bundle: derived connectivity scores only
+  bytes: >-
+    86.5 GB over 1,026 parquet shards (~90 MB each). They are STREAMED one shard at a time and never stored; derived
+    output is a consensus stat per drug x gene (+ per cell line) on the 978 L1000 landmark genes, <= 1 GB. Single cells
+    (~250 GB) are not touched.
+  status: candidate
+
+mofapy2:
+  name: MOFA+ (mofapy2) Python package
+  layer: multi-omics integration method (4d); code, not data
+  url: https://github.com/bioFAM/mofapy2
+  license: LGPL-3.0 (to confirm from the package metadata at install)
+  redistribute: n/a (dependency only; outputs are DIG's)
+  status: candidate
