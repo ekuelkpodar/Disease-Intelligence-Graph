@@ -418,9 +418,13 @@ huri:
   license: UNVERIFIED - no data licence found on the portal or in the paper (Luck et al. Nature 2020); also in IntAct (IM-25472, CC BY 4.0 as IntAct data)
   redistribute: unknown until confirmed; the IntAct copy would be CC BY 4.0
   bundle: none until confirmed (derived per-network statistics only)
-  bytes: ~2 MB (52,569 PPIs, 8,275 proteins, Ensembl gene ids)
-  status: candidate
-  deviation: Prefer the IntAct export (IM-25472) if the portal licence stays unclear.
+  bytes: 188 MB raw MITAB (162,719 IntAct records) -> 46,805 gene pairs, 7,668 genes
+  status: ok
+  approved: 2026-12-02 (IntAct copy, CC BY 4.0)
+  deviation: >
+    Fetched from IntAct (PSICQUIC pubid:32296183, release 2026-11-20) instead of interactome-atlas.org, whose data
+    licence is not stated. Lit-BM is not in this export and is not used. Kept out of the core graph
+    (data/processed/networks/huri.parquet).
 
 bioplex:
   name: BioPlex 3.0 (HEK293T + HCT116)
@@ -429,9 +433,10 @@ bioplex:
   url: https://bioplex.hms.harvard.edu/interactions.php
   license: UNVERIFIED - "open access" resource, no stated data licence (Huttlin et al. Cell 2021)
   redistribute: unknown
-  bundle: none until confirmed (derived per-network statistics only)
-  bytes: ~15 MB (two TSVs)
-  status: candidate
+  bundle: none (derived per-network statistics only)
+  bytes: 20 MB (two TSVs) -> 152,671 gene pairs (union of 293T and HCT116 high-confidence networks)
+  status: ok
+  approved: 2026-12-02, local analysis only (no stated licence); never exported or bundled
 
 omnipath:
   name: OmniPath interactions (omnipath + pathwayextra) and CollecTRI (TF -> target, signed)
@@ -443,6 +448,7 @@ omnipath:
   bundle: commercial-licence subset only; academic-only edges local
   bytes: ~30-60 MB (TSV)
   status: candidate
+  decision: 2026-12-02 not approved; not downloaded
   deviation: CollecTRI under license=commercial returned no rows in the decoupler docs, so signed TF edges are likely local-only.
 
 ppi_predicted_2025:
@@ -452,5 +458,9 @@ ppi_predicted_2025:
   license: CC0 1.0 (Dryad policy for all datasets)
   redistribute: yes
   bundle: yes (edge list, flagged method_class predicted_structure, evidence_type predicted)
-  bytes: high-confidence pair list only (17,849 PPIs, a few MB); structural models NOT downloaded
-  status: candidate
+  bytes: final_predictions.tar.gz 14,127,380 (17,849 PPIs); structural models (67 GB) NOT downloaded
+  status: manual
+  approved: 2026-12-02
+  note: >
+    Dryad's API download returns 401 and the file_stream URL 403 for automated clients. Download
+    final_predictions.tar.gz in a browser into data/raw/ppi_predicted_2025/.

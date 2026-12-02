@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import sys
 from collections import defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -67,9 +68,19 @@ class Interactome:
     degree: np.ndarray
 
 
+NETWORK = "string"   # v3: which interactome the primitives below use; switch with use_network()
+NETWORKS = ("string", "huri", "bioplex", "consensus")
+
+
 @lru_cache(maxsize=1)
 def interactome() -> Interactome:
-    ppi = edges().filter(pl.col("predicate") == "INTERACTS_WITH").select("subject", "object")
+    """LCC of the selected network. "string" = the core graph's INTERACTS_WITH edges (v1/v2 default);
+    others = data/processed/networks/<name>.parquet (v3 Phase 1, not merged into the core graph)."""
+    if NETWORK == "string":
+        ppi = edges().filter(pl.col("predicate") == "INTERACTS_WITH").select("subject", "object")
+    else:
+        from ..config import PROCESSED
+        ppi = pl.read_parquet(PROCESSED / "networks" / f"{NETWORK}.parquet", columns=["subject", "object"])
     g = ig.Graph.TupleList(ppi.iter_rows(), directed=False).connected_components().giant()
     g.simplify()
     names = g.vs["name"]
@@ -221,6 +232,27 @@ def random_sets(genes: np.ndarray, n: int, rng: np.random.Generator, null: str =
         for r in range(n):
             out[r, cols] = rng.choice(pool, size=len(cols), replace=False)
     return out
+
+
+@contextmanager
+def use_network(name: str):
+    """Temporarily run every network primitive (interactome, disease genes, degree/literature bins, BFS) on
+    another interactome. Caches are cleared on entry and on exit."""
+    global NETWORK
+    if name not in NETWORKS:
+        raise ValueError(f"network must be one of {NETWORKS}")
+    old = NETWORK
+
+    def clear():
+        for f in (interactome, disease_genes, degree_bins, degree_lit_bins, gene_literature):
+            f.cache_clear()
+    NETWORK = name
+    clear()
+    try:
+        yield interactome()
+    finally:
+        NETWORK = old
+        clear()
 
 
 # ------------------------------------------------------------------ distances
