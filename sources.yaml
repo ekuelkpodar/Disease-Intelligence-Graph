@@ -406,3 +406,51 @@ rejected_v2:
   - {name: Danish Disease Trajectory Browser, reason: "registry data under access control; no open bulk download"}
   - {name: UK Biobank / FinnGen individual-level, reason: "controlled access"}
   - {name: STITCH 5, reason: "CC BY 4.0 but last updated 2016; ChEMBL activities are current"}
+
+# ------------------------------------------------------------------ v3 Phase 1 candidates (licence gate, 2026-12-02)
+# status: candidate = proposed, NOT downloaded; waiting for approval. `bundle`: what may ship in web/public/data.
+
+huri:
+  name: HuRI (HI-III-20) + Lit-BM, CCSB Human Reference Interactome
+  layer: interactomics (systematic binary Y2H; Lit-BM = literature binary benchmark)
+  version: HI-III-20
+  url: http://www.interactome-atlas.org/download
+  license: UNVERIFIED - no data licence found on the portal or in the paper (Luck et al. Nature 2020); also in IntAct (IM-25472, CC BY 4.0 as IntAct data)
+  redistribute: unknown until confirmed; the IntAct copy would be CC BY 4.0
+  bundle: none until confirmed (derived per-network statistics only)
+  bytes: ~2 MB (52,569 PPIs, 8,275 proteins, Ensembl gene ids)
+  status: candidate
+  deviation: Prefer the IntAct export (IM-25472) if the portal licence stays unclear.
+
+bioplex:
+  name: BioPlex 3.0 (HEK293T + HCT116)
+  layer: interactomics (AP-MS)
+  version: "3.0"
+  url: https://bioplex.hms.harvard.edu/interactions.php
+  license: UNVERIFIED - "open access" resource, no stated data licence (Huttlin et al. Cell 2021)
+  redistribute: unknown
+  bundle: none until confirmed (derived per-network statistics only)
+  bytes: ~15 MB (two TSVs)
+  status: candidate
+
+omnipath:
+  name: OmniPath interactions (omnipath + pathwayextra) and CollecTRI (TF -> target, signed)
+  layer: signed/directed signalling + transcriptional regulation
+  version: latest web service snapshot at download (pinned by date)
+  url: https://omnipathdb.org/interactions
+  license: per upstream resource; queried with license=commercial where possible, academic subset recorded separately
+  redistribute: only edges whose every upstream resource permits it (OmniPath reports this per edge)
+  bundle: commercial-licence subset only; academic-only edges local
+  bytes: ~30-60 MB (TSV)
+  status: candidate
+  deviation: CollecTRI under license=commercial returned no rows in the decoupler docs, so signed TF edges are likely local-only.
+
+ppi_predicted_2025:
+  name: Predicted high-confidence human PPIs (Zhang, Cong, Baker et al., Science 2025)
+  layer: "interactomics (predicted structure, AlphaFold2 / RF2-PPI)"
+  url: https://datadryad.org/dataset/doi:10.5061/dryad.15dv41p84
+  license: CC0 1.0 (Dryad policy for all datasets)
+  redistribute: yes
+  bundle: yes (edge list, flagged method_class predicted_structure, evidence_type predicted)
+  bytes: high-confidence pair list only (17,849 PPIs, a few MB); structural models NOT downloaded
+  status: candidate
