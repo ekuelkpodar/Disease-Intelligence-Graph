@@ -185,6 +185,17 @@ export interface V2Disease {
 }
 export const v2Disease = (id: string) => optional<V2Disease>(`v2/disease/${fileOf(id)}.json.gz`);
 
+// v3 "where does the genetics act" (Phase 3): genetics-weighted cell types (Tabula Sapiens), enhancer biosamples
+// enriched for GWAS loci, top enhancer-linked genes (ENCODE-rE2G).
+export interface V3Disease {
+  cells?: [string, number, number][];          // cell type, z, q
+  cellGenes?: number;
+  biosamples?: [string, number, number][];     // biosample, z, enrichment
+  loci?: number;
+  genes?: [string, string, number, string][];  // gene id, symbol, rE2G support, biosample of the strongest link
+}
+export const v3Disease = (id: string) => optional<V3Disease>(`v3/disease/${fileOf(id)}.json.gz`);
+
 export interface DrugSafety {
   warnings?: { type: string; class: string | null; country: string | null; year: number | null }[];
   targetLiabilities?: { gene: string; symbol: string; event: string; source: string; offTarget: boolean }[];

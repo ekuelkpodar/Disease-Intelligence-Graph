@@ -1,0 +1,8 @@
+{
+  "rows": 394760,
+  "dims": 128,
+  "contexts": 156,
+  "metagraph_rows_skipped": 374,
+  "proteins": 13643,
+  "mapped_to_ensembl": 0.9894771506738271
+}
