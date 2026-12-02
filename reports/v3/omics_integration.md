@@ -10,6 +10,12 @@ metabolite-GWAS colocalisation and 312 have cis-pQTL colocalisation, but only
 47 have HPO phenotypes. This is an integration of common-disease GWAS seen through
 several lenses, not an independent multi-omics atlas.
 
+**Phase 4 at a glance.**
+
+- **4a Proteomics** ([protein_biomarker.md](protein_biomarker.md)): 2,495 cis-pQTL × GWAS protein–disease pairs (609 proteins, 451 diseases); 2.4% are known disease genes vs 0.36% shuffled (6.9×), but time-split AUROC 0.524. Ships as PROTEIN_BIOMARKER_OF (2,479 edges).
+- **4b Metabolomics** ([metabolomics.md](metabolomics.md)): 1,406 metabolite GWAS traits colocalise with 730 diseases; textbook pairs top-3 3/5, top-10 5/5; 0 ChEBI cross-references. Report only.
+- **4c Perturbation** ([perturbation.md](perturbation.md)): signature-reversal AUROC vs popularity: lincs time 0.53 vs 0.78; tahoe time 0.69 vs 0.54; lincs zero 0.57 vs 0.60; tahoe zero 0.56 vs 0.50; 0 of 4 beat popularity (Δ CI above 0). Kept as a weak input for Phase 5, not shipped.
+
 **Variance explained (%) per layer and factor**, η² by MONDO category, top diseases
 
 | Factor | total | genes | phenotypes | proteins | metabolites | tissues | cell types | η² | highest-loading diseases |

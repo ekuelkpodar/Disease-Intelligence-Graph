@@ -480,6 +480,44 @@ def _lead(x: dict) -> str:
     return "; ".join(", ".join(t[0] for t in x["top_features"][v][:3]) for v in vs if x["top_features"][v])
 
 
+def _phase4_glance() -> str:
+    """One line per Phase 4 layer, read from that layer's report JSON (skipped if the report is missing)."""
+    out = []
+    try:
+        p = load_json("protein_biomarker")
+        k, t = p["known_share"]["pqtl"], p["time_split"]["time_split_genes"]["scorers"]["pqtl_coloc"]
+        out.append(f"- **4a Proteomics** ([protein_biomarker.md](protein_biomarker.md)): {p['pairs']:,} cis-pQTL × GWAS "
+                   f"protein–disease pairs ({p['genes']} proteins, {p['diseases']} diseases); {k['share_known'] * 100:.1f}% are "
+                   f"known disease genes vs {k['null_mean'] * 100:.2f}% shuffled ({k['fold']:.1f}×), but time-split AUROC "
+                   f"{t['median_auroc']:.3f}. Ships as PROTEIN_BIOMARKER_OF ({p['edges_shipped']:,} edges).")
+    except (FileNotFoundError, KeyError):
+        pass
+    try:
+        m = load_json("metabolomics")
+        tb = m["textbook"]
+        out.append(f"- **4b Metabolomics** ([metabolomics.md](metabolomics.md)): {m['coloc']['traits']:,} metabolite GWAS traits "
+                   f"colocalise with {m['coloc']['diseases']:,} diseases; textbook pairs top-3 "
+                   f"{sum(1 for x in tb if x['rank'] and x['rank'] <= 3)}/{len(tb)}, top-10 "
+                   f"{sum(1 for x in tb if x['rank'] and x['rank'] <= 10)}/{len(tb)}; {m['chebi']['with_chebi_xref']} ChEBI "
+                   f"cross-references. Report only.")
+    except (FileNotFoundError, KeyError):
+        pass
+    try:
+        q = load_json("perturbation")
+        cells, sig = [], 0
+        for sp, by in q["evaluation"].items():
+            for k, r in by.items():
+                if "scorers" in r:
+                    v, pp = r["scorers"][k], r["scorers"]["popularity"]
+                    sig += v["delta_vs_popularity_ci"][0] > 0
+                    cells.append(f"{k.removeprefix('reversal_')} {sp.split('_')[0]} {v['median_auroc']:.2f} vs {pp['median_auroc']:.2f}")
+        out.append(f"- **4c Perturbation** ([perturbation.md](perturbation.md)): signature-reversal AUROC vs popularity: "
+                   f"{'; '.join(cells)}; {sig} of {len(cells)} beat popularity (Δ CI above 0). Kept as a weak input for Phase 5, not shipped.")
+    except (FileNotFoundError, KeyError):
+        pass
+    return ("**Phase 4 at a glance.**\n\n" + "\n".join(out)) if out else ""
+
+
 def omics_integration_md(s: dict | None = None) -> None:
     s = s or load_json("omics_integration")
     f, V = s["factors"], s["views"]
@@ -507,6 +545,8 @@ small ({', '.join(f"{x['r2_total']:.1f}%" for x in cross) or '–'} of variance)
 metabolite-GWAS colocalisation and {s['samples_per_view']['proteins']:,} have cis-pQTL colocalisation, but only
 {s['samples_per_view'].get('phenotypes', 0)} have HPO phenotypes. This is an integration of common-disease GWAS seen through
 several lenses, not an independent multi-omics atlas.
+
+{_phase4_glance()}
 
 **Variance explained (%) per layer and factor**, η² by MONDO category, top diseases
 
