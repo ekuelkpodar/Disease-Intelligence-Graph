@@ -69,6 +69,8 @@ open_targets:
     - {name: drug_mechanism_of_action,         approx_mb: 0.3}
     - {name: drug_warning,                     approx_mb: 0.2}
     - {name: credible_set,                     approx_mb: 2800, files: 200, note: "v2 (approved 2026-12-01): lead variant position + p-value for the locus-to-gene vs nearest-gene analysis and the GWAS module builder"}
+    - {name: study,                            approx_mb: 60, note: "v3 Phase 2 (approved 2026-12-02): study -> trait (GWAS) / gene (QTL) for direction of effect"}
+    - {name: evidence_gene_burden,             approx_mb: 3, note: "v3 Phase 2 (approved 2026-12-02): directionOnTarget x directionOnTrait"}
   skipped:
     - {name: l2g_prediction,      approx_mb: 485, reason: "redundant with evidence_gwas_credible_sets for disease-level use"}
     - {name: baseline_expression, approx_mb: 1412, reason: "GTEx v10 + HPA cover this more cheaply"}
@@ -464,3 +466,19 @@ ppi_predicted_2025:
   note: >
     Dryad's API download returns 401 and the file_stream URL 403 for automated clients. Download
     final_predictions.tar.gz in a browser into data/raw/ppi_predicted_2025/.
+
+# ------------------------------------------------------------------ v3 Phase 2 (signed network, replaces OmniPath)
+signor:
+  name: SIGNOR human causal interactions (signed, directed)
+  layer: signed/directed signalling (Phase 2c signed proximity)
+  version: web service snapshot 2026-12-02 (getData.php?organism=9606)
+  url: https://signor.uniroma2.it/getData.php?organism=9606
+  license: recorded as CC BY 4.0 at approval; NOT re-verified (site is JavaScript-rendered, no licence text retrievable automatically)
+  redistribute: assumed yes with attribution, pending re-verification
+  bundle: derived per-hypothesis labels and short signed paths only (no full edge list) until the licence is confirmed
+  bytes: 21,594,215 (TSV) -> data/processed/networks/signor_signed.parquet
+  status: ok
+  approved: 2026-12-02 (in place of OmniPath, which was not approved)
+  deviation: >
+    Protein -> protein edges only (complexes, families and small molecules not expanded); a directed pair annotated
+    with both up- and down-regulation is dropped. Not merged into the core graph.
