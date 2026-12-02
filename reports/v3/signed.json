@@ -313,8 +313,8 @@
   "hypotheses": {
     "hypotheses": 7315,
     "by_label": {
-      "direction_unknown": 6389,
       "likely_therapeutic": 407,
+      "direction_unknown": 6389,
       "likely_harmful": 519
     },
     "network_robust_by_label": {
@@ -323,5 +323,5 @@
       "likely_therapeutic": 54
     }
   },
-  "seconds": 64.2
+  "seconds": 69.7
 }

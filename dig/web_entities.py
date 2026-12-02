@@ -630,14 +630,17 @@ def hypotheses(ctx: Ctx, diamond: dict[str, list], dist: dict) -> int:
     dia = [[d, ctx.name.get(d, d), ctx.I.names[g], ctx.name.get(ctx.I.names[g], ""), rank, p]
            for d, rows in diamond.items() for g, rank, p in rows]
     s = json.loads((c.NETSCI / "drug_proximity.json").read_text())
+    sg, signed = _signed_hypotheses()
     dj = json.loads((c.NETSCI / "diamond.json").read_text())
     ej = json.loads((c.NETSCI / "embeddings.json").read_text())
     return _w(OUT / "hypotheses.json.gz", {
         "repurposing": {"cols": ["drug", "drugName", "disease", "diseaseName", "z", "dc", "nTargets", "inTrials",
-                                 "approvedInLineage"],
+                                 "approvedInLineage", "direction", "signedConsistency", "nNetworks"],
                         "rows": [[r["drug"], r["drug_name"], r["disease"], r["disease_name"], _r(r["z"], 2),
-                                  _r(r["d_c"], 3), r["n_targets"], r["in_trials"], r["approved_in_lineage"]]
+                                  _r(r["d_c"], 3), r["n_targets"], r["in_trials"], r["approved_in_lineage"],
+                                  *sg.get((r["drug"], r["disease"]), ("direction_unknown", None, None))]
                                  for r in h.iter_rows(named=True)],
+                        "signed": signed, "signedValidated": _signed_validated(),
                         "auroc": s["auroc_neg_z"], "pairs": s["pairs"], "threshold": -2.0},
         "linkPred": {"cols": ["disease", "diseaseName", "gene", "symbol", "score", "rank"],
                      "rows": [[r["disease"], r["disease_name"], r["gene"], r["gene_name"], _r(r["score"], 3), r["rank"]]
@@ -646,6 +649,33 @@ def hypotheses(ctx: Ctx, diamond: dict[str, list], dist: dict) -> int:
         "diamond": {"cols": ["disease", "diseaseName", "gene", "symbol", "rank", "p"], "rows": dia,
                     "eval": {k: v for k, v in dj.items() if not isinstance(v, (list, dict)) or k == "per_disease"}},
     })
+
+
+def _signed_validated() -> bool | None:
+    """True when the direction labels predicted at least one held-out outcome (reports/v3/signed.json)."""
+    p = REPORTS / "v3" / "signed.json"
+    if not p.exists():
+        return None
+    val = json.loads(p.read_text())["validation"]
+    return any(v["ci"][0] > 1 for k, v in val.items() if k != "approved_indication")
+
+
+def _signed_hypotheses() -> tuple[dict, dict]:
+    """v3 Phase 2: (drug, disease) -> (direction label, consistency, n networks supporting), and the signed SIGNOR
+    evidence chain per labelled pair keyed "drug|disease": [{gene, symbol, risk, path: [[id, symbol, sign], ...]}]."""
+    p = ROOT / "predictions" / "drug_repurposing_hypotheses_v3_signed.parquet"
+    if not p.exists():
+        return {}, {}
+    s = pl.read_parquet(p, columns=["drug", "disease", "direction_label", "signed_consistency", "n_networks_supporting",
+                                    "signed_evidence"])
+    sg, chains = {}, {}
+    for drug, dis, lab, sc, nn, ev in s.iter_rows():
+        sg[(drug, dis)] = (lab or "direction_unknown", _r(sc, 2), nn)
+        if lab in ("likely_therapeutic", "likely_harmful") and ev:
+            chains[f"{drug}|{dis}"] = [{"gene": x["gene"], "symbol": x["symbol"], "risk": x["risk_direction"],
+                                        "path": [[y["gene"], y["symbol"], y["sign"]] for y in x["path"]]}
+                                       for x in json.loads(ev)]
+    return sg, chains
 
 
 def home(ctx: Ctx, stories: list[dict]) -> int:

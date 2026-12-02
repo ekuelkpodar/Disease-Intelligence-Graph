@@ -117,8 +117,12 @@ export const searchIndex = () => json<SearchIndex>("search.json.gz");
 export const xrefs = () => json<Record<string, number>>("xrefs.json.gz");
 
 export interface Table<C extends string> { cols: C[]; rows: unknown[][] }
+export type Direction = "likely_therapeutic" | "likely_harmful" | "direction_unknown";
+// v3 signed evidence: a disease risk gene (risk +1 = higher activity raises risk) and one SIGNOR path to it;
+// path[0] carries the drug's action sign on that target, later entries the sign of the edge into that gene.
+export interface SignedChain { gene: string; symbol: string; risk: number; path: [string, string, number][] }
 export interface Hypotheses {
-  repurposing: Table<string> & { auroc: number; pairs: number; threshold: number };
+  repurposing: Table<string> & { auroc: number; pairs: number; threshold: number; signed?: Record<string, SignedChain[]>; signedValidated?: boolean | null };
   linkPred: Table<string> & { eval: Record<string, Record<string, { auroc: number; auprc: number }>> };
   diamond: Table<string> & { eval: Record<string, unknown> };
 }

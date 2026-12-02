@@ -348,8 +348,7 @@ def _enr(lb, y, mask, k):
 
 def hypotheses(G, risk, diseases, drugs, targets, score, ngen, agree, lab, dix, rix) -> dict:
     h = pl.read_parquet(PREDICTIONS / "drug_repurposing_hypotheses_v3_networks.parquet")
-    names = dict(pl.read_parquet(PROCESSED / "nodes_gene.parquet", columns=["id", "symbol"]).iter_rows()) \
-        if "symbol" in pl.read_parquet_schema(PROCESSED / "nodes_gene.parquet") else {}
+    names = dict(pl.read_parquet(PROCESSED / "nodes_gene.parquet", columns=["id", "name"]).drop_nulls().iter_rows())
     rows = []
     for dis, drug in h.select("disease", "drug").iter_rows():
         i, j = dix.get(dis), rix.get(drug)
