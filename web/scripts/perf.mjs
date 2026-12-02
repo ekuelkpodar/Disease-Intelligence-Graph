@@ -20,6 +20,7 @@ const VIEWS = [
   ["map-close", "#/map?focus=MONDO:0004975"],
   ["map-genes-backbone", "#/map?layer=genes&alpha=0.2"],
   ["map-comorbidity", "#/map?layer=comorbidity&alpha=0.5"],
+  ["map-multiplex", "#/map?layer=multiplex"],
   ["map-fibrosis", "#/map?overlay=fibrosis&only=1"],
   ["map-nongenetic", "#/map?overlay=nonGenetic"],
   ["hypotheses", "#/hypotheses"],

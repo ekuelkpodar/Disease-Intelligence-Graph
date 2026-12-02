@@ -14,6 +14,7 @@ Run on its own with `python -m dig.web_v2` (no full re-export needed).
 """
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import time
@@ -301,7 +302,14 @@ def map_files(name: dict[str, str]) -> dict:
     cols = ["evidence", "nonGenetic", "inflammation", "thrombosis", "fibrosis", "oxidative", "understudied", "foods"]
     rows = [[ev.get(d, 0), _r(ng.get(d), 3), *[_r(endo[d].get(k), 2) for k in ("inflammation", "thrombosis", "fibrosis", "oxidative")],
              len(us[d]) if d in us else None, len(fw.get(d, []))] for d in ids]
-    sizes["map_overlays"] = _w(V2OUT / "map" / "overlays.json.gz", {"ids": ids, "cols": cols, "rows": _clean(rows)})
+    # names and MONDO categories ride along with the overlays, so the Map does not need the 1.5 MB search index
+    # (that index loads on the first keystroke in a search box instead)
+    sx = json.loads(gzip.decompress((OUT / "search.json.gz").read_bytes()))
+    sd = {d: i for i, d in enumerate(sx["d"]["ids"])}
+    sizes["map_overlays"] = _w(V2OUT / "map" / "overlays.json.gz", {
+        "ids": ids, "cols": cols, "rows": _clean(rows), "categories": sx["categories"],
+        "names": [sx["d"]["names"][sd[d]] if d in sd else name.get(d, d) for d in ids],
+        "cat": [sx["d"]["cat"][sd[d]] if d in sd else -1 for d in ids]})
     # lasso summaries: top genes, Reactome pathways and approved drugs per disease, as indices into shared vocabularies
     allg = defaultdict(list)
     # curated causal genes first (most-cited sources first), then GWAS genes by locus-to-gene score

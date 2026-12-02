@@ -247,8 +247,40 @@ def layout(a: list[str], b: list[str], w: np.ndarray, seed: int) -> tuple[list[s
     random.seed(seed)
     np.random.seed(seed)
     ig.set_random_number_generator(random)
-    xy = np.array(g.layout_drl(weights="weight").coords)
+    xy = pack_components(g)
     return g.vs["name"], (xy - xy.mean(0)) / (xy.std(0) + 1e-9)
+
+
+def pack_components(g: ig.Graph, pad: float = 0.6) -> np.ndarray:
+    """Lay out each connected component on its own (DrL for >= 1000 nodes, Fruchterman-Reingold below), scale it to
+    a disc of radius ~sqrt(size), then shelf-pack the discs largest first. A single DrL run over a fragmented graph
+    (the multiplex layer has 571 components) flings the small components into a ring and crushes the big ones."""
+    xy = np.zeros((g.vcount(), 2))
+    comps = sorted(g.connected_components(), key=len, reverse=True)
+    placed = []
+    for mem in comps:
+        sub = g.subgraph(mem)
+        if len(mem) == 1:
+            p = np.zeros((1, 2))
+        else:
+            p = np.array((sub.layout_drl(weights="weight") if len(mem) >= 1000 else
+                          sub.layout_fruchterman_reingold(weights="weight", niter=500)).coords)
+            p = p - p.mean(0)
+            # scale by the 90th-percentile radius (DrL leaves a few far outliers), then pull outliers in
+            d = np.linalg.norm(p, axis=1)
+            p = p / (np.percentile(d, 90) + 1e-9)
+            d = np.linalg.norm(p, axis=1, keepdims=True)
+            p = np.where(d > 1.15, p / d * 1.15, p) * np.sqrt(len(mem))
+        placed.append((mem, p, 1.15 * max(np.sqrt(len(mem)), 0.5) + pad))
+    width = 1.15 * np.sqrt(sum((2 * r) ** 2 for _, _, r in placed))
+    x = y = row_h = 0.0
+    for mem, p, r in placed:
+        if x > 0 and x + 2 * r > width:
+            x, y, row_h = 0.0, y + row_h, 0.0
+        xy[mem] = p + [x + r, -(y + r)]
+        x += 2 * r
+        row_h = max(row_h, 2 * r)
+    return xy
 
 
 def network_layers(aud: dict[str, pl.DataFrame], genes_all, cat) -> dict:
@@ -268,14 +300,15 @@ def network_layers(aud: dict[str, pl.DataFrame], genes_all, cat) -> dict:
                 for y in i2m.get(b, ()):
                     if x != y:
                         rows.append((min(x, y), max(x, y), float(both), float(orr), float(q)))
-        cm = pl.DataFrame(rows, schema=["a", "b", "weight", "or", "q"], orient="row").unique(["a", "b"])
+        cm = pl.DataFrame(rows, schema=["a", "b", "weight", "or", "q"], orient="row").unique(["a", "b"], keep="first", maintain_order=True).sort("a", "b")
         cm = cm.with_columns(pl.Series("alpha", disparity_alpha(cm["a"].to_numpy(), cm["b"].to_numpy(), cm["weight"].to_numpy())))
         layers["comorbidity"] = cm
+    layers["multiplex"] = multiplex_layer(layers)
     for k, df in layers.items():
         lay = df.filter(pl.col("alpha") <= LAYOUT_ALPHA[k])
         both = pl.concat([lay.select("a", "b", "weight"), lay.select(pl.col("b").alias("a"), pl.col("a").alias("b"), "weight")])
-        top = both.sort("weight", descending=True).group_by("a", maintain_order=True).head(15)
-        top = top.with_columns(pl.min_horizontal("a", "b").alias("x"), pl.max_horizontal("a", "b").alias("y")).unique(["x", "y"])
+        top = both.sort("weight", descending=True, maintain_order=True).group_by("a", maintain_order=True).head(15)
+        top = top.with_columns(pl.min_horizontal("a", "b").alias("x"), pl.max_horizontal("a", "b").alias("y")).unique(["x", "y"], keep="first", maintain_order=True).sort("x", "y")  # fixed order -> reproducible Leiden
         names, xy = layout(top["x"].to_list(), top["y"].to_list(), top["weight"].to_numpy().astype(float), c.SEED)
         pos = {n: i for i, n in enumerate(names)}
         g = ig.Graph(n=len(names), edges=[(pos[a], pos[b]) for a, b in zip(top["x"], top["y"])],
@@ -285,16 +318,36 @@ def network_layers(aud: dict[str, pl.DataFrame], genes_all, cat) -> dict:
         keep = df.filter(pl.col("a").is_in(names) & pl.col("b").is_in(names))
         ship_max = SHIP_ALPHA.get(k, 1.0)
         keep = keep.filter(pl.col("alpha") <= ship_max)  # symptoms: 130k edges, ship only the stronger ones
+        cols = ["a", "b", "weight", "alpha", "q"] + (["mask"] if "mask" in keep.columns else [])
         out[k] = {"nodes": names, "x": np.round(xy[:, 0], 3).tolist(), "y": np.round(xy[:, 1], 3).tolist(),
                   "community": memb.tolist(), "groups": groups,
-                  "edges": [[pos[a], pos[b], round(float(w), 3), round(float(al), 4),
-                             None if q is None or not np.isfinite(q) else float(f"{q:.3g}")]
-                            for a, b, w, al, q in keep.select("a", "b", "weight", "alpha", "q").iter_rows()],
-                  "layoutAlpha": LAYOUT_ALPHA[k], "alphaMax": ship_max, "edgesTotal": df.height}
+                  "edges": [[pos[r[0]], pos[r[1]], round(float(r[2]), 3), round(float(r[3]), 4),
+                             None if r[4] is None or not np.isfinite(r[4]) else float(f"{r[4]:.3g}"), *r[5:]]
+                            for r in keep.select(cols).iter_rows()],
+                  "layoutAlpha": LAYOUT_ALPHA[k], "alphaMax": ship_max, "edgesTotal": df.height,
+                  # small layers label smaller communities (the comorbidity layer has 178 diseases)
+                  "labelMin": 10 if len(names) < 2000 else 20}
+        if k == "multiplex":
+            out[k]["layers"] = list(MULTIPLEX_FROM)
     return out
 
 
-LAYOUT_ALPHA = {"genes": 0.5, "drugs": 0.5, "symptoms": 0.5, "comorbidity": 0.5}
+def multiplex_layer(layers: dict[str, pl.DataFrame]) -> pl.DataFrame:
+    """Diseases linked in >= 2 evidence layers (Battiston 2014 multiplex, as in v1's "linked in >= 2 layers" view).
+    A link's alpha is the second-smallest of its per-layer disparity alphas, so the backbone slider at alpha keeps
+    exactly the links that are backbone links in at least two layers. weight = number of layers with the link
+    (any alpha); mask = bit i set if present in MULTIPLEX_FROM[i]. No overlap test across layers, so q is null."""
+    parts = [layers[k].select("a", "b", "alpha").with_columns(pl.lit(1 << i).alias("bit"))
+             for i, k in enumerate(MULTIPLEX_FROM) if k in layers]
+    return (pl.concat(parts).group_by("a", "b")
+            .agg(pl.len().alias("n"), pl.col("bit").sum().alias("mask"), pl.col("alpha").sort().get(1, null_on_oob=True).alias("alpha"))
+            .filter(pl.col("n") >= 2)
+            .select("a", "b", pl.col("n").cast(pl.Float64).alias("weight"), "alpha", pl.lit(None, pl.Float64).alias("q"), "mask")
+            .sort("a", "b"))
+
+
+MULTIPLEX_FROM = ("genes", "drugs", "symptoms", "comorbidity")
+LAYOUT_ALPHA = {"genes": 0.5, "drugs": 0.5, "symptoms": 0.5, "comorbidity": 0.5, "multiplex": 0.5}
 SHIP_ALPHA = {"symptoms": 0.3}
 
 

@@ -52,3 +52,16 @@ test("map: sandbox result can be shown on the map without leaving the browser", 
   await expect(page.getByRole("combobox", { name: /Colour \/ overlay/ })).toHaveValue("sandbox");
   for (const s of sent) expect(s).not.toContain("NLRP3");
 });
+
+test("map: multiplex and comorbidity layers show labelled communities", async ({ page }) => {
+  await page.goto("./#/map?layer=multiplex");
+  await ready(page);
+  await expect(page.getByText(/backbone links in at least two layers/)).toBeVisible();
+  await expect(page.getByText(/[1-9]\d* labelled regions/)).toBeVisible();
+  const regions = page.getByRole("heading", { name: "Regions" }).locator("xpath=ancestor::section").getByRole("button");
+  await expect(regions.first()).toBeVisible();
+  // small layer: communities of >= 10 diseases are labelled, not only >= 20
+  await page.goto("./#/map?layer=comorbidity");
+  await ready(page);
+  await expect.poll(async () => regions.count()).toBeGreaterThanOrEqual(5);
+});

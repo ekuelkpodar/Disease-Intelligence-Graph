@@ -222,8 +222,10 @@ export interface MapRegion { id: number; size: number; category: string; categor
   pathway: string | null; pathways: { name: string; hits: number; q: number }[]; label: string }
 export interface MapEmbedding { ids: string[]; x: number[]; y: number[]; region: number[]; regions: MapRegion[] }
 export interface MapNet { nodes: string[]; x: number[]; y: number[]; community: number[]; groups: MapRegion[];
-  edges: [number, number, number, number, number | null][]; layoutAlpha: number; alphaMax: number; edgesTotal: number }
-export interface MapOverlays { ids: string[]; cols: string[]; rows: (number | null)[][] }
+  // multiplex edges carry a 6th element: bitmask over `layers` (the layers the link appears in)
+  edges: [number, number, number, number, number | null, number?][]; layoutAlpha: number; alphaMax: number; edgesTotal: number;
+  labelMin?: number; layers?: string[] }
+export interface MapOverlays { ids: string[]; cols: string[]; rows: (number | null)[][]; names: string[]; cat: number[]; categories: string[] }
 export interface MapSummary { ids: string[]; rows: [number[], number[], number[], number][]; genes: [string, string][]; pathways: string[]; drugs: [string, string][] }
 export const mapEmbedding = () => json<MapEmbedding>("v2/map/embedding.json.gz");
 export const mapNet = (layer: string) => json<MapNet>(`v2/map/net_${layer}.json.gz`);

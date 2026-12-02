@@ -117,25 +117,31 @@
       "nodes": 6242,
       "edges_shipped": 19388,
       "edges_total": 19850,
-      "communities_ge_10": 57
+      "communities_ge_10": 58
     },
     "drugs": {
       "nodes": 1097,
       "edges_shipped": 12969,
       "edges_total": 13001,
-      "communities_ge_10": 13
+      "communities_ge_10": 12
     },
     "symptoms": {
       "nodes": 9915,
       "edges_shipped": 21950,
       "edges_total": 130892,
-      "communities_ge_10": 30
+      "communities_ge_10": 27
     },
     "comorbidity": {
       "nodes": 178,
       "edges_shipped": 1278,
       "edges_total": 1299,
       "communities_ge_10": 8
+    },
+    "multiplex": {
+      "nodes": 2630,
+      "edges_shipped": 2773,
+      "edges_total": 2892,
+      "communities_ge_10": 40
     }
   },
   "understudied": {
@@ -240,5 +246,5 @@
       }
     ]
   },
-  "seconds": 80.4
+  "seconds": 81.1
 }

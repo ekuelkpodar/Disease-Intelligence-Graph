@@ -7,7 +7,7 @@ import MapCanvas, { type MapCanvasHandle, type MapLabel, type Satellite } from "
 import { Metric } from "../components/Metric";
 import { SearchBox } from "../components/Search";
 import { ErrorBox, Loading, Panel, useAsync } from "../components/ui";
-import { mapEmbedding, mapNet, mapOverlays, mapSummary, searchIndex, type MapRegion, type MapSummary } from "../lib/data";
+import { mapEmbedding, mapNet, mapOverlays, mapSummary, type MapRegion, type MapSummary } from "../lib/data";
 import { getSandboxOverlay, onSandboxOverlay } from "../lib/sandboxStore";
 import { entityHref, go, href, setParams, useRoute } from "../lib/router";
 import { CAT, fmt, OTHER, pct, pretty, seqColor } from "../lib/style";
@@ -15,7 +15,11 @@ import { CAT, fmt, OTHER, pct, pretty, seqColor } from "../lib/style";
 const LAYERS = [
   { key: "embedding", label: "Similarity map" }, { key: "genes", label: "Shared genes" }, { key: "drugs", label: "Shared drugs" },
   { key: "symptoms", label: "Shared symptoms" }, { key: "comorbidity", label: "Clinical comorbidity" },
+  { key: "multiplex", label: "Linked in ≥ 2 layers" },
 ];
+const LAYER_NAME: Record<string, string> = { genes: "genes", drugs: "drugs", symptoms: "symptoms", comorbidity: "comorbidity" };
+// default slider position: symptoms has no links at α ≤ 0.05; multiplex α is the 2nd-best per-layer α (6 links ≤ 0.05)
+const DEFAULT_ALPHA: Record<string, number> = { symptoms: 0.2, multiplex: 0.5 };
 interface Overlay { key: string; label: string; col?: string; value: (v: number) => number; legend: [string, string]; note: string }
 const OVERLAYS: Overlay[] = [
   { key: "category", label: "MONDO category", value: (v) => v, legend: ["", ""], note: "" },
@@ -46,16 +50,19 @@ export default function MapPage() {
   useEffect(() => { document.title = "Map · Disease Intelligence Graph"; }, []);
   useEffect(() => { setSel(null); }, [layer]);
 
-  const base = useAsync(() => Promise.all([layer === "embedding" ? mapEmbedding() : mapNet(layer), searchIndex(), mapOverlays()]), [layer]);
+  const base = useAsync(() => Promise.all([layer === "embedding" ? mapEmbedding() : mapNet(layer), mapOverlays()]), [layer]);
   const sum = useAsync(() => (needSum || sel ? mapSummary() : Promise.resolve(null)), [needSum, !!sel]);
   // type the payload by its shape, not by the URL: while a new layer loads, the previous layer's data is still here
   const net = base.data && "nodes" in base.data[0] ? base.data[0] : null;
   const alphaMax = net?.alphaMax ?? 1;
-  const alpha = Math.min(Number(params.get("alpha") ?? (layer === "symptoms" ? 0.2 : 0.05)), alphaMax);
+  const alpha = Math.min(Number(params.get("alpha") ?? DEFAULT_ALPHA[layer] ?? 0.05), alphaMax);
+  const labelMin = net?.labelMin ?? 20;
 
   const built = useMemo(() => {
     if (!base.data) return null;
-    const [B, ix, ov] = base.data;
+    const [B, ov] = base.data;
+    // names and categories come with the overlays (same ids), not from the 1.5 MB search index
+    const ix = { d: { ids: ov.ids, names: ov.names, cat: ov.cat }, categories: ov.categories };
     const nameOf = new Map(ix.d.ids.map((id, i) => [id, i]));
     const ovIx = new Map(ov.ids.map((id, i) => [id, i]));
     const nodes = "ids" in B ? B.ids : B.nodes;
@@ -84,15 +91,16 @@ export default function MapPage() {
       g.addNode(id, { x: B.x[k], y: B.y[k], size: 1.3 + 0.45 * Math.log10(1 + evn) + (overlay.key !== "category" && v !== null ? 0.8 : 0), color,
         label: di !== undefined ? ix.d.names[di] : id, group: groups[k], value: v, zIndex: v !== null ? 1 : 0 });
     });
-    if (net) for (const [a, b, w, al] of net.edges) {
+    if (net) for (const [a, b, w, al, , mask] of net.edges) {
       const x = nodes[a], y = nodes[b];
-      if (!g.hasEdge(x, y)) g.addEdge(x, y, { size: 0.4 + Math.min(1.5, Math.log10(1 + w)), alpha: al });
+      const via = mask !== undefined && net.layers ? net.layers.filter((_, i) => mask & (1 << i)).map((l) => LAYER_NAME[l] ?? l) : undefined;
+      if (!g.hasEdge(x, y)) g.addEdge(x, y, { size: 0.4 + Math.min(1.5, Math.log10(1 + w)), alpha: al, via });
     }
-    const labels: MapLabel[] = regions.filter((r) => r.size >= 20).map((r) => ({ key: String(r.id), x: r.x, y: r.y, size: r.size,
+    const labels: MapLabel[] = regions.filter((r) => r.size >= labelMin).map((r) => ({ key: String(r.id), x: r.x, y: r.y, size: r.size,
       text: r.label.length > 38 ? r.label.slice(0, 37) + "…" : r.label }));
     const legend = overlay.key === "category" ? [...topCats.map((c, i) => ({ color: CAT[i], label: pretty(ix.categories[c] ?? "other") })), { color: OTHER, label: "other" }] : null;
     return { g, labels, legend, regions, groups, nodes, nameOf, ix, withVal, close };
-  }, [base.data, overlay, sandboxRes, net]);
+  }, [base.data, overlay, sandboxRes, net, labelMin]);
 
   const highlight = useMemo(() => {
     if (!built) return null;
@@ -135,7 +143,9 @@ export default function MapPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Map of diseases</h1>
           <p className="max-w-3xl text-sm text-ink2">{layer === "embedding"
             ? "Each dot is a disease, placed by a fused embedding of its graph neighbourhood, its MONDO text and its symptom profile. Labelled regions are automatic clusters. Zoom in for diseases, then genes and drugs."
-            : "Diseases linked by what they share. Use the slider to keep only the statistically strongest links (disparity-filter backbone)."}</p>
+            : layer === "multiplex"
+              ? "Diseases linked in at least two layers (shared genes, drugs, symptoms, clinical comorbidity). The slider keeps links that are backbone links in at least two layers."
+              : "Diseases linked by what they share. Use the slider to keep only the statistically strongest links (disparity-filter backbone)."}</p>
         </div>
         <div className="w-full max-w-xs"><SearchBox kinds={["disease"]} onPick={(h) => setParams({ focus: h.id })} placeholder="Fly to a disease" label="Fly to a disease" /></div>
       </header>
@@ -170,7 +180,7 @@ export default function MapPage() {
       {!built ? <Loading what="map" /> : (
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           <Panel title={LAYERS.find((l) => l.key === layer)!.label} name={`map_${layer}_${overlay.key}`} onExport={() => canvas.current?.exportPng(`map_${layer}_${overlay.key}`)}
-            subtitle={<>{fmt(built.nodes.length)} diseases · {built.regions.filter((r) => r.size >= 20).length} labelled regions · scroll to zoom · drag to pan · double-click to open
+            subtitle={<>{fmt(built.nodes.length)} diseases · {built.regions.filter((r) => r.size >= labelMin).length} labelled regions · scroll to zoom · drag to pan · double-click to open
               {overlay.key !== "category" && <> · {fmt(built.withVal)} with a value{built.close ? `, ${fmt(built.close)} close (z ≤ −2)` : ""}</>}</>}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 pt-2 text-xs">
               {built.legend ? built.legend.map((l) => <span key={l.label}><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: l.color }} />{l.label}</span>)
@@ -184,7 +194,7 @@ export default function MapPage() {
           <aside className="space-y-3">
             {sel ? <Selection ids={sel} S={sum.data} names={built} onClear={() => setSel(null)} />
               : focus && built.g.hasNode(focus) ? <Focus id={focus} g={built.g} />
-                : <Regions regions={built.regions} onPick={(r) => { canvas.current?.flyToPoint(r.x, r.y); regionSel(r); }} />}
+                : <Regions regions={built.regions} min={labelMin} onPick={(r) => { canvas.current?.flyToPoint(r.x, r.y); regionSel(r); }} />}
           </aside>
         </div>
       )}
@@ -192,8 +202,8 @@ export default function MapPage() {
   );
 }
 
-function Regions({ regions, onPick }: { regions: MapRegion[]; onPick: (r: MapRegion) => void }) {
-  const rs = [...regions].filter((r) => r.size >= 20).sort((a, b) => b.size - a.size);
+function Regions({ regions, min, onPick }: { regions: MapRegion[]; min: number; onPick: (r: MapRegion) => void }) {
+  const rs = [...regions].filter((r) => r.size >= min).sort((a, b) => b.size - a.size);
   return (
     <Panel title="Regions" subtitle="Automatic clusters, labelled by their main MONDO category and most enriched Reactome pathway. Select one to summarise it.">
       <ul className="max-h-[560px] divide-y divide-line overflow-y-auto text-sm">
@@ -213,7 +223,8 @@ function Focus({ id, g }: { id: string; g: Graph }) {
       <div className="space-y-2 p-4 text-sm">
         <a className="link" href={entityHref(id)}>Open the disease page →</a>
         {nb.length > 0 && <ul className="max-h-72 space-y-0.5 overflow-y-auto text-xs">{nb.slice(0, 40).map((n) => (
-          <li key={n}><button type="button" className="link text-left" onClick={() => setParams({ focus: n })}>{g.getNodeAttribute(n, "label")}</button></li>))}</ul>}
+          <li key={n}><button type="button" className="link text-left" onClick={() => setParams({ focus: n })}>{g.getNodeAttribute(n, "label")}</button>
+            {g.getEdgeAttribute(id, n, "via") && <span className="text-ink2"> · {(g.getEdgeAttribute(id, n, "via") as string[]).join(" + ")}</span>}</li>))}</ul>}
         {nb.length > 0 && <a className="link text-xs" href={href("compare", null, { ids: [id, ...nb.slice(0, 2)].join(",") })}>Compare with its two closest →</a>}
       </div>
     </Panel>

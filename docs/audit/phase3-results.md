@@ -56,9 +56,9 @@ Backbone sweep (shared-gene network):
   - They never loaded, because the loader exited before requesting data.
   - When they did, they were coloured like disease categories and clumped. Now they use distinct colours, and a focused disease gets its own wider ring.
 - **Gene paper counts:** OT targets have no NCBI ids. The NCBI → Ensembl mapping now comes from STRING's alias file (Ensembl_HGNC_entrez_id).
-- **Not done:**
-  - Region labels for the multiplex layer: the old "linked in ≥ 2 layers" view was replaced by clinical comorbidity.
-  - Lighthouse scores for the map page (WebGL map; not in the Lighthouse targets).
+- **Not done at first, finished afterwards:** see "Leftovers finished" below.
+  - Region labels for the multiplex layer.
+  - Lighthouse scores for the map page.
 
 ## Timings
 
@@ -70,3 +70,67 @@ Backbone sweep (shared-gene network):
 | Map page data ready (cold, production build) | 1.6–2.0 s; with fly-to 1.9 s |
 
 Tests: 52 pytest, 59 Playwright (5 new map tests; axe on the similarity map and the genes layer).
+
+## Leftovers finished (2026-12-02)
+
+### Multiplex layer ("Linked in ≥ 2 layers")
+
+v1's multiplex view is back as a sixth base layer on the Map, with labelled communities.
+
+| Item | What it is | Key numbers |
+|---|---|---|
+| Links | Disease pairs linked in at least two of: shared genes, shared drugs, shared symptoms, clinical comorbidity | 2,892 links, 2,630 diseases; 2,773 in the layout (α ≤ 0.5) |
+| Which layers | Bitmask per link, shown next to each neighbour in the focus panel ("genes + symptoms") | genes + symptoms 2,595; drugs + comorbidity 76; genes + drugs 55; drugs + symptoms 25; genes + drugs + symptoms 22 (of 2,773 shipped) |
+| Backbone α | The second-smallest per-layer disparity α. At slider α a link is kept only if it is a backbone link in ≥ 2 layers. No cross-layer overlap test, so no FDR column | 6 links at α ≤ 0.05, 22 at α ≤ 0.2; the default slider position is 0.5 for this layer |
+| Communities | Leiden on the layout links, labelled like every other layer (MONDO category + distinctive Reactome pathway) | 40 communities of ≥ 10 diseases |
+
+Changes that apply to every layer:
+
+- **Label threshold by layer size.** Layers with fewer than 2,000 diseases label communities of ≥ 10 diseases instead of ≥ 20. Clinical
+  comorbidity (178 diseases) now has 8 labelled communities.
+- **Component packing.** Each connected component is laid out on its own and the components are packed largest first:
+  - DrL for components of ≥ 1,000 nodes, Fruchterman-Reingold below that.
+  - Each component is scaled to a disc of radius ~√size.
+
+  One DrL run over a fragmented graph threw the small components into a ring and crushed the large ones into the centre.
+  This affected multiplex (571 components, the largest only 156 diseases) and shared symptoms (3,897 components).
+- **Reproducible communities.** `polars.unique()` did not preserve row order, so edge order, and with it the Leiden result,
+  changed between runs. Community counts moved by up to 5 per layer: comorbidity 8 → 6, symptoms 30 → 25. Edges are now
+  de-duplicated in order and sorted. Two consecutive runs give identical counts: genes 58, drugs 12, symptoms 27,
+  comorbidity 8, multiplex 40.
+
+Science caveat: the multiplex layer is mostly the shared-gene and shared-symptom layers agreeing (94% of links). Because
+diseases with a shared causal gene tend to share symptoms, these two layers are not independent evidence. The next largest
+group, drugs + comorbidity (76 links), comes from the 178 diseases the comorbidity layer reaches.
+
+### Lighthouse on the map page
+
+Lighthouse 12, mobile emulation with simulated slow 4G, run against the production build served with gzip.
+
+**Cause.** The map waited on `search.json.gz` before rendering, only to look up disease names and categories. That file is
+the whole site's search index: 1.48 MB gzipped. Lighthouse attributed 96% of LCP to render delay and 2.4 s of script time to
+parsing it.
+
+**Fix.** Names and categories for the map's diseases now ship inside `v2/map/overlays.json.gz`:
+- The file grows from 91 KB to 254 KB gzipped.
+- The map already loads that file, so there is no extra request.
+- The search index loads on the first keystroke in a search box, as on every other page.
+- Decoded bytes per map view drop from 2.26 MB to 0.94 MB.
+
+| View | Before: perf | Before: LCP | Before: TBT | After: perf | After: LCP | After: TBT | A11y |
+|---|---|---|---|---|---|---|---|
+| Similarity map | 51 | 10.7 s | 1,120 ms | 80–82 | 4.3 s | 170–250 ms | 100 |
+| Shared genes | 67 | 10.9 s | 340 ms | 68–71 | 4.5 s | 470–590 ms | 100 |
+| Linked in ≥ 2 layers | 71 | 10.3 s | 180 ms | 83–93 | 2.6–3.8 s | 190–250 ms | 100 |
+| Shared symptoms | — | — | — | 63 | 4.9 s | 720 ms | 100 |
+| Clinical comorbidity | — | — | — | 88 | 3.7 s | 110–130 ms | 100 |
+
+Scores vary by about ±10 between runs, so ranges are from 2–3 runs. Before = measured before this change.
+
+**Still slow.** Shared genes and shared symptoms remain below 85 because of main-thread time:
+- Building a graphology graph of ~20k edges takes 430–720 ms under Lighthouse's 4× CPU throttle.
+- All shipped edges go into the graph, and the backbone slider hides them in the reducer so the camera and layout don't reset.
+- Adding only the visible edges would cut this, but the graph would then have to be rebuilt on every slider move. Not done.
+
+Tests: 52 pytest, 61 Playwright. New: an e2e test for the multiplex and comorbidity labels, and an axe check on the
+multiplex layer.
