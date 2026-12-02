@@ -7,7 +7,8 @@ interactome LCC, propagated up MONDO IS_A (a class inherits its descendants' gen
 Primitives
 * degree-binned sampling of random gene sets (Menche et al. 2015; Guney et al. 2016): nodes are
   binned by degree, merging bins until each holds >= MIN_BIN nodes; a random set draws each
-  member from the bin of the gene it replaces.
+  member from the bin of the gene it replaces. null="degree+literature" (v3) further splits each degree bin
+  into LIT_SPLITS equal-size groups by PubTator paper count, so random sets also match study attention.
 * batched multi-source BFS on a sparse adjacency: column j of the frontier matrix is gene set j,
   so 1,000 random sets are expanded together with one sparse x dense product per BFS layer.
 """
@@ -35,6 +36,8 @@ SEED = 20261201
 L2G_MIN = 0.5
 MIN_GENES, MAX_GENES = 20, 500
 MIN_BIN = 100
+LIT_SPLITS = 3  # degree+literature null: literature tertiles within each degree bin
+NULLS = ("degree", "degree+literature")
 UNREACHABLE = 127  # int8 sentinel
 
 
@@ -160,15 +163,61 @@ def degree_bins() -> tuple[np.ndarray, list[np.ndarray]]:
     return bin_of, bins
 
 
-def random_sets(genes: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
-    """n degree-matched random versions of `genes` (n x len(genes)), sampled without replacement per set."""
-    bin_of, bins = degree_bins()
-    out = np.empty((n, len(genes)), dtype=np.int64)
+def split_bins_by_covariate(bins: list[np.ndarray], cov: np.ndarray, k: int) -> tuple[np.ndarray, list[np.ndarray], np.ndarray]:
+    """Split each bin into k near-equal groups by cov (stable sort, so ties keep node order).
+    Returns bin_of[node], members[sub-bin], parent[sub-bin] (the original bin)."""
+    sub, parent = [], []
+    for b, m in enumerate(bins):
+        m = m[np.argsort(cov[m], kind="stable")]
+        for part in np.array_split(m, k):
+            if len(part):
+                sub.append(part)
+                parent.append(b)
+    bin_of = np.empty(len(cov), dtype=int)
+    for j, m in enumerate(sub):
+        bin_of[m] = j
+    return bin_of, sub, np.array(parent)
+
+
+@lru_cache(maxsize=1)
+def gene_literature() -> np.ndarray:
+    """PubTator3 papers per interactome node (reports/v2/gene_attention.parquet; 0 when no NCBI link)."""
+    p = REPORTS / "v2" / "gene_attention.parquet"
+    I = interactome()
+    papers = dict(pl.read_parquet(p, columns=["id", "papers"]).iter_rows()) if p.exists() else {}
+    return np.array([papers.get(g, 0) for g in I.names], dtype=float)
+
+
+@lru_cache(maxsize=1)
+def degree_lit_bins() -> tuple[np.ndarray, list[np.ndarray], np.ndarray]:
+    return split_bins_by_covariate(degree_bins()[1], gene_literature(), LIT_SPLITS)
+
+
+def random_sets(genes: np.ndarray, n: int, rng: np.random.Generator, null: str = "degree") -> np.ndarray:
+    """n random versions of `genes` (n x len(genes)), sampled without replacement per set, each member drawn
+    from the bin of the gene it replaces: degree bins (null="degree") or degree x literature bins
+    (null="degree+literature"). If a set has more members in a literature sub-bin than the sub-bin holds, those
+    members fall back to the parent degree bin."""
+    if null not in NULLS:
+        raise ValueError(f"null must be one of {NULLS}")
+    d_of, d_bins = degree_bins()
+    if null == "degree":
+        bin_of, bins, parent = d_of, d_bins, np.arange(len(d_bins))
+    else:
+        bin_of, bins, parent = degree_lit_bins()
     by_bin: dict[int, list[int]] = defaultdict(list)
     for k, gidx in enumerate(genes):
         by_bin[bin_of[gidx]].append(k)
-    for b, cols in by_bin.items():
-        pool = bins[b]
+    if null != "degree":  # overflow -> parent degree bin
+        merged: dict[tuple[str, int], list[int]] = defaultdict(list)
+        for b, cols in by_bin.items():
+            merged[("lit", b) if len(cols) <= len(bins[b]) else ("deg", int(parent[b]))] += cols
+        pools = {k: (bins[k[1]] if k[0] == "lit" else d_bins[k[1]]) for k in merged}
+        groups = [(pools[k], cols) for k, cols in merged.items()]
+    else:
+        groups = [(bins[b], cols) for b, cols in by_bin.items()]
+    out = np.empty((n, len(genes)), dtype=np.int64)
+    for pool, cols in groups:
         for r in range(n):
             out[r, cols] = rng.choice(pool, size=len(cols), replace=False)
     return out
