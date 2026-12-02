@@ -369,3 +369,49 @@ protein-altering variants changing antibody binding (epitope effects on the Olin
 without the protein level mattering. UKB-PPP is European-ancestry Olink; plasma levels need not reflect tissue
 levels. The GWAS side uses 26.09 credible sets, so the time split is not fully prospective.
 """)
+
+
+def metabolomics_md(s: dict | None = None) -> None:
+    s = s or load_json("metabolomics")
+    g, c, ch, tb, ml = s["gwas"], s["coloc"], s["chebi"], s["textbook"], s["metabolights"]
+    top3 = [t for t in tb if t["rank"] and t["rank"] <= 3]
+    top10 = [t for t in tb if t["rank"] and t["rank"] <= 10]
+    rows = "\n".join(f"| {t['trait']} | {t['disease']} | " + (f"{t['rank']} of {t['diseases_reached']} | {t['loci']:,} |" if t["found"] else "not colocalising | |")
+                     for t in tb)
+    mrow = ("" if not ml.get("available") else f"""
+**MetaboLights** (EB-eye dump, {ml['studies']:,} studies). The `disease` field is filled in {ml['disease_field_filled']} studies.
+{ml['human_studies']:,} are human; {ml['human_studies_title_names_mondo_disease']:,} of those name a MONDO disease in the title
+({ml['distinct_mondo_diseases_in_titles']} distinct diseases). {ml['studies_with_chebi']:,} studies list ChEBI-identified metabolites
+({ml['distinct_chebi']:,} distinct ChEBI ids), but without per-metabolite effect sizes or case/control direction.
+Usable as a pointer to experimental data, not as metabolite–disease evidence.
+""")
+    write_md("metabolomics", f"""
+# Metabolomics without HMDB: what open data can supply (evaluation, report only)
+
+**Finding.** Metabolite GWAS colocalisation is a usable open source of metabolite–disease links. {c['traits']:,} of
+{g['traits']:,} metabolite and lipid traits share a causal variant with at least one of {c['diseases']:,} diseases
+({c['trait_disease_pairs']:,} trait–disease pairs; {c['clpp_ge_0_5']:,} with CLPP ≥ 0.5). It ranks the textbook disease in the top 3 for
+{len(top3)} of {len(tb)} classic analytes (top 10: {len(top10)}). Two problems keep it out of the graph for now. First, it is dense:
+each textbook trait reaches {min(t['diseases_reached'] for t in tb)}–{max(t['diseases_reached'] for t in tb)} diseases. Second, {ch['with_chebi_xref']} of {ch['metabolite_traits']:,} EFO metabolite traits
+carry a ChEBI cross-reference in the Open Targets export, so they cannot join DIG's ChEBI-keyed metabolite nodes. MetaboLights
+cannot fill the gap: no disease annotation, no effect sizes.
+
+**GWAS side.** {g['studies']:,} GWAS Catalog studies of {g['traits']:,} traits (descendants of EFO "metabolite measurement" and
+"lipid measurement", plus urate, glucose, bilirubin and serum creatinine); {g['traits_single_named_metabolite']:,} traits are a
+single named metabolite (not a ratio or an unidentified "X-" feature).
+
+**Textbook check** (expected disease's rank among all diseases colocalising with the trait, by distinct disease loci)
+
+| Trait | Expected disease | rank | colocalising disease loci |
+|---|---|---|---|
+{rows}
+{mrow}
+**What would make this shippable.** (1) A trait → ChEBI map: the EFO OWL's logical definitions or ChEBI's own name
+table (both need a licence-gate entry). (2) A specificity filter: keep a trait–disease pair only when it beats the
+trait's background rate of colocalisation across diseases (as 4a's permutation does). (3) Direction, which the
+coloc already records, checked against known biology (higher urate → gout).
+
+**Caveats.** Colocalisation counts here are inflated by the many GWAS of the same trait (glucose: hundreds of studies)
+and by large disease GWAS. Ranks use raw locus counts, so diseases with large GWAS are favoured. Not
+Mendelian randomisation.
+""")

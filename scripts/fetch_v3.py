@@ -6,6 +6,10 @@
   signor               SIGNOR human causal interactions (CC BY 4.0), approved 2026-12-02 (Phase 2)
   ot_study             Open Targets 26.09 `study` (CC0): study -> trait / QTL gene, for direction of effect (Phase 2)
   ot_regulatory        Open Targets 26.09 `biosample` + `enhancer_to_gene` (ENCODE-rE2G, CC0, 1.7 GB) (Phase 3a)
+  pinnacle             PINNACLE embeddings, figshare 22708126 (CC BY 4.0, 1.2 GB) (Phase 3c)
+  lincs                LINCS L1000 consensus signatures, figshare 3085426: genes.tsv + consensi-drugbank (CC BY 4.0) (Phase 4c)
+  metabolights         MetaboLights EB-eye study dump + metabolite list (EBI terms / CC0 since 2025-04) (Phase 4b, report only)
+Tahoe-100M (Phase 4c) is not fetched: dig/v3/perturbation.py streams its shards and keeps only derived values.
 OmniPath was not approved; it is not fetched. OT colocalisation (15.8 GB) is not fetched: direction of effect is
 derived from the local credible sets instead (dig/v3/direction.py).
 """
@@ -25,6 +29,11 @@ DRYAD = "https://datadryad.org/api/v2/files/{}/download"
 DRYAD_FILES = {"final_predictions.tar.gz": 4357020, "README.md": 4357029}
 PSICQUIC = "https://www.ebi.ac.uk/Tools/webservices/psicquic/intact/webservices/current/search/query/pubid:32296183"
 PAGE = 25_000
+FIGSHARE = "https://ndownloader.figshare.com/files/{}"
+PINNACLE = {"pinnacle_embeds.zip": 48005749}
+MTBLS = "https://ftp.ebi.ac.uk/pub/databases/metabolights/eb-eye/"
+MTBLS_FILES = ("eb_eye_metabolights_studies.xml", "metabolites_complete.json")
+LINCS = {"genes.tsv": 4797604, "consensi-drugbank.tsv.bz2": 4797607}
 BIOPLEX = {"BioPlex_293T_Network_10K_Dec_2019.tsv": "https://bioplex.hms.harvard.edu/data/BioPlex_293T_Network_10K_Dec_2019.tsv",
            "BioPlex_HCT116_Network_5.5K_Dec_2019.tsv": "https://bioplex.hms.harvard.edu/data/BioPlex_HCT116_Network_5.5K_Dec_2019.tsv"}
 
@@ -76,6 +85,15 @@ def main(which: set[str]) -> None:
     if not which or "ot_regulatory" in which:      # Phase 3a
         ot_dataset("biosample")
         ot_dataset("enhancer_to_gene")
+    if not which or "pinnacle" in which:
+        for name, fid in PINNACLE.items():
+            fetch(FIGSHARE.format(fid), RAW / "pinnacle" / name)
+    if not which or "lincs" in which:
+        for name, fid in LINCS.items():
+            fetch(FIGSHARE.format(fid), RAW / "lincs" / name)
+    if not which or "metabolights" in which:
+        for name in MTBLS_FILES:
+            fetch(MTBLS + name, RAW / "metabolights" / name)
     if not which or "bioplex" in which:
         for name, url in BIOPLEX.items():
             fetch(url, RAW / "bioplex" / name)

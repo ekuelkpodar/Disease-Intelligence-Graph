@@ -599,7 +599,9 @@ metabolights_annotations:
     (LIPIDMAPS resource page and EBI licensing page, checked 2026-12-02); the API has no per-study licence field
   redistribute: study-level counts only (report)
   bundle: none (report only)
-  bytes: ~50-200 MB of study metadata (ISA-Tab investigation/assay files only, no raw spectra), estimate
+  bytes: >-
+    eb_eye_metabolights_studies.xml 370,883,363 (2026-12-02 release; above the 50-200 MB estimate, under the 5 GB cap)
+    + metabolites_complete.json 341,671. Contains submitter names/e-mails: never parsed or stored.
   status: ok
   approved: 2026-12-02
 
