@@ -7,6 +7,7 @@ import polars as pl
 import pytest
 
 from dig import cli, store
+from dig.graph.assemble import collapse
 from dig.schema import EDGE_SCHEMA
 
 
@@ -19,9 +20,11 @@ def _graph(tmp):
         ("ENSG4", "STAT6", "biolink:Gene", "gene"),
         ("HP:1", "Wheezing", "biolink:PhenotypicFeature", "phenotype"), ("CHEMBL1", "DUPILUMAB", "biolink:Drug", "drug"),
         ("HMDB:1", "histamine", "biolink:SmallMolecule", "metabolite")]])
+    # raw per-source rows, then collapsed exactly as `make graph` does: one row per edge with list column `sources`
     rows = [("MONDO:1", "IS_A", "MONDO:3", "MONDO", "v1", "curated", None),
             ("MONDO:2", "IS_A", "MONDO:3", "MONDO", "v1", "curated", None),
-            ("MONDO:1", "CAUSED_BY_GENE", "ENSG1", "GenCC", "v2", "curated", 1.0),
+            ("MONDO:1", "CAUSED_BY_GENE", "ENSG1", "GenCC", "v2", "curated", 0.6),
+            ("MONDO:1", "CAUSED_BY_GENE", "ENSG1", "DisGeNET", "v7", "curated", 1.0),          # same edge, local-only source
             ("MONDO:1", "GWAS_LOCUS", "ENSG2", "OpenTargets:l2g", "26.09", "statistical", 0.8),
             ("MONDO:2", "CAUSED_BY_GENE", "ENSG3", "GenCC", "v2", "curated", 1.0),
             ("MONDO:2", "GWAS_LOCUS", "ENSG2", "OpenTargets:l2g", "26.09", "statistical", 0.7),
@@ -33,7 +36,10 @@ def _graph(tmp):
             ("MONDO:1", "METABOLITE_ASSOCIATED", "HMDB:1", "HMDB", "5.0", "curated", None),      # local-only source
             ("ENSG1", "INTERACTS_WITH", "ENSG3", "HuRI", "2020", "curated", None)]             # unconfirmed licence
     edges = pl.DataFrame([dict(zip(["subject", "predicate", "object", "source", "source_version", "evidence_type", "score"], r, strict=True))
-                          | {"qualifiers": None} for r in rows], schema=EDGE_SCHEMA)
+                          | {"qualifiers": json.dumps({"n": i}) if r[3] in ("GenCC", "DisGeNET") else None}
+                          for i, r in enumerate(rows)], schema=EDGE_SCHEMA)
+    assert edges.height == 14
+    edges = collapse(edges)
     g = tmp / "graph"
     g.mkdir()
     nodes.write_parquet(g / "nodes.parquet")
@@ -62,6 +68,35 @@ def test_build_counts_and_partitions(built):
     assert (out / "edges" / "predicate=IS_A").is_dir() and (out / "nodes" / "node_type=gene").is_dir()
     n = duckdb.execute(f"SELECT count(*) FROM read_parquet('{out}/edges/*/*.parquet', hive_partitioning=true)").fetchone()[0]
     assert n == 13
+
+
+def test_mixed_edge_keeps_only_its_shippable_sources(built):
+    """Known answer: asthma - IL4 has GenCC (0.6) and DisGeNET (1.0). `edges` keeps both; `edges_shippable` keeps the
+    edge with GenCC alone and recomputes every per-source field."""
+    out, _ = built
+    q = ("SELECT sources, source_versions, source_scores, n_sources, score, qualifiers{} FROM {} "
+         "WHERE subject = 'MONDO:1' AND object = 'ENSG1'")
+    _, full = store.query(q.format("", "edges"), out / "dig.duckdb")
+    assert full[0][:5] == (["DisGeNET", "GenCC"], ["v7", "v2"], [1.0, 0.6], 2, 1.0)
+    assert set(json.loads(full[0][5])) == {"DisGeNET", "GenCC"}
+    _, ship = store.query(q.format(", source, source_version", "edges_shippable"), out / "dig.duckdb")
+    assert ship[0][:5] == (["GenCC"], ["v2"], [0.6], 1, 0.6)
+    assert json.loads(ship[0][5]) == {"GenCC": {"n": 2}} and ship[0][6:] == ("GenCC", "v2")
+    _, n = store.query("SELECT count(*) FROM edges_shippable WHERE len(list_filter(sources, lambda x: x IN ('HMDB', 'HuRI', 'DisGeNET'))) > 0 "
+                       "OR object = 'HMDB:1'", out / "dig.duckdb")
+    assert n[0][0] == 0                                            # the HMDB-only and HuRI-only edges are gone
+    _, sc = store.query("SELECT source, edges, shippable FROM source_counts ORDER BY source", out / "dig.duckdb")
+    assert ("DisGeNET", 1, False) in sc and ("GenCC", 2, True) in sc and ("HMDB", 1, False) in sc
+
+
+def test_uncollapsed_edge_table_is_filtered_row_by_row(tmp_path):
+    g, pred = _graph(tmp_path)
+    raw = pl.read_parquet(g / "edges.parquet").explode("sources", "source_versions", "source_scores").select(
+        "subject", "predicate", "object", "evidence_type", pl.col("sources").alias("source"),
+        pl.col("source_versions").alias("source_version"), pl.col("source_scores").alias("score"))
+    raw.write_parquet(tmp_path / "raw.parquet")
+    stats = store.build(g / "nodes.parquet", tmp_path / "raw.parquet", tmp_path / "store", pred)
+    assert stats["edges"] == 14 and stats["edges_shippable"] == 11
 
 
 def test_query_is_read_only(built):
@@ -101,8 +136,11 @@ def test_release_ships_only_shippable_edges(built, tmp_path):
         names = tar.getnames()
         tar.extractall(tmp_path / "x", filter="data")
     assert any(n.endswith("SHA256SUMS") for n in names)
-    src = {r[0] for r in duckdb.execute(f"SELECT DISTINCT source FROM read_parquet('{tmp_path}/x/dig-test/edges/*/*.parquet')").fetchall()}
-    assert "HMDB" not in src and "HuRI" not in src and "GenCC" in src
+    rel = f"read_parquet('{tmp_path}/x/dig-test/edges/*/*.parquet')"
+    src = {r[0] for r in duckdb.execute(f"SELECT DISTINCT unnest(sources) FROM {rel}").fetchall()}
+    assert not src & {"HMDB", "HuRI", "DisGeNET"} and "GenCC" in src
+    blob = json.dumps(duckdb.execute(f"SELECT * FROM {rel}").fetchall(), default=str)
+    assert "HMDB" not in blob and "HuRI" not in blob and "DisGeNET" not in blob
 
 
 @pytest.fixture(scope="module")
@@ -132,7 +170,7 @@ def test_search_and_profile(be):
     p = be.get_disease_profile("MONDO:1")
     assert [g["id"] for g in p["genes"]] == ["ENSG1", "ENSG2"]                 # curated first; predicted edge not listed
     assert p["genes"][0] | {} == {"id": "ENSG1", "name": "IL4", "predicate": "CAUSED_BY_GENE", "evidence_type": "curated",
-                                  "source": "GenCC", "source_version": "v2", "score": 1.0}
+                                  "source": "GenCC", "source_version": "v2", "score": 0.6}   # not DisGeNET's 1.0
     assert p["treatments"][0]["name"] == "DUPILUMAB" and p["parents"][0]["id"] == "MONDO:3"
     assert not any(c["predicate"] == "METABOLITE_ASSOCIATED" for c in p["edge_counts"])   # HMDB is local-only
     assert "error" in be.get_disease_profile("ENSG1") and "error" in be.get_disease_profile("MONDO:999")
@@ -142,6 +180,7 @@ def test_local_only_sources_never_appear(be):
     blob = json.dumps([be.get_disease_profile("MONDO:1"), be.explain_path("ENSG1", "ENSG3", include_text_mined=True),
                        be.compare_diseases("MONDO:1", "MONDO:2"), be.get_hypotheses(), be.get_module("MONDO:1")], default=str)
     assert "HMDB" not in blob and "HuRI" not in blob and "NCT0" not in blob and "trial_ids" not in blob
+    assert "DisGeNET" not in blob
 
 
 def test_every_row_carries_evidence_and_source(be):

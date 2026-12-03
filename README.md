@@ -241,12 +241,12 @@ make data-card                     # reports/v3/data_card.md (no data needed)
 ```bash
 dig tables
 dig query "SELECT predicate, evidence_type, edges FROM evidence_counts"
-dig query "SELECT n.name, e.source, e.evidence_type FROM edges e JOIN nodes n ON n.id = e.object \
+dig query "SELECT n.name, e.source, e.evidence_type FROM edges_shippable e JOIN nodes n ON n.id = e.object \
            WHERE e.subject = 'MONDO:0004979' AND e.predicate = 'CAUSED_BY_GENE'" --format csv
 dig release dig-v3.tar.gz          # shippable graph + SHA-256 checksums + data card
 ```
 
-The view `edges_shippable` leaves out every edge from a local-only source. The release tarball and the MCP server read that view.
+`edges` has one row per link, with the list column `sources`. The view `edges_shippable` removes every local-only source: a link with no other source is dropped, and a link with mixed sources keeps the shippable ones, with its score recomputed from them. The view adds `source`, the kept sources joined by `; `. The release tarball and the MCP server read that view.
 
 ### Agent access (MCP)
 

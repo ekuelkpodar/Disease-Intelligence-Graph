@@ -11,8 +11,15 @@ Everything is written by DuckDB itself (COPY ... PARTITION_BY, CREATE TABLE AS S
 streams, so the 7.2 M-edge graph never has to fit in memory (memory_limit is set for the 8 GB build machine).
 The KGX and Neo4j exports are unchanged.
 
-Local-only data. `edges_shippable` drops every edge whose source is local-only (LOCAL_ONLY_EDGE_SOURCES: non-commercial,
-no-redistribution or unconfirmed licences). The MCP server and the release tarball read that view, never `edges`.
+Local-only data. `edges` is the assembled graph as it is: one row per (subject, predicate, object, evidence_type) with
+list columns `sources`, `source_versions`, `source_scores`, a per-source `qualifiers` JSON object and `score` = the
+maximum over sources (dig/graph/assemble.py collapse). `edges_shippable` has the same rows and columns with every
+local-only source (LOCAL_ONLY_EDGE_SOURCES: non-commercial, no-redistribution or unconfirmed licences) removed:
+an edge whose every source is local-only is dropped; an edge with mixed sources keeps its shippable sources, and its
+versions, scores, qualifiers, `n_sources` and `score` are recomputed from those alone (the same rule as
+dig/web_entities.py shippable_edges). It adds `source` and `source_version`, the kept values joined by '; '.
+The MCP server and the release tarball read that view, never `edges`. An uncollapsed edge table (scalar `source`
+column) is filtered row by row.
 A test checks that every sources.yaml entry that may not be redistributed is either matched by a pattern here or
 listed in NO_GRAPH_EDGES (sources that never produce a graph edge).
 """
@@ -68,6 +75,32 @@ def shippable_sql(col: str = "source") -> str:
     return " AND ".join(f"NOT starts_with(lower({col}), '{p.lower()}')" for p in LOCAL_ONLY_EDGE_SOURCES)
 
 
+def _shippable_view(cols: set[str]) -> str:
+    """SELECT for `edges_shippable`, for the collapsed edge table (list column `sources`) or an uncollapsed one."""
+    if "sources" not in cols:
+        return f"SELECT * FROM edges WHERE {shippable_sql()}"
+    ok = shippable_sql("sources[i]")                       # i is the 1-based position in the parallel lists
+    gone = f"list_filter(sources, lambda x: NOT ({shippable_sql('x')}))"
+    patch = f"'{{' || array_to_string(list_transform({gone}, lambda x: to_json(x) || ': null'), ', ') || '}}'"
+    out = {"sources": f"list_filter(sources, lambda x, i: {ok})"}
+    for c in ("source_versions", "source_scores"):
+        if c in cols:
+            out[c] = f"list_filter({c}, lambda x, i: {ok})"
+    if "source_scores" in cols:
+        out["score"] = f"list_max(list_filter(source_scores, lambda x, i: {ok}))"
+    if "qualifiers" in cols:                               # merge-patching a key with null removes it (RFC 7396)
+        out["qualifiers"] = (f"CASE WHEN qualifiers IS NULL OR NOT json_valid(qualifiers) THEN NULL "
+                             f"ELSE CAST(json_merge_patch(qualifiers, {patch}) AS VARCHAR) END")
+    if "n_sources" in cols:
+        out["n_sources"] = f"len(list_filter(sources, lambda x, i: {ok}))"
+    replace = ", ".join(f"{expr} AS {c}" for c, expr in out.items())
+    extra = "array_to_string(sources, '; ') AS source"
+    if "source_versions" in cols:
+        extra += ", array_to_string(source_versions, '; ') AS source_version"
+    return (f"SELECT *, {extra} FROM (SELECT * REPLACE ({replace}) FROM edges "
+            f"WHERE len(list_filter(sources, lambda x: {shippable_sql('x')})) > 0)")
+
+
 def _q(p: Path) -> str:
     return str(p).replace("'", "''")
 
@@ -96,10 +129,13 @@ def build(nodes: Path | None = None, edges: Path | None = None, out: Path | None
     con.executemany("INSERT INTO sources VALUES (?, ?, ?, ?, ?, ?)",
                     [(k, str(v.get("name")), str(v.get("version", "")), str(v.get("license")),
                       str(v.get("redistribute", "")), str(v.get("status"))) for k, v in sources().items() if isinstance(v, dict)])
-    con.execute(f"CREATE VIEW edges_shippable AS SELECT * FROM edges WHERE {shippable_sql()}")
+    cols = {r[0] for r in con.execute("DESCRIBE edges").fetchall()}
+    con.execute(f"CREATE VIEW edges_shippable AS {_shippable_view(cols)}")
     con.execute("CREATE VIEW evidence_counts AS SELECT predicate, evidence_type, count(*) AS edges FROM edges GROUP BY ALL ORDER BY ALL")
+    per_source = ("(SELECT unnest(sources) AS source, unnest(source_versions) AS source_version, evidence_type FROM edges)"
+                  if "sources" in cols else "edges")
     con.execute(f"CREATE VIEW source_counts AS SELECT source, source_version, evidence_type, count(*) AS edges, "
-                f"({shippable_sql()}) AS shippable FROM edges GROUP BY ALL ORDER BY edges DESC")
+                f"({shippable_sql()}) AS shippable FROM {per_source} GROUP BY ALL ORDER BY edges DESC")
     pred = []
     for f in sorted(predictions.glob("*.parquet")) if predictions.exists() else []:
         name = "pred_" + re.sub(r"\W+", "_", f.stem)
