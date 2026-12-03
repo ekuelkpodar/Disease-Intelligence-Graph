@@ -1,0 +1,697 @@
+"""Render reports/v3/*.md from the JSON each analysis writes (no hand-typed numbers)."""
+from __future__ import annotations
+
+from ..eval.common import load_json, write_md
+
+NET_LABEL = {"string": "STRING 12.5 physical ≥ 700 (integrated literature)", "huri": "HuRI via IntAct (binary Y2H)",
+             "bioplex": "BioPlex 3.0 (AP-MS; local only)", "consensus": "Consensus (edge in ≥ 2 method classes)"}
+
+
+def interactomes_md(s: dict | None = None) -> None:
+    s = s or load_json("interactomes")
+    nets = list(s["networks"])
+    m, p, h = s["modules"], s["proximity"], s["hypotheses"]
+    t1 = "\n".join(
+        f"| {NET_LABEL.get(n, n)} | {v['lcc_genes']:,} | {v['lcc_edges']:,} | {m['significant'][n + '|degree']['tested']:,} "
+        f"| {100 * m['significant'][n + '|degree']['fraction']:.0f}% | {100 * m['significant'][n + '|degree+literature']['fraction']:.0f}% "
+        f"| {m['literature_null_effect'][n]['median_z_degree']:.2f} → {m['literature_null_effect'][n]['median_z_degree_lit']:.2f} "
+        f"| {p['auroc_known_neg_z'][n]['auroc']:.3f} |" for n, v in s["networks"].items())
+    t2 = "\n".join(f"| {k.replace('|', ' vs ')} | {v['tested_on_both']:,} | {v['sig_a']} / {v['sig_b']} | {v['sig_both']} | {v['jaccard']:.2f} "
+                   f"| {p['spearman_z'][k]['pairs']:,} | {p['spearman_z'][k]['rho']:.2f} |" for k, v in m["jaccard"].items())
+    by = h["by_n_networks_supporting"]
+    t3 = " · ".join(f"{k} networks: {v:,}" for k, v in by.items())
+    lit = m["literature_null_effect"]["string"]
+    best = max(nets, key=lambda n: p["auroc_known_neg_z"][n]["auroc"])
+    jmin = min(m["jaccard"].items(), key=lambda kv: kv[1]["jaccard"])
+    jmax = max(m["jaccard"].items(), key=lambda kv: kv[1]["jaccard"])
+    lb = {r["scorer"]: r for r in load_json("benchmark")["splits"]["zero_shot_disease"]["leaderboard"]}
+
+    def _zs(name: str) -> str:
+        r = lb[name]
+        c = r["delta_vs_popularity_ci"]
+        return (f"{name} {r['delta_vs_popularity_mean']:+.3f} ({c[0]:+.3f} to {c[1]:+.3f}; "
+                f"{100 * r['mean_coverage']:.0f}% of drugs)")
+    zs = "; ".join(_zs(n) for n in ("proximity_closest", "proximity_closest@huri", "proximity_closest@bioplex",
+                                       "proximity_closest@consensus") if n in lb)
+    write_md("interactomes", f"""
+# Interactomes: how much do DIG's network conclusions depend on the network?
+
+**Finding.** Module significance and drug proximity change substantially with the interactome. Agreement on which
+diseases form a significant module ranges from Jaccard {jmin[1]['jaccard']:.2f} ({jmin[0].replace('|', ' vs ')}) to
+{jmax[1]['jaccard']:.2f} ({jmax[0].replace('|', ' vs ')}). Of the {h['hypotheses']:,} v1 repurposing hypotheses (STRING,
+z ≤ {h['z_threshold']}), {h['network_robust']:,} are supported on at least {h['robust_min_networks']} of {len(nets)} networks
+("network-robust"); {h['tested_on_all_networks']:,} could be tested on all {len(nets)}. Matching random gene sets on
+literature as well as degree moves STRING's median module z from {lit['median_z_degree']:.2f} to
+{lit['median_z_degree_lit']:.2f}: {lit['significant_degree_only']} diseases are significant only under the degree null.
+Recovering known indications by proximity works best on {best} (AUROC {p['auroc_known_neg_z'][best]['auroc']:.3f}).
+
+| Network | LCC genes | LCC edges | diseases tested (20-500 genes) | significant modules, degree null | significant, degree + literature null | median module z (degree → +literature) | proximity AUROC, known indications |
+|---|---|---|---|---|---|---|---|
+{t1}
+
+| Pair | diseases testable on both | significant (a / b) | significant on both | Jaccard | drug-disease pairs on both | Spearman of proximity z |
+|---|---|---|---|---|---|---|
+{t2}
+
+**Does network prediction survive leaving STRING?** (zero-shot split of `make bench`; each network compared with
+popularity on the candidates it covers): {zs}. On STRING the network scorers beat popularity; on the networks not
+built from the literature the gain is within noise, so much of the zero-shot "network signal" travels through
+literature-derived edges.
+
+Hypotheses by number of supporting networks: {t3}. Per-hypothesis z on every network and `n_networks_supporting`
+are in `predictions/drug_repurposing_hypotheses_v3_networks.parquet`.
+
+**Method.** Each network's largest connected component; disease genes (curated + GWAS L2G ≥ 0.5, propagated up
+MONDO) restricted to it. Module LCC z with {s['n_perm']} random gene sets per disease and null, BH-FDR per network and
+null, computed on the one-sided normal p of z (the empirical p, floored at 1/(n+1), is kept in the parquet). Proximity: closest distance from approved drugs' targets to the disease genes, z against {s['n_perm']}
+degree-matched random target sets with the disease genes fixed (the faster null of the v3 benchmark, not v1's
+two-sided one), on v1's 531 diseases and approved drugs. A hypothesis is supported on a network if z ≤ {h['z_threshold']} there.
+
+**Caveats.** HuRI covers about half the genome and BioPlex comes from two cell lines, so many diseases and drugs
+cannot be tested on them; "not supported" often means "not testable" (see `n_networks_tested`). STRING's physical
+subnetwork already includes much of BioPlex and HuRI through its experimental channel, so STRING agreement with them
+is partly shared data, and the consensus network contains STRING edges, so it is not literature-free. BioPlex has no stated licence: it is used for these statistics only and never exported.
+The predicted-structure network (Cong/Baker 2025, CC0) is approved but Dryad refuses automated downloads; it needs a
+manual download into `data/raw/ppi_predicted_2025/`.
+""")
+
+
+def _or(v: dict) -> str:
+    return f"{v['odds_ratio']:.2f} ({v['ci'][0]:.2f}–{v['ci'][1]:.2f})"
+
+
+def signed_md(s: dict | None = None) -> None:
+    s = s or load_json("signed")
+    p, net, gd, dt, cov, val, sens, hyp = (s["params"], s["signed_network"], s["gene_direction"], s["drug_targets"],
+                                          s["coverage"], s["validation"], s["sensitivity"], s["hypotheses"])
+    gdd, gdp = gd["direct"], gd["propagated"]
+    ge = gd["genetic_vs_expression"]
+    names = {"contraindication": "MeDIC / curated contraindications", "onsides_adverse_event": "OnSIDES label adverse events",
+             "faers_adverse_event": "FAERS significant ADRs (OT)",
+             "onsides_adverse_event_excl_indicated": "OnSIDES adverse events, excluding pairs approved in the disease lineage",
+             "faers_adverse_event_excl_indicated": "FAERS significant ADRs, excluding pairs approved in the disease lineage", "time_split_indication": "New phase ≥ 3 indications after 21.09 (time split)",
+             "approved_indication": "Approved indications (sanity check, not held out)"}
+    rows = "\n".join(
+        f"| {names[k]} | {v['a'].replace('likely_', '')} vs {v['b'].replace('likely_', '')} | {v['pairs_a']:,} / {v['pairs_b']:,} "
+        f"| {100 * v['rate_a']:.2f}% / {100 * v['rate_b']:.2f}% / {100 * v['rate_unknown']:.2f}% | {_or(v)} | {v['diseases_with_both']:,} |"
+        for k, v in val.items())
+
+    def verdict(v: dict) -> str:
+        return "yes" if v["ci"][0] > 1 else ("reversed" if v["ci"][1] < 1 else "not significant")
+    vd = "; ".join(f"{names[k].split(' (')[0]}: {verdict(v)}" for k, v in val.items())
+    srows = "\n".join(f"| {name.replace('_', ' ')} | {_or(v['contraindication'])} | {_or(v['approved_indication'])} |"
+                      for name, v in sens.items())
+    lab = cov["labels"]
+    by = hyp["by_label"]
+    rob = hyp["network_robust_by_label"]
+    held_out = [k for k in val if k not in ("approved_indication",)]
+    ok = [k for k in held_out if val[k]["ci"][0] > 1]
+    headline = ("The direction labels do not predict any held-out outcome: they are exploratory, not validated."
+                if not ok else f"The direction labels predict {len(ok)} of {len(held_out)} held-out outcomes.")
+    write_md("signed", f"""
+# Signed therapeutic hypotheses: does the drug push disease genes the right way?
+
+**Finding.** {headline} Do the labels point the right way (odds-ratio 95% CI above 1)? {vd}.
+Of {cov['pairs_scored']:,} drug-disease pairs with at least one informative gene, {lab['likely_therapeutic']:,} are labelled
+likely_therapeutic, {lab['likely_harmful']:,} likely_harmful and {lab['direction_unknown']:,} direction_unknown. Of the
+{hyp['hypotheses']:,} v1 repurposing hypotheses: {', '.join(f'{k} {v:,}' for k, v in sorted(by.items()))}
+(network-robust subset: {', '.join(f'{k} {v:,}' for k, v in sorted(rob.items()))}).
+
+| Outcome | comparison (a vs b) | pairs a / b | outcome rate a / b / unknown | odds ratio a vs b (95% CI) | diseases with both labels |
+|---|---|---|---|---|---|
+{rows}
+
+**Sensitivity** (odds ratios: harmful vs therapeutic for contraindications, therapeutic vs harmful for approved indications):
+
+| Setting | contraindication | approved indication |
+|---|---|---|
+| main (depth {p['max_depth']}, ≥ {p['min_genes']} gene, genetic direction) | {_or(val['contraindication'])} | {_or(val['approved_indication'])} |
+{srows}
+
+**Inputs.**
+- Signed network: SIGNOR, {net['edges']:,} directed protein → protein edges over {net['genes']:,} genes
+  ({net['positive']:,} activating, {net['negative']:,} inhibiting; {net['conflicting_pairs_dropped']:,} pairs with both signs dropped).
+- Gene risk direction (genetic): {gdd['coloc_calls']:,} disease-gene calls from GWAS × molecular-QTL colocalisation
+  ({gd['coloc_pairs']:,} colocalising credible-set pairs, CLPP ≥ {p['clpp_min']}) and {gdd['burden_calls']:,} from LoF gene burden;
+  {gdd['genetic_calls']:,} combined. Where both exist they agree on {gdd['coloc_agrees_burden']:,} of {gdd['coloc_vs_burden_both']:,} pairs.
+  After propagation up MONDO: {gdp['genetic_pairs']:,} pairs over {gdp['genetic_diseases']:,} diseases.
+  Expression direction (Expression Atlas) agrees with the genetic direction on {ge['agree']:,} of {ge['pairs']:,} pairs
+  ({100 * (ge['fraction'] or 0):.0f}%); it is used only as a sensitivity analysis.
+- Drug direction: {dt['signed']:,} of {dt['edges']:,} drug-target edges signed from ChEMBL action type
+  ({dt['inhibiting']:,} inhibiting, {dt['activating']:,} activating).
+- Coverage: {cov['diseases_with_direction_in_network']:,} diseases have a directed risk gene in SIGNOR; {cov['drugs_with_signed_seed']:,} drugs
+  have a signed target in it.
+
+**Method.** A drug sets its targets' activity to its action sign; the sign is propagated along shortest directed
+SIGNOR paths (≤ {p['max_depth']} edges; per gene, the majority over all shortest paths, with the agreement fraction).
+Therapeutic consistency = mean over reached genes with a genetic risk direction r of (propagated sign × −1 × r).
+Labels were fixed before validation: likely_therapeutic if consistency ≥ {p['label_threshold']}, likely_harmful if
+≤ −{p['label_threshold']}, otherwise direction_unknown. Outcomes count for a disease when recorded for it or a MONDO
+subtype. Odds ratios use a 0.5 Haldane correction; 95% CIs come from {p['n_boot']:,} bootstrap resamples of diseases.
+
+**Caveats.** Coverage is the main limit: SIGNOR is curated signalling, so most drug-disease pairs are not reachable,
+and "direction_unknown" usually means "not testable". The GWAS × QTL colocalisation is a lightweight eCAVIAR CLPP on
+the 95% credible sets, not OT's coloc/COLOC-PIP table, and its eQTL direction is tissue-agnostic. Adverse-event
+outcomes match MedDRA terms to disease names exactly and miss most synonyms, and they are confounded by indication
+(a label or FAERS report often names the disease the drug is given for); the "excluding pairs approved in the
+disease lineage" rows remove the known indications and were added after the first run showed this pattern. Approved indications are not held out
+(the drugs were often developed against these genes), so that row is a sanity check, not a test.
+""")
+
+
+def _au(v: dict) -> str:
+    return f"{v['median_auroc']:.3f} ({v['auroc_ci'][0]:.3f}–{v['auroc_ci'][1]:.3f})"
+
+
+def regulatory_md(s: dict | None = None) -> None:
+    s = s or load_json("regulatory")
+    b, a, ts, tb = s["build"], s["locus_agreement"], s["time_split"], s["textbook"]
+    lab = {"popularity": "Popularity (21.09 degree)", "l2g": "L2G (max over loci)", "re2g": "rE2G support (max over loci)",
+           "re2g_or_l2g": "max(rE2G, L2G)"}
+
+    def table(k: str) -> str:
+        sc = ts[k]["scorers"]
+        rows = []
+        for n in ("popularity", "l2g", "re2g", "re2g_or_l2g"):
+            v = sc[n]
+            d = "" if n == "popularity" else f"{v['delta_vs_popularity_mean']:+.3f} ({v['delta_vs_popularity_ci'][0]:+.3f} to {v['delta_vs_popularity_ci'][1]:+.3f})"
+            r = "" if v.get("median_residual_auroc") is None else f"{v['median_residual_auroc']:.3f}"
+            rows.append(f"| {lab[n]} | {_au(v)} | {v['median_auprc']:.3f} | {d} | {r} | {100 * v['positives_with_score']:.0f}% |")
+        return "\n".join(rows)
+    fair = ts["time_split_genes_non_gwas"]["scorers"]
+    dd = fair["re2g_minus_l2g"]
+    verdict = ("rE2G beats L2G" if dd["ci"][0] > 0 else "L2G beats rE2G" if dd["ci"][1] < 0 else "rE2G and L2G are indistinguishable")
+    beat = [n for n in ("l2g", "re2g") if fair[n]["delta_vs_popularity_ci"][0] > 0]
+    tested = [t for t in tb if t["tested"]]
+    hits = [t for t in tested if t.get("best_expected_rank") and t["best_expected_rank"] <= 10]
+    tbrows = "\n".join(f"| {t['name']} | {t['expected']} | " + (f"{t['best_expected_rank'] or '–'} of {t['biosamples']} | {'; '.join(t['top5'][:3])} |"
+                                                            if t["tested"] else "not tested (too few loci) | |") for t in tb)
+    write_md("regulatory", f"""
+# Enhancer → gene (ENCODE-rE2G) on GWAS loci: does it add to L2G?
+
+**Finding.** On new gene-disease associations from non-GWAS evidence (the fair test), {verdict}
+(per-disease AUROC difference {dd['mean']:+.3f}, 95% CI {dd['ci'][0]:+.3f} to {dd['ci'][1]:+.3f}, {ts['time_split_genes_non_gwas']['diseases']} diseases).
+{('Beats popularity: ' + ', '.join(lab[n] for n in beat) + '.') if beat else 'Neither beats the popularity baseline.'}
+At loci scored by both, the top rE2G gene is the top L2G gene in {100 * a['fraction']:.0f}% ({a['top_gene_agrees']:,} of
+{a['loci_with_both']:,}); where they disagree, the rE2G gene has an L2G score in {a['disagree_re2g_gene_has_l2g']:,} loci
+(median L2G {a['disagree_re2g_gene_median_l2g']:.2f}). The expected cell type or tissue ranks in the top 10 biosamples for
+{len(hits)} of {len(tested)} textbook diseases.
+
+**Coverage.** {b['loci_with_enhancer_link']:,} of {b['gwas_loci_mapped_to_mondo']:,} GWAS credible sets mapped to MONDO have a
+95%-set variant inside an rE2G enhancer ({b['locus_gene_links']:,} locus-gene links to {b['genes_linked']:,} genes over
+{b['biosamples']} biosamples); {s['disease_gene_pairs']:,} disease-gene pairs over {s['diseases_with_support']:,} diseases after
+propagation up MONDO.
+
+**Time split, new associations from non-GWAS sources** ({ts['time_split_genes_non_gwas']['diseases']} diseases,
+{ts['time_split_genes_non_gwas']['positives']:,} positives)
+
+| Scorer | median AUROC (95% CI) | median AUPRC | Δ AUROC vs popularity (95% CI) | residual AUROC over popularity | positives with a score |
+|---|---|---|---|---|---|
+{table('time_split_genes_non_gwas')}
+
+**Time split, all new associations** ({ts['time_split_genes']['diseases']} diseases; circular for L2G, shown for completeness)
+
+| Scorer | median AUROC (95% CI) | median AUPRC | Δ AUROC vs popularity (95% CI) | residual AUROC over popularity | positives with a score |
+|---|---|---|---|---|---|
+{table('time_split_genes')}
+
+**Where does the genetics act? Textbook check** (biosamples ranked by enrichment z of the disease's locus PP mass in
+their enhancers)
+
+| Disease | expected (pattern) | rank of best matching biosample | top 3 biosamples |
+|---|---|---|---|
+{tbrows}
+
+**Method.** support(locus, gene) = Σ over 95%-set variants of PP × the best rE2G score of an enhancer of that gene
+containing the variant; disease support = max over loci, propagated up MONDO. Disease × biosample enrichment = share of
+the disease's locus PP mass inside the biosample's enhancers ÷ the fraction of the genome those enhancers cover (merged
+intervals); z from a binomial approximation over loci. Scores are compared within each disease, excluding genes
+already associated in 21.09; zero-score ties are broken at random; CIs bootstrap diseases.
+
+**Caveats.** Both L2G and rE2G use 26.09 GWAS, which includes studies published after 21.09, so neither is a clean
+prospective test; the comparison between them is like for like. The all-associations split is circular for L2G (its
+GWAS positives are L2G ≥ 0.5). OT keeps only rE2G links at score ≥ 0.6. Biosample enrichment is a heuristic, not
+S-LDSC; enhancer-dense biosamples (immune cells) have more power. Biosamples are ENCODE samples (cell lines,
+primary cells, tissues), not single-cell types; Phase 3b adds the single-cell view.
+""")
+
+
+def celltype_genetic_md(s: dict | None = None) -> None:
+    s = s or load_json("celltype_genetic")
+    hpa = {x["disease"]: x for x in s.get("hpa_lens", [])}
+    tb = s["textbook"]
+    tested = [t for t in tb if t["tested"]]
+    top3 = sum(1 for t in tested if t["rank"] and t["rank"] <= 3)
+    top10 = sum(1 for t in tested if t["rank"] and t["rank"] <= 10)
+    h_top3 = sum(1 for t in tested if (hpa.get(t["disease"], {}).get("best_rank") or 999) <= 3)
+    fc = s.get("cell_level_check", [])
+    rho = sorted(x["spearman_z"] for x in fc)
+    same_top = sum(1 for x in fc if x["top_cell_level"] == x["top_pseudobulk"])
+    fid = (f"For the {len(fc)} textbook disease terms, the full per-cell scDRS normalisation and the pseudobulk shortcut give "
+           f"cell-type z-scores with Spearman ρ {rho[0]:.3f}–{rho[-1]:.3f} (median {rho[len(rho) // 2]:.3f}) and the same top cell type "
+           f"in {same_top} of {len(fc)}.") if fc else ""
+
+    def row(t: dict) -> str:
+        h = hpa.get(t["disease"], {})
+        hr = f"{h['best_rank']} of {h['of']}" if h.get("best_rank") else "–"
+        if not t["tested"]:
+            return f"| {t['disease']} | not tested (too few weighted genes) | | | {hr} |"
+        r = f"{t['rank']} of {t['of']}" if t["rank"] else f"not found ({t['of']} types)"
+        q = f"{t['best_q']:.3f}" if t.get("best_q") is not None else ""
+        return f"| {t['disease']} | {r} | {q} | {'; '.join(t['top3'])} | {hr} |"
+    write_md("celltype_genetic", f"""
+# Genetics-weighted cell types (scDRS-style) on Tabula Sapiens
+
+**Finding.** The expected cell type ranks in the top 3 for {top3} of {len(tested)} textbook diseases (top 10: {top10});
+the expression-only HPA lens (v2) puts it in the top 3 for {h_top3} of the same {len(tested)}.
+{s['diseases_with_significant_type']:,} of {s['diseases']:,} diseases have at least one cell type at FDR ≤ 5%
+({s['significant']:,} of {s['tests']:,} disease × cell-type tests). The test is calibrated: for {s['calibration']['random_sets']} random gene
+sets, {100 * s['calibration']['share_p_below_005_pooled']:.1f}% of cell types have p < 0.05 (normal-tail p:
+{100 * s['calibration']['share_p_below_005_normal_tail']:.1f}%). So almost every disease has *some* cell type
+where its genes are more specific than mean- and variance-matched control genes; read the ranking, not the p-value.
+
+| Disease | rank of expected cell type | q | top 3 cell types (Tabula Sapiens) | HPA lens rank (v2) |
+|---|---|---|---|---|
+{chr(10).join(row(t) for t in tb)}
+
+**Data.** Tabula Sapiens in CZ CELLxGENE Census {s['census_version']} (CC BY 4.0): {s['cells']:,} primary 10x cells sampled
+(≤ {s['n_per_type']} per cell type) over {s['cell_types']} cell types and {s['tissues']} tissues; {s['genes']:,} protein-coding
+genes; log1p counts per 10k.
+
+**Method.** scDRS (Zhang et al. 2022) with two documented approximations: gene weights are curated causal genes
+(1.0) and GWAS L2G scores (max over credible sets, propagated up MONDO; weight ≥ {s['w_min']}, top {s['max_genes']}),
+instead of MAGMA z-scores; genes are standardised across cells instead of scDRS's technical-variance model. Per cell:
+weighted mean standardised expression of the disease genes, normalised by {s['k_ctrl']} control gene sets matched on
+mean and variance bins; per cell type: mean score, z and Monte-Carlo p against the same statistic for the control
+sets, a pooled-null p (every control set's z in every cell type) and Benjamini-Hochberg over all tests. Third deviation: scDRS normalises every cell by its own control scores before
+averaging; skipping that makes the cell-type mean linear, so it is computed from a cell type × gene pseudobulk
+(seconds per disease instead of minutes). {fid}
+
+**Caveats.** Cells are sampled per cell type, so rare and common types weigh equally. Controls match genes on mean and variance, not on
+cell-type specificity, so tissue-restricted disease genes produce many significant cell types; medullary thymic
+epithelial cells, which express thousands of tissue-restricted antigens (AIRE), rank high for many diseases for that
+reason. The textbook patterns were fixed before the
+run: Tabula Sapiens has no "basal cell of epidermis", and its generic "basal cell" (2nd for epidermolysis bullosa) may
+be airway or epidermal, so that pair counts as not found. Mendelian diseases are driven by their curated genes,
+so for them this is a weighted expression lens rather than a GWAS one. Tabula Sapiens lacks some cell types (e.g. few
+retinal and enteric neural cells), which caps what any lens can find there.
+""")
+
+
+def protein_biomarker_md(s: dict | None = None) -> None:
+    s = s or load_json("protein_biomarker")
+    ks, tb, ct = s["known_share"], s["textbook"], s["cis_and_trans"]
+    ts = s["time_split"]["time_split_genes_non_gwas"]
+    lab = {"popularity": "Popularity (21.09 degree)", "l2g": "L2G (max over loci)", "eqtl_coloc": "eQTL coloc (max CLPP)",
+           "pqtl_coloc": "cis-pQTL coloc (max CLPP)", "pqtl_cis_and_trans": "cis + trans pQTL coloc"}
+    rows = []
+    for n in ("popularity", "l2g", "eqtl_coloc", "pqtl_coloc", "pqtl_cis_and_trans"):
+        v = ts["scorers"][n]
+        d = "" if n == "popularity" else f"{v['delta_vs_popularity_mean']:+.3f} ({v['delta_vs_popularity_ci'][0]:+.3f} to {v['delta_vs_popularity_ci'][1]:+.3f})"
+        rows.append(f"| {lab[n]} | {_au(v)} | {d} | {100 * v['positives_with_score']:.1f}% |")
+    krow = {"pqtl": "cis-pQTL coloc (shipped)", "pqtl_cis_and_trans": "cis + trans pQTL coloc", "eqtl": "eQTL coloc"}
+    krows = "\n".join(f"| {krow[k]} | {v['pairs']:,} | {100 * v['share_known']:.2f}% | {100 * v['null_mean']:.2f}% | {v['fold']:.1f}× | {v['p_perm']:.3f} |"
+                      for k, v in ks.items())
+    found = [t for t in tb if t["found"]]
+    signed = [t for t in found if t.get("expected") is not None]
+    agree = [t for t in signed if t["direction"] == t["expected"]]
+    arrow = {1: "↑ risk", -1: "↓ risk", 0: "split"}
+    exp = {1: "↑ risk", -1: "↓ risk", None: "not settled"}
+    tbrows = "\n".join(f"| {t['gene']} | {t['disease']} | " + (f"{t['clpp']:.2f} | {arrow[t['direction']]} |" if t["found"] else "not colocalising | |")
+                       + f" {exp[t.get('expected')]} |" for t in tb)
+    dg = s["deng"]
+    write_md("protein_biomarker", f"""
+# Plasma proteins → disease: cis-pQTL × GWAS colocalisation
+
+**Finding.** {s['pairs']:,} protein–disease pairs ({s['genes']:,} proteins, {s['diseases']:,} diseases) share a causal
+variant between a cis-pQTL and a GWAS credible set. {s['edges_shipped']:,} ship as the new `PROTEIN_BIOMARKER_OF` edges (gene → disease,
+statistical; {s['edges_dropped_disease_not_in_mondo']} pairs dropped because Open Targets maps them to MONDO terms absent from DIG's MONDO release). {100 * ks['pqtl']['share_known']:.1f}% of these pairs are disease genes already known from non-GWAS evidence,
+{ks['pqtl']['fold']:.1f}× the rate with disease labels shuffled (eQTL coloc: {ks['eqtl']['fold']:.1f}×). Including
+trans-pQTLs gives {ct['pairs']:,} pairs but only {ks['pqtl_cis_and_trans']['fold']:.1f}× enrichment, because trans hubs move
+hundreds of proteins at once, so they are not shipped. {len(found)} of {len(tb)} textbook protein–disease pairs colocalise; where
+the literature fixes the direction, {len(agree)} of {len(signed)} match it. As a predictor of *new* disease genes it is no better than chance
+(scores {100 * ts['scorers']['pqtl_coloc']['positives_with_score']:.1f}% of positives). Read it as a mechanism label on known
+associations, not a discovery tool.
+
+**Known disease genes among colocalising pairs** (non-GWAS Open Targets 26.09 evidence, score ≥ 0.5;
+1,000 permutations of disease labels)
+
+| Pairs | n | already known | expected (shuffled) | fold | p |
+|---|---|---|---|---|---|
+{krows}
+
+**Textbook pairs** (direction: effect on disease risk of alleles that raise the plasma protein)
+
+| Protein | Disease | max CLPP | direction | expected |
+|---|---|---|---|---|
+{tbrows}
+
+**Time split, new associations from non-GWAS sources** ({ts['diseases']} diseases, {ts['positives']:,} positives)
+
+| Scorer | median AUROC (95% CI) | Δ AUROC vs popularity (95% CI) | positives with a score |
+|---|---|---|---|
+{chr(10).join(rows)}
+
+**Coverage.** {s['proteins_measured']:,} proteins have pQTL studies (UKB-PPP EUR, Sun 2018). Of the {s['genes']:,} colocalising
+proteins, {s['gene_overlap_with_eqtl']:,} also colocalise through an eQTL for some disease and {s['genes_pqtl_only']:,} only
+through the pQTL; {s['pairs_also_eqtl']:,} of the {s['pairs']:,} pairs are also eQTL-coloc pairs. Direction: {s['direction']['risk_up']:,}
+pairs raise risk with higher protein, {s['direction']['risk_down']:,} lower it.
+
+**Observational check (Deng et al., Cell 2025).** {dg['note'] if not dg['available'] else 'Tables present: ' + ', '.join(dg['files'])}.
+That source is CC BY-NC: it can only validate locally and never ships.
+
+**Method.** eCAVIAR CLPP = Σ over shared 95%-set variants of PP_GWAS × PP_pQTL; pairs with CLPP ≥ 0.01. cis = Open Targets
+`isTransQtl` false. Edge score = max CLPP over locus pairs; direction = sign of the CLPP-weighted product of effect signs.
+Time-split scores are propagated up MONDO (max).
+
+**Caveats.** Colocalisation is not Mendelian randomisation: LD with a nearby causal gene, and pQTLs that are really
+protein-altering variants changing antibody binding (epitope effects on the Olink assay), both give colocalisation
+without the protein level mattering. UKB-PPP is European-ancestry Olink; plasma levels need not reflect tissue
+levels. The GWAS side uses 26.09 credible sets, so the time split is not fully prospective.
+""")
+
+
+def metabolomics_md(s: dict | None = None) -> None:
+    s = s or load_json("metabolomics")
+    g, c, ch, tb, ml = s["gwas"], s["coloc"], s["chebi"], s["textbook"], s["metabolights"]
+    top3 = [t for t in tb if t["rank"] and t["rank"] <= 3]
+    top10 = [t for t in tb if t["rank"] and t["rank"] <= 10]
+    rows = "\n".join(f"| {t['trait']} | {t['disease']} | " + (f"{t['rank']} of {t['diseases_reached']} | {t['loci']:,} |" if t["found"] else "not colocalising | |")
+                     for t in tb)
+    mrow = ("" if not ml.get("available") else f"""
+**MetaboLights** (EB-eye dump, {ml['studies']:,} studies). The `disease` field is filled in {ml['disease_field_filled']} studies.
+{ml['human_studies']:,} are human; {ml['human_studies_title_names_mondo_disease']:,} of those name a MONDO disease in the title
+({ml['distinct_mondo_diseases_in_titles']} distinct diseases). {ml['studies_with_chebi']:,} studies list ChEBI-identified metabolites
+({ml['distinct_chebi']:,} distinct ChEBI ids), but without per-metabolite effect sizes or case/control direction.
+Usable as a pointer to experimental data, not as metabolite–disease evidence.
+""")
+    write_md("metabolomics", f"""
+# Metabolomics without HMDB: what open data can supply (evaluation, report only)
+
+**Finding.** Metabolite GWAS colocalisation is a usable open source of metabolite–disease links. {c['traits']:,} of
+{g['traits']:,} metabolite and lipid traits share a causal variant with at least one of {c['diseases']:,} diseases
+({c['trait_disease_pairs']:,} trait–disease pairs; {c['clpp_ge_0_5']:,} with CLPP ≥ 0.5). It ranks the textbook disease in the top 3 for
+{len(top3)} of {len(tb)} classic analytes (top 10: {len(top10)}). Two problems keep it out of the graph for now. First, it is dense:
+each textbook trait reaches {min(t['diseases_reached'] for t in tb)}–{max(t['diseases_reached'] for t in tb)} diseases. Second, {ch['with_chebi_xref']} of {ch['metabolite_traits']:,} EFO metabolite traits
+carry a ChEBI cross-reference in the Open Targets export, so they cannot join DIG's ChEBI-keyed metabolite nodes. MetaboLights
+cannot fill the gap: no disease annotation, no effect sizes.
+
+**GWAS side.** {g['studies']:,} GWAS Catalog studies of {g['traits']:,} traits (descendants of EFO "metabolite measurement" and
+"lipid measurement", plus urate, glucose, bilirubin and serum creatinine); {g['traits_single_named_metabolite']:,} traits are a
+single named metabolite (not a ratio or an unidentified "X-" feature).
+
+**Textbook check** (expected disease's rank among all diseases colocalising with the trait, by distinct disease loci)
+
+| Trait | Expected disease | rank | colocalising disease loci |
+|---|---|---|---|
+{rows}
+{mrow}
+**What would make this shippable.** (1) A trait → ChEBI map: the EFO OWL's logical definitions or ChEBI's own name
+table (both need a licence-gate entry). (2) A specificity filter: keep a trait–disease pair only when it beats the
+trait's background rate of colocalisation across diseases (as 4a's permutation does). (3) Direction, which the
+coloc already records, checked against known biology (higher urate → gout).
+
+**Caveats.** Colocalisation counts here are inflated by the many GWAS of the same trait (glucose: hundreds of studies)
+and by large disease GWAS. Ranks use raw locus counts, so diseases with large GWAS are favoured. Not
+Mendelian randomisation.
+""")
+
+
+def perturbation_md(s: dict | None = None) -> None:
+    s = s or load_json("perturbation")
+    ev, rp, ta = s["evaluation"], s.get("replicability_lincs_vs_tahoe"), s["tahoe"]
+    gb = f"{ta['stream']['gb_read']:.1f} GB" if ta.get("stream") else "full"
+    lab = {"reversal_lincs": "LINCS L1000 consensus", "reversal_tahoe": "Tahoe-100M pseudobulk"}
+    split_lab = {"time_split_indications": "Time split (new late-phase indications, 21.09 → 26.09)",
+                 "zero_shot_disease": "Zero-shot disease (category held out)"}
+    rows, beats, chance = [], [], []
+    for sp, by in ev.items():
+        for k, r in by.items():
+            if "scorers" not in r:
+                rows.append(f"| {split_lab[sp]} | {lab[k]} | {r['diseases']} | | | {r['note']} |")
+                continue
+            v, p = r["scorers"][k], r["scorers"]["popularity"]
+            d = f"{v['delta_vs_popularity_mean']:+.3f} ({v['delta_vs_popularity_ci'][0]:+.3f} to {v['delta_vs_popularity_ci'][1]:+.3f})"
+            rows.append(f"| {split_lab[sp]} | {lab[k]} | {r['diseases']} / {r['candidate_drugs']:,} | {_au(v)} | {_au(p)} | {d} |")
+            if v["delta_vs_popularity_ci"][0] > 0:
+                beats.append(f"{lab[k]} on {sp}")
+            if v["auroc_ci"][0] > 0.5:
+                chance.append(f"{lab[k]} on {split_lab[sp].split(' (')[0].lower()}")
+    rep = ("" if not rp or "same_drug_median_cosine" not in rp else
+           f"""**Do the two drug sources agree?** For the {rp['shared_drugs']} drugs profiled by both, the same drug's LINCS and Tahoe
+signatures have median cosine {rp['same_drug_median_cosine']:.3f}, against {rp['random_pair_median_cosine']:.3f} for random drug pairs;
+{100 * rp['share_same_above_null_95pct']:.0f}% of same-drug pairs exceed the 95th percentile of random pairs
+(one-sided Mann–Whitney p = {rp['p_mannwhitney']:.1e}). Different cell lines, platforms and doses, so low agreement is expected.
+""")
+    write_md("perturbation", f"""
+# Perturbation signatures: does reversing a disease's expression signature find its drugs?
+
+**Finding.** {('Beats popularity: ' + '; '.join(beats) + '.') if beats else 'No signature source beats the popularity baseline on either split.'}
+{('Better than chance (AUROC CI above 0.5): ' + '; '.join(chance) + '.') if chance else 'No source is distinguishable from chance.'}
+Signature reversal is a weak, largely independent signal, kept as one input for the Phase 5 ensemble rather than
+a stand-alone predictor.
+
+**Data.** {s['disease_signatures']} diseases have an Expression Atlas signature with ≥ 10 differentially expressed landmark
+genes (of {s['landmark_genes']} L1000 landmarks). Drugs: LINCS {s['lincs']['drugs']:,} (ChEMBL-mapped DrugBank consensus
+signatures); Tahoe-100M {ta.get('drugs', 0)} drugs over {ta.get('cell_lines', 0)} cancer cell lines from {ta['shards']:,} streamed
+shards, {ta.get('drugs_mapped_to_chembl', 0)} matched to ChEMBL by name ({ta['drugs_with_signature']} with a signature after merging salts).
+
+| Split | Drug signatures | diseases / drugs evaluated | reversal AUROC (95% CI) | popularity AUROC | Δ vs popularity (95% CI) |
+|---|---|---|---|---|---|
+{chr(10).join(rows)}
+
+{rep}
+**Method.** Disease signature = mean log2 fold change per landmark gene over Expression Atlas contrasts (OT 26.09 evidence;
+genes not called differentially expressed = 0). LINCS: consensus moderated z (Himmelstein et al., figshare 3085426,
+from GSE92742 level 5). Tahoe: DESeq2 Wald statistic vs DMSO at each drug × cell line's highest dose, averaged over cell
+lines; the {gb} table was streamed shard by shard and only landmark rows kept. Drug signatures are z-scored across
+genes. Reversal = −cosine(disease, drug). Each source is evaluated only on the drugs it covers and on diseases with a
+signature and ≥ 1 positive among those drugs, against popularity on the same restricted split.
+
+**Caveats.** Expression Atlas gives only significant genes, so disease signatures are sparse. Tahoe profiles cancer
+cell lines and LINCS mostly cancer lines too: non-cancer disease tissue is not modelled. Drug name matching to ChEMBL
+can miss or mis-map salts and synonyms. Few diseases pass all filters on the time split, so CIs are wide.
+""")
+
+
+def _lead(x: dict) -> str:
+    """A factor's top three features over its two strongest layers (from the JSON, not hand-labelled)."""
+    vs = sorted(x["top_features"], key=lambda v: -x["r2_per_view"][v])[:2]
+    return "; ".join(", ".join(t[0] for t in x["top_features"][v][:3]) for v in vs if x["top_features"][v])
+
+
+def _phase4_glance() -> str:
+    """One line per Phase 4 layer, read from that layer's report JSON (skipped if the report is missing)."""
+    out = []
+    try:
+        p = load_json("protein_biomarker")
+        k, t = p["known_share"]["pqtl"], p["time_split"]["time_split_genes"]["scorers"]["pqtl_coloc"]
+        out.append(f"- **4a Proteomics** ([protein_biomarker.md](protein_biomarker.md)): {p['pairs']:,} cis-pQTL × GWAS "
+                   f"protein–disease pairs ({p['genes']} proteins, {p['diseases']} diseases); {k['share_known'] * 100:.1f}% are "
+                   f"known disease genes vs {k['null_mean'] * 100:.2f}% shuffled ({k['fold']:.1f}×), but time-split AUROC "
+                   f"{t['median_auroc']:.3f}. Ships as PROTEIN_BIOMARKER_OF ({p['edges_shipped']:,} edges).")
+    except (FileNotFoundError, KeyError):
+        pass
+    try:
+        m = load_json("metabolomics")
+        tb = m["textbook"]
+        out.append(f"- **4b Metabolomics** ([metabolomics.md](metabolomics.md)): {m['coloc']['traits']:,} metabolite GWAS traits "
+                   f"colocalise with {m['coloc']['diseases']:,} diseases; textbook pairs top-3 "
+                   f"{sum(1 for x in tb if x['rank'] and x['rank'] <= 3)}/{len(tb)}, top-10 "
+                   f"{sum(1 for x in tb if x['rank'] and x['rank'] <= 10)}/{len(tb)}; {m['chebi']['with_chebi_xref']} ChEBI "
+                   f"cross-references. Report only.")
+    except (FileNotFoundError, KeyError):
+        pass
+    try:
+        q = load_json("perturbation")
+        cells, sig = [], 0
+        for sp, by in q["evaluation"].items():
+            for k, r in by.items():
+                if "scorers" in r:
+                    v, pp = r["scorers"][k], r["scorers"]["popularity"]
+                    sig += v["delta_vs_popularity_ci"][0] > 0
+                    cells.append(f"{k.removeprefix('reversal_')} {sp.split('_')[0]} {v['median_auroc']:.2f} vs {pp['median_auroc']:.2f}")
+        out.append(f"- **4c Perturbation** ([perturbation.md](perturbation.md)): signature-reversal AUROC vs popularity: "
+                   f"{'; '.join(cells)}; {sig} of {len(cells)} beat popularity (Δ CI above 0). Kept as a weak input for Phase 5, not shipped.")
+    except (FileNotFoundError, KeyError):
+        pass
+    return ("**Phase 4 at a glance.**\n\n" + "\n".join(out)) if out else ""
+
+
+def omics_integration_md(s: dict | None = None) -> None:
+    s = s or load_json("omics_integration")
+    f, V = s["factors"], s["views"]
+    cross = [x for x in f if x["factor"] in s["cross_category_factors"]]
+    e2 = sorted(x["eta2_category"] for x in f)
+    med = e2[len(e2) // 2]
+
+    def feats(x: dict) -> str:
+        return "; ".join(f"*{v.replace('_', ' ')}*: " + ", ".join(t[0] for t in ts[:4]) for v, ts in x["top_features"].items() if ts)
+    rows = "\n".join(f"| {x['factor']} | {x['r2_total']:.1f} | " + " | ".join(f"{x['r2_per_view'][v]:.1f}" for v in V)
+                     + f" | {x['eta2_category']:.2f} | {', '.join(x['top_diseases'][:3])} |" for x in f)
+    detail = "\n".join(f"- **Factor {x['factor']}** ({x['r2_total']:.1f}% variance; η² {x['eta2_category']:.2f}). {feats(x)}. "
+                       f"High: {', '.join(x['top_diseases'][:4])}. Low: {', '.join(x['bottom_diseases'][:3])}." for x in f)
+    hist = ", ".join(f"{n} layers: {c}" for n, c in s["layer_count_histogram"].items())
+    dropped = "; ".join(f"{v} ({why})" for v, why in s.get("views_dropped", {}).items()) or "none"
+    write_md("omics_integration", f"""
+# Multi-omics integration (MOFA+): shared axes across disease layers
+
+**Finding.** {s['factors_fitted']} factors over {s['diseases']:,} diseases with ≥ 3 independent layers ({hist}).
+{sum(1 for x in f if x['eta2_category'] >= s['eta2_threshold'])} of {len(f)} factors have η² ≥ {s['eta2_threshold']} by MONDO top-level category
+(median {med:.2f}, so category explains a modest share even of those); {len(cross)} cut across categories
+(η² < {s['eta2_threshold']} with ≥ 1% variance explained: factors {', '.join(str(x['factor']) for x in cross) or 'none'}), and those are
+small ({', '.join(f"{x['r2_total']:.1f}%" for x in cross) or '–'} of variance). The two largest factors are led by
+{_lead(f[0])} and by {_lead(f[1])}, which reflects what the cohort is: {s['samples_per_view']['metabolites']:,} of the {s['diseases']:,} diseases have
+metabolite-GWAS colocalisation and {s['samples_per_view']['proteins']:,} have cis-pQTL colocalisation, but only
+{s['samples_per_view'].get('phenotypes', 0)} have HPO phenotypes. This is an integration of common-disease GWAS seen through
+several lenses, not an independent multi-omics atlas.
+
+{_phase4_glance()}
+
+**Variance explained (%) per layer and factor**, η² by MONDO category, top diseases
+
+| Factor | total | {' | '.join(v.replace('_', ' ') for v in V)} | η² | highest-loading diseases |
+|---|---|{'---|' * len(V)}---|---|
+{rows}
+
+**Factors in detail** (top-weighted features per layer, for layers where the factor explains ≥ 0.5%)
+
+{detail}
+
+**Coverage.** Diseases per layer: {', '.join(f"{v.replace('_', ' ')} {n:,}" for v, n in s['samples_per_view'].items())}.
+Features per layer: {', '.join(f"{v.replace('_', ' ')} {n:,}" for v, n in s['features_per_view'].items())}. Dropped views: {dropped}.
+
+**Method.** MOFA+ (mofapy2) with {s['factors_fitted']} factors, ARD and spike-and-slab priors on weights, views scaled to
+unit variance, Gaussian likelihood for every view (the Bernoulli likelihood diverged on these sparse binary matrices).
+Diseases are direct MONDO annotations (no propagation). Binary layers keep features seen in ≥ 5 diseases (≤ 500 most
+frequent). Missing layers are missing values, not zeros. η² = share of a factor's variance explained by the disease's
+MONDO top-level category.
+
+**Deviation.** The plan counts ≥ 3 layers. Tissues and cell types are computed from the disease genes, so they are fitted
+but not counted; proteins and metabolites are GWAS colocalisations and also share the genes' GWAS origin, which is
+why these layers co-occur.
+
+**Caveats.** Factor numbering and signs are arbitrary. Parent and child MONDO terms (e.g. "coronary artery disorder"
+and "coronary atherosclerosis") both enter when both carry direct annotations, so some factors are partly
+redundant disease groupings. A single seed and K; factors with < 1% variance are not robust.
+""")
+
+
+# ------------------------------------------------------------------------------------------------ Phase 5
+def _bench_rows(names: list[str]) -> str:
+    """Leaderboard rows for the named scorers on every split (from benchmark.json), or '' if not benchmarked yet."""
+    b = load_json("benchmark")
+    if not b:
+        return ""
+    rows = []
+    for sp, s in b["splits"].items():
+        lb = {r["scorer"]: r for r in s["leaderboard"]}
+        for n in names:
+            if n in lb and "delta_vs_popularity_mean" in lb[n]:
+                r = lb[n]
+                rows.append(f"| {sp} | {n} | {r['median_auroc']:.3f} ({r['median_auroc_ci'][0]:.3f}–{r['median_auroc_ci'][1]:.3f}) "
+                            f"| {lb['popularity']['median_auroc']:.3f} | {r['delta_vs_popularity_mean']:+.3f} "
+                            f"({r['delta_vs_popularity_ci'][0]:+.3f} to {r['delta_vs_popularity_ci'][1]:+.3f}) "
+                            f"| {100 * r['beats_popularity_share']:.0f}% |")
+    if not rows:
+        return ""
+    return ("| Split | Scorer | median AUROC (95% CI) | popularity | Δ mean vs popularity (95% CI) | beats popularity |\n"
+            "|---|---|---|---|---|---|\n" + "\n".join(rows))
+
+
+def text_md(s: dict | None = None) -> None:
+    s = s or load_json("text")
+    ab = s["map_ablation"]["blocks"]
+    keys = [("knn10_share_gene", "10-NN share a curated gene"), ("knn10_same_category", "10-NN same MONDO category"),
+            ("auroc_shared_gene_pairs", "AUROC, gene-sharing pairs")]
+    t = "\n".join(f"| {b} | " + " | ".join(f"{v[k]:.3f}" for k, _ in keys) + " |" for b, v in ab.items())
+    d = {k: ab["pubmedbert"][k] - ab["tfidf"][k] for k, _ in keys}
+    lk = s["leakage"]
+    bench = _bench_rows(["text_gene_centroid", "text_disease_gene", "text_similar_diseases"])
+    write_md("text", f"""
+# Text embeddings (Phase 5a): a biomedical sentence encoder replaces TF-IDF in the Map
+
+**Finding.** On the Map's held-out-structure test ({s['map_ablation']['diseases']:,} diseases), the PubMedBERT sentence
+encoder changes the share of 10 nearest neighbours that share a curated gene by {d['knn10_share_gene']:+.3f}, the share in the
+same MONDO category by {d['knn10_same_category']:+.3f}, and the AUROC for gene-sharing disease pairs by
+{d['auroc_shared_gene_pairs']:+.3f}, relative to TF-IDF. The Map's text block now uses the encoder (PCA to 64-d); TF-IDF is kept
+as an ablation.
+
+| Text block | {' | '.join(n for _, n in keys)} |
+|---|---|---|---|
+{t}
+
+**Gene text leakage audit.** For time-split positives (new 2021→2026 associations), the gene's text names the disease
+(label or synonym) in {100 * lk['share_positive_text_names_disease']:.2f}% of pairs, against {100 * lk['share_random_pair']:.2f}% of random
+disease-gene pairs and {100 * lk['share_training_pair']:.2f}% of training (pre-2021) pairs
+({lk['ratio_positive_vs_random']:.1f}× random). Gene summaries are a 2026 snapshot, so some of what a text scorer "predicts" on the
+time split may be text written after the association was found.
+
+{('**Text scorers on the benchmark** (from `benchmark.json`):' + chr(10) + chr(10) + bench) if bench else ''}
+
+**Method.** Encoders: {', '.join(f"{k} = {v['model']}@{v['revision'][:7]} ({v['pooling']} pooling)" for k, v in s['encoders'].items())}; local
+inference, 256 tokens, L2-normalised. Disease text: MONDO label, synonyms, definition. Gene text ({s['gene_text']['genes']:,} genes; {s['gene_text']['with_ncbi_summary']:,}
+with an NCBI Gene summary): symbol, approved name, NCBI summary, UniProt function (OT 26.09). Scorers: text_gene_centroid
+(GenePT-style centroid of the disease's training genes), text_disease_gene (disease text vs gene text, no labels),
+text_similar_diseases (drugs of the 25 nearest training diseases in text space, lineage excluded).
+
+**Caveats.** BioLORD-2023 was not used (it needs UMLS and SNOMED CT licences). Text sees names, so category agreement is
+partly lexical. The encoder was not fine-tuned on DIG.
+""")
+
+
+def trials_md(s: dict | None = None) -> None:
+    s = s or load_json("trials")
+    sc, m, hn = s["stop_category"], s["mapped"], s["hard_negatives"]
+    cats = ", ".join(f"{k} {v:,}" for k, v in sc.items())
+    write_md("trials", f"""
+# Clinical-trial labels (Phase 5f): failed trials as hard negatives
+
+**Finding.** {s['studies_interventional_drug']:,} interventional drug/biological trials; {s['stopped']:,} were terminated, suspended or
+withdrawn ({s['stopped_with_reason']:,} with a reason). Stop reasons: {cats}. {m['trials_with_pair']:,} trials map to at least one
+MONDO disease × ChEMBL drug pair ({m['pairs']:,} distinct pairs, {m['diseases']:,} diseases, {m['drugs']:,} drugs).
+**{hn['pairs']:,} hard negatives** ({hn['diseases']} diseases, {hn['drugs']} drugs): a phase ≥ 2 trial stopped for efficacy and the pair
+never reached phase ≥ 3 or approval. They are used in `benchmark.md` ("held-out positives vs trial failures") and as
+counter-evidence in Phase 5e; never as graph edges.
+
+**Method.** ClinicalTrials.gov API v2 bulk export, streamed from the zip (never unpacked). Conditions: CT.gov's derived
+MeSH condition terms, mapped to MONDO through MONDO's MeSH cross-references (exact id). Interventions: name and other
+names, mapped to ChEMBL parents through Open Targets 26.09 drug names, synonyms and trade names (exact,
+case-insensitive, parenthetical dose text removed). why_stopped: keyword rules with precedence efficacy > safety >
+business > enrolment > other; known-answer tests in `tests/test_trials_v3.py`.
+
+**Caveats.** Keyword rules miss free-text reasons and cannot tell "futility for this dose" from "the drug does not
+work". Exact MeSH and name matching under-maps (combination products, codes like ABC-123). A failed trial for one
+population or line of therapy is not proof the drug never works for the disease. ClinicalTrials.gov terms were not
+read in full, so the data stay local (data/processed, gitignored) and never reach the web bundle.
+""")
+
+
+def hypotheses_md(s: dict | None = None) -> None:
+    s = s or load_json("hypotheses")
+    a, pc = s["against"], s["probability_by_counter_evidence"]
+    agree = " · ".join(f"{k}: {v:,}" for k, v in sorted(s["components_top10_hist"].items(), key=lambda kv: int(kv[0])))
+    nets = " · ".join(f"{k}: {v:,}" for k, v in sorted(s["networks_supporting_hist"].items(), key=lambda kv: int(kv[0])))
+    write_md("hypotheses", f"""
+# Hypotheses with uncertainty and counter-evidence (Phase 5e)
+
+**Finding.** Of {s['hypotheses']:,} drug-repurposing hypotheses ({s['diseases']} diseases), the ensemble scores {s['scored_by_ensemble']:,};
+median calibrated probability {s['ensemble_probability_median']:.4f}. {s['in_conformal_90']:,} fall inside the disease's 90% conformal set and
+{s['in_conformal_80']:,} inside the 80% set. {a['any_of_harmful_contraindicated_trials']:,} carry at least one strong piece of counter-evidence
+(harmful direction {a['likely_harmful']:,}; contraindicated in the disease lineage {a['contraindicated_in_lineage']:,}; a trial in the lineage
+failed for efficacy {a['trials_failed_efficacy']:,} or stopped for safety {a['trials_stopped_safety']:,}). Median probability with counter-evidence
+{pc['with']:.4f}, without {pc['without']:.4f}. {a['target_safety_events_any']:,} hypotheses involve a drug whose targets have a recorded safety
+liability (common; shown, not counted as evidence against).
+
+**Robustness.** Components (of {len(s['components'])}) ranking the drug in the disease's top 10%: {agree}. Interactomes supporting
+(Phase 1): {nets}. Supporting paths from the path model exported for {s['with_paths']:,} hypotheses (top 5 per disease).
+
+**Method.** Production split: current graph, every current indication as a training label. Components:
+{', '.join(s['components'])}. Calibration and conformal thresholds come from the zero-shot split's cross-fitted stacker
+(thresholds: {', '.join(f"{100 * (1 - float(k)):.0f}% set p ≥ {v:.4f}" for k, v in s['conformal_thresholds'].items())}). Counter-evidence: MeDIC
+contraindications (text-mined), Phase 2 signed label, OT target safety events, ClinicalTrials.gov (local only).
+
+**Caveats.** The conformal guarantee is marginal over zero-shot held-out positives, not per hypothesis, and assumes
+production diseases resemble the zero-shot ones. The covariates are standardised on the production split. Paths
+are gradient-importance paths of one model, an explanation of the model, not of biology.
+""")

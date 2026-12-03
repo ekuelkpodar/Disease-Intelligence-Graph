@@ -1,0 +1,298 @@
+{
+  "build": {
+    "gwas_loci_mapped_to_mondo": 161325,
+    "loci_with_enhancer_link": 89272,
+    "locus_gene_links": 256916,
+    "genes_linked": 16363,
+    "biosamples": 322
+  },
+  "disease_gene_pairs": 602223,
+  "diseases_with_support": 1826,
+  "locus_agreement": {
+    "loci_with_both": 88438,
+    "top_gene_agrees": 59676,
+    "fraction": 0.6747778104434745,
+    "disagree_re2g_gene_has_l2g": 13794,
+    "disagree_re2g_gene_median_l2g": 0.15748877078294754
+  },
+  "time_split": {
+    "time_split_genes": {
+      "diseases": 277,
+      "positives": 8254,
+      "scorers": {
+        "popularity": {
+          "median_auroc": 0.7558200791651674,
+          "auroc_ci": [
+            0.7424606946339166,
+            0.7752844291380842
+          ],
+          "median_auprc": 0.006899927182715996,
+          "positives_with_score": 0.7398230271350835,
+          "median_residual_auroc": null
+        },
+        "re2g": {
+          "median_auroc": 0.6846898393172174,
+          "auroc_ci": [
+            0.6305644783005279,
+            0.7263761071423291
+          ],
+          "median_auprc": 0.01786667972121243,
+          "positives_with_score": 0.33815507173719417,
+          "median_residual_auroc": 0.6808286813837436,
+          "delta_vs_popularity_mean": -0.07460408583101266,
+          "delta_vs_popularity_ci": [
+            -0.10219138297174518,
+            -0.04810530928078381
+          ]
+        },
+        "l2g": {
+          "median_auroc": 0.7790324509170912,
+          "auroc_ci": [
+            0.670788976371926,
+            0.8726849983666725
+          ],
+          "median_auprc": 0.12620084098822115,
+          "positives_with_score": 0.4742128184087134,
+          "median_residual_auroc": 0.7749606637104849,
+          "delta_vs_popularity_mean": -0.0030478365869352976,
+          "delta_vs_popularity_ci": [
+            -0.036287032679177385,
+            0.027663519187498042
+          ]
+        },
+        "re2g_or_l2g": {
+          "median_auroc": 0.7780328574503191,
+          "auroc_ci": [
+            0.6695205231881217,
+            0.8716473549701197
+          ],
+          "median_auprc": 0.08280131077916891,
+          "positives_with_score": 0.47645696904078805,
+          "median_residual_auroc": 0.7749606637104849,
+          "delta_vs_popularity_mean": -0.0030358351898369823,
+          "delta_vs_popularity_ci": [
+            -0.036353267730444415,
+            0.027284576635649736
+          ]
+        },
+        "re2g_minus_l2g": {
+          "mean": -0.07155624924407734,
+          "ci": [
+            -0.08298235918112302,
+            -0.060263689908018434
+          ]
+        }
+      }
+    },
+    "time_split_genes_non_gwas": {
+      "diseases": 219,
+      "positives": 2695,
+      "scorers": {
+        "popularity": {
+          "median_auroc": 0.8001222493887531,
+          "auroc_ci": [
+            0.7844965915506437,
+            0.8289142679811958
+          ],
+          "median_auprc": 0.0030684783894128036,
+          "positives_with_score": 0.7798181349449612,
+          "median_residual_auroc": null
+        },
+        "re2g": {
+          "median_auroc": 0.5222222222222223,
+          "auroc_ci": [
+            0.5061772733802614,
+            0.5407245804465268
+          ],
+          "median_auprc": 0.0007509309711484909,
+          "positives_with_score": 0.06812398093935446,
+          "median_residual_auroc": 0.52001335814131,
+          "delta_vs_popularity_mean": -0.24286770655360398,
+          "delta_vs_popularity_ci": [
+            -0.27024165505210945,
+            -0.211258183350379
+          ]
+        },
+        "l2g": {
+          "median_auroc": 0.5296469740634006,
+          "auroc_ci": [
+            0.5132153075822604,
+            0.5496991156468375
+          ],
+          "median_auprc": 0.0007741239205326913,
+          "positives_with_score": 0.11666172506087573,
+          "median_residual_auroc": 0.5268171629843099,
+          "delta_vs_popularity_mean": -0.21872248118355056,
+          "delta_vs_popularity_ci": [
+            -0.2446027612466766,
+            -0.1891272250860848
+          ]
+        },
+        "re2g_or_l2g": {
+          "median_auroc": 0.5295669228306116,
+          "auroc_ci": [
+            0.5158257374578339,
+            0.554625460499386
+          ],
+          "median_auprc": 0.0007887862744211094,
+          "positives_with_score": 0.1223542123610765,
+          "median_residual_auroc": 0.5267371117515209,
+          "delta_vs_popularity_mean": -0.21924920895728567,
+          "delta_vs_popularity_ci": [
+            -0.24547550114612737,
+            -0.1895636859297395
+          ]
+        },
+        "re2g_minus_l2g": {
+          "mean": -0.02414522537005341,
+          "ci": [
+            -0.040314513914359584,
+            -0.010701473270068302
+          ]
+        }
+      }
+    }
+  },
+  "textbook": [
+    {
+      "disease": "MONDO:0005148",
+      "name": "type 2 diabetes mellitus",
+      "expected": "pancrea",
+      "tested": true,
+      "top5": [
+        "heart left ventricle",
+        "pancreas",
+        "dorsolateral prefrontal cortex",
+        "posterior cingulate gyrus",
+        "kidney"
+      ],
+      "best_expected_rank": 2,
+      "biosamples": 322
+    },
+    {
+      "disease": "MONDO:0004975",
+      "name": "Alzheimer disease",
+      "expected": "microglia|brain|macrophage",
+      "tested": true,
+      "top5": [
+        "lower lobe of right lung",
+        "left ventricle myocardium",
+        "upper lobe of right lung",
+        "helper T cell",
+        "mucosa of descending colon"
+      ],
+      "best_expected_rank": 51,
+      "biosamples": 322
+    },
+    {
+      "disease": "MONDO:0005011",
+      "name": "Crohn disease",
+      "expected": "T cell|T-cell|lymph",
+      "tested": true,
+      "top5": [
+        "central memory CD8-positive, alpha-beta T cell",
+        "suppressor macrophage",
+        "activated CD8-positive, alpha-beta T cell",
+        "spleen",
+        "naive thymus-derived CD4-positive, alpha-beta T cell"
+      ],
+      "best_expected_rank": 1,
+      "biosamples": 322
+    },
+    {
+      "disease": "MONDO:0005147",
+      "name": "type 1 diabetes mellitus",
+      "expected": "pancrea|islet|T cell",
+      "tested": true,
+      "top5": [
+        "T follicular helper cell",
+        "naive thymus-derived CD8-positive, alpha-beta T cell",
+        "activated CD4-positive, alpha-beta T cell",
+        "T cell domain",
+        "T cell"
+      ],
+      "best_expected_rank": 2,
+      "biosamples": 322
+    },
+    {
+      "disease": "MONDO:0004979",
+      "name": "asthma",
+      "expected": "lung|airway|T cell|eosinophil",
+      "tested": true,
+      "top5": [
+        "natural killer cell",
+        "naive thymus-derived CD4-positive, alpha-beta T cell",
+        "CD4-positive, CD25-positive, alpha-beta regulatory T cell",
+        "T-helper 17 cell",
+        "effector memory CD4-positive, alpha-beta T cell"
+      ],
+      "best_expected_rank": 2,
+      "biosamples": 322
+    },
+    {
+      "disease": "MONDO:0005301",
+      "name": "multiple sclerosis",
+      "expected": "T cell|B cell|lymph",
+      "tested": true,
+      "top5": [
+        "T cell",
+        "CD4-positive, alpha-beta T cell",
+        "central memory CD8-positive, alpha-beta T cell",
+        "activated CD8-positive, alpha-beta T cell",
+        "activated CD4-positive, alpha-beta T cell"
+      ],
+      "best_expected_rank": 1,
+      "biosamples": 322
+    },
+    {
+      "disease": "MONDO:0008383",
+      "name": "rheumatoid arthritis",
+      "expected": "T cell|lymph|synovial",
+      "tested": true,
+      "top5": [
+        "GM12864",
+        "T-helper 17 cell",
+        "CD4-positive, alpha-beta T cell",
+        "naive thymus-derived CD4-positive, alpha-beta T cell",
+        "T cell"
+      ],
+      "best_expected_rank": 3,
+      "biosamples": 322
+    },
+    {
+      "disease": "MONDO:0005010",
+      "name": "coronary artery disorder",
+      "expected": "heart|coronary|aort|endothel|liver",
+      "tested": true,
+      "top5": [
+        "tibial artery",
+        "right lobe of liver",
+        "upper lobe of right lung",
+        "pancreas",
+        "mucosa of descending colon"
+      ],
+      "best_expected_rank": 2,
+      "biosamples": 322
+    },
+    {
+      "disease": "MONDO:0005044",
+      "name": "hypertensive disorder",
+      "expected": "heart|aort|kidney|vascular|endothel",
+      "tested": true,
+      "top5": [
+        "dorsolateral prefrontal cortex",
+        "pancreas",
+        "adrenal gland",
+        "ovary",
+        "kidney"
+      ],
+      "best_expected_rank": 5,
+      "biosamples": 322
+    }
+  ],
+  "biosample_enrichment": {
+    "diseases": 793,
+    "pairs": 219066
+  },
+  "seconds": 117.8
+}

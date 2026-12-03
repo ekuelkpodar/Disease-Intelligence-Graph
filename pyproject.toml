@@ -25,6 +25,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+singlecell = ["cellxgene-census>=1.15"]  # v3 Phase 3b: Tabula Sapiens via CELLxGENE Census (CC BY 4.0)
+mofa = ["mofapy2>=0.7"]  # v3 Phase 4d: MOFA+ multi-omics factors (LGPL-3.0)
+learn = ["torch>=2.2", "sentence-transformers>=3"]  # v3 Phase 5: text encoders, path model (CPU is enough)
 
 [build-system]
 requires = ["hatchling"]

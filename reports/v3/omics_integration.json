@@ -1,0 +1,2904 @@
+{
+  "diseases": 330,
+  "samples_per_view": {
+    "genes": 329,
+    "phenotypes": 47,
+    "proteins": 312,
+    "metabolites": 320,
+    "tissues": 319,
+    "cell_types": 314
+  },
+  "views_dropped": {
+    "cpgs": "10 diseases, 8 varying features"
+  },
+  "features_per_view": {
+    "genes": 500,
+    "phenotypes": 175,
+    "proteins": 137,
+    "metabolites": 500,
+    "tissues": 68,
+    "cell_types": 163
+  },
+  "layer_count_histogram": {
+    "3": 305,
+    "4": 22,
+    "5": 3
+  },
+  "factors_fitted": 15,
+  "views": [
+    "genes",
+    "phenotypes",
+    "proteins",
+    "metabolites",
+    "tissues",
+    "cell_types"
+  ],
+  "r2_per_view_total": {
+    "genes": 26.20477122541485,
+    "phenotypes": 14.595382316131236,
+    "proteins": 31.321261337765492,
+    "metabolites": 74.50591603125658,
+    "tissues": 31.81843359996229,
+    "cell_types": 67.52674701034603
+  },
+  "factors": [
+    {
+      "factor": 1,
+      "r2_total": 65.20954111322604,
+      "r2_per_view": {
+        "genes": 3.6376606386934296,
+        "phenotypes": 0.12805369643804632,
+        "proteins": 6.231521664348538,
+        "metabolites": 46.69523703883654,
+        "tissues": 2.765150830819585,
+        "cell_types": 5.751917244089899
+      },
+      "eta2_category": 0.26161690774431523,
+      "categories_most_shifted": [
+        [
+          "integumentary",
+          -2.181
+        ],
+        [
+          "cancer_or_benign_tumor",
+          -1.786
+        ],
+        [
+          "hematologic",
+          -1.496
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "APOE",
+            0.565
+          ],
+          [
+            "LDLR",
+            0.229
+          ],
+          [
+            "LPA",
+            0.226
+          ],
+          [
+            "SORT1",
+            0.224
+          ],
+          [
+            "TRIB1",
+            0.209
+          ],
+          [
+            "SLC39A8",
+            0.206
+          ],
+          [
+            "FTO",
+            0.201
+          ],
+          [
+            "LPL",
+            0.188
+          ]
+        ],
+        "proteins": [
+          [
+            "APOE",
+            0.697
+          ],
+          [
+            "LPA",
+            0.287
+          ],
+          [
+            "SORT1",
+            0.268
+          ],
+          [
+            "CELSR2",
+            0.264
+          ],
+          [
+            "ATRAID",
+            0.235
+          ],
+          [
+            "NOTCH1",
+            0.235
+          ],
+          [
+            "PCSK9",
+            0.223
+          ],
+          [
+            "APOA5",
+            0.206
+          ]
+        ],
+        "metabolites": [
+          [
+            "total lipids in large VLDL",
+            0.51
+          ],
+          [
+            "phospholipid level",
+            0.503
+          ],
+          [
+            "cholesterol in chylomicrons and extremely large VLDL measurement",
+            0.503
+          ],
+          [
+            "free cholesterol to total lipids in medium LDL percentage",
+            0.502
+          ],
+          [
+            "triglycerides in LDL measurement",
+            0.502
+          ],
+          [
+            "phospholipids in very large VLDL measurement",
+            0.501
+          ],
+          [
+            "free cholesterol to total lipids in small LDL percentage",
+            0.5
+          ],
+          [
+            "docosahexaenoic acid measurement",
+            0.499
+          ]
+        ],
+        "tissues": [
+          [
+            "Small Intestine Terminal Ileum Lymphode Aggregate",
+            -0.139
+          ],
+          [
+            "Liver",
+            0.12
+          ],
+          [
+            "Liver Mixed Cell",
+            0.12
+          ],
+          [
+            "Cells EBV-transformed lymphocytes",
+            -0.118
+          ],
+          [
+            "Liver Hepatocyte",
+            0.113
+          ],
+          [
+            "Whole Blood",
+            -0.084
+          ],
+          [
+            "Small Intestine Terminal Ileum Mixed Cell",
+            -0.076
+          ],
+          [
+            "Stomach Mucosa",
+            -0.076
+          ]
+        ],
+        "cell_types": [
+          [
+            "hepatocyte",
+            0.275
+          ],
+          [
+            "hepatic stellate cell",
+            0.212
+          ],
+          [
+            "regulatory T cell",
+            -0.158
+          ],
+          [
+            "CD4-positive, alpha-beta thymocyte",
+            -0.157
+          ],
+          [
+            "CD4-positive, alpha-beta T cell",
+            -0.156
+          ],
+          [
+            "naive thymus-derived CD4-positive, alpha-beta T cell",
+            -0.15
+          ],
+          [
+            "activated CD4-positive, alpha-beta T cell",
+            -0.148
+          ],
+          [
+            "T cell",
+            -0.145
+          ]
+        ]
+      },
+      "top_diseases": [
+        "coronary artery disorder",
+        "cardiovascular disorder",
+        "coronary atherosclerosis",
+        "diabetes mellitus",
+        "heart disorder",
+        "type 2 diabetes mellitus"
+      ],
+      "bottom_diseases": [
+        "immune system disorder",
+        "Epstein-Barr virus infection",
+        "polyp of gallbladder",
+        "seborrheic dermatitis",
+        "plasma cell myeloma",
+        "dermatitis"
+      ]
+    },
+    {
+      "factor": 2,
+      "r2_total": 43.3940483598763,
+      "r2_per_view": {
+        "genes": 5.922997297702648,
+        "phenotypes": 0.003729353519110745,
+        "proteins": 3.015978077824333,
+        "metabolites": 0.4147514653278783,
+        "tissues": 6.811973345461042,
+        "cell_types": 27.22461882004129
+      },
+      "eta2_category": 0.3944988324434405,
+      "categories_most_shifted": [
+        [
+          "immune",
+          1.446
+        ],
+        [
+          "endocrine",
+          1.185
+        ],
+        [
+          "respiratory",
+          0.623
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "IL2RA",
+            1.055
+          ],
+          [
+            "BACH2",
+            0.987
+          ],
+          [
+            "PTPN22",
+            0.88
+          ],
+          [
+            "IL7R",
+            0.851
+          ],
+          [
+            "LPP",
+            0.775
+          ],
+          [
+            "SH2B3",
+            0.764
+          ],
+          [
+            "RUNX3",
+            0.72
+          ],
+          [
+            "GATA3",
+            0.703
+          ]
+        ],
+        "proteins": [
+          [
+            "IL7R",
+            0.711
+          ],
+          [
+            "APOBR",
+            0.396
+          ],
+          [
+            "FLT3",
+            0.395
+          ],
+          [
+            "KLK1",
+            0.389
+          ],
+          [
+            "IL23R",
+            0.384
+          ],
+          [
+            "KLK13",
+            0.368
+          ],
+          [
+            "TNFRSF6B",
+            0.356
+          ],
+          [
+            "NECTIN2",
+            0.351
+          ]
+        ],
+        "tissues": [
+          [
+            "Small Intestine Terminal Ileum Lymphode Aggregate",
+            0.859
+          ],
+          [
+            "Cells EBV-transformed lymphocytes",
+            0.752
+          ],
+          [
+            "Whole Blood",
+            0.724
+          ],
+          [
+            "Spleen",
+            0.579
+          ],
+          [
+            "Small Intestine Terminal Ileum Mixed Cell",
+            0.462
+          ],
+          [
+            "Liver Portal Tract",
+            0.346
+          ],
+          [
+            "Lung",
+            0.329
+          ],
+          [
+            "Small Intestine Terminal Ileum",
+            0.309
+          ]
+        ],
+        "cell_types": [
+          [
+            "activated CD4-positive, alpha-beta T cell",
+            1.555
+          ],
+          [
+            "regulatory T cell",
+            1.55
+          ],
+          [
+            "T cell",
+            1.534
+          ],
+          [
+            "CD4-positive, alpha-beta T cell",
+            1.444
+          ],
+          [
+            "CD8-positive, alpha-beta T cell",
+            1.367
+          ],
+          [
+            "mature NK T cell",
+            1.35
+          ],
+          [
+            "naive thymus-derived CD4-positive, alpha-beta T cell",
+            1.329
+          ],
+          [
+            "activated CD8-positive, alpha-beta T cell",
+            1.253
+          ]
+        ]
+      },
+      "top_diseases": [
+        "hypothyroidism",
+        "autoimmune thyroid disease",
+        "autoimmune disease",
+        "Hashimoto thyroiditis",
+        "thyroid gland disorder",
+        "Crohn disease"
+      ],
+      "bottom_diseases": [
+        "inborn errors of metabolism",
+        "musculoskeletal system disorder",
+        "cerebrovascular disorder",
+        "cardiomyopathy",
+        "vascular disorder",
+        "metabolic disease"
+      ]
+    },
+    {
+      "factor": 3,
+      "r2_total": 27.879350730376466,
+      "r2_per_view": {
+        "genes": 3.501410730859922,
+        "phenotypes": -0.19346663641830464,
+        "proteins": 3.4650339540871045,
+        "metabolites": 4.113282865928925,
+        "tissues": 5.908153923080017,
+        "cell_types": 11.084935892838798
+      },
+      "eta2_category": 0.3102360680093811,
+      "categories_most_shifted": [
+        [
+          "metabolic",
+          -3.583
+        ],
+        [
+          "psychiatric",
+          1.715
+        ],
+        [
+          "musculoskeletal",
+          1.183
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "SLC39A8",
+            0.288
+          ],
+          [
+            "RBFOX1",
+            0.254
+          ],
+          [
+            "DCC",
+            0.254
+          ],
+          [
+            "LDLR",
+            -0.254
+          ],
+          [
+            "TCF4",
+            0.243
+          ],
+          [
+            "NRXN3",
+            0.241
+          ],
+          [
+            "APOC3",
+            -0.237
+          ],
+          [
+            "APOA5",
+            -0.231
+          ]
+        ],
+        "proteins": [
+          [
+            "SORT1",
+            -0.342
+          ],
+          [
+            "CELSR2",
+            -0.341
+          ],
+          [
+            "PCSK9",
+            -0.31
+          ],
+          [
+            "APOA5",
+            -0.309
+          ],
+          [
+            "LPA",
+            -0.266
+          ],
+          [
+            "ADH1B",
+            0.18
+          ],
+          [
+            "HP",
+            -0.154
+          ],
+          [
+            "CTSF",
+            -0.133
+          ]
+        ],
+        "metabolites": [
+          [
+            "cholesteryl ester 18:2 measurement",
+            -0.227
+          ],
+          [
+            "N-palmitoyl-sphinganine (d18:0/16:0) measurement",
+            -0.227
+          ],
+          [
+            "cholesteryl ester 22:5 measurement",
+            -0.227
+          ],
+          [
+            "cholesteryl ester 20:3 measurement",
+            -0.227
+          ],
+          [
+            "cholesteryl ester 18:1 measurement",
+            -0.226
+          ],
+          [
+            "triacylglycerol 52:2 measurement",
+            -0.223
+          ],
+          [
+            "LDL cholesterol change measurement",
+            -0.202
+          ],
+          [
+            "cholesteryl ester 16:0 measurement",
+            -0.202
+          ]
+        ],
+        "tissues": [
+          [
+            "Liver Mixed Cell",
+            -0.321
+          ],
+          [
+            "Liver",
+            -0.312
+          ],
+          [
+            "Liver Hepatocyte",
+            -0.308
+          ],
+          [
+            "Liver Portal Tract",
+            -0.213
+          ],
+          [
+            "Brain Cerebellar Hemisphere",
+            0.207
+          ],
+          [
+            "Brain Frontal Cortex BA9",
+            0.201
+          ],
+          [
+            "Brain Cerebellum",
+            0.19
+          ],
+          [
+            "Brain Nucleus accumbens basal ganglia",
+            0.171
+          ]
+        ],
+        "cell_types": [
+          [
+            "neuro-medullary thymic epithelial cell",
+            0.731
+          ],
+          [
+            "retinal bipolar neuron",
+            0.583
+          ],
+          [
+            "taste receptor cell",
+            0.495
+          ],
+          [
+            "male germ cell",
+            0.472
+          ],
+          [
+            "peritubular myoid cell",
+            0.467
+          ],
+          [
+            "type B pancreatic cell",
+            0.325
+          ],
+          [
+            "medullary thymic epithelial cell",
+            0.321
+          ],
+          [
+            "progenitor cell of mammary luminal epithelium",
+            -0.315
+          ]
+        ]
+      },
+      "top_diseases": [
+        "type 2 diabetes mellitus",
+        "obesity disorder",
+        "overnutrition",
+        "hypertensive disorder",
+        "insomnia",
+        "schizophrenia"
+      ],
+      "bottom_diseases": [
+        "metabolic disease",
+        "familial lipoprotein lipase deficiency",
+        "myocardial infarction",
+        "hyperlipidemia",
+        "familial hypercholesterolemia",
+        "coronary atherosclerosis"
+      ]
+    },
+    {
+      "factor": 4,
+      "r2_total": 20.055514064411373,
+      "r2_per_view": {
+        "genes": 5.711945729697665,
+        "phenotypes": 0.007956735360470368,
+        "proteins": 4.757678057691961,
+        "metabolites": 2.8519455116680192,
+        "tissues": 1.421310744505655,
+        "cell_types": 5.304677285487602
+      },
+      "eta2_category": 0.14246795175940444,
+      "categories_most_shifted": [
+        [
+          "nervous_system",
+          -0.983
+        ],
+        [
+          "cardiovascular",
+          0.953
+        ],
+        [
+          "infectious",
+          -0.778
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "FES",
+            0.454
+          ],
+          [
+            "FURIN",
+            0.395
+          ],
+          [
+            "CDKN2B",
+            0.364
+          ],
+          [
+            "PCCB",
+            0.359
+          ],
+          [
+            "CDH13",
+            0.346
+          ],
+          [
+            "TRIB1",
+            0.344
+          ],
+          [
+            "ZFHX3",
+            0.341
+          ],
+          [
+            "ZFPM2",
+            0.334
+          ]
+        ],
+        "proteins": [
+          [
+            "FGF5",
+            0.396
+          ],
+          [
+            "FURIN",
+            0.366
+          ],
+          [
+            "PCSK9",
+            0.333
+          ],
+          [
+            "NOTCH1",
+            0.298
+          ],
+          [
+            "FES",
+            0.295
+          ],
+          [
+            "LDLR",
+            0.283
+          ],
+          [
+            "ANGPTL4",
+            0.283
+          ],
+          [
+            "CELSR2",
+            0.282
+          ]
+        ],
+        "metabolites": [
+          [
+            "cholesterol to total lipids in small VLDL percentage",
+            -0.23
+          ],
+          [
+            "cholesteryl esters to total lipids in small VLDL percentage",
+            -0.225
+          ],
+          [
+            "triglycerides to total lipids in small VLDL percentage",
+            -0.224
+          ],
+          [
+            "total lipids in very small VLDL measurement",
+            -0.224
+          ],
+          [
+            "phospholipids in very small VLDL measurement",
+            -0.222
+          ],
+          [
+            "free cholesterol in small VLDL measurement",
+            -0.221
+          ],
+          [
+            "free cholesterol to total lipids in chylomicrons and extremely large VLDL percentage",
+            -0.215
+          ],
+          [
+            "triglycerides to total lipids in large VLDL percentage",
+            -0.21
+          ]
+        ],
+        "tissues": [
+          [
+            "Liver Mixed Cell",
+            -0.268
+          ],
+          [
+            "Liver",
+            -0.266
+          ],
+          [
+            "Liver Hepatocyte",
+            -0.259
+          ],
+          [
+            "Uterus",
+            0.163
+          ],
+          [
+            "Cervix Endocervix",
+            0.153
+          ],
+          [
+            "Artery Tibial",
+            0.143
+          ],
+          [
+            "Fallopian Tube",
+            0.134
+          ],
+          [
+            "Esophagus Muscularis",
+            0.125
+          ]
+        ],
+        "cell_types": [
+          [
+            "neuro-medullary thymic epithelial cell",
+            0.477
+          ],
+          [
+            "pericyte",
+            0.356
+          ],
+          [
+            "peritubular myoid cell",
+            0.354
+          ],
+          [
+            "mural cell",
+            0.345
+          ],
+          [
+            "alveolar adventitial fibroblast",
+            0.344
+          ],
+          [
+            "taste receptor cell",
+            0.328
+          ],
+          [
+            "progenitor cell of mammary luminal epithelium",
+            -0.313
+          ],
+          [
+            "tracheal goblet cell",
+            -0.306
+          ]
+        ]
+      },
+      "top_diseases": [
+        "coronary artery disorder",
+        "coronary atherosclerosis",
+        "cardiovascular disorder",
+        "diabetes mellitus",
+        "heart disorder",
+        "myocardial infarction"
+      ],
+      "bottom_diseases": [
+        "frontotemporal dementia",
+        "dry age related macular degeneration",
+        "Lewy body dementia",
+        "intracerebral hemorrhage",
+        "optic choroid disorder",
+        "erysipelas"
+      ]
+    },
+    {
+      "factor": 5,
+      "r2_total": 12.628265100673609,
+      "r2_per_view": {
+        "genes": 0.46450205059211935,
+        "phenotypes": 5.898454687932475,
+        "proteins": 2.627420566881433,
+        "metabolites": 1.4680103895419627,
+        "tissues": 0.7503229494640662,
+        "cell_types": 1.4195544562615514
+      },
+      "eta2_category": 0.11393900339767522,
+      "categories_most_shifted": [
+        [
+          "digestive",
+          1.572
+        ],
+        [
+          "musculoskeletal",
+          -1.083
+        ],
+        [
+          "urinary",
+          1.051
+        ]
+      ],
+      "top_features": {
+        "phenotypes": [
+          [
+            "Ataxia",
+            0.572
+          ],
+          [
+            "Photophobia",
+            0.564
+          ],
+          [
+            "Recurrent fever",
+            0.562
+          ],
+          [
+            "Abnormal blistering of the skin",
+            0.562
+          ],
+          [
+            "Developmental regression",
+            0.562
+          ],
+          [
+            "Gait disturbance",
+            0.562
+          ],
+          [
+            "Erythema",
+            0.562
+          ],
+          [
+            "Abnormal pyramidal sign",
+            0.562
+          ]
+        ],
+        "proteins": [
+          [
+            "NECTIN2",
+            0.475
+          ],
+          [
+            "KLK15",
+            0.464
+          ],
+          [
+            "KLK1",
+            0.457
+          ],
+          [
+            "KLK13",
+            0.453
+          ],
+          [
+            "BCAM",
+            0.439
+          ],
+          [
+            "CEACAM20",
+            0.436
+          ],
+          [
+            "SERPINA1",
+            0.353
+          ],
+          [
+            "SULT2A1",
+            0.174
+          ]
+        ],
+        "metabolites": [
+          [
+            "total cholesterol in IDL",
+            0.228
+          ],
+          [
+            "N-acetylglucosaminylasparagine measurement",
+            0.195
+          ],
+          [
+            "cholesteryl ester 24:1 measurement",
+            0.176
+          ],
+          [
+            "level of Sterol ester (27:1/18:2) in blood serum",
+            0.172
+          ],
+          [
+            "urea measurement",
+            0.169
+          ],
+          [
+            "total cholesterol in large LDL",
+            0.167
+          ],
+          [
+            "level of Sterol ester (27:1/16:0) in blood serum",
+            0.166
+          ],
+          [
+            "testosterone measurement",
+            0.166
+          ]
+        ],
+        "tissues": [
+          [
+            "Stomach Mucosa",
+            0.125
+          ],
+          [
+            "Pancreas Acini",
+            0.109
+          ],
+          [
+            "Pancreas",
+            0.109
+          ],
+          [
+            "Colon Transverse Mucosa",
+            0.107
+          ],
+          [
+            "Pancreas Mixed Cell",
+            0.104
+          ],
+          [
+            "Stomach Mixed Cell",
+            0.101
+          ],
+          [
+            "Stomach",
+            0.097
+          ],
+          [
+            "Pancreas Islets",
+            0.096
+          ]
+        ],
+        "cell_types": [
+          [
+            "paneth cell of epithelium of small intestine",
+            0.234
+          ],
+          [
+            "intestinal crypt stem cell of small intestine",
+            0.231
+          ],
+          [
+            "enterocyte of epithelium proper of duodenum",
+            0.208
+          ],
+          [
+            "enterocyte of epithelium proper of jejunum",
+            0.208
+          ],
+          [
+            "enterocyte of epithelium proper of ileum",
+            0.203
+          ],
+          [
+            "kidney epithelial cell",
+            0.2
+          ],
+          [
+            "intestinal crypt stem cell of colon",
+            0.194
+          ],
+          [
+            "enterocyte of epithelium proper of small intestine",
+            0.186
+          ]
+        ]
+      },
+      "top_diseases": [
+        "cholelithiasis",
+        "Behcet disease",
+        "heart disorder",
+        "cardiovascular disorder",
+        "chronic kidney disease",
+        "gallstones"
+      ],
+      "bottom_diseases": [
+        "aortic aneurysm",
+        "hypertriglyceridemia",
+        "abdominal aortic aneurysm",
+        "musculoskeletal system disorder",
+        "androgenetic alopecia",
+        "inherited lipid metabolism disorder"
+      ]
+    },
+    {
+      "factor": 6,
+      "r2_total": 11.979082687614184,
+      "r2_per_view": {
+        "genes": 1.1265053632967037,
+        "phenotypes": 0.3324669097606314,
+        "proteins": 2.45399943216843,
+        "metabolites": 2.018916420064165,
+        "tissues": 2.940794355548937,
+        "cell_types": 3.106400206775317
+      },
+      "eta2_category": 0.32518152499756814,
+      "categories_most_shifted": [
+        [
+          "metabolic",
+          2.515
+        ],
+        [
+          "cardiovascular",
+          -0.942
+        ],
+        [
+          "digestive",
+          0.915
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "GCKR",
+            0.328
+          ],
+          [
+            "EDNRA",
+            -0.238
+          ],
+          [
+            "COL4A2",
+            -0.234
+          ],
+          [
+            "COL4A1",
+            -0.226
+          ],
+          [
+            "TGFB1",
+            -0.22
+          ],
+          [
+            "PITX2",
+            -0.206
+          ],
+          [
+            "TBX5",
+            -0.203
+          ],
+          [
+            "TRPS1",
+            0.2
+          ]
+        ],
+        "proteins": [
+          [
+            "ATRAID",
+            0.567
+          ],
+          [
+            "FURIN",
+            -0.307
+          ],
+          [
+            "TGFB1",
+            -0.268
+          ],
+          [
+            "F2",
+            -0.255
+          ],
+          [
+            "FGF5",
+            -0.239
+          ],
+          [
+            "HGFAC",
+            0.209
+          ],
+          [
+            "CTSH",
+            -0.2
+          ],
+          [
+            "FAM20A",
+            0.2
+          ]
+        ],
+        "metabolites": [
+          [
+            "1-myristoyl-2-linoleoyl-GPC (14:0/18:2) measurement",
+            0.284
+          ],
+          [
+            "1-myristoyl-GPC (14:0) measurement",
+            0.284
+          ],
+          [
+            "3-methyl-2-oxovalerate measurement",
+            0.282
+          ],
+          [
+            "phosphatidylcholine diacyl C32:2 measurement",
+            0.282
+          ],
+          [
+            "1-docosahexaenoyl-GPE (22:6) measurement",
+            0.282
+          ],
+          [
+            "1-stearoyl-2-docosapentaenoyl-GPC (18:0/22:5n3) measurement",
+            0.281
+          ],
+          [
+            "glucose-to-mannose ratio",
+            0.279
+          ],
+          [
+            "mannonate measurement",
+            0.279
+          ]
+        ],
+        "tissues": [
+          [
+            "Liver Hepatocyte",
+            0.249
+          ],
+          [
+            "Liver",
+            0.244
+          ],
+          [
+            "Liver Mixed Cell",
+            0.238
+          ],
+          [
+            "Artery Tibial",
+            -0.198
+          ],
+          [
+            "Artery Aorta",
+            -0.193
+          ],
+          [
+            "Artery Coronary",
+            -0.182
+          ],
+          [
+            "Lung",
+            -0.159
+          ],
+          [
+            "Uterus",
+            -0.158
+          ]
+        ],
+        "cell_types": [
+          [
+            "smooth muscle cell",
+            -0.356
+          ],
+          [
+            "type B pancreatic cell",
+            0.352
+          ],
+          [
+            "retinal bipolar neuron",
+            0.341
+          ],
+          [
+            "bronchial smooth muscle cell",
+            -0.328
+          ],
+          [
+            "enteroendocrine cell of small intestine",
+            0.319
+          ],
+          [
+            "neuro-medullary thymic epithelial cell",
+            0.315
+          ],
+          [
+            "pancreatic A cell",
+            0.313
+          ],
+          [
+            "enteroendocrine cell",
+            0.308
+          ]
+        ]
+      },
+      "top_diseases": [
+        "diabetes mellitus",
+        "familial hyperlipidemia",
+        "metabolic disease",
+        "familial lipoprotein lipase deficiency",
+        "inherited lipid metabolism disorder",
+        "hypertriglyceridemia"
+      ],
+      "bottom_diseases": [
+        "cardiovascular disorder",
+        "heart disorder",
+        "myocardial ischemia",
+        "intermediate coronary syndrome",
+        "occlusion precerebral artery",
+        "acute myocardial infarction"
+      ]
+    },
+    {
+      "factor": 7,
+      "r2_total": 11.522527363223643,
+      "r2_per_view": {
+        "genes": 0.3144321896265456,
+        "phenotypes": 2.7936640016796632,
+        "proteins": 1.7977789248017628,
+        "metabolites": 5.620977920222026,
+        "tissues": 0.5149185016141256,
+        "cell_types": 0.4807558252795219
+      },
+      "eta2_category": 0.14870193851473731,
+      "categories_most_shifted": [
+        [
+          "nervous_system",
+          1.512
+        ],
+        [
+          "urinary",
+          -1.326
+        ],
+        [
+          "respiratory",
+          1.071
+        ]
+      ],
+      "top_features": {
+        "phenotypes": [
+          [
+            "Dementia",
+            0.32
+          ],
+          [
+            "Dysarthria",
+            0.298
+          ],
+          [
+            "Cerebral cortical atrophy",
+            0.294
+          ],
+          [
+            "Visual impairment",
+            0.286
+          ],
+          [
+            "Rigidity",
+            0.258
+          ],
+          [
+            "Unsteady gait",
+            0.258
+          ],
+          [
+            "Delayed speech and language development",
+            0.258
+          ],
+          [
+            "Tremor",
+            0.258
+          ]
+        ],
+        "proteins": [
+          [
+            "APOE",
+            0.571
+          ],
+          [
+            "ATRAID",
+            -0.144
+          ],
+          [
+            "APOA5",
+            0.107
+          ],
+          [
+            "LDLR",
+            0.082
+          ],
+          [
+            "ANGPTL4",
+            0.082
+          ],
+          [
+            "HP",
+            0.081
+          ],
+          [
+            "LPL",
+            0.072
+          ],
+          [
+            "CFI",
+            0.068
+          ]
+        ],
+        "metabolites": [
+          [
+            "lysophosphatidylcholine 19:0 measurement",
+            0.413
+          ],
+          [
+            "lysophosphatidylcholine 20:1 measurement",
+            0.413
+          ],
+          [
+            "lysophosphatidylcholine 22:1 measurement",
+            0.413
+          ],
+          [
+            "lysophosphatidylethanolamine 20:4 measurement",
+            0.413
+          ],
+          [
+            "lysophosphatidylcholine 18:1 measurement",
+            0.413
+          ],
+          [
+            "1,2-dipalmitoyl-GPC (16:0/16:0) measurement",
+            0.413
+          ],
+          [
+            "1-myristoyl-2-palmitoyl-GPC (14:0/16:0) measurement",
+            0.413
+          ],
+          [
+            "lysophosphatidylethanolamine 18:0 measurement",
+            0.405
+          ]
+        ],
+        "tissues": [
+          [
+            "Muscle Skeletal",
+            -0.056
+          ],
+          [
+            "Artery Tibial",
+            -0.049
+          ],
+          [
+            "Esophagus Muscularis",
+            -0.046
+          ],
+          [
+            "Brain Substantia nigra",
+            0.046
+          ],
+          [
+            "Brain Amygdala",
+            0.046
+          ],
+          [
+            "Brain Nucleus accumbens basal ganglia",
+            0.041
+          ],
+          [
+            "Brain Hippocampus",
+            0.04
+          ],
+          [
+            "Adrenal Gland",
+            0.04
+          ]
+        ]
+      },
+      "top_diseases": [
+        "progressive supranuclear palsy",
+        "myocardial infarction",
+        "coronary atherosclerosis",
+        "coronary artery disorder",
+        "delusional disorder",
+        "abdominal aortic aneurysm"
+      ],
+      "bottom_diseases": [
+        "gout",
+        "chronic kidney disease",
+        "urolithiasis",
+        "venous thromboembolism",
+        "gallstones",
+        "uterine corpus leiomyoma"
+      ]
+    },
+    {
+      "factor": 8,
+      "r2_total": 10.388215896532094,
+      "r2_per_view": {
+        "genes": 0.8277403566605446,
+        "phenotypes": 0.525949104136747,
+        "proteins": 1.0865157676212212,
+        "metabolites": 0.6673805438507818,
+        "tissues": 3.5581585233162905,
+        "cell_types": 3.7224716009465086
+      },
+      "eta2_category": 0.155720132371307,
+      "categories_most_shifted": [
+        [
+          "psychiatric",
+          -1.184
+        ],
+        [
+          "urinary",
+          0.836
+        ],
+        [
+          "nervous_system",
+          -0.414
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "SEMA6D",
+            -0.179
+          ],
+          [
+            "APOE",
+            -0.161
+          ],
+          [
+            "PRKAG2",
+            0.138
+          ],
+          [
+            "PNPLA3",
+            0.138
+          ],
+          [
+            "KCNQ1",
+            0.138
+          ],
+          [
+            "PRDM16",
+            0.135
+          ],
+          [
+            "SERPINA1",
+            0.124
+          ],
+          [
+            "ABCA1",
+            0.122
+          ]
+        ],
+        "phenotypes": [
+          [
+            "Hypogonadotropic hypogonadism",
+            0.596
+          ],
+          [
+            "Coma",
+            0.596
+          ],
+          [
+            "Postnatal growth retardation",
+            0.596
+          ],
+          [
+            "Hypogonadism",
+            0.596
+          ],
+          [
+            "Hydrocephalus",
+            0.596
+          ],
+          [
+            "Global developmental delay",
+            0.596
+          ],
+          [
+            "Delayed puberty",
+            0.596
+          ],
+          [
+            "Cerebral calcification",
+            0.596
+          ]
+        ],
+        "proteins": [
+          [
+            "APOE",
+            -0.25
+          ],
+          [
+            "SERPINA1",
+            0.146
+          ],
+          [
+            "UMOD",
+            0.138
+          ],
+          [
+            "KLK1",
+            0.137
+          ],
+          [
+            "CHMP1A",
+            0.133
+          ],
+          [
+            "CEACAM20",
+            0.127
+          ],
+          [
+            "KLK15",
+            0.127
+          ],
+          [
+            "EDA2R",
+            0.121
+          ]
+        ],
+        "metabolites": [
+          [
+            "lysophosphatidylcholine 20:0 measurement",
+            -0.278
+          ],
+          [
+            "phosphatidylcholine 38:2 measurement",
+            -0.268
+          ],
+          [
+            "cholesteryl ester 15:0 measurement",
+            -0.268
+          ],
+          [
+            "cholesteryl ester 17:0 measurement",
+            -0.268
+          ],
+          [
+            "phosphatidylcholine 36:0 measurement",
+            -0.268
+          ],
+          [
+            "lysophosphatidylcholine 24:0 measurement",
+            -0.268
+          ],
+          [
+            "1-(1-enyl-stearoyl)-2-linoleoyl-GPE (P-18:0/18:2)* measurement",
+            -0.268
+          ],
+          [
+            "cholesteryl ester 17:1 measurement",
+            -0.268
+          ]
+        ],
+        "tissues": [
+          [
+            "Brain Frontal Cortex BA9",
+            -0.317
+          ],
+          [
+            "Brain Anterior cingulate cortex BA24",
+            -0.298
+          ],
+          [
+            "Brain Nucleus accumbens basal ganglia",
+            -0.289
+          ],
+          [
+            "Brain Cortex",
+            -0.279
+          ],
+          [
+            "Brain Hypothalamus",
+            -0.259
+          ],
+          [
+            "Brain Amygdala",
+            -0.257
+          ],
+          [
+            "Brain Caudate basal ganglia",
+            -0.251
+          ],
+          [
+            "Brain Hippocampus",
+            -0.25
+          ]
+        ],
+        "cell_types": [
+          [
+            "retinal bipolar neuron",
+            -0.626
+          ],
+          [
+            "neuro-medullary thymic epithelial cell",
+            -0.624
+          ],
+          [
+            "male germ cell",
+            -0.46
+          ],
+          [
+            "taste receptor cell",
+            -0.456
+          ],
+          [
+            "peritubular myoid cell",
+            -0.365
+          ],
+          [
+            "enteroendocrine cell",
+            -0.255
+          ],
+          [
+            "progenitor cell of mammary luminal epithelium",
+            0.252
+          ],
+          [
+            "pancreatic A cell",
+            -0.241
+          ]
+        ]
+      },
+      "top_diseases": [
+        "chronic kidney disease",
+        "familial hyperlipidemia",
+        "inherited lipid metabolism disorder",
+        "gallstones",
+        "cardiovascular disorder",
+        "gout"
+      ],
+      "bottom_diseases": [
+        "neurodegenerative disease",
+        "occlusion precerebral artery",
+        "acute myocardial infarction",
+        "dementia",
+        "familial hypercholesterolemia",
+        "venous thromboembolism"
+      ]
+    },
+    {
+      "factor": 9,
+      "r2_total": 8.751276895800453,
+      "r2_per_view": {
+        "genes": 2.0518981795543567,
+        "phenotypes": 1.6317538560345457,
+        "proteins": 1.582953620533878,
+        "metabolites": 0.11424497595293737,
+        "tissues": 1.4831613729647697,
+        "cell_types": 1.8872648907599654
+      },
+      "eta2_category": 0.2015046747882184,
+      "categories_most_shifted": [
+        [
+          "integumentary",
+          1.326
+        ],
+        [
+          "cancer_or_benign_tumor",
+          0.917
+        ],
+        [
+          "metabolic",
+          -0.506
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "TYR",
+            0.627
+          ],
+          [
+            "MC1R",
+            0.619
+          ],
+          [
+            "BNC2",
+            0.603
+          ],
+          [
+            "KRT5",
+            0.578
+          ],
+          [
+            "BRCA2",
+            0.575
+          ],
+          [
+            "CTSC",
+            0.556
+          ],
+          [
+            "GRM5",
+            0.544
+          ],
+          [
+            "IRF4",
+            0.542
+          ]
+        ],
+        "phenotypes": [
+          [
+            "Hypogonadotropic hypogonadism",
+            -1.108
+          ],
+          [
+            "Postnatal growth retardation",
+            -1.108
+          ],
+          [
+            "Cerebral calcification",
+            -1.108
+          ],
+          [
+            "Hypogonadism",
+            -1.108
+          ],
+          [
+            "Optic atrophy",
+            -1.108
+          ],
+          [
+            "Hydrocephalus",
+            -1.108
+          ],
+          [
+            "Coma",
+            -1.108
+          ],
+          [
+            "Global developmental delay",
+            -1.108
+          ]
+        ],
+        "proteins": [
+          [
+            "KRT5",
+            0.732
+          ],
+          [
+            "CPVL",
+            0.698
+          ],
+          [
+            "CTSS",
+            0.542
+          ],
+          [
+            "TJAP1",
+            0.297
+          ],
+          [
+            "DPEP1",
+            0.244
+          ],
+          [
+            "CTSH",
+            0.202
+          ],
+          [
+            "TNFRSF10B",
+            0.191
+          ],
+          [
+            "RNASET2",
+            0.16
+          ]
+        ],
+        "tissues": [
+          [
+            "Skin Not Sun Exposed Suprapubic",
+            0.2
+          ],
+          [
+            "Skin Sun Exposed Lower leg",
+            0.196
+          ],
+          [
+            "Esophagus Mucosa",
+            0.179
+          ],
+          [
+            "Vagina",
+            0.134
+          ],
+          [
+            "Liver",
+            -0.124
+          ],
+          [
+            "Cervix Ectocervix",
+            0.123
+          ],
+          [
+            "Liver Mixed Cell",
+            -0.122
+          ],
+          [
+            "Liver Hepatocyte",
+            -0.112
+          ]
+        ],
+        "cell_types": [
+          [
+            "Schwann cell",
+            0.549
+          ],
+          [
+            "basal cell",
+            0.358
+          ],
+          [
+            "stratified squamous epithelial cell",
+            0.293
+          ],
+          [
+            "hepatic stellate cell",
+            -0.275
+          ],
+          [
+            "medullary thymic epithelial cell",
+            0.223
+          ],
+          [
+            "melanocyte",
+            0.211
+          ],
+          [
+            "conjunctival epithelial cell",
+            0.209
+          ],
+          [
+            "corneal epithelial cell",
+            0.199
+          ]
+        ]
+      },
+      "top_diseases": [
+        "skin disorder",
+        "skin cancer",
+        "skin neoplasm",
+        "basal cell carcinoma",
+        "squamous cell carcinoma",
+        "actinic keratosis"
+      ],
+      "bottom_diseases": [
+        "craniopharyngioma",
+        "familial lipoprotein lipase deficiency",
+        "cardiovascular disorder",
+        "vascular disorder",
+        "familial hyperlipidemia",
+        "plasma protein metabolism disease"
+      ]
+    },
+    {
+      "factor": 10,
+      "r2_total": 7.679464082116027,
+      "r2_per_view": {
+        "genes": 0.7928584399667926,
+        "phenotypes": 0.8914162999060338,
+        "proteins": 0.7059450266636791,
+        "metabolites": 0.21531342617686633,
+        "tissues": 0.7240314248233237,
+        "cell_types": 4.349899464579332
+      },
+      "eta2_category": 0.13471824133478114,
+      "categories_most_shifted": [
+        [
+          "respiratory",
+          0.731
+        ],
+        [
+          "musculoskeletal",
+          -0.558
+        ],
+        [
+          "endocrine",
+          0.501
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "NEK6",
+            0.241
+          ],
+          [
+            "TG",
+            0.238
+          ],
+          [
+            "IL10",
+            -0.236
+          ],
+          [
+            "IL23R",
+            -0.227
+          ],
+          [
+            "GATA3",
+            0.219
+          ],
+          [
+            "TGFB2",
+            0.218
+          ],
+          [
+            "TCF7",
+            0.215
+          ],
+          [
+            "RAD51B",
+            0.212
+          ]
+        ],
+        "phenotypes": [
+          [
+            "Anorexia",
+            -0.181
+          ],
+          [
+            "Diarrhea",
+            -0.149
+          ],
+          [
+            "Blindness",
+            -0.137
+          ],
+          [
+            "Abnormal pyramidal sign",
+            -0.124
+          ],
+          [
+            "Erythema",
+            -0.124
+          ],
+          [
+            "Gait disturbance",
+            -0.124
+          ],
+          [
+            "Mitral regurgitation",
+            -0.124
+          ],
+          [
+            "Malabsorption",
+            -0.124
+          ]
+        ],
+        "proteins": [
+          [
+            "IL23R",
+            -0.221
+          ],
+          [
+            "FCGR2B",
+            -0.181
+          ],
+          [
+            "TG",
+            0.156
+          ],
+          [
+            "FCGR2A",
+            -0.151
+          ],
+          [
+            "LRRC37A2",
+            0.149
+          ],
+          [
+            "SERPINF2",
+            -0.144
+          ],
+          [
+            "TLR3",
+            0.134
+          ],
+          [
+            "APOC1",
+            -0.13
+          ]
+        ],
+        "tissues": [
+          [
+            "Whole Blood",
+            -0.256
+          ],
+          [
+            "Spleen",
+            -0.204
+          ],
+          [
+            "Cells EBV-transformed lymphocytes",
+            -0.152
+          ],
+          [
+            "Thyroid",
+            0.118
+          ],
+          [
+            "Prostate",
+            0.095
+          ],
+          [
+            "Small Intestine Terminal Ileum Lymphode Aggregate",
+            -0.095
+          ],
+          [
+            "Vagina",
+            0.082
+          ],
+          [
+            "Stomach Mixed Cell",
+            0.077
+          ]
+        ],
+        "cell_types": [
+          [
+            "monocyte",
+            -0.617
+          ],
+          [
+            "macrophage",
+            -0.602
+          ],
+          [
+            "myeloid dendritic cell",
+            -0.593
+          ],
+          [
+            "intermediate monocyte",
+            -0.589
+          ],
+          [
+            "microglial cell",
+            -0.564
+          ],
+          [
+            "colon macrophage",
+            -0.556
+          ],
+          [
+            "classical monocyte",
+            -0.547
+          ],
+          [
+            "non-classical monocyte",
+            -0.535
+          ]
+        ]
+      },
+      "top_diseases": [
+        "thyroid gland disorder",
+        "glaucoma",
+        "open-angle glaucoma",
+        "Hashimoto thyroiditis",
+        "autoimmune thyroid disease",
+        "goiter"
+      ],
+      "bottom_diseases": [
+        "immune system disorder",
+        "neurodegenerative disease",
+        "Alzheimer disease",
+        "dementia",
+        "leprosy",
+        "systemic lupus erythematosus"
+      ]
+    },
+    {
+      "factor": 11,
+      "r2_total": 5.87061143823413,
+      "r2_per_view": {
+        "genes": 0.529072151454768,
+        "phenotypes": 1.0973491495008036,
+        "proteins": 0.4262793152607691,
+        "metabolites": 2.432893178312856,
+        "tissues": 0.2871377481708737,
+        "cell_types": 1.0978798955340596
+      },
+      "eta2_category": 0.1776035672908571,
+      "categories_most_shifted": [
+        [
+          "musculoskeletal",
+          1.085
+        ],
+        [
+          "integumentary",
+          0.737
+        ],
+        [
+          "cardiovascular",
+          -0.702
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "SLC39A8",
+            0.282
+          ],
+          [
+            "LPA",
+            -0.259
+          ],
+          [
+            "EDNRA",
+            -0.195
+          ],
+          [
+            "PITX2",
+            -0.185
+          ],
+          [
+            "ZNF831",
+            -0.159
+          ],
+          [
+            "PHACTR1",
+            -0.133
+          ],
+          [
+            "KLF3",
+            -0.133
+          ],
+          [
+            "ATP2B1",
+            -0.132
+          ]
+        ],
+        "phenotypes": [
+          [
+            "Hypogonadotropic hypogonadism",
+            -0.542
+          ],
+          [
+            "Delayed puberty",
+            -0.542
+          ],
+          [
+            "Cerebral calcification",
+            -0.542
+          ],
+          [
+            "Coma",
+            -0.542
+          ],
+          [
+            "Postnatal growth retardation",
+            -0.542
+          ],
+          [
+            "Global developmental delay",
+            -0.542
+          ],
+          [
+            "Growth delay",
+            -0.542
+          ],
+          [
+            "Optic atrophy",
+            -0.542
+          ]
+        ],
+        "metabolites": [
+          [
+            "HDL cholesterol change measurement",
+            0.497
+          ],
+          [
+            "free cholesterol to total lipids in medium HDL percentage",
+            0.477
+          ],
+          [
+            "free cholesterol in HDL measurement",
+            0.467
+          ],
+          [
+            "cholesterol to total lipids in large LDL percentage",
+            0.455
+          ],
+          [
+            "phospholipids in VLDL measurement",
+            -0.443
+          ],
+          [
+            "total lipids in small HDL measurement",
+            0.43
+          ],
+          [
+            "cholesteryl esters in small HDL measurement",
+            0.409
+          ],
+          [
+            "argininate measurement",
+            0.404
+          ]
+        ],
+        "cell_types": [
+          [
+            "neuro-medullary thymic epithelial cell",
+            -0.262
+          ],
+          [
+            "taste receptor cell",
+            -0.191
+          ],
+          [
+            "retinal bipolar neuron",
+            -0.181
+          ],
+          [
+            "sebocyte",
+            0.176
+          ],
+          [
+            "erythroid progenitor cell",
+            0.169
+          ],
+          [
+            "pancreatic A cell",
+            -0.167
+          ],
+          [
+            "luminal epithelial cell of mammary gland",
+            0.161
+          ],
+          [
+            "progenitor cell of mammary luminal epithelium",
+            0.16
+          ]
+        ]
+      },
+      "top_diseases": [
+        "cholelithiasis",
+        "musculoskeletal system disorder",
+        "tinea unguium",
+        "androgenetic alopecia",
+        "dermatophytosis",
+        "dermatomycosis"
+      ],
+      "bottom_diseases": [
+        "digestive system disorder",
+        "hearing loss disorder",
+        "stroke disorder",
+        "inherited lipid metabolism disorder",
+        "essential hypertension",
+        "atrial fibrillation"
+      ]
+    },
+    {
+      "factor": 12,
+      "r2_total": 5.552119274381329,
+      "r2_per_view": {
+        "genes": 0.3946825762130901,
+        "phenotypes": 0.49801068001690263,
+        "proteins": 0.7389171540869155,
+        "metabolites": 1.0217236115991013,
+        "tissues": 1.7481318497470255,
+        "cell_types": 1.1506534027182935
+      },
+      "eta2_category": 0.10793068083112645,
+      "categories_most_shifted": [
+        [
+          "digestive",
+          0.805
+        ],
+        [
+          "urinary",
+          0.592
+        ],
+        [
+          "metabolic",
+          0.396
+        ]
+      ],
+      "top_features": {
+        "proteins": [
+          [
+            "KLK1",
+            0.325
+          ],
+          [
+            "KLK15",
+            0.325
+          ],
+          [
+            "BCAM",
+            0.279
+          ],
+          [
+            "NECTIN2",
+            0.271
+          ],
+          [
+            "CEACAM20",
+            0.259
+          ],
+          [
+            "KLK13",
+            0.258
+          ],
+          [
+            "NOTCH1",
+            0.149
+          ],
+          [
+            "UMOD",
+            0.147
+          ]
+        ],
+        "metabolites": [
+          [
+            "cholesteryl esters to total lipids in large HDL percentage",
+            0.373
+          ],
+          [
+            "cholesterol to total lipids in large HDL percentage",
+            0.373
+          ],
+          [
+            "total lipids in very large HDL measurement",
+            0.364
+          ],
+          [
+            "free cholesterol to total lipids in very large HDL percentage",
+            0.349
+          ],
+          [
+            "cholesterol in very large HDL measurement",
+            0.345
+          ],
+          [
+            "phospholipids in small HDL measurement",
+            0.33
+          ],
+          [
+            "phospholipids in very large HDL measurement",
+            0.314
+          ],
+          [
+            "degree of unsaturation measurement",
+            0.298
+          ]
+        ],
+        "tissues": [
+          [
+            "Artery Aorta",
+            -0.208
+          ],
+          [
+            "Cells Cultured fibroblasts",
+            -0.2
+          ],
+          [
+            "Artery Coronary",
+            -0.197
+          ],
+          [
+            "Pancreas Acini",
+            0.194
+          ],
+          [
+            "Pancreas Islets",
+            0.185
+          ],
+          [
+            "Uterus",
+            -0.184
+          ],
+          [
+            "Stomach Mucosa",
+            0.183
+          ],
+          [
+            "Colon Transverse Mucosa",
+            0.178
+          ]
+        ],
+        "cell_types": [
+          [
+            "intestinal crypt stem cell of small intestine",
+            0.272
+          ],
+          [
+            "paneth cell of epithelium of small intestine",
+            0.247
+          ],
+          [
+            "intestinal crypt stem cell of colon",
+            0.234
+          ],
+          [
+            "enterocyte of epithelium proper of small intestine",
+            0.223
+          ],
+          [
+            "enterocyte of epithelium proper of duodenum",
+            0.22
+          ],
+          [
+            "pancreatic acinar cell",
+            0.218
+          ],
+          [
+            "enterocyte of epithelium proper of jejunum",
+            0.211
+          ],
+          [
+            "transit amplifying cell of colon",
+            0.211
+          ]
+        ]
+      },
+      "top_diseases": [
+        "inherited lipid metabolism disorder",
+        "gallbladder disorder",
+        "progressive supranuclear palsy",
+        "kidney failure",
+        "schizophrenia",
+        "nephrolithiasis"
+      ],
+      "bottom_diseases": [
+        "hypogonadism",
+        "uterine corpus leiomyoma",
+        "familial lipoprotein lipase deficiency",
+        "urolithiasis",
+        "liver disorder",
+        "vascular disorder"
+      ]
+    },
+    {
+      "factor": 13,
+      "r2_total": 5.395577992800971,
+      "r2_per_view": {
+        "genes": 0.17798780944681125,
+        "phenotypes": 0.9642363230803364,
+        "proteins": 1.5480775772506727,
+        "metabolites": 2.480681465089396,
+        "tissues": 0.0006942100413631636,
+        "cell_types": 0.22390060789239108
+      },
+      "eta2_category": 0.07822066933140426,
+      "categories_most_shifted": [
+        [
+          "digestive",
+          0.562
+        ],
+        [
+          "hematologic",
+          0.34
+        ],
+        [
+          "musculoskeletal",
+          -0.33
+        ]
+      ],
+      "top_features": {
+        "phenotypes": [
+          [
+            "Bradykinesia",
+            -0.402
+          ],
+          [
+            "Rigidity",
+            -0.402
+          ],
+          [
+            "Dystonia",
+            -0.402
+          ],
+          [
+            "Delayed speech and language development",
+            -0.402
+          ],
+          [
+            "Unsteady gait",
+            -0.402
+          ],
+          [
+            "Tremor",
+            -0.402
+          ],
+          [
+            "EEG abnormality",
+            -0.346
+          ],
+          [
+            "Erythema",
+            -0.302
+          ]
+        ],
+        "proteins": [
+          [
+            "NOTCH1",
+            1.509
+          ],
+          [
+            "ABO",
+            0.688
+          ],
+          [
+            "F2",
+            0.636
+          ],
+          [
+            "F11",
+            0.448
+          ],
+          [
+            "ENTPD2",
+            0.365
+          ],
+          [
+            "LPA",
+            -0.252
+          ],
+          [
+            "F10",
+            0.158
+          ],
+          [
+            "FLT3",
+            -0.153
+          ]
+        ],
+        "metabolites": [
+          [
+            "cholesteryl esters to total lipids in chylomicrons and extremely large VLDL percentage",
+            0.709
+          ],
+          [
+            "cholesterol in very small VLDL measurement",
+            0.681
+          ],
+          [
+            "cholesterol to total lipids in chylomicrons and extremely large VLDL percentage",
+            0.68
+          ],
+          [
+            "triglycerides to total lipids in chylomicrons and extremely large VLDL percentage",
+            0.654
+          ],
+          [
+            "cholesteryl esters to total lipids in very large VLDL percentage",
+            0.608
+          ],
+          [
+            "free cholesterol to total lipids in very large HDL percentage",
+            0.603
+          ],
+          [
+            "free cholesterol to total lipids in small HDL percentage",
+            0.591
+          ],
+          [
+            "cholesterol to total lipids in large VLDL percentage",
+            0.588
+          ]
+        ]
+      },
+      "top_diseases": [
+        "pulmonary embolism",
+        "hemorrhoid",
+        "lymphatic system disorder",
+        "vein disorder",
+        "thrombophilia",
+        "skin lipoma"
+      ],
+      "bottom_diseases": [
+        "schizophrenia",
+        "hypothyroidism",
+        "autoimmune thyroid disease",
+        "Behcet disease",
+        "spinal stenosis",
+        "substance-related disorder"
+      ]
+    },
+    {
+      "factor": 14,
+      "r2_total": 4.962287599339111,
+      "r2_per_view": {
+        "genes": 0.6134225820217942,
+        "phenotypes": 0.017566465075213866,
+        "proteins": 0.5104771949445586,
+        "metabolites": 0.43098229238887065,
+        "tissues": 2.9012882008783047,
+        "cell_types": 0.4885508640303682
+      },
+      "eta2_category": 0.08988679102405703,
+      "categories_most_shifted": [
+        [
+          "digestive",
+          -1.165
+        ],
+        [
+          "psychiatric",
+          -0.89
+        ],
+        [
+          "metabolic",
+          -0.735
+        ]
+      ],
+      "top_features": {
+        "genes": [
+          [
+            "FNDC3B",
+            0.095
+          ],
+          [
+            "JAZF1",
+            0.092
+          ],
+          [
+            "SSPN",
+            0.09
+          ],
+          [
+            "EFEMP1",
+            0.085
+          ],
+          [
+            "LDLR",
+            0.078
+          ],
+          [
+            "TGFB2",
+            0.075
+          ],
+          [
+            "CDKN2B",
+            0.074
+          ],
+          [
+            "ICE2",
+            0.072
+          ]
+        ],
+        "proteins": [
+          [
+            "COL4A1",
+            -0.125
+          ],
+          [
+            "FLT3LG",
+            -0.102
+          ],
+          [
+            "ITGB5",
+            -0.081
+          ],
+          [
+            "EFEMP1",
+            0.079
+          ],
+          [
+            "LRRC37A2",
+            0.075
+          ],
+          [
+            "IGF2R",
+            0.073
+          ],
+          [
+            "LPL",
+            -0.071
+          ],
+          [
+            "ANGPT2",
+            0.07
+          ]
+        ],
+        "tissues": [
+          [
+            "Brain Nucleus accumbens basal ganglia",
+            -0.176
+          ],
+          [
+            "Brain Frontal Cortex BA9",
+            -0.165
+          ],
+          [
+            "Brain Hypothalamus",
+            -0.161
+          ],
+          [
+            "Brain Caudate basal ganglia",
+            -0.155
+          ],
+          [
+            "Brain Anterior cingulate cortex BA24",
+            -0.155
+          ],
+          [
+            "Brain Cortex",
+            -0.152
+          ],
+          [
+            "Brain Putamen basal ganglia",
+            -0.149
+          ],
+          [
+            "Brain Amygdala",
+            -0.141
+          ]
+        ]
+      },
+      "top_diseases": [
+        "myocardial ischemia",
+        "abdominal aortic aneurysm",
+        "hypertensive disorder",
+        "intermediate coronary syndrome",
+        "open-angle glaucoma",
+        "diabetes mellitus"
+      ],
+      "bottom_diseases": [
+        "hyperlipidemia",
+        "myocardial infarction",
+        "coronary atherosclerosis",
+        "heart disorder",
+        "coronary artery disorder",
+        "cardiovascular disorder"
+      ]
+    },
+    {
+      "factor": 15,
+      "r2_total": 4.704628922270738,
+      "r2_per_view": {
+        "genes": 0.13765512962765625,
+        "phenotypes": -0.0017583098914419892,
+        "proteins": 0.37268500360023715,
+        "metabolites": 3.95957492629625,
+        "tissues": 0.0032056195269136722,
+        "cell_types": 0.2332665531111222
+      },
+      "eta2_category": 0.09498108145977248,
+      "categories_most_shifted": [
+        [
+          "hematologic",
+          0.63
+        ],
+        [
+          "musculoskeletal",
+          -0.587
+        ],
+        [
+          "integumentary",
+          -0.497
+        ]
+      ],
+      "top_features": {
+        "metabolites": [
+          [
+            "free cholesterol in small LDL measurement",
+            0.818
+          ],
+          [
+            "free cholesterol in medium LDL measurement",
+            0.81
+          ],
+          [
+            "phospholipids in large LDL measurement",
+            0.787
+          ],
+          [
+            "free cholesterol in large LDL measurement",
+            0.762
+          ],
+          [
+            "free cholesterol in IDL measurement",
+            0.751
+          ],
+          [
+            "phospholipids in small LDL measurement",
+            0.714
+          ],
+          [
+            "free cholesterol in LDL measurement",
+            0.688
+          ],
+          [
+            "total lipids in IDL",
+            0.683
+          ]
+        ]
+      },
+      "top_diseases": [
+        "bacterial infectious disease",
+        "autoimmune disease",
+        "kidney disorder",
+        "cancer",
+        "acquired polycythemia vera",
+        "thyroid gland disorder"
+      ],
+      "bottom_diseases": [
+        "peripheral arterial disease",
+        "rheumatic heart disease",
+        "heart valve disorder",
+        "systolic heart failure",
+        "narcolepsy-cataplexy syndrome",
+        "aortic valve calcification"
+      ]
+    }
+  ],
+  "cross_category_factors": [
+    13,
+    14,
+    15
+  ],
+  "eta2_threshold": 0.1,
+  "seconds": 31.0
+}

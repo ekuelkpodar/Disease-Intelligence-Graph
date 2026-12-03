@@ -30,9 +30,10 @@ from .plotstyle import BLUE, GRAY, TEXT, TEXT2, finish, new_fig
 N_PERM = 1000
 
 
-def lcc_zscore(genes: np.ndarray, n_perm: int, rng: np.random.Generator) -> tuple[int, float, float, float]:
+def lcc_zscore(genes: np.ndarray, n_perm: int, rng: np.random.Generator,
+               null: str = "degree") -> tuple[int, float, float, float]:
     obs = c.lcc_size(genes)
-    R = c.random_sets(genes, n_perm, rng)
+    R = c.random_sets(genes, n_perm, rng, null=null)
     null = np.fromiter((c.lcc_size(r) for r in R), dtype=float, count=n_perm)
     sd = null.std(ddof=1)
     z = (obs - null.mean()) / sd if sd > 0 else 0.0

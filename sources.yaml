@@ -69,6 +69,8 @@ open_targets:
     - {name: drug_mechanism_of_action,         approx_mb: 0.3}
     - {name: drug_warning,                     approx_mb: 0.2}
     - {name: credible_set,                     approx_mb: 2800, files: 200, note: "v2 (approved 2026-12-01): lead variant position + p-value for the locus-to-gene vs nearest-gene analysis and the GWAS module builder"}
+    - {name: study,                            approx_mb: 60, note: "v3 Phase 2 (approved 2026-12-02): study -> trait (GWAS) / gene (QTL) for direction of effect"}
+    - {name: evidence_gene_burden,             approx_mb: 3, note: "v3 Phase 2 (approved 2026-12-02): directionOnTarget x directionOnTrait"}
   skipped:
     - {name: l2g_prediction,      approx_mb: 485, reason: "redundant with evidence_gwas_credible_sets for disease-level use"}
     - {name: baseline_expression, approx_mb: 1412, reason: "GTEx v10 + HPA cover this more cheaply"}
@@ -406,3 +408,347 @@ rejected_v2:
   - {name: Danish Disease Trajectory Browser, reason: "registry data under access control; no open bulk download"}
   - {name: UK Biobank / FinnGen individual-level, reason: "controlled access"}
   - {name: STITCH 5, reason: "CC BY 4.0 but last updated 2016; ChEMBL activities are current"}
+
+# ------------------------------------------------------------------ v3 Phase 1 candidates (licence gate, 2026-12-02)
+# status: candidate = proposed, NOT downloaded; waiting for approval. `bundle`: what may ship in web/public/data.
+
+huri:
+  name: HuRI (HI-III-20) + Lit-BM, CCSB Human Reference Interactome
+  layer: interactomics (systematic binary Y2H; Lit-BM = literature binary benchmark)
+  version: HI-III-20
+  url: http://www.interactome-atlas.org/download
+  license: UNVERIFIED - no data licence found on the portal or in the paper (Luck et al. Nature 2020); also in IntAct (IM-25472, CC BY 4.0 as IntAct data)
+  redistribute: unknown until confirmed; the IntAct copy would be CC BY 4.0
+  bundle: none until confirmed (derived per-network statistics only)
+  bytes: 188 MB raw MITAB (162,719 IntAct records) -> 46,805 gene pairs, 7,668 genes
+  status: ok
+  approved: 2026-12-02 (IntAct copy, CC BY 4.0)
+  deviation: >
+    Fetched from IntAct (PSICQUIC pubid:32296183, release 2026-11-20) instead of interactome-atlas.org, whose data
+    licence is not stated. Lit-BM is not in this export and is not used. Kept out of the core graph
+    (data/processed/networks/huri.parquet).
+
+bioplex:
+  name: BioPlex 3.0 (HEK293T + HCT116)
+  layer: interactomics (AP-MS)
+  version: "3.0"
+  url: https://bioplex.hms.harvard.edu/interactions.php
+  license: UNVERIFIED - "open access" resource, no stated data licence (Huttlin et al. Cell 2021)
+  redistribute: unknown
+  bundle: none (derived per-network statistics only)
+  bytes: 20 MB (two TSVs) -> 152,671 gene pairs (union of 293T and HCT116 high-confidence networks)
+  status: ok
+  approved: 2026-12-02, local analysis only (no stated licence); never exported or bundled
+
+omnipath:
+  name: OmniPath interactions (omnipath + pathwayextra) and CollecTRI (TF -> target, signed)
+  layer: signed/directed signalling + transcriptional regulation
+  version: latest web service snapshot at download (pinned by date)
+  url: https://omnipathdb.org/interactions
+  license: per upstream resource; queried with license=commercial where possible, academic subset recorded separately
+  redistribute: only edges whose every upstream resource permits it (OmniPath reports this per edge)
+  bundle: commercial-licence subset only; academic-only edges local
+  bytes: ~30-60 MB (TSV)
+  status: candidate
+  decision: 2026-12-02 not approved; not downloaded
+  deviation: CollecTRI under license=commercial returned no rows in the decoupler docs, so signed TF edges are likely local-only.
+
+ppi_predicted_2025:
+  name: Predicted high-confidence human PPIs (Zhang, Cong, Baker et al., Science 2025)
+  layer: "interactomics (predicted structure, AlphaFold2 / RF2-PPI)"
+  url: https://datadryad.org/dataset/doi:10.5061/dryad.15dv41p84
+  license: CC0 1.0 (Dryad policy for all datasets)
+  redistribute: yes
+  bundle: yes (edge list, flagged method_class predicted_structure, evidence_type predicted)
+  bytes: final_predictions.tar.gz 14,127,380 (17,849 PPIs); structural models (67 GB) NOT downloaded
+  status: manual
+  approved: 2026-12-02
+  note: >
+    Dryad's API download returns 401 and the file_stream URL 403 for automated clients. Download
+    final_predictions.tar.gz in a browser into data/raw/ppi_predicted_2025/.
+
+# ------------------------------------------------------------------ v3 Phase 2 (signed network, replaces OmniPath)
+signor:
+  name: SIGNOR human causal interactions (signed, directed)
+  layer: signed/directed signalling (Phase 2c signed proximity)
+  version: web service snapshot 2026-12-02 (getData.php?organism=9606)
+  url: https://signor.uniroma2.it/getData.php?organism=9606
+  license: >-
+    CC BY 4.0 (verified 2026-12-02 on the homepage news panel, 23-04-2024 entry "SIGNOR 3.0 is now licensed under
+    Creative Commons Attribution 4.0 International"; no later or conflicting terms on the Downloads page of SIGNOR 4.0)
+  redistribute: yes, with attribution
+  bundle: derived per-hypothesis labels and short signed paths (attributed in the app); full edge list not bundled (not needed)
+  bytes: 21,594,215 (TSV) -> data/processed/networks/signor_signed.parquet
+  status: ok
+  approved: 2026-12-02 (in place of OmniPath, which was not approved)
+  deviation: >
+    Protein -> protein edges only (complexes, families and small molecules not expanded); a directed pair annotated
+    with both up- and down-regulation is dropped. Not merged into the core graph.
+
+# ------------------------------------------------------------------ v3 Phase 3 sources (licence gate, 2026-12-02)
+# all four approved 2026-12-02.
+
+ot_enhancer_to_gene:
+  name: Open Targets 26.09 enhancer_to_gene (ENCODE-rE2G enhancer -> gene links per biosample)
+  layer: regulatory (enhancer -> gene, cell-type context) for Phase 3a
+  version: "26.09"
+  url: https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/enhancer_to_gene/
+  license: CC0 1.0 (Open Targets Platform data)
+  redistribute: yes
+  bundle: derived only (disease -> gene regulatory support, top enhancer-linked genes and cell types per disease)
+  bytes: >-
+    ~1,688 MB (30 parquet parts, directory listing 2026-12-02); streamed part by part, filtered to intervals
+    overlapping 95% credible-set variants; raw parts deleted after filtering unless kept under the 5 GB rule
+  status: ok
+  approved: 2026-12-02
+
+ot_biosample:
+  name: Open Targets 26.09 biosample (biosample -> Cell Ontology / UBERON)
+  layer: regulatory (maps rE2G biosamples to cell types)
+  version: "26.09"
+  url: https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/biosample/
+  license: CC0 1.0
+  redistribute: yes
+  bundle: cell-type names/ids only
+  bytes: ~6 MB (1 parquet)
+  status: ok
+  approved: 2026-12-02
+
+tabula_sapiens_census:
+  name: Tabula Sapiens via CZ CELLxGENE Discover Census (LTS, python API cellxgene-census)
+  layer: single-cell expression for the genetics-weighted cell-type score (Phase 3b) and cell-type interactomes (3c)
+  version: >-
+    Census LTS current at download (latest seen 2025-11-08; pinned by census_version), Tabula Sapiens collection
+    e5f58829-1a66-40b5-a624-9046778e74f5 (35 datasets, 3,408,625 cells, revised 2026-06-11)
+  url: https://chanzuckerberg.github.io/cellxgene-census/
+  license: >-
+    CC BY 4.0 (verified 2026-12-02: CELLxGENE Discover Data Submission Policy, docs "Contribute and Publish Data",
+    publicly published data are accessible "subject to a CC-BY 4.0 license", attribution to the data contributors);
+    Tabula Sapiens release 1.0 on figshare (doi 10.6084/m9.figshare.14267219) is also CC BY 4.0
+  redistribute: yes, with attribution (Tabula Sapiens Consortium; CZ CELLxGENE Discover)
+  bundle: derived only (per-cell-type statistics, disease x cell-type z-scores); no cell-level data
+  bytes: >-
+    streamed subset, at most 2M cells in total, sampled per cell type (estimated 1-4 GB transferred, nothing raw
+    kept). Alternative is figshare per-tissue h5ad (15.6 GB total, largest 1.5 GB per tissue), one at a time
+  dependency: cellxgene-census (pulls tiledbsoma)
+  status: ok
+  approved: 2026-12-02 (Census route; licence confirmed the same day)
+
+pinnacle_embeddings:
+  name: PINNACLE cell-type-contextual protein embeddings (Li, Zitnik et al., Nat Methods 2024)
+  layer: context features for the Phase 5 cell-type-aware disease-gene scorer (Phase 3c)
+  version: figshare 22708126 (published 2024-07-29)
+  url: https://figshare.com/articles/software/PINNACLE/22708126
+  license: CC BY 4.0 (figshare API, 2026-12-02); code MIT (github.com/mims-harvard/PINNACLE)
+  redistribute: yes, with attribution
+  bundle: none (model features; only derived scores would ship)
+  bytes: pinnacle_embeds.zip 1,225 MB (+ networks.zip 12 MB)
+  status: ok
+  approved: 2026-12-02
+
+# ------------------------------------------------------------------ v3 Phase 4 (approved 2026-12-02)
+ot_pqtl_ukb_ppp:
+  name: UKB-PPP and Sun 2018 pQTL credible sets (already in Open Targets 26.09 study + credible_set)
+  layer: proteomics -> disease (4a, shippable PROTEIN_BIOMARKER_OF via pQTL x GWAS colocalisation)
+  version: Open Targets Platform 26.09 (2,953 UKB_PPP_EUR + 802 Sun_2018 pQTL studies)
+  url: https://platform.opentargets.org/downloads
+  license: CC0 1.0
+  redistribute: yes
+  bundle: yes (derived gene -> disease edges)
+  bytes: 0 (already downloaded)
+  status: ok
+  approved: 2026-12-02
+  note: No new download; listed so the new predicate's provenance passes the gate.
+
+deng_plasma_proteome_atlas:
+  name: Atlas of the plasma proteome in health and disease in 53,026 adults (Deng et al., Cell 2025) supplementary tables
+  layer: proteomics -> disease (4a, observational protein-disease associations; validation only)
+  version: Cell 188(1):253-271.e7, doi:10.1016/j.cell.2024.10.045, Table S2/S3 (prevalent and incident disease)
+  url: https://doi.org/10.1016/j.cell.2024.10.045
+  license: >-
+    Article CC BY-NC 4.0 (WRAP record); supplementary tables assumed the same; the proteome-phenome-atlas.com
+    web resource has no stated licence
+  redistribute: no (non-commercial)
+  bundle: none (local validation and report statistics only; never web/public/data or docs/)
+  bytes: ~10-50 MB (xlsx), estimate
+  status: ok
+  approved: 2026-12-02
+  note: >-
+    Cell's site usually refuses scripted downloads, so this may need a manual browser download into
+    data/raw/deng_proteome/.
+
+gwas_catalog_metabolite_traits:
+  name: GWAS Catalog metabolite-measurement studies (via the Open Targets study table, EFO -> ChEBI xrefs)
+  layer: metabolomics -> disease (4b, report only)
+  version: Open Targets Platform 26.09 study table; EFO 3.x xrefs
+  url: https://www.ebi.ac.uk/gwas/
+  license: EMBL-EBI terms of use, with summary statistics CC0 since 2022 (per-study licence column)
+  redistribute: yes for CC0 studies; others are metadata only
+  bundle: none (report only, per plan)
+  bytes: 0 (already downloaded)
+  status: ok
+  approved: 2026-12-02
+
+metabolights_annotations:
+  name: MetaboLights study annotations (disease/organism-part factors, metabolite assignments)
+  layer: metabolomics -> disease (4b, report only)
+  version: web service snapshot at download (pinned by date)
+  url: https://www.ebi.ac.uk/metabolights/ws/studies
+  license: >-
+    CC0 for studies submitted from April 2025; EMBL-EBI terms of use (no extra restrictions) before that
+    (LIPIDMAPS resource page and EBI licensing page, checked 2026-12-02); the API has no per-study licence field
+  redistribute: study-level counts only (report)
+  bundle: none (report only)
+  bytes: >-
+    eb_eye_metabolights_studies.xml 370,883,363 (2026-12-02 release; above the 50-200 MB estimate, under the 5 GB cap)
+    + metabolites_complete.json 341,671. Contains submitter names/e-mails: never parsed or stored.
+  status: ok
+  approved: 2026-12-02
+
+nightingale_nmr_atlas:
+  name: Nightingale/UK Biobank NMR biomarker atlas (Julkunen et al., Nat Commun 2023), 249 biomarkers x >700 diseases
+  layer: metabolomics -> disease (4b, report only)
+  url: https://biomarker-atlas.nightingale.cloud
+  license: academic use via a webtool; no bulk download or redistribution terms found (paper text, 2026-12-02)
+  redistribute: no
+  bundle: none
+  status: skipped
+  decision: 2026-12-02 skipped on recommendation (no open bulk download)
+  recommendation: skip unless a bulk file under an open licence turns up; scraping the webtool is not appropriate.
+
+lincs_l1000_consensus:
+  name: LINCS L1000 consensus drug signatures (Himmelstein et al. figshare 3085426, from GSE92742 level 5)
+  layer: perturbation signatures (4c, drug signatures for signature reversal)
+  version: figshare 3085426 (v2.0)
+  url: https://figshare.com/articles/dataset/Consensus_signatures_for_LINCS_L1000_perturbations/3085426
+  license: CC BY 4.0 for the LINCS data and derivatives (dhimmel/lincs README); NIH LINCS data release policy (attribution)
+  redistribute: yes, with attribution
+  bundle: derived connectivity scores only
+  bytes: ~1-2 GB (consensi-drugbank.tsv.bz2 and related), estimate
+  status: ok
+  approved: 2026-12-02
+  note: >-
+    SigCom LINCS (API) and CLUE are alternatives. SigCom's own terms were not found, and CLUE needs a login, so the
+    figshare consensus is the cleanest licence. Its compounds are DrugBank-keyed, so they need mapping to ChEMBL via
+    UniChem (already in DIG).
+
+tahoe_100m_pseudobulk_de:
+  name: Tahoe-100M pseudobulk differential expression (DESeq2 per drug x cell line x dose vs DMSO)
+  layer: perturbation signatures (4c, 379 drugs x 50 cancer cell lines)
+  version: huggingface tahoebio/Tahoe-100M@349e2a5 (2026-10-14), config pseudobulk_differential_expression
+  url: https://huggingface.co/datasets/tahoebio/Tahoe-100M
+  license: CC0 1.0 (LICENSE.md in the repo and the HF licence tag, checked 2026-12-02)
+  redistribute: yes
+  bundle: derived connectivity scores only
+  bytes: >-
+    88.9 GB read (measured 2026-12-02) over 1,026 parquet shards (~87 MB each). They are STREAMED one shard at a time and never stored; derived
+    output is a consensus stat per drug x gene (+ per cell line) on the 978 L1000 landmark genes, <= 1 GB. Single cells
+    (~250 GB) are not touched.
+  status: ok
+  approved: 2026-12-02
+
+mofapy2:
+  name: MOFA+ (mofapy2) Python package
+  layer: multi-omics integration method (4d); code, not data
+  url: https://github.com/bioFAM/mofapy2
+  license: LGPL-3.0 (to confirm from the package metadata at install)
+  redistribute: n/a (dependency only; outputs are DIG's)
+  status: ok
+  approved: 2026-12-02
+
+# ---------------------------------------------------------------- Phase 5 licence gate (approved 2026-12-02)
+pubmedbert_base_embeddings:
+  name: NeuML/pubmedbert-base-embeddings (sentence-transformers, PubMedBERT fine-tuned for sentence embeddings)
+  layer: text encoder (5a) for MONDO label+definition+synonyms and gene summaries
+  version: huggingface NeuML/pubmedbert-base-embeddings@b79526d6ef3645e0df4530322e266f24c829f5ef
+  url: https://huggingface.co/NeuML/pubmedbert-base-embeddings
+  license: Apache-2.0 (model card)
+  redistribute: yes (model not redistributed; only DIG's embeddings / map coordinates ship)
+  bundle: 2-D map coordinates and nearest neighbours only
+  bytes: 438 MB (safetensors)
+  status: ok
+  approved: 2026-12-02
+  note: Primary 5a encoder. CPU inference over ~25k diseases + ~20k genes.
+
+sapbert_pubmedbert:
+  name: cambridgeltl/SapBERT-from-PubMedBERT-fulltext
+  layer: text encoder (5a), ablation (entity-name encoder)
+  version: huggingface cambridgeltl/SapBERT-from-PubMedBERT-fulltext@090663c3ae57bf35ffe4d0d468a2a88d03051a4d
+  url: https://huggingface.co/cambridgeltl/SapBERT-from-PubMedBERT-fulltext
+  license: Apache-2.0 (model card). Trained on UMLS synonym pairs; the released weights carry Apache-2.0.
+  redistribute: yes (weights not redistributed)
+  bundle: none (ablation only)
+  bytes: 438 MB
+  status: ok
+  approved: 2026-12-02
+
+biolord_2023:
+  name: FremyCompany/BioLORD-2023
+  layer: text encoder (5a)
+  license: other (MIT for the author's code, but use requires UMLS and SNOMED CT licences per the model card)
+  status: rejected
+  note: Needs a UMLS/SNOMED account and annual usage reports, so it is not usable without your own UMLS licence.
+
+ncbi_gene_summaries:
+  name: NCBI Gene summaries (RefSeq-curated gene summary text) via E-utilities esummary
+  layer: gene text (5a, GenePT idea)
+  version: snapshot on download date (E-utilities, db=gene)
+  url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=gene
+  license: NCBI places no restrictions on use or distribution of its molecular databases (NCBI policies page); attribution
+  redistribute: yes
+  bundle: none (text stays local; only embeddings-derived coordinates ship)
+  bytes: ~30 MB (about 19k protein-coding genes, 500 ids per request, <= 3 requests/s, ~40 requests)
+  status: ok
+  approved: 2026-12-02
+  note: UniProt function text (CC BY 4.0) is already local in the OT target table and will be used as a second gene text.
+
+torch_cpu:
+  name: PyTorch (CPU/MPS wheels) + sentence-transformers
+  layer: dependency for 5a (encoder inference) and 5b (path-based KG completion)
+  version: torch 2.x, sentence-transformers 3.x/5.x (pinned at install)
+  license: BSD-3-Clause (torch); Apache-2.0 (sentence-transformers)
+  redistribute: n/a (dependency only)
+  bytes: ~250 MB installed
+  status: ok
+  approved: 2026-12-02
+
+biopathnet_nbfnet:
+  name: BioPathNet / NBFNet (path-based KG completion)
+  layer: method (5b); code, not data
+  url: https://github.com/emyyue/BioPathNet ; https://github.com/DeepGraphLearning/NBFNet
+  license: MIT (both repos)
+  redistribute: n/a
+  status: ok
+  approved: 2026-12-02
+  note: >-
+    Both depend on TorchDrug, which is unmaintained and hard to install on current torch. Plan: reimplement the NBFNet
+    Bellman-Ford message passing (DistMult/sum, relation-conditioned) in plain PyTorch in dig/v3/, citing both;
+    no code is vendored.
+
+txgnn_predictions:
+  name: TxGNN published predictions (Huang et al., Nat Med 2024)
+  layer: comparator (5c)
+  url: http://txgnn.org ; code https://github.com/mims-harvard/TxGNN (MIT); KG doi:10.7910/DVN/IXA7BM (PrimeKG, CC0)
+  license: n/a (no prediction file is published, so there is nothing to license; code MIT, PrimeKG CC0)
+  status: rejected
+  note: >-
+    No bulk prediction file is published: txgnn.org is a browse-only explorer, and neither the GitHub repo nor its
+    releases nor Dataverse carry predictions. Scraping the explorer is not appropriate. Per the plan, 5c falls back to
+    reproducing the zero-shot protocol only (DIG's zero_shot_disease split already follows it).
+
+clinicaltrials_gov:
+  name: ClinicalTrials.gov full study records (API v2 bulk download, JSON zip)
+  layer: clinical-trial labels (5f), drug-disease pairs with phase, overall status, whyStopped
+  version: API 2.0.5, data timestamp on download date
+  url: https://clinicaltrials.gov/api/v2/studies/download?format=json.zip
+  license: >-
+    US government (NLM) resource; ClinicalTrials.gov terms ask for attribution and note some records may carry
+    third-party copyright. The live terms page renders client-side and was not read in full: confirm before shipping.
+  redistribute: treat as local-only until the terms are confirmed
+  bundle: none (terminated-for-efficacy pairs used as hard negatives in evaluation; never graph edges)
+  bytes: >-
+    2.80 GB zip (2,802,890,028 bytes; 614,407 study JSON files, 10.6 GB unzipped), downloaded 2026-12-02. Never
+    unzipped: streamed member by member; only interventions, conditions, phase, status and whyStopped are kept
+  status: ok
+  approved: 2026-12-02
+  note: AACT's downloads page now returns 404, so the CT.gov API bulk export replaces it (same source data).

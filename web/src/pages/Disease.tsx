@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { DataTable } from "../components/DataTable";
+import { FactorPanel } from "../components/Factors";
 import { Fingerprint } from "../components/Fingerprint";
+import { GeneticsActs } from "../components/GeneticsActs";
 import { Metric } from "../components/Metric";
 import { PageTabs, rowColumns, rowCsv, scoreKeyOf } from "../components/rows";
 import { TissueBars } from "../components/charts";
@@ -364,6 +366,9 @@ function Related({ d }: { d: Disease }) {
 function Cells({ d, v }: { d: Disease; v: Vocab }) {
   const { data } = useV2(d.id);
   return (
+    <div className="space-y-4">
+    <GeneticsActs id={d.id} />
+    <FactorPanel id={d.id} />
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       {d.tissue ? (
         <Panel title="Tissue lens" name={`tissue_${d.id.replace(":", "_")}`} svg
@@ -379,6 +384,7 @@ function Cells({ d, v }: { d: Disease; v: Vocab }) {
           </Panel>
         ))}
       </div>
+    </div>
     </div>
   );
 }

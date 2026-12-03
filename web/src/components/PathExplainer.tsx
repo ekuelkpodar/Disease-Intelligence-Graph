@@ -1,17 +1,67 @@
 // "Why is this connected?" Drug (or gene) -> interactome path -> disease gene -> disease, left to right.
 // Every hop states its evidence type (shape + line style + words), its source and its score.
 import { useMemo } from "react";
-import { entity, interactome, vocab, type Drug } from "../lib/data";
+import { entity, interactome, vocab, type Direction, type Drug, type SignedChain } from "../lib/data";
 import { diseaseGeneBasis } from "../lib/genes";
 import { topPaths } from "../lib/paths";
 import { entityHref } from "../lib/router";
 import { EVIDENCE_STYLE, INK, INK2 } from "../lib/style";
+import { DirectionBadge } from "./Direction";
 import { Metric } from "./Metric";
 import { Empty, Loading, Panel, ShapeIcon, useAsync } from "./ui";
 
 interface HopView { ev: keyof typeof EVIDENCE_STYLE | "inherited"; label: string; source: string; score?: number }
 
-export function PathExplainer({ from, fromKind, disease, k = 3 }: { from: string; fromKind: "drug" | "gene"; disease: string; k?: number }) {
+interface Props { from: string; fromKind: "drug" | "gene"; disease: string; k?: number; direction?: Direction | null; signed?: SignedChain[]; validated?: boolean | null }
+
+export function PathExplainer(p: Props) {
+  return (
+    <div className="space-y-3">
+      {p.direction && <SignedPaths direction={p.direction} chains={p.signed ?? []} validated={p.validated} />}
+      <NetworkPaths {...p} />
+    </div>
+  );
+}
+
+const SIGN = (s: number) => (s > 0 ? "activates" : "inhibits");
+
+// v3: the signed evidence chain behind the direction label (SIGNOR causal edges, drug action from ChEMBL).
+function SignedPaths({ direction, chains, validated }: { direction: Direction; chains: SignedChain[]; validated?: boolean | null }) {
+  return (
+    <Panel title={<>Direction of effect <DirectionBadge d={direction} /></>}
+      subtitle={<>Drug action (ChEMBL) propagated along signed, directed SIGNOR edges (≤ 3 steps) to genes whose
+        genetic risk direction is known (GWAS × QTL colocalisation, LoF burden). A computational label, not a clinical judgement.
+        Signed edges: <a className="link" href="https://signor.uniroma2.it/">SIGNOR</a>, <a className="link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        {validated === false && <> <b>Exploratory:</b> in validation these labels did not predict new indications, contraindications or adverse events.</>}</>}>
+      {chains.length ? (
+        <ol className="space-y-2 px-4 py-3 text-xs">
+          {chains.map((c) => {
+            const end = c.path.reduce((a, x) => a * x[2], 1);
+            return (
+              <li key={c.gene}>
+                <div className="flex flex-wrap items-center gap-1">
+                  {c.path.map(([id, sym, s], i) => (
+                    <span key={id + i} className="inline-flex items-center gap-1">
+                      {i > 0 && <span className={s > 0 ? "text-emerald-800" : "text-rose-800"}>—{SIGN(s)}→</span>}
+                      {i === 0 && <span className="text-ink2">drug {SIGN(s)}</span>}
+                      <a className="link" href={entityHref(id)}>{sym}</a>
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-0.5 text-ink2">
+                  net effect: {c.symbol} activity {end > 0 ? "up" : "down"}; higher {c.symbol} activity {c.risk > 0 ? "raises" : "lowers"} disease risk
+                  {" ⇒ "}{end * c.risk < 0 ? "protective" : "risk-increasing"}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      ) : <p className="px-4 py-3 text-xs text-ink2">No signed path from the drug's targets reaches a gene with a known genetic risk direction.</p>}
+    </Panel>
+  );
+}
+
+function NetworkPaths({ from, fromKind, disease, k = 3 }: Props) {
   const { data, error } = useAsync(() => Promise.all([
     interactome(), entity("disease", disease), vocab(),
     fromKind === "drug" ? entity("drug", from) : Promise.resolve(null as Drug | null),

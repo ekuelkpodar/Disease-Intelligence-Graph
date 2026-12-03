@@ -27,81 +27,27 @@ from collections import defaultdict
 import numpy as np
 import polars as pl
 import scipy.sparse as sp
-from scipy.sparse.linalg import svds
 from sklearn.metrics import roc_auc_score
 
-from ..config import FIGURES, PROCESSED, RAW
+from ..config import FIGURES
+
+# Split logic, OT pair loading and the gene embeddings moved to dig/eval (v3 harness); kept importable here.
+from ..eval.methods import gene_embeddings
+from ..eval.splits import MIN_NEW, MIN_TRAIN, SCORE_MIN, SRC_2109, SRC_2609, genetic_pairs, to_mondo
 from ..netsci import common as nc
 from ..netsci.plotstyle import CATEGORICAL, TEXT, TEXT2, finish, new_fig
 from . import common as c
 
-SCORE_MIN = 0.5
-MIN_TRAIN, MIN_NEW = 5, 3
 RESTART = 0.5
 DIM = 64
-SRC_2109 = {"ot_genetics_portal", "eva", "gene2phenotype", "genomics_england", "orphanet", "clingen",
-            "uniprot_literature", "uniprot_variants"}
-SRC_2609 = {"gwas_credible_sets", "eva", "gene2phenotype", "genomics_england", "orphanet", "clingen",
-            "uniprot_literature", "uniprot_variants", "gene_burden"}
 
 
-def to_mondo() -> dict[str, str]:
-    x = pl.read_parquet(PROCESSED / "xref_index.parquet")
-    m = {f"{p}_{v.split(':', 1)[1]}": mid for p, v, mid in x.select("prefix", "xref", "mondo_id").iter_rows() if ":" in v}
-    m |= {k.replace("ORPHA_", "Orphanet_"): v for k, v in m.items() if k.startswith("ORPHA_")}
-    b = pl.read_parquet(PROCESSED / "xref_bridge_ot.parquet")
-    m |= {x.replace(":", "_"): mid for x, mid in b.select("xref", "mondo_id").iter_rows()}
-    return m
-
-
-def pairs(release: str, srcs: set[str], min_score: float, mp: dict[str, str]) -> pl.DataFrame:
-    if release == "21.09":
-        lf = pl.scan_parquet(RAW / "open_targets_2109" / "associationByDatasourceDirect" / "*.parquet") \
-            .filter(pl.col("datasourceId").is_in(srcs) & (pl.col("score") >= min_score)).select("diseaseId", "targetId")
-    else:
-        lf = pl.scan_parquet(RAW / "open_targets" / "association_by_datasource_direct" / "*.parquet") \
-            .filter((pl.col("aggregationType") == "datasourceId") & pl.col("aggregationValue").is_in(srcs)
-                    & (pl.col("associationScore") >= min_score)).select("diseaseId", "targetId")
-    df = lf.unique().collect()
-    df = df.with_columns(pl.when(pl.col("diseaseId").str.starts_with("MONDO_"))
-                         .then(pl.col("diseaseId").str.replace("_", ":"))
-                         .otherwise(pl.col("diseaseId").replace_strict(mp, default=None)).alias("mondo"))
-    return df.drop_nulls("mondo").select("mondo", pl.col("targetId").alias("gene")).unique()
+def pairs(release: str, srcs: set[str], min_score: float, mp: dict[str, str] | None = None) -> pl.DataFrame:
+    return genetic_pairs(release, srcs, min_score)
 
 
 def embeddings(I) -> dict[str, np.ndarray]:
-    n = len(I.names)
-    out = {}
-    deg = np.asarray(I.A.sum(1)).ravel()
-    Dm = sp.diags(1 / np.sqrt(np.maximum(deg, 1)))
-    u, s, _ = svds((Dm @ I.A @ Dm).astype(np.float64), k=DIM)
-    out["PPI"] = u * s
-    tpm = pl.read_parquet(PROCESSED / "gtex_tpm.parquet").pivot(on="tissue", index="gene", values="tpm")
-    tissues = [t for t in tpm.columns if t != "gene"]
-    X = np.zeros((n, len(tissues)))
-    for g, *v in tpm.select("gene", *tissues).iter_rows():
-        if g in I.index:
-            X[I.index[g]] = np.log2(np.array(v, dtype=float) + 1)
-    X = (X - X.mean(1, keepdims=True)) / np.maximum(X.std(1, keepdims=True), 1e-9)
-    Xc = X - X.mean(0)
-    U, S, _ = np.linalg.svd(Xc, full_matrices=False)
-    out["expression"] = U[:, :32] * S[:32]
-    pw = nc.edges().filter(pl.col("predicate") == "PARTICIPATES_IN").select("subject", "object")
-    paths = {p: j for j, p in enumerate(sorted(set(pw["object"])))}
-    r, cidx = [], []
-    for g, p in pw.iter_rows():
-        if g in I.index:
-            r.append(I.index[g])
-            cidx.append(paths[p])
-    P = sp.csr_matrix((np.ones(len(r)), (r, cidx)), shape=(n, len(paths)))
-    idf = np.log(n / np.maximum(np.asarray((P > 0).sum(0)).ravel(), 1))
-    u, s, _ = svds((P @ sp.diags(idf)).astype(np.float64), k=DIM)
-    out["pathways"] = u * s
-
-    def unit(M):
-        return M / np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-12)
-    out["multimodal"] = np.hstack([unit(out["PPI"]), unit(out["expression"]), unit(out["pathways"])])
-    return {k: unit(v) for k, v in out.items()}
+    return gene_embeddings()
 
 
 def rwr(I, seeds: list[np.ndarray], restart: float = RESTART, iters: int = 40) -> np.ndarray:

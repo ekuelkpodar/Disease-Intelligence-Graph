@@ -1,0 +1,2619 @@
+{
+  "splits": {
+    "time_split_genes": {
+      "split": "time_split_genes",
+      "task": "gene",
+      "k": 100,
+      "diseases": 277,
+      "candidates": 13996,
+      "positives": 8254,
+      "folds": 1,
+      "notes": [
+        "Features (STRING 12.5, GTEx v10, Reactome 98, PubTator) are newer than 2021; popularity is from 21.09."
+      ],
+      "meta": {
+        "train_release": "21.09",
+        "test_release": "26.09",
+        "score_min": 0.5,
+        "train_pairs": 17373,
+        "test_pairs_all": 45135,
+        "min_train": 5,
+        "min_new": 3
+      },
+      "leaderboard": [
+        {
+          "scorer": "node2vec",
+          "kind": "embedding",
+          "leaky": true,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.8965079016502777,
+          "median_auroc_ci": [
+            0.8815136177392143,
+            0.9138567479432553
+          ],
+          "mean_auroc": 0.8345965318081685,
+          "mean_auroc_ci": [
+            0.816311894278428,
+            0.8518095179683185
+          ],
+          "mean_auprc": 0.1016344910809304,
+          "mean_hits_k": 0.2901886551350296,
+          "mean_mrr": 0.05074771246729253,
+          "median_auroc_resid_pop": 0.9139938626074803,
+          "median_auroc_pop_matched": 0.9076923076923077,
+          "median_auroc_lit_matched": 0.9048179535467671,
+          "seconds": 0.6,
+          "beats_popularity_share": 0.7328519855595668,
+          "delta_vs_popularity_mean": 0.09306199201024218,
+          "delta_vs_popularity_ci": [
+            0.06794091277326014,
+            0.1160228848286852
+          ]
+        },
+        {
+          "scorer": "multimodal+popularity",
+          "kind": "combination",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.7582546306464601,
+          "median_auroc_ci": [
+            0.7327521459227468,
+            0.7707726231982099
+          ],
+          "mean_auroc": 0.749448327397887,
+          "mean_auroc_ci": [
+            0.7360363494679623,
+            0.7636400813781109
+          ],
+          "mean_auprc": 0.02673555947252455,
+          "mean_hits_k": 0.1150943635469999,
+          "mean_mrr": 0.015806130334953303,
+          "median_auroc_resid_pop": 0.6110081064656016,
+          "median_auroc_pop_matched": 0.6222222222222221,
+          "median_auroc_lit_matched": 0.7130821917808219,
+          "seconds": 0.5,
+          "beats_popularity_share": 0.5451263537906137,
+          "delta_vs_popularity_mean": 0.007913787599960611,
+          "delta_vs_popularity_ci": [
+            -0.0024670171893979905,
+            0.017818386275952294
+          ]
+        },
+        {
+          "scorer": "popularity",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.7450834834834835,
+          "median_auroc_ci": [
+            0.7311424110642804,
+            0.7681765354021705
+          ],
+          "mean_auroc": 0.7415345397979265,
+          "mean_auroc_ci": [
+            0.7274284223641757,
+            0.7558426601183565
+          ],
+          "mean_auprc": 0.01833571119826279,
+          "mean_hits_k": 0.07837468850697132,
+          "mean_mrr": 0.010956514827314415,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5278637770897833,
+          "median_auroc_lit_matched": 0.6972222222222222,
+          "seconds": 0.0
+        },
+        {
+          "scorer": "literature",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.6887226500678515,
+          "median_auroc_ci": [
+            0.6747551843317973,
+            0.7017125387778659
+          ],
+          "mean_auroc": 0.6809906616782688,
+          "mean_auroc_ci": [
+            0.6655573271719959,
+            0.6958517419754966
+          ],
+          "mean_auprc": 0.006618907248606247,
+          "mean_hits_k": 0.029883905160498766,
+          "mean_mrr": 0.0024186158935591597,
+          "median_auroc_resid_pop": 0.5966611459158445,
+          "median_auroc_pop_matched": 0.5902225296898419,
+          "median_auroc_lit_matched": 0.5083326036832735,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.26714801444043323,
+          "delta_vs_popularity_mean": -0.060543878119657536,
+          "delta_vs_popularity_ci": [
+            -0.07344826103832691,
+            -0.04894864954235835
+          ]
+        },
+        {
+          "scorer": "multimodal",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.6485309767959976,
+          "median_auroc_ci": [
+            0.6393689523208188,
+            0.6605603448275863
+          ],
+          "mean_auroc": 0.6502447582558947,
+          "mean_auroc_ci": [
+            0.6347472934033451,
+            0.6661339215487326
+          ],
+          "mean_auprc": 0.017695201618647294,
+          "mean_hits_k": 0.07208070789647578,
+          "mean_mrr": 0.011677187687072335,
+          "median_auroc_resid_pop": 0.6465459663184008,
+          "median_auroc_pop_matched": 0.6469135802469135,
+          "median_auroc_lit_matched": 0.639344086252443,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.2527075812274368,
+          "delta_vs_popularity_mean": -0.09128978154203177,
+          "delta_vs_popularity_ci": [
+            -0.1112627087903672,
+            -0.07205156497878734
+          ]
+        },
+        {
+          "scorer": "expression",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.6423364632531369,
+          "median_auroc_ci": [
+            0.6179064205060995,
+            0.6577685536391612
+          ],
+          "mean_auroc": 0.6414522428856688,
+          "mean_auroc_ci": [
+            0.6250166777459496,
+            0.6572741309603006
+          ],
+          "mean_auprc": 0.011985095644603155,
+          "mean_hits_k": 0.05308577303366948,
+          "mean_mrr": 0.006625919729443737,
+          "median_auroc_resid_pop": 0.63295853326649,
+          "median_auroc_pop_matched": 0.63510101010101,
+          "median_auroc_lit_matched": 0.6277777777777778,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.27075812274368233,
+          "delta_vs_popularity_mean": -0.10008229691225759,
+          "delta_vs_popularity_ci": [
+            -0.12153697992113341,
+            -0.07859236713335761
+          ]
+        },
+        {
+          "scorer": "rwr",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.6155193507142532,
+          "median_auroc_ci": [
+            0.595093340962735,
+            0.6328993553008596
+          ],
+          "mean_auroc": 0.6287630349217845,
+          "mean_auroc_ci": [
+            0.6116456130619015,
+            0.6448681840954771
+          ],
+          "mean_auprc": 0.018357738501560833,
+          "mean_hits_k": 0.1040338133385999,
+          "mean_mrr": 0.011995237039604669,
+          "median_auroc_resid_pop": 0.5926600063526095,
+          "median_auroc_pop_matched": 0.5969060670816687,
+          "median_auroc_lit_matched": 0.5576388888888889,
+          "seconds": 1.8,
+          "beats_popularity_share": 0.18411552346570398,
+          "delta_vs_popularity_mean": -0.11277150487614195,
+          "delta_vs_popularity_ci": [
+            -0.13065795783293818,
+            -0.09483475244750475
+          ]
+        },
+        {
+          "scorer": "pathways",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.6152461985795319,
+          "median_auroc_ci": [
+            0.6028493783267437,
+            0.6322639438165876
+          ],
+          "mean_auroc": 0.6293624531407713,
+          "mean_auroc_ci": [
+            0.6139059744389238,
+            0.6434043428034549
+          ],
+          "mean_auprc": 0.017159844615186385,
+          "mean_hits_k": 0.07605447480155882,
+          "mean_mrr": 0.012079015628630113,
+          "median_auroc_resid_pop": 0.5868643064053278,
+          "median_auroc_pop_matched": 0.5936885392454854,
+          "median_auroc_lit_matched": 0.5765306122448979,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.17328519855595667,
+          "delta_vs_popularity_mean": -0.1121720866571551,
+          "delta_vs_popularity_ci": [
+            -0.13048030993237805,
+            -0.09435463743310192
+          ]
+        },
+        {
+          "scorer": "adamic_adar",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.5964956284936218,
+          "median_auroc_ci": [
+            0.5777001375494994,
+            0.6041402351349066
+          ],
+          "mean_auroc": 0.6133048465833505,
+          "mean_auroc_ci": [
+            0.59806827115314,
+            0.6276405202242207
+          ],
+          "mean_auprc": 0.017431394229760748,
+          "mean_hits_k": 0.07779600590429578,
+          "mean_mrr": 0.012186491087266715,
+          "median_auroc_resid_pop": 0.5177796844463511,
+          "median_auroc_pop_matched": 0.5816231052336098,
+          "median_auroc_lit_matched": 0.5595088161209067,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.148014440433213,
+          "delta_vs_popularity_mean": -0.12822969321457592,
+          "delta_vs_popularity_ci": [
+            -0.14569024961151758,
+            -0.11155811556891122
+          ]
+        },
+        {
+          "scorer": "ppi_embedding",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.5913413413413413,
+          "median_auroc_ci": [
+            0.5776690797473143,
+            0.6066551087375287
+          ],
+          "mean_auroc": 0.5939917114103843,
+          "mean_auroc_ci": [
+            0.5790983764280606,
+            0.6085229884520204
+          ],
+          "mean_auprc": 0.006714591088103635,
+          "mean_hits_k": 0.036033028222930086,
+          "mean_mrr": 0.003437189268652015,
+          "median_auroc_resid_pop": 0.5873746009715475,
+          "median_auroc_pop_matched": 0.5851862980769231,
+          "median_auroc_lit_matched": 0.5744485294117647,
+          "seconds": 2.4,
+          "beats_popularity_share": 0.11913357400722022,
+          "delta_vs_popularity_mean": -0.14754282838754199,
+          "delta_vs_popularity_ci": [
+            -0.16688482128962837,
+            -0.12888809865521447
+          ]
+        },
+        {
+          "scorer": "distance",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.5891196669502857,
+          "median_auroc_ci": [
+            0.5770709853517939,
+            0.6082057914780484
+          ],
+          "mean_auroc": 0.6071798542909841,
+          "mean_auroc_ci": [
+            0.5911612094998405,
+            0.6233067034005515
+          ],
+          "mean_auprc": 0.005145137384258254,
+          "mean_hits_k": 0.07030701161365677,
+          "mean_mrr": 0.0020660116624026765,
+          "median_auroc_resid_pop": 0.5205925743791493,
+          "median_auroc_pop_matched": 0.58545197740113,
+          "median_auroc_lit_matched": 0.552,
+          "seconds": 0.3,
+          "beats_popularity_share": 0.1624548736462094,
+          "delta_vs_popularity_mean": -0.1343546855069424,
+          "delta_vs_popularity_ci": [
+            -0.15241347246505654,
+            -0.11636555768056893
+          ]
+        },
+        {
+          "scorer": "diamond",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.5777402645084565,
+          "median_auroc_ci": [
+            0.5639370263301821,
+            0.5902473411591626
+          ],
+          "mean_auroc": 0.5982562741994849,
+          "mean_auroc_ci": [
+            0.5839585983933618,
+            0.6125498539324904
+          ],
+          "mean_auprc": 0.018744819221534422,
+          "mean_hits_k": 0.07925118764736894,
+          "mean_mrr": 0.013713326029849099,
+          "median_auroc_resid_pop": 0.4743820278596945,
+          "median_auroc_pop_matched": 0.5675233361619589,
+          "median_auroc_lit_matched": 0.552,
+          "seconds": 8.9,
+          "beats_popularity_share": 0.1371841155234657,
+          "delta_vs_popularity_mean": -0.14327826559844145,
+          "delta_vs_popularity_ci": [
+            -0.16165729643908475,
+            -0.12497091695368585
+          ]
+        },
+        {
+          "scorer": "rwr@consensus",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 275,
+          "mean_coverage": 0.6132387137343683,
+          "popularity_median_auroc_same": 0.7715726515773427,
+          "median_auroc": 0.5335594888285191,
+          "median_auroc_ci": [
+            0.5174057422857371,
+            0.5600685300454872
+          ],
+          "mean_auroc": 0.5550301618428286,
+          "mean_auroc_ci": [
+            0.5353378469781807,
+            0.574148011711976
+          ],
+          "mean_auprc": 0.011579885364490066,
+          "mean_hits_k": 0.06337093348108144,
+          "mean_mrr": 0.008200941354815822,
+          "median_auroc_resid_pop": 0.5450303313112459,
+          "median_auroc_pop_matched": 0.54451085246933,
+          "median_auroc_lit_matched": 0.5310077519379846,
+          "seconds": 0.7,
+          "beats_popularity_share": 0.12727272727272726,
+          "delta_vs_popularity_mean": -0.19286731952521152,
+          "delta_vs_popularity_ci": [
+            -0.21820450206738568,
+            -0.17026505356380753
+          ]
+        },
+        {
+          "scorer": "distance@bioplex",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 0.8161526627389496,
+          "popularity_median_auroc_same": 0.7426196816522272,
+          "median_auroc": 0.5254852864615613,
+          "median_auroc_ci": [
+            0.5137380969662629,
+            0.5336677331191793
+          ],
+          "mean_auroc": 0.5360333578205697,
+          "mean_auroc_ci": [
+            0.5226175862588035,
+            0.5498889821890177
+          ],
+          "mean_auprc": 0.0027701083189437285,
+          "mean_hits_k": 0.02717157635529918,
+          "mean_mrr": 0.0008331510869676809,
+          "median_auroc_resid_pop": 0.43554357645025726,
+          "median_auroc_pop_matched": 0.5177777777777778,
+          "median_auroc_lit_matched": 0.5230222946620874,
+          "seconds": 0.6,
+          "beats_popularity_share": 0.09025270758122744,
+          "delta_vs_popularity_mean": -0.2020089738504002,
+          "delta_vs_popularity_ci": [
+            -0.22123251770641025,
+            -0.18269062344697143
+          ]
+        },
+        {
+          "scorer": "rwr@bioplex",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 0.8161526627389496,
+          "popularity_median_auroc_same": 0.7426196816522272,
+          "median_auroc": 0.5240599526689456,
+          "median_auroc_ci": [
+            0.5126759742376333,
+            0.5410215493726132
+          ],
+          "mean_auroc": 0.5417421475228429,
+          "mean_auroc_ci": [
+            0.5260153270240948,
+            0.5573654727478556
+          ],
+          "mean_auprc": 0.00730452990350975,
+          "mean_hits_k": 0.03855745909627512,
+          "mean_mrr": 0.004615269967457216,
+          "median_auroc_resid_pop": 0.5208308807659858,
+          "median_auroc_pop_matched": 0.5190204081632653,
+          "median_auroc_lit_matched": 0.5178415507305432,
+          "seconds": 2.1,
+          "beats_popularity_share": 0.11191335740072202,
+          "delta_vs_popularity_mean": -0.19630018414812703,
+          "delta_vs_popularity_ci": [
+            -0.21724267217901147,
+            -0.17573840552784292
+          ]
+        },
+        {
+          "scorer": "distance@consensus",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 275,
+          "mean_coverage": 0.6132387137343683,
+          "popularity_median_auroc_same": 0.7715726515773427,
+          "median_auroc": 0.5235748921811803,
+          "median_auroc_ci": [
+            0.5111195423768387,
+            0.5400891595085353
+          ],
+          "mean_auroc": 0.5467705547991947,
+          "mean_auroc_ci": [
+            0.5265072505833024,
+            0.5660424680362821
+          ],
+          "mean_auprc": 0.005183580574123231,
+          "mean_hits_k": 0.05554394769928579,
+          "mean_mrr": 0.0039673485973784825,
+          "median_auroc_resid_pop": 0.5718875703102833,
+          "median_auroc_pop_matched": 0.5416666666666666,
+          "median_auroc_lit_matched": 0.5283783783783784,
+          "seconds": 0.3,
+          "beats_popularity_share": 0.13454545454545455,
+          "delta_vs_popularity_mean": -0.20112692656884548,
+          "delta_vs_popularity_ci": [
+            -0.22772779960599793,
+            -0.17739238662120466
+          ]
+        },
+        {
+          "scorer": "rwr@huri",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 258,
+          "mean_coverage": 0.4368106267297169,
+          "popularity_median_auroc_same": 0.7639658439640669,
+          "median_auroc": 0.5085099662100379,
+          "median_auroc_ci": [
+            0.4928747737370413,
+            0.5251280674633181
+          ],
+          "mean_auroc": 0.5114304672394955,
+          "mean_auroc_ci": [
+            0.4901355032693095,
+            0.5339268998872894
+          ],
+          "mean_auprc": 0.005588951123148873,
+          "mean_hits_k": 0.032418814023312724,
+          "mean_mrr": 0.0033038200675386633,
+          "median_auroc_resid_pop": 0.5119605652204459,
+          "median_auroc_pop_matched": 0.5035725677830941,
+          "median_auroc_lit_matched": 0.5150757575757576,
+          "seconds": 0.6,
+          "beats_popularity_share": 0.11627906976744186,
+          "delta_vs_popularity_mean": -0.23609755934249554,
+          "delta_vs_popularity_ci": [
+            -0.2628178011290559,
+            -0.20797572404261996
+          ]
+        },
+        {
+          "scorer": "distance@huri",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 258,
+          "mean_coverage": 0.4368106267297169,
+          "popularity_median_auroc_same": 0.7639658439640669,
+          "median_auroc": 0.5050271829063586,
+          "median_auroc_ci": [
+            0.4971865396095425,
+            0.5210280279818121
+          ],
+          "mean_auroc": 0.5121442913064347,
+          "mean_auroc_ci": [
+            0.49375134927307945,
+            0.5313589128870302
+          ],
+          "mean_auprc": 0.0036151452743841787,
+          "mean_hits_k": 0.0362409616424355,
+          "mean_mrr": 0.002290940386908017,
+          "median_auroc_resid_pop": 0.5497423421745766,
+          "median_auroc_pop_matched": 0.506628538512179,
+          "median_auroc_lit_matched": 0.5147514140848123,
+          "seconds": 0.4,
+          "beats_popularity_share": 0.10465116279069768,
+          "delta_vs_popularity_mean": -0.23538373527555617,
+          "delta_vs_popularity_ci": [
+            -0.2609049222166824,
+            -0.20851186690229134
+          ]
+        },
+        {
+          "scorer": "random",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 277,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7450834834834835,
+          "median_auroc": 0.497638471446973,
+          "median_auroc_ci": [
+            0.48694256250803275,
+            0.5067723135700728
+          ],
+          "mean_auroc": 0.5014854522180823,
+          "mean_auroc_ci": [
+            0.49081584447552157,
+            0.5133033504508218
+          ],
+          "mean_auprc": 0.003368344428417504,
+          "mean_hits_k": 0.007578678833399499,
+          "mean_mrr": 0.0012650459197979676,
+          "median_auroc_resid_pop": 0.49538152610441766,
+          "median_auroc_pop_matched": 0.49563046192259674,
+          "median_auroc_lit_matched": 0.502494229766957,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.05415162454873646,
+          "delta_vs_popularity_mean": -0.2400490875798441,
+          "delta_vs_popularity_ci": [
+            -0.2580165040805008,
+            -0.22221481673518884
+          ]
+        }
+      ]
+    },
+    "time_split_indications": {
+      "split": "time_split_indications",
+      "task": "drug",
+      "k": 25,
+      "diseases": 175,
+      "candidates": 3143,
+      "positives": 1232,
+      "folds": 1,
+      "notes": [
+        "Drug targets are ChEMBL 37 mechanisms (current), not a 2021 snapshot.",
+        "Disease genes are 21.09 genetic associations, propagated up MONDO."
+      ],
+      "meta": {
+        "train_release": "21.09",
+        "test_release": "26.09",
+        "late_phase": 3.0,
+        "candidate_drugs": 3143,
+        "new_late_pairs_evaluated": 1232,
+        "new_late_pairs_all": 2834,
+        "relabelled_pairs_dropped": 2514,
+        "min_positives": 2,
+        "min_seeds": 5
+      },
+      "leaderboard": [
+        {
+          "scorer": "node2vec",
+          "kind": "embedding",
+          "leaky": true,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.8112640916651266,
+          "median_auroc_ci": [
+            0.7660184890022315,
+            0.8591010519604718
+          ],
+          "mean_auroc": 0.7784963483751158,
+          "mean_auroc_ci": [
+            0.7475958852196439,
+            0.8046450392789757
+          ],
+          "mean_auprc": 0.17595410998328412,
+          "mean_hits_k": 0.3015944751337421,
+          "mean_mrr": 0.1453752943295782,
+          "median_auroc_resid_pop": 0.8216271113961942,
+          "median_auroc_pop_matched": 0.8222222222222222,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.6742857142857143,
+          "delta_vs_popularity_mean": 0.09276516291643952,
+          "delta_vs_popularity_ci": [
+            0.04940113219963355,
+            0.13135222632753907
+          ]
+        },
+        {
+          "scorer": "similar_diseases",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.7097133757961783,
+          "median_auroc_ci": [
+            0.6893079833547753,
+            0.7272254501111829
+          ],
+          "mean_auroc": 0.7042337489345815,
+          "mean_auroc_ci": [
+            0.6805364280566498,
+            0.7264787835652549
+          ],
+          "mean_auprc": 0.03556153853026818,
+          "mean_hits_k": 0.08653975198865878,
+          "mean_mrr": 0.026519748681201893,
+          "median_auroc_resid_pop": 0.664033956587148,
+          "median_auroc_pop_matched": 0.6500000000000001,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.5657142857142857,
+          "delta_vs_popularity_mean": 0.01850256347590532,
+          "delta_vs_popularity_ci": [
+            -0.006830244907166515,
+            0.04306290096467876
+          ]
+        },
+        {
+          "scorer": "popularity",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.7075032952821507,
+          "median_auroc_ci": [
+            0.6835625199872082,
+            0.7284521515735389
+          ],
+          "mean_auroc": 0.6857311854586762,
+          "mean_auroc_ci": [
+            0.6631654858532002,
+            0.7053669701538142
+          ],
+          "mean_auprc": 0.022920878684257486,
+          "mean_hits_k": 0.05202637254141014,
+          "mean_mrr": 0.0176384130014285,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5222222222222223,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0
+        },
+        {
+          "scorer": "expression",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.6368752402921953,
+          "median_auroc_ci": [
+            0.6095988538681949,
+            0.6536413356361543
+          ],
+          "mean_auroc": 0.6282375701567177,
+          "mean_auroc_ci": [
+            0.6002357886582619,
+            0.6542184482455727
+          ],
+          "mean_auprc": 0.020066897900786317,
+          "mean_hits_k": 0.03799308352103383,
+          "mean_mrr": 0.0142971325214006,
+          "median_auroc_resid_pop": 0.639344832382807,
+          "median_auroc_pop_matched": 0.6365546218487395,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.3485714285714286,
+          "delta_vs_popularity_mean": -0.05749361530195861,
+          "delta_vs_popularity_ci": [
+            -0.09526603185387997,
+            -0.017410885321951775
+          ]
+        },
+        {
+          "scorer": "pathways",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.6098351472471191,
+          "median_auroc_ci": [
+            0.5749040570175439,
+            0.643833227380455
+          ],
+          "mean_auroc": 0.6107047700701642,
+          "mean_auroc_ci": [
+            0.5857134611736963,
+            0.6370441823780669
+          ],
+          "mean_auprc": 0.02043727978477116,
+          "mean_hits_k": 0.03773350959817125,
+          "mean_mrr": 0.014771107558545441,
+          "median_auroc_resid_pop": 0.6113452113772729,
+          "median_auroc_pop_matched": 0.6129943502824858,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.3314285714285714,
+          "delta_vs_popularity_mean": -0.07502641538851201,
+          "delta_vs_popularity_ci": [
+            -0.11145799172931907,
+            -0.03435837582613307
+          ]
+        },
+        {
+          "scorer": "multimodal",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.6081085882812778,
+          "median_auroc_ci": [
+            0.5587514647917332,
+            0.6516248276517853
+          ],
+          "mean_auroc": 0.6053719609709538,
+          "mean_auroc_ci": [
+            0.5761099454017122,
+            0.6335461949260556
+          ],
+          "mean_auprc": 0.02013381973960929,
+          "mean_hits_k": 0.04535622535113911,
+          "mean_mrr": 0.014094498542172804,
+          "median_auroc_resid_pop": 0.5843686949134543,
+          "median_auroc_pop_matched": 0.6,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.3485714285714286,
+          "delta_vs_popularity_mean": -0.08035922448772244,
+          "delta_vs_popularity_ci": [
+            -0.11899056919160132,
+            -0.039795708176391484
+          ]
+        },
+        {
+          "scorer": "proximity_z_lit",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.6035822913146334,
+          "median_auroc_ci": [
+            0.5699496561015387,
+            0.6295885743748714
+          ],
+          "mean_auroc": 0.5967244675297791,
+          "mean_auroc_ci": [
+            0.5681743394829187,
+            0.6269953826775182
+          ],
+          "mean_auprc": 0.011267870388928732,
+          "mean_hits_k": 0.03432672295188881,
+          "mean_mrr": 0.007345883375928451,
+          "median_auroc_resid_pop": 0.602580927384077,
+          "median_auroc_pop_matched": 0.5986193293885601,
+          "median_auroc_lit_matched": null,
+          "seconds": 4.1,
+          "beats_popularity_share": 0.3314285714285714,
+          "delta_vs_popularity_mean": -0.0890067179288971,
+          "delta_vs_popularity_ci": [
+            -0.12782930090790665,
+            -0.04888174307152227
+          ]
+        },
+        {
+          "scorer": "proximity_z",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.6027214277796253,
+          "median_auroc_ci": [
+            0.5778529980657641,
+            0.6414060645064705
+          ],
+          "mean_auroc": 0.5987762457026149,
+          "mean_auroc_ci": [
+            0.5686907771902571,
+            0.6286239458479278
+          ],
+          "mean_auprc": 0.011625064004018016,
+          "mean_hits_k": 0.035356550267430405,
+          "mean_mrr": 0.007679304529584119,
+          "median_auroc_resid_pop": 0.596897049390635,
+          "median_auroc_pop_matched": 0.6,
+          "median_auroc_lit_matched": null,
+          "seconds": 4.0,
+          "beats_popularity_share": 0.33714285714285713,
+          "delta_vs_popularity_mean": -0.08695493975606117,
+          "delta_vs_popularity_ci": [
+            -0.12581151009092595,
+            -0.046576970253900486
+          ]
+        },
+        {
+          "scorer": "proximity_closest",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.5957811328836063,
+          "median_auroc_ci": [
+            0.5527268418280106,
+            0.6264305783991228
+          ],
+          "mean_auroc": 0.5884588545262956,
+          "mean_auroc_ci": [
+            0.5576313186847088,
+            0.6180488859671764
+          ],
+          "mean_auprc": 0.01018110637990903,
+          "mean_hits_k": 0.04232116265309543,
+          "mean_mrr": 0.008520560155042826,
+          "median_auroc_resid_pop": 0.5273176170755018,
+          "median_auroc_pop_matched": 0.5746021220159151,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.3142857142857143,
+          "delta_vs_popularity_mean": -0.09727233093238055,
+          "delta_vs_popularity_ci": [
+            -0.13766225935936424,
+            -0.055621848303461896
+          ]
+        },
+        {
+          "scorer": "rwr",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.5680152914941063,
+          "median_auroc_ci": [
+            0.5332058229731165,
+            0.5945859872611465
+          ],
+          "mean_auroc": 0.5777544044307332,
+          "mean_auroc_ci": [
+            0.5455898022514678,
+            0.6074351254917494
+          ],
+          "mean_auprc": 0.01587647804847352,
+          "mean_hits_k": 0.04813052733464056,
+          "mean_mrr": 0.012376751027801312,
+          "median_auroc_resid_pop": 0.5474451708628923,
+          "median_auroc_pop_matched": 0.5348643503093765,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.8,
+          "beats_popularity_share": 0.32,
+          "delta_vs_popularity_mean": -0.10797678102794302,
+          "delta_vs_popularity_ci": [
+            -0.14872420112038906,
+            -0.06648799335682012
+          ]
+        },
+        {
+          "scorer": "diamond",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.567914267434421,
+          "median_auroc_ci": [
+            0.5400605288308378,
+            0.6045373596593108
+          ],
+          "mean_auroc": 0.5746138637923766,
+          "mean_auroc_ci": [
+            0.5475821528161419,
+            0.6008289479213462
+          ],
+          "mean_auprc": 0.01064427449645849,
+          "mean_hits_k": 0.042273543605476374,
+          "mean_mrr": 0.008600472839173654,
+          "median_auroc_resid_pop": 0.51407401891429,
+          "median_auroc_pop_matched": 0.55,
+          "median_auroc_lit_matched": null,
+          "seconds": 4.5,
+          "beats_popularity_share": 0.3028571428571429,
+          "delta_vs_popularity_mean": -0.11111732166629963,
+          "delta_vs_popularity_ci": [
+            -0.14985063203444396,
+            -0.07337334234334904
+          ]
+        },
+        {
+          "scorer": "adamic_adar",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.5650938189845475,
+          "median_auroc_ci": [
+            0.5287935431160407,
+            0.6082390953150243
+          ],
+          "mean_auroc": 0.5726910824512801,
+          "mean_auroc_ci": [
+            0.5442430604311571,
+            0.6004938415683501
+          ],
+          "mean_auprc": 0.008456208023898761,
+          "mean_hits_k": 0.025714988559526374,
+          "mean_mrr": 0.005409685776491275,
+          "median_auroc_resid_pop": 0.5216120745022479,
+          "median_auroc_pop_matched": 0.5415778251599148,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.29714285714285715,
+          "delta_vs_popularity_mean": -0.11304010300739621,
+          "delta_vs_popularity_ci": [
+            -0.15168216129365986,
+            -0.07416184474151605
+          ]
+        },
+        {
+          "scorer": "proximity_closest@huri",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 135,
+          "mean_coverage": 0.4061044890369317,
+          "popularity_median_auroc_same": 0.7111459968602826,
+          "median_auroc": 0.5602836879432623,
+          "median_auroc_ci": [
+            0.5343503937007874,
+            0.5969267139479906
+          ],
+          "mean_auroc": 0.570376364049328,
+          "mean_auroc_ci": [
+            0.5300691178328466,
+            0.6090314129285159
+          ],
+          "mean_auprc": 0.01782620607194445,
+          "mean_hits_k": 0.07927422371866817,
+          "mean_mrr": 0.019238053255364214,
+          "median_auroc_resid_pop": 0.5319858712715856,
+          "median_auroc_pop_matched": 0.55,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.3,
+          "beats_popularity_share": 0.35555555555555557,
+          "delta_vs_popularity_mean": -0.09092024243710049,
+          "delta_vs_popularity_ci": [
+            -0.14780101898844428,
+            -0.029344237189359936
+          ]
+        },
+        {
+          "scorer": "rwr@huri",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 135,
+          "mean_coverage": 0.4061044890369317,
+          "popularity_median_auroc_same": 0.7111459968602826,
+          "median_auroc": 0.5575256107171,
+          "median_auroc_ci": [
+            0.502755905511811,
+            0.5826871655916808
+          ],
+          "mean_auroc": 0.5522967127875208,
+          "mean_auroc_ci": [
+            0.5085610140666755,
+            0.5912820078682643
+          ],
+          "mean_auprc": 0.02561462590653707,
+          "mean_hits_k": 0.10017957351290684,
+          "mean_mrr": 0.02757370522261244,
+          "median_auroc_resid_pop": 0.5539638932496076,
+          "median_auroc_pop_matched": 0.5555555555555556,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.4,
+          "beats_popularity_share": 0.3111111111111111,
+          "delta_vs_popularity_mean": -0.1089998936989078,
+          "delta_vs_popularity_ci": [
+            -0.16758454461662148,
+            -0.04469591866322408
+          ]
+        },
+        {
+          "scorer": "ppi_embedding",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.5558739255014327,
+          "median_auroc_ci": [
+            0.5008805635606788,
+            0.588587132234077
+          ],
+          "mean_auroc": 0.5427021603781632,
+          "mean_auroc_ci": [
+            0.5169313023111822,
+            0.5696044124298184
+          ],
+          "mean_auprc": 0.009654660360844202,
+          "mean_hits_k": 0.011259259259259259,
+          "mean_mrr": 0.007340112513744231,
+          "median_auroc_resid_pop": 0.5440791573571656,
+          "median_auroc_pop_matched": 0.5256410256410257,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.26285714285714284,
+          "delta_vs_popularity_mean": -0.143029025080513,
+          "delta_vs_popularity_ci": [
+            -0.17879926158500023,
+            -0.10626040626921088
+          ]
+        },
+        {
+          "scorer": "proximity_closest@bioplex",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 167,
+          "mean_coverage": 0.7668927739568693,
+          "popularity_median_auroc_same": 0.6783347738403918,
+          "median_auroc": 0.5547199844074844,
+          "median_auroc_ci": [
+            0.5248404107688037,
+            0.609796596097966
+          ],
+          "mean_auroc": 0.5509299560518226,
+          "mean_auroc_ci": [
+            0.520358179203234,
+            0.5826952657175233
+          ],
+          "mean_auprc": 0.0089662328998015,
+          "mean_hits_k": 0.04339364893257109,
+          "mean_mrr": 0.008131976708122357,
+          "median_auroc_resid_pop": 0.5398736842105264,
+          "median_auroc_pop_matched": 0.5488888888888889,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.6,
+          "beats_popularity_share": 0.3413173652694611,
+          "delta_vs_popularity_mean": -0.11448603959460005,
+          "delta_vs_popularity_ci": [
+            -0.15515294593088141,
+            -0.06855012637424217
+          ]
+        },
+        {
+          "scorer": "earlier_trial",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.5384594825742998,
+          "median_auroc_ci": [
+            0.5,
+            0.5764367816091954
+          ],
+          "mean_auroc": 0.5898723305868924,
+          "mean_auroc_ci": [
+            0.5729426177989753,
+            0.6073591602043646
+          ],
+          "mean_auprc": 0.026130947130953933,
+          "mean_hits_k": 0.1288006618830129,
+          "mean_mrr": 0.026188765086009376,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5374649859943977,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.2857142857142857,
+          "delta_vs_popularity_mean": -0.09585885487178387,
+          "delta_vs_popularity_ci": [
+            -0.12190398447023452,
+            -0.06752557573611832
+          ]
+        },
+        {
+          "scorer": "rwr@bioplex",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 167,
+          "mean_coverage": 0.7668927739568693,
+          "popularity_median_auroc_same": 0.6783347738403918,
+          "median_auroc": 0.535063942174034,
+          "median_auroc_ci": [
+            0.511342788597234,
+            0.5981092436974791
+          ],
+          "mean_auroc": 0.5378114004523726,
+          "mean_auroc_ci": [
+            0.5059145578779595,
+            0.5720568925561184
+          ],
+          "mean_auprc": 0.019872642662321784,
+          "mean_hits_k": 0.05020225394476892,
+          "mean_mrr": 0.016425249944747804,
+          "median_auroc_resid_pop": 0.5348462816784378,
+          "median_auroc_pop_matched": 0.5277777777777778,
+          "median_auroc_lit_matched": null,
+          "seconds": 1.4,
+          "beats_popularity_share": 0.3413173652694611,
+          "delta_vs_popularity_mean": -0.12760459519404985,
+          "delta_vs_popularity_ci": [
+            -0.17028158869081228,
+            -0.08180254117610296
+          ]
+        },
+        {
+          "scorer": "random",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 175,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.7075032952821507,
+          "median_auroc": 0.5201482914248872,
+          "median_auroc_ci": [
+            0.4978051213834387,
+            0.5312997769990443
+          ],
+          "mean_auroc": 0.5017283744386558,
+          "mean_auroc_ci": [
+            0.48039279702930693,
+            0.5223215267329052
+          ],
+          "mean_auprc": 0.01045417669018572,
+          "mean_hits_k": 0.018610244097639055,
+          "mean_mrr": 0.008454646606947896,
+          "median_auroc_resid_pop": 0.5186976144422952,
+          "median_auroc_pop_matched": 0.5,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.18285714285714286,
+          "delta_vs_popularity_mean": -0.1840028110200204,
+          "delta_vs_popularity_ci": [
+            -0.2138121144315869,
+            -0.1535453915257128
+          ]
+        },
+        {
+          "scorer": "proximity_closest@consensus",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 141,
+          "mean_coverage": 0.4326591930302342,
+          "popularity_median_auroc_same": 0.7077775387263339,
+          "median_auroc": 0.4795611015490533,
+          "median_auroc_ci": [
+            0.42732988165680474,
+            0.5057355235385886
+          ],
+          "mean_auroc": 0.49799491064816437,
+          "mean_auroc_ci": [
+            0.4604803725425982,
+            0.5380667824311935
+          ],
+          "mean_auprc": 0.011520323949742176,
+          "mean_hits_k": 0.05009482243524797,
+          "mean_mrr": 0.01262818959342111,
+          "median_auroc_resid_pop": 0.44874658724249195,
+          "median_auroc_pop_matched": 0.4672897196261682,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.3,
+          "beats_popularity_share": 0.2553191489361702,
+          "delta_vs_popularity_mean": -0.186035046139168,
+          "delta_vs_popularity_ci": [
+            -0.24099971106861548,
+            -0.13155244524676551
+          ]
+        },
+        {
+          "scorer": "rwr@consensus",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 141,
+          "mean_coverage": 0.4326591930302342,
+          "popularity_median_auroc_same": 0.7077775387263339,
+          "median_auroc": 0.4472116603295311,
+          "median_auroc_ci": [
+            0.411692458855318,
+            0.48760822510822505
+          ],
+          "mean_auroc": 0.4883715164842062,
+          "mean_auroc_ci": [
+            0.45144025398508775,
+            0.5292297910301358
+          ],
+          "mean_auprc": 0.01643756767887796,
+          "mean_hits_k": 0.03725016355206266,
+          "mean_mrr": 0.015237961563103999,
+          "median_auroc_resid_pop": 0.4427083333333333,
+          "median_auroc_pop_matched": 0.4545454545454546,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.6,
+          "beats_popularity_share": 0.22695035460992907,
+          "delta_vs_popularity_mean": -0.1956584403031262,
+          "delta_vs_popularity_ci": [
+            -0.2519588620001634,
+            -0.14108446732224675
+          ]
+        }
+      ]
+    },
+    "zero_shot_disease": {
+      "split": "zero_shot_disease",
+      "task": "drug",
+      "k": 25,
+      "diseases": 490,
+      "candidates": 2144,
+      "positives": 8115,
+      "folds": 21,
+      "notes": [
+        "Disease genes come from the current graph (allowed: the hidden labels are indications, not genes).",
+        "Folds are MONDO top-level categories, so similar diseases are usually hidden together."
+      ],
+      "meta": {
+        "indication_pairs": 11213,
+        "candidate_drugs": 2144,
+        "folds": 21,
+        "late_phase": 3.0,
+        "train_pairs_per_fold": {
+          "endocrine": 10034,
+          "reproductive": 11113,
+          "cardiovascular": 9458,
+          "cancer_or_benign_tumor": 7066,
+          "nervous_system": 9068,
+          "psychiatric": 10207,
+          "hematologic": 10960,
+          "visual": 10806,
+          "urinary": 10768,
+          "digestive": 10914,
+          "respiratory": 10335,
+          "metabolic": 10459,
+          "immune": 9336,
+          "infectious": 10784,
+          "integumentary": 10769,
+          "musculoskeletal": 10438,
+          "other": 11045,
+          "connective_tissue": 10848,
+          "auditory_ent": 11203,
+          "nutritional": 11145,
+          "syndromic": 11202
+        }
+      },
+      "leaderboard": [
+        {
+          "scorer": "node2vec",
+          "kind": "embedding",
+          "leaky": true,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.8717530575865977,
+          "median_auroc_ci": [
+            0.8584899126988299,
+            0.8846302760384952
+          ],
+          "mean_auroc": 0.8227991448310156,
+          "mean_auroc_ci": [
+            0.8072851276659546,
+            0.8386561800503266
+          ],
+          "mean_auprc": 0.30312222084369256,
+          "mean_hits_k": 0.3766459086593574,
+          "mean_mrr": 0.21819787946732805,
+          "median_auroc_resid_pop": 0.8632320822884569,
+          "median_auroc_pop_matched": 0.8552831082681829,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.810204081632653,
+          "delta_vs_popularity_mean": 0.2784146445500406,
+          "delta_vs_popularity_ci": [
+            0.24854803150958837,
+            0.30704399027319773
+          ]
+        },
+        {
+          "scorer": "multimodal",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.635399072442304,
+          "median_auroc_ci": [
+            0.609528257823447,
+            0.6679173305208533
+          ],
+          "mean_auroc": 0.618108506529752,
+          "mean_auroc_ci": [
+            0.6004110201701912,
+            0.6344014294713416
+          ],
+          "mean_auprc": 0.032149189880802835,
+          "mean_hits_k": 0.04144027433679204,
+          "mean_mrr": 0.01390801125672167,
+          "median_auroc_resid_pop": 0.6316896921022099,
+          "median_auroc_pop_matched": 0.6066923137364431,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.5755102040816327,
+          "delta_vs_popularity_mean": 0.07372400624877708,
+          "delta_vs_popularity_ci": [
+            0.046120758899288954,
+            0.10089663226242067
+          ]
+        },
+        {
+          "scorer": "rwr",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.6307086615158428,
+          "median_auroc_ci": [
+            0.6052864477275974,
+            0.6510391141554799
+          ],
+          "mean_auroc": 0.6212228415461326,
+          "mean_auroc_ci": [
+            0.6048387412107911,
+            0.6361530938147191
+          ],
+          "mean_auprc": 0.045591466357518956,
+          "mean_hits_k": 0.07329408781324856,
+          "mean_mrr": 0.024304839971541477,
+          "median_auroc_resid_pop": 0.6161144360332383,
+          "median_auroc_pop_matched": 0.5942258261933905,
+          "median_auroc_lit_matched": null,
+          "seconds": 2.4,
+          "beats_popularity_share": 0.573469387755102,
+          "delta_vs_popularity_mean": 0.07683834126515753,
+          "delta_vs_popularity_ci": [
+            0.04854682116570032,
+            0.10396007294040095
+          ]
+        },
+        {
+          "scorer": "expression",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.629621288062761,
+          "median_auroc_ci": [
+            0.6104881310598462,
+            0.6535975232198141
+          ],
+          "mean_auroc": 0.627300820603934,
+          "mean_auroc_ci": [
+            0.6126580021654069,
+            0.6430739839661012
+          ],
+          "mean_auprc": 0.026934918052679384,
+          "mean_hits_k": 0.03229824526050002,
+          "mean_mrr": 0.010363460741049381,
+          "median_auroc_resid_pop": 0.6252638330191387,
+          "median_auroc_pop_matched": 0.6127554211843202,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.5959183673469388,
+          "delta_vs_popularity_mean": 0.08291632032295893,
+          "delta_vs_popularity_ci": [
+            0.05494929593897866,
+            0.11070015299713991
+          ]
+        },
+        {
+          "scorer": "proximity_closest",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.6291345473266373,
+          "median_auroc_ci": [
+            0.6092566619915848,
+            0.6433702330712298
+          ],
+          "mean_auroc": 0.6170568427265438,
+          "mean_auroc_ci": [
+            0.6020667274274051,
+            0.6326102625077402
+          ],
+          "mean_auprc": 0.03105166464233095,
+          "mean_hits_k": 0.07268935579184489,
+          "mean_mrr": 0.015651743211385873,
+          "median_auroc_resid_pop": 0.606954526324673,
+          "median_auroc_pop_matched": 0.596046875,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.4,
+          "beats_popularity_share": 0.5857142857142857,
+          "delta_vs_popularity_mean": 0.07267234244556874,
+          "delta_vs_popularity_ci": [
+            0.04488303175952477,
+            0.10014511744227127
+          ]
+        },
+        {
+          "scorer": "proximity_z_lit",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.6114773229151668,
+          "median_auroc_ci": [
+            0.5895296665950464,
+            0.6277597683437306
+          ],
+          "mean_auroc": 0.6030410994207237,
+          "mean_auroc_ci": [
+            0.5868244658896248,
+            0.6196977697321152
+          ],
+          "mean_auprc": 0.02901653063393549,
+          "mean_hits_k": 0.04373807443909243,
+          "mean_mrr": 0.013403303839078992,
+          "median_auroc_resid_pop": 0.6000117806427911,
+          "median_auroc_pop_matched": 0.5809821650541755,
+          "median_auroc_lit_matched": null,
+          "seconds": 3.9,
+          "beats_popularity_share": 0.5836734693877551,
+          "delta_vs_popularity_mean": 0.05865659913974866,
+          "delta_vs_popularity_ci": [
+            0.02772580212564759,
+            0.08912245471242594
+          ]
+        },
+        {
+          "scorer": "proximity_z",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.6106469307411753,
+          "median_auroc_ci": [
+            0.5946613358419567,
+            0.6280386916205698
+          ],
+          "mean_auroc": 0.6066660204557969,
+          "mean_auroc_ci": [
+            0.5912917597071469,
+            0.6232077699127052
+          ],
+          "mean_auprc": 0.029203747159050265,
+          "mean_hits_k": 0.0434032622275994,
+          "mean_mrr": 0.013803849450004298,
+          "median_auroc_resid_pop": 0.6031250071080856,
+          "median_auroc_pop_matched": 0.5877237118000683,
+          "median_auroc_lit_matched": null,
+          "seconds": 7.5,
+          "beats_popularity_share": 0.5795918367346938,
+          "delta_vs_popularity_mean": 0.06228152017482172,
+          "delta_vs_popularity_ci": [
+            0.031282945775237644,
+            0.09277103983325422
+          ]
+        },
+        {
+          "scorer": "adamic_adar",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.604393681711129,
+          "median_auroc_ci": [
+            0.5836287653536286,
+            0.6262914043942487
+          ],
+          "mean_auroc": 0.6054120018296022,
+          "mean_auroc_ci": [
+            0.5902117547409111,
+            0.6200582341144931
+          ],
+          "mean_auprc": 0.027872211334207635,
+          "mean_hits_k": 0.03641255559516771,
+          "mean_mrr": 0.012080070164392703,
+          "median_auroc_resid_pop": 0.5938574264512066,
+          "median_auroc_pop_matched": 0.5664261731543987,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.2,
+          "beats_popularity_share": 0.5653061224489796,
+          "delta_vs_popularity_mean": 0.06102750154862716,
+          "delta_vs_popularity_ci": [
+            0.03302315386380424,
+            0.087148088656777
+          ]
+        },
+        {
+          "scorer": "diamond",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.6035388575082828,
+          "median_auroc_ci": [
+            0.5870488313962426,
+            0.616383255163116
+          ],
+          "mean_auroc": 0.6046622295714879,
+          "mean_auroc_ci": [
+            0.5907247834190442,
+            0.6182361540209039
+          ],
+          "mean_auprc": 0.033715582577880085,
+          "mean_hits_k": 0.06032014611954746,
+          "mean_mrr": 0.016563666297116177,
+          "median_auroc_resid_pop": 0.6052651389546286,
+          "median_auroc_pop_matched": 0.5737240731667483,
+          "median_auroc_lit_matched": null,
+          "seconds": 16.5,
+          "beats_popularity_share": 0.5755102040816327,
+          "delta_vs_popularity_mean": 0.060277729290512845,
+          "delta_vs_popularity_ci": [
+            0.031656771698843046,
+            0.0876753874700517
+          ]
+        },
+        {
+          "scorer": "ppi_embedding",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.6020842877649502,
+          "median_auroc_ci": [
+            0.5758234925042733,
+            0.6277148253068934
+          ],
+          "mean_auroc": 0.5745032285958747,
+          "mean_auroc_ci": [
+            0.5585273155936576,
+            0.5904206375176659
+          ],
+          "mean_auprc": 0.01933795723551934,
+          "mean_hits_k": 0.0236981038431055,
+          "mean_mrr": 0.006941719464485218,
+          "median_auroc_resid_pop": 0.6016725952956001,
+          "median_auroc_pop_matched": 0.5559034690799397,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.5061224489795918,
+          "delta_vs_popularity_mean": 0.030118728314899663,
+          "delta_vs_popularity_ci": [
+            0.002858492126083733,
+            0.055257685147249755
+          ]
+        },
+        {
+          "scorer": "pathways",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.5989781212085179,
+          "median_auroc_ci": [
+            0.5811173236469489,
+            0.6218135651259862
+          ],
+          "mean_auroc": 0.5998966517647223,
+          "mean_auroc_ci": [
+            0.5836879279555125,
+            0.6171567564608003
+          ],
+          "mean_auprc": 0.03086596705923768,
+          "mean_hits_k": 0.04118910029609189,
+          "mean_mrr": 0.013256896969578404,
+          "median_auroc_resid_pop": 0.5981237382136828,
+          "median_auroc_pop_matched": 0.586726241360344,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.5816326530612245,
+          "delta_vs_popularity_mean": 0.055512151483747246,
+          "delta_vs_popularity_ci": [
+            0.02934172202008378,
+            0.08160028179399192
+          ]
+        },
+        {
+          "scorer": "similar_diseases",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.5771751843616284,
+          "median_auroc_ci": [
+            0.5474318879308234,
+            0.6009980537439308
+          ],
+          "mean_auroc": 0.5975352048282297,
+          "mean_auroc_ci": [
+            0.5844614455151728,
+            0.6114159382086798
+          ],
+          "mean_auprc": 0.061253482872728054,
+          "mean_hits_k": 0.11301737057829069,
+          "mean_mrr": 0.039301970638827156,
+          "median_auroc_resid_pop": 0.6498435974355998,
+          "median_auroc_pop_matched": 0.5433770303672316,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.5,
+          "beats_popularity_share": 0.6408163265306123,
+          "delta_vs_popularity_mean": 0.05315070454725464,
+          "delta_vs_popularity_ci": [
+            0.03672102884973344,
+            0.0681435335530032
+          ]
+        },
+        {
+          "scorer": "proximity_closest@bioplex",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 479,
+          "mean_coverage": 0.7490671641791044,
+          "popularity_median_auroc_same": 0.5433753238631287,
+          "median_auroc": 0.5759619406106231,
+          "median_auroc_ci": [
+            0.5565403248788828,
+            0.5864815974396438
+          ],
+          "mean_auroc": 0.5674588248104236,
+          "mean_auroc_ci": [
+            0.5506605146396787,
+            0.5838174779824006
+          ],
+          "mean_auprc": 0.024194851230057105,
+          "mean_hits_k": 0.05389124742418902,
+          "mean_mrr": 0.010533818419328116,
+          "median_auroc_resid_pop": 0.5680635319454415,
+          "median_auroc_pop_matched": 0.5592105263157895,
+          "median_auroc_lit_matched": null,
+          "seconds": 1.1,
+          "beats_popularity_share": 0.524008350730689,
+          "delta_vs_popularity_mean": 0.013764455735518023,
+          "delta_vs_popularity_ci": [
+            -0.016971668427958546,
+            0.04193137258799234
+          ]
+        },
+        {
+          "scorer": "rwr@huri",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 401,
+          "mean_coverage": 0.3894589552238806,
+          "popularity_median_auroc_same": 0.5305354993983152,
+          "median_auroc": 0.5549095607235142,
+          "median_auroc_ci": [
+            0.5341726618705036,
+            0.5798010990246263
+          ],
+          "mean_auroc": 0.5597837624442359,
+          "mean_auroc_ci": [
+            0.5369177547017856,
+            0.5816424822864863
+          ],
+          "mean_auprc": 0.03645179905594616,
+          "mean_hits_k": 0.08359356152507352,
+          "mean_mrr": 0.02179604235008204,
+          "median_auroc_resid_pop": 0.5569544364508393,
+          "median_auroc_pop_matched": 0.5544249439880509,
+          "median_auroc_lit_matched": null,
+          "seconds": 1.2,
+          "beats_popularity_share": 0.4837905236907731,
+          "delta_vs_popularity_mean": 0.015432496055406923,
+          "delta_vs_popularity_ci": [
+            -0.017707251350701954,
+            0.05153313594847812
+          ]
+        },
+        {
+          "scorer": "rwr@bioplex",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 479,
+          "mean_coverage": 0.7490671641791044,
+          "popularity_median_auroc_same": 0.5433753238631287,
+          "median_auroc": 0.5546464783632084,
+          "median_auroc_ci": [
+            0.5385821831869511,
+            0.5740130054856557
+          ],
+          "mean_auroc": 0.5606336910867318,
+          "mean_auroc_ci": [
+            0.5428183562903858,
+            0.5763155543362607
+          ],
+          "mean_auprc": 0.0349881480383595,
+          "mean_hits_k": 0.053919822340671504,
+          "mean_mrr": 0.01571922113940846,
+          "median_auroc_resid_pop": 0.5508739076154807,
+          "median_auroc_pop_matched": 0.5559322033898305,
+          "median_auroc_lit_matched": null,
+          "seconds": 3.8,
+          "beats_popularity_share": 0.5177453027139874,
+          "delta_vs_popularity_mean": 0.006939322011826262,
+          "delta_vs_popularity_ci": [
+            -0.024443803688246474,
+            0.03575125456786521
+          ]
+        },
+        {
+          "scorer": "proximity_closest@consensus",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 428,
+          "mean_coverage": 0.38899253731343286,
+          "popularity_median_auroc_same": 0.5765141148620319,
+          "median_auroc": 0.5508200045935894,
+          "median_auroc_ci": [
+            0.5230824244591454,
+            0.573356345469988
+          ],
+          "mean_auroc": 0.5483152811016345,
+          "mean_auroc_ci": [
+            0.5282481433903213,
+            0.5678470642697071
+          ],
+          "mean_auprc": 0.027749225243349777,
+          "mean_hits_k": 0.0646449975714048,
+          "mean_mrr": 0.015989920586234253,
+          "median_auroc_resid_pop": 0.5388305244966132,
+          "median_auroc_pop_matched": 0.5526681286549707,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.7,
+          "beats_popularity_share": 0.4322429906542056,
+          "delta_vs_popularity_mean": -0.029831999022764337,
+          "delta_vs_popularity_ci": [
+            -0.06343860549071029,
+            0.0027651568800613176
+          ]
+        },
+        {
+          "scorer": "rwr@consensus",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 428,
+          "mean_coverage": 0.38899253731343286,
+          "popularity_median_auroc_same": 0.5765141148620319,
+          "median_auroc": 0.5506198458806016,
+          "median_auroc_ci": [
+            0.5274993645846581,
+            0.574408343361412
+          ],
+          "mean_auroc": 0.5420009846479105,
+          "mean_auroc_ci": [
+            0.521360225307641,
+            0.562445585391342
+          ],
+          "mean_auprc": 0.0394604855875012,
+          "mean_hits_k": 0.07115708497982438,
+          "mean_mrr": 0.024523739611094417,
+          "median_auroc_resid_pop": 0.5441394898288667,
+          "median_auroc_pop_matched": 0.5486141879584503,
+          "median_auroc_lit_matched": null,
+          "seconds": 1.0,
+          "beats_popularity_share": 0.46261682242990654,
+          "delta_vs_popularity_mean": -0.03614629547648849,
+          "delta_vs_popularity_ci": [
+            -0.07170739209053831,
+            -0.0029832205033179793
+          ]
+        },
+        {
+          "scorer": "popularity",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.5460513118237704,
+          "median_auroc_ci": [
+            0.5088396686424859,
+            0.569451755032344
+          ],
+          "mean_auroc": 0.5443845002809751,
+          "mean_auroc_ci": [
+            0.5228155798778613,
+            0.5656506322431943
+          ],
+          "mean_auprc": 0.06792261614089111,
+          "mean_hits_k": 0.10293970233261356,
+          "mean_mrr": 0.04973861804735793,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.49734194850265356,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0
+        },
+        {
+          "scorer": "proximity_closest@huri",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 401,
+          "mean_coverage": 0.3894589552238806,
+          "popularity_median_auroc_same": 0.5305354993983152,
+          "median_auroc": 0.5430981595092024,
+          "median_auroc_ci": [
+            0.5163240628778718,
+            0.5612214199759326
+          ],
+          "mean_auroc": 0.5519826708529639,
+          "mean_auroc_ci": [
+            0.5315935820141202,
+            0.5718500217827861
+          ],
+          "mean_auprc": 0.02922889875464889,
+          "mean_hits_k": 0.09290934509145754,
+          "mean_mrr": 0.0189286636181536,
+          "median_auroc_resid_pop": 0.5252305550722115,
+          "median_auroc_pop_matched": 0.5447530864197531,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.5,
+          "beats_popularity_share": 0.46384039900249374,
+          "delta_vs_popularity_mean": 0.007631404464135092,
+          "delta_vs_popularity_ci": [
+            -0.027002422712889607,
+            0.044216365185232975
+          ]
+        },
+        {
+          "scorer": "random",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.503560819404622,
+          "median_auroc_ci": [
+            0.4968578379929849,
+            0.5130187167656658
+          ],
+          "mean_auroc": 0.5067638485934536,
+          "mean_auroc_ci": [
+            0.49558884977601925,
+            0.5176986812346636
+          ],
+          "mean_auprc": 0.01131923452040314,
+          "mean_hits_k": 0.011321079623279676,
+          "mean_mrr": 0.004058692641687924,
+          "median_auroc_resid_pop": 0.5052466581141214,
+          "median_auroc_pop_matched": 0.5074016114535183,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.4489795918367347,
+          "delta_vs_popularity_mean": -0.03762065168752157,
+          "delta_vs_popularity_ci": [
+            -0.06033008544768486,
+            -0.015053786411949393
+          ]
+        },
+        {
+          "scorer": "earlier_trial",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 490,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.5460513118237704,
+          "median_auroc": 0.5,
+          "median_auroc_ci": [
+            0.5,
+            0.5
+          ],
+          "mean_auroc": 0.5,
+          "mean_auroc_ci": [
+            0.5,
+            0.5
+          ],
+          "mean_auprc": 0.007724451720986902,
+          "mean_hits_k": 0.009616094680287898,
+          "mean_mrr": 0.0009393636472765055,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5,
+          "median_auroc_lit_matched": null,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.4326530612244898,
+          "delta_vs_popularity_mean": -0.04438450028097508,
+          "delta_vs_popularity_ci": [
+            -0.06565063224319427,
+            -0.02281557987786135
+          ]
+        }
+      ]
+    },
+    "random_edge": {
+      "split": "random_edge",
+      "task": "gene",
+      "k": 100,
+      "diseases": 400,
+      "candidates": 13996,
+      "positives": 3042,
+      "folds": 1,
+      "notes": [
+        "Legacy comparison only: random hold-out lets 2026 knowledge train the model that is scored on it."
+      ],
+      "meta": {
+        "frac": 0.2,
+        "eligible_diseases": 724,
+        "sampled": 400,
+        "min_genes": 8
+      },
+      "leaderboard": [
+        {
+          "scorer": "node2vec",
+          "kind": "embedding",
+          "leaky": true,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.9509167673403052,
+          "median_auroc_ci": [
+            0.9347169772701688,
+            0.9640759915316001
+          ],
+          "mean_auroc": 0.8704902934675728,
+          "mean_auroc_ci": [
+            0.8537337400067259,
+            0.8878030973608626
+          ],
+          "mean_auprc": 0.11203337332439889,
+          "mean_hits_k": 0.4127140890886036,
+          "mean_mrr": 0.09120803037057916,
+          "median_auroc_resid_pop": 0.9657392263775242,
+          "median_auroc_pop_matched": 0.95,
+          "median_auroc_lit_matched": 0.9555555555555556,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.675,
+          "delta_vs_popularity_mean": 0.017770773519386416,
+          "delta_vs_popularity_ci": [
+            -0.0030246900060798745,
+            0.037813359655121115
+          ]
+        },
+        {
+          "scorer": "popularity",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.8752875946033685,
+          "median_auroc_ci": [
+            0.8646926682306475,
+            0.8901033102166298
+          ],
+          "mean_auroc": 0.8527195199481864,
+          "mean_auroc_ci": [
+            0.841877520541299,
+            0.863866904248797
+          ],
+          "mean_auprc": 0.02386429273946604,
+          "mean_hits_k": 0.1421298387161446,
+          "mean_mrr": 0.019635601102874968,
+          "median_auroc_resid_pop": 0.5,
+          "median_auroc_pop_matched": 0.5746835443037974,
+          "median_auroc_lit_matched": 0.8210340619694397,
+          "seconds": 0.0
+        },
+        {
+          "scorer": "multimodal+popularity",
+          "kind": "combination",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.8678192159105464,
+          "median_auroc_ci": [
+            0.8476161634271905,
+            0.8840300850558269
+          ],
+          "mean_auroc": 0.8436473835653492,
+          "mean_auroc_ci": [
+            0.8315322050593,
+            0.8562218610771638
+          ],
+          "mean_auprc": 0.045002193337073476,
+          "mean_hits_k": 0.20023592670291956,
+          "mean_mrr": 0.03730190216647455,
+          "median_auroc_resid_pop": 0.6408587849031686,
+          "median_auroc_pop_matched": 0.6760598141695703,
+          "median_auroc_lit_matched": 0.8233560090702947,
+          "seconds": 0.6,
+          "beats_popularity_share": 0.46,
+          "delta_vs_popularity_mean": -0.00907213638283726,
+          "delta_vs_popularity_ci": [
+            -0.020068693297594666,
+            0.0022832030034077985
+          ]
+        },
+        {
+          "scorer": "literature",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.727416616804857,
+          "median_auroc_ci": [
+            0.7058682014398893,
+            0.7422100715497816
+          ],
+          "mean_auroc": 0.7157714328339608,
+          "mean_auroc_ci": [
+            0.7015081879718881,
+            0.7300371957255046
+          ],
+          "mean_auprc": 0.003837732716423125,
+          "mean_hits_k": 0.030743343631525123,
+          "mean_mrr": 0.0026594063793834964,
+          "median_auroc_resid_pop": 0.5919961392721813,
+          "median_auroc_pop_matched": 0.5658694249455221,
+          "median_auroc_lit_matched": 0.514174567597588,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.115,
+          "delta_vs_popularity_mean": -0.13694808711422574,
+          "delta_vs_popularity_ci": [
+            -0.15152001106028917,
+            -0.123010369459823
+          ]
+        },
+        {
+          "scorer": "pathways",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.7140779088412484,
+          "median_auroc_ci": [
+            0.6890317791029048,
+            0.7321773328566321
+          ],
+          "mean_auroc": 0.6975356930472446,
+          "mean_auroc_ci": [
+            0.6789594999419172,
+            0.7177408416598127
+          ],
+          "mean_auprc": 0.03291259748432598,
+          "mean_hits_k": 0.15642955385461702,
+          "mean_mrr": 0.02955487603318128,
+          "median_auroc_resid_pop": 0.6598776000718074,
+          "median_auroc_pop_matched": 0.6645833333333333,
+          "median_auroc_lit_matched": 0.6639030612244898,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.215,
+          "delta_vs_popularity_mean": -0.15518382690094185,
+          "delta_vs_popularity_ci": [
+            -0.1763070230702195,
+            -0.13371656798054038
+          ]
+        },
+        {
+          "scorer": "expression",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.6964914684851802,
+          "median_auroc_ci": [
+            0.6786516315928082,
+            0.7186873035557542
+          ],
+          "mean_auroc": 0.6870132679667335,
+          "mean_auroc_ci": [
+            0.6683449452492718,
+            0.7058814160748544
+          ],
+          "mean_auprc": 0.018793815762499968,
+          "mean_hits_k": 0.07980372827914059,
+          "mean_mrr": 0.01568843047440198,
+          "median_auroc_resid_pop": 0.6854938891672149,
+          "median_auroc_pop_matched": 0.6861677215189873,
+          "median_auroc_lit_matched": 0.6889756944444445,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.2125,
+          "delta_vs_popularity_mean": -0.16570625198145286,
+          "delta_vs_popularity_ci": [
+            -0.18777322866992793,
+            -0.14426928513912762
+          ]
+        },
+        {
+          "scorer": "multimodal",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.690950375848379,
+          "median_auroc_ci": [
+            0.67507670066344,
+            0.7287422149044311
+          ],
+          "mean_auroc": 0.7031342055144719,
+          "mean_auroc_ci": [
+            0.6846066883142239,
+            0.722275246080262
+          ],
+          "mean_auprc": 0.03329924177924506,
+          "mean_hits_k": 0.13595649819930597,
+          "mean_mrr": 0.02892142159172779,
+          "median_auroc_resid_pop": 0.6848044103472675,
+          "median_auroc_pop_matched": 0.6993171942892613,
+          "median_auroc_lit_matched": 0.6888888888888889,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.2625,
+          "delta_vs_popularity_mean": -0.14958531443371453,
+          "delta_vs_popularity_ci": [
+            -0.17078265003795584,
+            -0.12897125474681695
+          ]
+        },
+        {
+          "scorer": "rwr",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.6796587486043393,
+          "median_auroc_ci": [
+            0.6577440595476668,
+            0.71943386737553
+          ],
+          "mean_auroc": 0.6858115348389754,
+          "mean_auroc_ci": [
+            0.6660144673417083,
+            0.7050335744127334
+          ],
+          "mean_auprc": 0.04958518619734173,
+          "mean_hits_k": 0.20298903098825152,
+          "mean_mrr": 0.04285011789119797,
+          "median_auroc_resid_pop": 0.6432704310496604,
+          "median_auroc_pop_matched": 0.6602277432712216,
+          "median_auroc_lit_matched": 0.625,
+          "seconds": 1.9,
+          "beats_popularity_share": 0.2275,
+          "delta_vs_popularity_mean": -0.16690798510921095,
+          "delta_vs_popularity_ci": [
+            -0.18785853536727018,
+            -0.14573347536922754
+          ]
+        },
+        {
+          "scorer": "distance",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.6601596505717102,
+          "median_auroc_ci": [
+            0.6335206651257013,
+            0.6824452662515381
+          ],
+          "mean_auroc": 0.6599319359860039,
+          "mean_auroc_ci": [
+            0.6410134755157502,
+            0.6795890450905797
+          ],
+          "mean_auprc": 0.004244309422469026,
+          "mean_hits_k": 0.12566680328583452,
+          "mean_mrr": 0.003490455129083373,
+          "median_auroc_resid_pop": 0.5545084794988057,
+          "median_auroc_pop_matched": 0.6399832482911331,
+          "median_auroc_lit_matched": 0.6032048252045068,
+          "seconds": 0.3,
+          "beats_popularity_share": 0.18,
+          "delta_vs_popularity_mean": -0.19278758396218254,
+          "delta_vs_popularity_ci": [
+            -0.21326327462059327,
+            -0.17207801799233027
+          ]
+        },
+        {
+          "scorer": "adamic_adar",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.6585727849732457,
+          "median_auroc_ci": [
+            0.6371097859849979,
+            0.6791229680349811
+          ],
+          "mean_auroc": 0.6647233551064784,
+          "mean_auroc_ci": [
+            0.6482569484564605,
+            0.6825058053044245
+          ],
+          "mean_auprc": 0.0410528172881327,
+          "mean_hits_k": 0.15045366387488268,
+          "mean_mrr": 0.03695061151716584,
+          "median_auroc_resid_pop": 0.5464141658018831,
+          "median_auroc_pop_matched": 0.632796875,
+          "median_auroc_lit_matched": 0.6020034722222223,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.18,
+          "delta_vs_popularity_mean": -0.18799616484170806,
+          "delta_vs_popularity_ci": [
+            -0.20789213455609964,
+            -0.16706995370689065
+          ]
+        },
+        {
+          "scorer": "diamond",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.6581163410326727,
+          "median_auroc_ci": [
+            0.629529493683401,
+            0.6738811269300737
+          ],
+          "mean_auroc": 0.662631782362375,
+          "mean_auroc_ci": [
+            0.6450325723481601,
+            0.6813297345903166
+          ],
+          "mean_auprc": 0.06462010923574213,
+          "mean_hits_k": 0.17149468388494193,
+          "mean_mrr": 0.05826072160283191,
+          "median_auroc_resid_pop": 0.49504838869353096,
+          "median_auroc_pop_matched": 0.6305460903873745,
+          "median_auroc_lit_matched": 0.6106894841269841,
+          "seconds": 10.3,
+          "beats_popularity_share": 0.185,
+          "delta_vs_popularity_mean": -0.1900877375858115,
+          "delta_vs_popularity_ci": [
+            -0.20936107320984146,
+            -0.16988760669592107
+          ]
+        },
+        {
+          "scorer": "ppi_embedding",
+          "kind": "embedding",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.6135778718268935,
+          "median_auroc_ci": [
+            0.591833844890611,
+            0.6308902395423668
+          ],
+          "mean_auroc": 0.6220415646308544,
+          "mean_auroc_ci": [
+            0.6039655214004687,
+            0.6405403324515996
+          ],
+          "mean_auprc": 0.01051837982157205,
+          "mean_hits_k": 0.05573655192089642,
+          "mean_mrr": 0.008817350235163734,
+          "median_auroc_resid_pop": 0.5967759915000592,
+          "median_auroc_pop_matched": 0.6,
+          "median_auroc_lit_matched": 0.5774499654934437,
+          "seconds": 0.1,
+          "beats_popularity_share": 0.145,
+          "delta_vs_popularity_mean": -0.2306779553173321,
+          "delta_vs_popularity_ci": [
+            -0.2507843120198736,
+            -0.20927951889498816
+          ]
+        },
+        {
+          "scorer": "rwr@consensus",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 360,
+          "mean_coverage": 0.6132311342086977,
+          "popularity_median_auroc_same": 0.8920905272981801,
+          "median_auroc": 0.5807667378184374,
+          "median_auroc_ci": [
+            0.5411362840126124,
+            0.6042274168627316
+          ],
+          "mean_auroc": 0.5716326414525698,
+          "mean_auroc_ci": [
+            0.5467124955635442,
+            0.5998427002143856
+          ],
+          "mean_auprc": 0.023271035831302012,
+          "mean_hits_k": 0.1361649416951735,
+          "mean_mrr": 0.019940732378174737,
+          "median_auroc_resid_pop": 0.5808121335659427,
+          "median_auroc_pop_matched": 0.580038459734534,
+          "median_auroc_lit_matched": 0.5454545454545454,
+          "seconds": 0.9,
+          "beats_popularity_share": 0.14166666666666666,
+          "delta_vs_popularity_mean": -0.27963325027686076,
+          "delta_vs_popularity_ci": [
+            -0.3085289188979263,
+            -0.2478703724273973
+          ]
+        },
+        {
+          "scorer": "rwr@bioplex",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 395,
+          "mean_coverage": 0.8162084057316201,
+          "popularity_median_auroc_same": 0.8785369704411894,
+          "median_auroc": 0.5694140317071034,
+          "median_auroc_ci": [
+            0.5449821418115814,
+            0.5902508077841979
+          ],
+          "mean_auroc": 0.5784993543575707,
+          "mean_auroc_ci": [
+            0.5579601411699503,
+            0.599402063398214
+          ],
+          "mean_auprc": 0.01215253892626173,
+          "mean_hits_k": 0.0716530289481597,
+          "mean_mrr": 0.010356354844771888,
+          "median_auroc_resid_pop": 0.5674487335701137,
+          "median_auroc_pop_matched": 0.5654761904761905,
+          "median_auroc_lit_matched": 0.5555555555555556,
+          "seconds": 2.7,
+          "beats_popularity_share": 0.1189873417721519,
+          "delta_vs_popularity_mean": -0.2689184201017777,
+          "delta_vs_popularity_ci": [
+            -0.2916800052100364,
+            -0.2436182351204011
+          ]
+        },
+        {
+          "scorer": "distance@bioplex",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 395,
+          "mean_coverage": 0.8162084057316201,
+          "popularity_median_auroc_same": 0.8785369704411894,
+          "median_auroc": 0.5526310330162747,
+          "median_auroc_ci": [
+            0.5284448732567318,
+            0.5761564745049939
+          ],
+          "mean_auroc": 0.5754861971656607,
+          "mean_auroc_ci": [
+            0.5577728640400625,
+            0.5927031793530021
+          ],
+          "mean_auprc": 0.001334544181291718,
+          "mean_hits_k": 0.04732819209014001,
+          "mean_mrr": 0.0011671433004092982,
+          "median_auroc_resid_pop": 0.4254032258064516,
+          "median_auroc_pop_matched": 0.5476799415418341,
+          "median_auroc_lit_matched": 0.552710843373494,
+          "seconds": 0.8,
+          "beats_popularity_share": 0.10886075949367088,
+          "delta_vs_popularity_mean": -0.2719315772936875,
+          "delta_vs_popularity_ci": [
+            -0.29308007240890244,
+            -0.24869626909027295
+          ]
+        },
+        {
+          "scorer": "distance@consensus",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 360,
+          "mean_coverage": 0.6132311342086977,
+          "popularity_median_auroc_same": 0.8920905272981801,
+          "median_auroc": 0.5426339611946656,
+          "median_auroc_ci": [
+            0.522548741412061,
+            0.5788832740287911
+          ],
+          "mean_auroc": 0.560929240533768,
+          "mean_auroc_ci": [
+            0.5365682032506304,
+            0.5890675033273262
+          ],
+          "mean_auprc": 0.006269194133629594,
+          "mean_hits_k": 0.12983133702823552,
+          "mean_mrr": 0.0069246665834636935,
+          "median_auroc_resid_pop": 0.6101117624360151,
+          "median_auroc_pop_matched": 0.5687964841108857,
+          "median_auroc_lit_matched": 0.5357142857142857,
+          "seconds": 0.5,
+          "beats_popularity_share": 0.15,
+          "delta_vs_popularity_mean": -0.2903366511956626,
+          "delta_vs_popularity_ci": [
+            -0.31875447728902223,
+            -0.2573207470158385
+          ]
+        },
+        {
+          "scorer": "distance@huri",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 307,
+          "mean_coverage": 0.4366985558691477,
+          "popularity_median_auroc_same": 0.8908144870534251,
+          "median_auroc": 0.5393378134732011,
+          "median_auroc_ci": [
+            0.5150562651462385,
+            0.5601380950678249
+          ],
+          "mean_auroc": 0.5298926739069355,
+          "mean_auroc_ci": [
+            0.5070894498431934,
+            0.5538821371107224
+          ],
+          "mean_auprc": 0.006059849820778248,
+          "mean_hits_k": 0.041950616047624,
+          "mean_mrr": 0.007020285198686835,
+          "median_auroc_resid_pop": 0.6259216778633458,
+          "median_auroc_pop_matched": 0.5427350427350428,
+          "median_auroc_lit_matched": 0.5388888888888889,
+          "seconds": 0.4,
+          "beats_popularity_share": 0.09771986970684039,
+          "delta_vs_popularity_mean": -0.3188026367095381,
+          "delta_vs_popularity_ci": [
+            -0.34689241249177,
+            -0.29175150277504114
+          ]
+        },
+        {
+          "scorer": "rwr@huri",
+          "kind": "network",
+          "leaky": false,
+          "diseases": 307,
+          "mean_coverage": 0.4366985558691477,
+          "popularity_median_auroc_same": 0.8908144870534251,
+          "median_auroc": 0.5207029319716686,
+          "median_auroc_ci": [
+            0.5019769217078671,
+            0.5554879589168579
+          ],
+          "mean_auroc": 0.5199386759439624,
+          "mean_auroc_ci": [
+            0.4951240735437725,
+            0.5464999035548647
+          ],
+          "mean_auprc": 0.015300681942484186,
+          "mean_hits_k": 0.037237263308442424,
+          "mean_mrr": 0.014694783955815381,
+          "median_auroc_resid_pop": 0.5248517542414759,
+          "median_auroc_pop_matched": 0.5257142857142857,
+          "median_auroc_lit_matched": 0.5555555555555556,
+          "seconds": 0.9,
+          "beats_popularity_share": 0.09120521172638436,
+          "delta_vs_popularity_mean": -0.32875663467251115,
+          "delta_vs_popularity_ci": [
+            -0.35738976252659965,
+            -0.2968235940650306
+          ]
+        },
+        {
+          "scorer": "random",
+          "kind": "baseline",
+          "leaky": false,
+          "diseases": 400,
+          "mean_coverage": 1.0,
+          "popularity_median_auroc_same": 0.8752875946033685,
+          "median_auroc": 0.48313957253680667,
+          "median_auroc_ci": [
+            0.46787888970148894,
+            0.5012003726530028
+          ],
+          "mean_auroc": 0.4833674575970662,
+          "mean_auroc_ci": [
+            0.4671383438035448,
+            0.49994549635595015
+          ],
+          "mean_auprc": 0.0009472182779981463,
+          "mean_hits_k": 0.005627219895646475,
+          "mean_mrr": 0.0004559554500296313,
+          "median_auroc_resid_pop": 0.48375782578238813,
+          "median_auroc_pop_matched": 0.4893413304464087,
+          "median_auroc_lit_matched": 0.4766439909297052,
+          "seconds": 0.0,
+          "beats_popularity_share": 0.045,
+          "delta_vs_popularity_mean": -0.36935206235112017,
+          "delta_vs_popularity_ci": [
+            -0.38920652430899444,
+            -0.34964871419756965
+          ]
+        }
+      ]
+    }
+  },
+  "reproduction": {
+    "checked": true,
+    "tolerance": 0.005,
+    "max_abs_diff": 0.0017022860518358662,
+    "passed": true,
+    "diffs": {
+      "popularity": {
+        "median_auroc": 0.0,
+        "mean_auroc": 0.0,
+        "mean_hits100": 5.9691016129834185e-05
+      },
+      "RWR": {
+        "median_auroc": 1.1102230246251565e-16,
+        "mean_auroc": 1.7717746688683533e-06,
+        "mean_hits100": 2.7755575615628914e-17
+      },
+      "PPI": {
+        "median_auroc": 0.0,
+        "mean_auroc": 4.823603168002677e-07,
+        "mean_hits100": 0.0
+      },
+      "expression": {
+        "median_auroc": 0.0,
+        "mean_auroc": 6.392601559213063e-08,
+        "mean_hits100": 0.0
+      },
+      "pathways": {
+        "median_auroc": 0.0017022860518358662,
+        "mean_auroc": 0.0006226775360183012,
+        "mean_hits100": 0.0003610108303249149
+      },
+      "multimodal": {
+        "median_auroc": 2.486498314024921e-06,
+        "mean_auroc": 1.4047024377017436e-07,
+        "mean_hits100": 1.3877787807814457e-17
+      },
+      "multimodal+popularity": {
+        "median_auroc": 0.0,
+        "mean_auroc": 1.030024110448835e-07,
+        "mean_hits100": 0.0004512635379061436
+      }
+    },
+    "diseases_v2": 277,
+    "diseases_v3": 277
+  },
+  "seconds": 316.7
+}

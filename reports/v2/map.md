@@ -1,18 +1,19 @@
 # The Map: fused embedding, regions, overlays and the projection audit
 
 **Embedding.** 15,283 diseases. Nearest neighbours in the **graph** embedding share curated genes most
-often; **fused** best reproduces MONDO categories (expected for text: it reads the disease names).
+often; **text** best reproduces MONDO categories (expected for text: it reads the disease names).
 
 | Embedding | 10-NN share a curated gene | 10-NN same MONDO category | AUROC, gene-sharing pairs |
 |---|---|---|---|
 | graph | 0.087 | 0.526 | 0.847 |
-| text | 0.035 | 0.594 | 0.777 |
+| text | 0.076 | 0.722 | 0.830 |
 | phenotype | 0.032 | 0.380 | 0.600 |
-| fused | 0.045 | 0.653 | 0.871 |
+| fused | 0.068 | 0.707 | 0.887 |
+| text_tfidf | 0.035 | 0.594 | 0.777 |
 
-**Regions.** Leiden on the 15-NN graph gives 35 regions (35 with >= 20 diseases);
-35 carry a significantly enriched Reactome pathway in their label (FDR < 0.05). Median share of
-the dominant MONDO category in regions of >= 20 diseases: 72%.
+**Regions.** Leiden on the 15-NN graph gives 32 regions (32 with >= 20 diseases);
+32 carry a significantly enriched Reactome pathway in their label (FDR < 0.05). Median share of
+the dominant MONDO category in regions of >= 20 diseases: 65%.
 
 **Projection audit (2C).** Shared genes: 19,850 edges, 19,265 significant at FDR < 0.05
 (hypergeometric overlap), 127 in the disparity backbone at alpha 0.05. Shared drugs:
@@ -35,5 +36,5 @@ There is no single "true" network: stricter thresholds keep fewer, more specific
 **Understudied genes.** 4,790 of 19,684 protein-coding genes have <= 114 papers (bottom quartile of the 19,030 genes with a PubTator count; 654 have no NCBI-id link and are left out); 458 of 620 significant disease modules contain at least one. Most frequent: POU2AF3 (60 modules, 105 papers), RCCD1 (48 modules, 96 papers), FLACC1 (40 modules, 99 papers), SIRAL2 (38 modules, 99 papers), RNF207 (32 modules, 99 papers), HNRNPA1L3 (30 modules, 8 papers).
 
 **Caveats.** The graph block was trained on a graph that contains the disease-gene edges, so its gene-sharing scores are
-optimistic. TF-IDF is a lexical text embedding, not a language model. UMAP distances between far-apart regions are not
+optimistic. The text block reads disease names and definitions, so its category agreement is partly lexical. UMAP distances between far-apart regions are not
 meaningful. Region labels are automatic summaries.

@@ -1,0 +1,82 @@
+{
+  "gwas": {
+    "studies": 45563,
+    "traits": 2959,
+    "traits_single_named_metabolite": 2309
+  },
+  "chebi": {
+    "metabolite_traits": 3079,
+    "with_chebi_xref": 0
+  },
+  "coloc": {
+    "locus_pairs": 4456353,
+    "trait_disease_pairs": 85955,
+    "traits": 1406,
+    "diseases": 730,
+    "clpp_ge_0_5": 38495
+  },
+  "textbook": [
+    {
+      "trait": "urate measurement",
+      "disease": "gout",
+      "found": true,
+      "diseases_reached": 370,
+      "rank": 1,
+      "loci": 999,
+      "clpp": 1.0
+    },
+    {
+      "trait": "glucose measurement",
+      "disease": "type 2 diabetes mellitus",
+      "found": true,
+      "diseases_reached": 401,
+      "rank": 1,
+      "loci": 2517,
+      "clpp": 1.0
+    },
+    {
+      "trait": "bilirubin measurement",
+      "disease": "cholelithiasis",
+      "found": true,
+      "diseases_reached": 360,
+      "rank": 9,
+      "loci": 114,
+      "clpp": 1.0
+    },
+    {
+      "trait": "serum creatinine amount",
+      "disease": "chronic kidney disease",
+      "found": true,
+      "diseases_reached": 472,
+      "rank": 6,
+      "loci": 194,
+      "clpp": 1.0
+    },
+    {
+      "trait": "total cholesterol measurement",
+      "disease": "coronary artery disorder",
+      "found": true,
+      "diseases_reached": 496,
+      "rank": 2,
+      "loci": 675,
+      "clpp": 1.0
+    }
+  ],
+  "metabolights": {
+    "available": true,
+    "studies": 3751,
+    "organisms": {
+      "Homo sapiens": 1079,
+      "Mus musculus": 810,
+      "blank": 475,
+      "reference compound": 193
+    },
+    "studies_with_chebi": 1653,
+    "distinct_chebi": 63776,
+    "human_studies": 1079,
+    "human_studies_title_names_mondo_disease": 429,
+    "distinct_mondo_diseases_in_titles": 180,
+    "disease_field_filled": 0
+  },
+  "seconds": 12.1
+}

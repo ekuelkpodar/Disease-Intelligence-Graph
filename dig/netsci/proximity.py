@@ -35,7 +35,9 @@ HYPOTHESIS_Z = -2.0
 LABEL = "hypothesis, not a recommendation"
 
 
-def run(n_perm: int = N_PERM) -> dict:
+def run(n_perm: int = N_PERM, null: str = "degree") -> dict:
+    """null="degree+literature" (v3) writes *_lit outputs and leaves the v1 files and predictions untouched."""
+    sfx = "" if null == "degree" else "_lit"
     t0 = time.time()
     rng = np.random.default_rng(c.SEED + 4)
     I = c.interactome()
@@ -64,12 +66,12 @@ def run(n_perm: int = N_PERM) -> dict:
         trials[dis].add(drug)
 
     T = [np.array(sorted(tgt[d])) for d in drugs]
-    RT = [c.random_sets(t, n_perm, rng) for t in T]
+    RT = [c.random_sets(t, n_perm, rng, null=null) for t in T]
     rows = []
     for dis in diseases:
         S = np.array(sorted(G[dis]))
         ds_obs = c.bfs_to_sets([S])[0].astype(float)
-        RS = c.random_sets(S, n_perm, rng)
+        RS = c.random_sets(S, n_perm, rng, null=null)
         ds_rand = c.bfs_to_sets(list(RS)).astype(float)  # n_perm x N
         known = approved.get(dis, set())
         for drug, t, rt in zip(drugs, T, RT):
@@ -81,7 +83,7 @@ def run(n_perm: int = N_PERM) -> dict:
                          drug in lineage_appr[dis], drug in trials.get(dis, ())))
     df = pl.DataFrame(rows, schema=["disease", "drug", "n_targets", "d_c", "z", "approved",
                                     "approved_in_lineage", "in_trials"], orient="row")
-    df.write_parquet(c.NETSCI / "drug_proximity.parquet")
+    df.write_parquet(c.NETSCI / f"drug_proximity{sfx}.parquet")
 
     y = df["approved"].to_numpy()
     zs, dc = df["z"].to_numpy(), df["d_c"].to_numpy()
@@ -102,7 +104,7 @@ def run(n_perm: int = N_PERM) -> dict:
                                    pl.lit("Guney 2016 network proximity (closest, z vs degree-matched null)")
                                    .alias("method")))
     PREDICTIONS.mkdir(exist_ok=True)
-    hyp.write_parquet(PREDICTIONS / "drug_repurposing_hypotheses.parquet")
+    hyp.write_parquet(PREDICTIONS / f"drug_repurposing_hypotheses{sfx}.parquet")
     stats = {
         "method": "Guney 2016 closest-distance proximity", "n_permutations": n_perm, "seed": c.SEED + 4,
         "drugs": len(drugs), "diseases": len(diseases), "pairs": df.height, "known_indication_pairs": int(y.sum()),
@@ -116,9 +118,11 @@ def run(n_perm: int = N_PERM) -> dict:
         .to_dicts(),
         "label": LABEL, "seconds": round(time.time() - t0, 1),
     }
-    c.write_json("drug_proximity", stats)
-    figure(df, stats)
-    summary(stats)
+    stats["null"] = null
+    c.write_json(f"drug_proximity{sfx}", stats)
+    if not sfx:
+        figure(df, stats)
+        summary(stats)
     return stats
 
 

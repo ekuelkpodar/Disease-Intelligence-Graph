@@ -198,6 +198,8 @@ def run() -> dict:
     sizes.update(web_entities.run())
     from . import web_v2
     sizes.update(web_v2.run())
+    from . import web_v3
+    sizes.update(web_v3.run())
     total = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     nfiles = sum(1 for p in OUT.rglob("*") if p.is_file())
     stats = {"bytes_total": total, "files": nfiles, "bytes": sizes, "seconds": round(time.time() - t0, 1)}

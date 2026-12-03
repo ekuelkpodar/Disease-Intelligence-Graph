@@ -11,50 +11,8 @@
     "edges_missing_provenance": 0,
     "unknown_predicates": [],
     "domain_range": {
-      "IS_A": {
-        "edges": 35152,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "CAUSED_BY_GENE": {
-        "edges": 21712,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "CONTRAINDICATED_FOR": {
-        "edges": 1658,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
       "ION_ASSOCIATED": {
         "edges": 632,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "PROTEIN_IN": {
-        "edges": 245675,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "TREATED_BY": {
-        "edges": 18663,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "HAS_INFECTIOUS_AGENT": {
-        "edges": 606,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "INVESTIGATED_FOR": {
-        "edges": 107038,
         "bad_domain": 0,
         "bad_range": 0,
         "bad_evidence_type": 0
@@ -65,14 +23,116 @@
         "bad_range": 0,
         "bad_evidence_type": 0
       },
+      "GENE_EXPRESSED_IN": {
+        "edges": 56497,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "CONTRAINDICATED_FOR": {
+        "edges": 1658,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "PHENOTYPE_IS_A": {
+        "edges": 24436,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "CAUSED_BY_GENE": {
+        "edges": 21712,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "NOT_HAS_PHENOTYPE": {
+        "edges": 710,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "PARTICIPATES_IN": {
+        "edges": 56855,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "TREATED_BY": {
+        "edges": 18663,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "PROTEIN_IN": {
+        "edges": 245675,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
       "INTERACTS_WITH": {
         "edges": 145815,
         "bad_domain": 0,
         "bad_range": 0,
         "bad_evidence_type": 0
       },
+      "PROTEIN_BIOMARKER_OF": {
+        "edges": 2479,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "HAS_INFECTIOUS_AGENT": {
+        "edges": 606,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "OFF_LABEL": {
+        "edges": 24,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "INVESTIGATED_FOR": {
+        "edges": 107038,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "HAS_DIAGNOSTIC_SIGNAL": {
+        "edges": 20830,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "GWAS_LOCUS": {
+        "edges": 194345,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "HAS_PHENOTYPE": {
+        "edges": 244290,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "IS_A": {
+        "edges": 35152,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
       "ASSOCIATED_WITH_GENE": {
         "edges": 5938073,
+        "bad_domain": 0,
+        "bad_range": 0,
+        "bad_evidence_type": 0
+      },
+      "SUBPATHWAY_OF": {
+        "edges": 2905,
         "bad_domain": 0,
         "bad_range": 0,
         "bad_evidence_type": 0
@@ -85,60 +145,6 @@
       },
       "DRUG_TARGETS": {
         "edges": 11905,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "PARTICIPATES_IN": {
-        "edges": 56855,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "SUBPATHWAY_OF": {
-        "edges": 2905,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "GWAS_LOCUS": {
-        "edges": 194345,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "HAS_DIAGNOSTIC_SIGNAL": {
-        "edges": 20830,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "NOT_HAS_PHENOTYPE": {
-        "edges": 710,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "OFF_LABEL": {
-        "edges": 24,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "HAS_PHENOTYPE": {
-        "edges": 244290,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "PHENOTYPE_IS_A": {
-        "edges": 24436,
-        "bad_domain": 0,
-        "bad_range": 0,
-        "bad_evidence_type": 0
-      },
-      "GENE_EXPRESSED_IN": {
-        "edges": 56497,
         "bad_domain": 0,
         "bad_range": 0,
         "bad_evidence_type": 0
@@ -189,6 +195,6 @@
     "duplicate_rows_collapsed": 77244,
     "edges_multi_source": 53913
   },
-  "raw_edge_rows": 7282780,
-  "collapsed_edges": 7205536
+  "raw_edge_rows": 7285259,
+  "collapsed_edges": 7208015
 }

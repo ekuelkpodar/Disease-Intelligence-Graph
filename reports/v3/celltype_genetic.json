@@ -1,0 +1,349 @@
+{
+  "census_version": "2025-11-08",
+  "cells": 28768,
+  "cell_types": 163,
+  "tissues": 30,
+  "genes": 19654,
+  "n_per_type": 200,
+  "k_ctrl": 200,
+  "w_min": 0.1,
+  "max_genes": 1000,
+  "min_genes": 10,
+  "diseases": 1827,
+  "tests": 297801,
+  "significant": 16930,
+  "diseases_with_significant_type": 1684,
+  "min_p": 0.004975124378109453,
+  "calibration": {
+    "random_sets": 100,
+    "share_p_below_005_pooled": 0.05361963190184049,
+    "share_p_below_005_normal_tail": 0.06435582822085889
+  },
+  "textbook": [
+    {
+      "disease": "retinitis pigmentosa",
+      "expected": "rod|photoreceptor|retina",
+      "tested": true,
+      "n_genes": 115,
+      "top3": [
+        "eye photoreceptor cell",
+        "Mueller cell",
+        "retinal pigment epithelial cell"
+      ],
+      "rank": 1,
+      "of": 163,
+      "best_q": 0.0013232970873346885
+    },
+    {
+      "disease": "Alzheimer disease",
+      "expected": "microglia|macrophage",
+      "tested": true,
+      "n_genes": 991,
+      "top3": [
+        "neuro-medullary thymic epithelial cell",
+        "male germ cell",
+        "taste receptor cell"
+      ],
+      "rank": 6,
+      "of": 163,
+      "best_q": 0.0013232970873346885
+    },
+    {
+      "disease": "type 1 diabetes mellitus",
+      "expected": "T cell|pancreatic (A|B|D|PP)|beta|islet",
+      "tested": true,
+      "n_genes": 619,
+      "top3": [
+        "activated CD4-positive, alpha-beta T cell",
+        "regulatory T cell",
+        "T cell"
+      ],
+      "rank": 1,
+      "of": 163,
+      "best_q": 0.0013232970873346885
+    },
+    {
+      "disease": "atrial fibrillation",
+      "expected": "cardiac muscle|cardiomyocyte",
+      "tested": true,
+      "n_genes": 998,
+      "top3": [
+        "myo-medullary thymic epithelial cell",
+        "mural cell",
+        "fast muscle cell"
+      ],
+      "rank": 14,
+      "of": 163,
+      "best_q": 0.0013232970873346885
+    },
+    {
+      "disease": "celiac disease",
+      "expected": "T cell",
+      "tested": true,
+      "n_genes": 295,
+      "top3": [
+        "activated CD4-positive, alpha-beta T cell",
+        "neuro-medullary thymic epithelial cell",
+        "innate lymphoid cell"
+      ],
+      "rank": 1,
+      "of": 163,
+      "best_q": 0.0013232970873346885
+    },
+    {
+      "disease": "familial hypercholesterolemia",
+      "expected": "hepatocyte",
+      "tested": true,
+      "n_genes": 92,
+      "top3": [
+        "hepatic stellate cell",
+        "hepatocyte",
+        "enterocyte of epithelium proper of duodenum"
+      ],
+      "rank": 2,
+      "of": 163,
+      "best_q": 0.0013232970873346885
+    },
+    {
+      "disease": "nephronophthisis",
+      "expected": "kidney|tubule|collecting duct|nephron",
+      "tested": true,
+      "n_genes": 18,
+      "top3": [
+        "ciliated epithelial cell",
+        "lung multiciliated epithelial cell",
+        "epithelial cell of uterus"
+      ],
+      "rank": 79,
+      "of": 163,
+      "best_q": 1.0
+    },
+    {
+      "disease": "epidermolysis bullosa",
+      "expected": "keratinocyte|basal cell of epidermis",
+      "tested": true,
+      "n_genes": 19,
+      "top3": [
+        "myoepithelial cell",
+        "basal cell",
+        "conjunctival epithelial cell"
+      ],
+      "rank": null,
+      "of": 163,
+      "best_q": null
+    },
+    {
+      "disease": "congenital myasthenic syndrome",
+      "expected": "skeletal muscle|muscle fiber|satellite",
+      "tested": true,
+      "n_genes": 29,
+      "top3": [
+        "skeletal muscle satellite stem cell",
+        "tongue muscle cell",
+        "intestinal tuft cell"
+      ],
+      "rank": 1,
+      "of": 163,
+      "best_q": 0.0013232970873346885
+    },
+    {
+      "disease": "Hirschsprung disease",
+      "expected": "enteric|neuron|glial",
+      "tested": true,
+      "n_genes": 15,
+      "top3": [
+        "serous cell of epithelium of trachea",
+        "pulmonary ionocyte",
+        "neuron"
+      ],
+      "rank": 3,
+      "of": 163,
+      "best_q": 0.0827934042408971
+    }
+  ],
+  "cell_level_check": [
+    {
+      "disease": "retinitis pigmentosa",
+      "id": "MONDO:0019200",
+      "spearman_z": 0.9986117345836035,
+      "top_cell_level": "eye photoreceptor cell",
+      "top_pseudobulk": "eye photoreceptor cell"
+    },
+    {
+      "disease": "Alzheimer disease",
+      "id": "MONDO:0004975",
+      "spearman_z": 0.9970128740142206,
+      "top_cell_level": "neuro-medullary thymic epithelial cell",
+      "top_pseudobulk": "neuro-medullary thymic epithelial cell"
+    },
+    {
+      "disease": "type 1 diabetes mellitus",
+      "id": "MONDO:0005147",
+      "spearman_z": 0.9987696809483432,
+      "top_cell_level": "activated CD4-positive, alpha-beta T cell",
+      "top_pseudobulk": "activated CD4-positive, alpha-beta T cell"
+    },
+    {
+      "disease": "atrial fibrillation",
+      "id": "MONDO:0004981",
+      "spearman_z": 0.9973647895988161,
+      "top_cell_level": "myo-medullary thymic epithelial cell",
+      "top_pseudobulk": "myo-medullary thymic epithelial cell"
+    },
+    {
+      "disease": "celiac disease",
+      "id": "MONDO:0005130",
+      "spearman_z": 0.9984011394306171,
+      "top_cell_level": "activated CD4-positive, alpha-beta T cell",
+      "top_pseudobulk": "activated CD4-positive, alpha-beta T cell"
+    },
+    {
+      "disease": "familial hypercholesterolemia",
+      "id": "MONDO:0005439",
+      "spearman_z": 0.9979411552806735,
+      "top_cell_level": "hepatic stellate cell",
+      "top_pseudobulk": "hepatic stellate cell"
+    },
+    {
+      "disease": "nephronophthisis",
+      "id": "MONDO:0019005",
+      "spearman_z": 0.9985978796393282,
+      "top_cell_level": "ciliated epithelial cell",
+      "top_pseudobulk": "ciliated epithelial cell"
+    },
+    {
+      "disease": "epidermolysis bullosa",
+      "id": "MONDO:0006541",
+      "spearman_z": 0.9996896492482308,
+      "top_cell_level": "myoepithelial cell",
+      "top_pseudobulk": "myoepithelial cell"
+    },
+    {
+      "disease": "congenital myasthenic syndrome",
+      "id": "MONDO:0018940",
+      "spearman_z": 0.9970710647801776,
+      "top_cell_level": "skeletal muscle satellite stem cell",
+      "top_pseudobulk": "skeletal muscle satellite stem cell"
+    },
+    {
+      "disease": "Hirschsprung disease",
+      "id": "MONDO:0018309",
+      "spearman_z": 0.9985729407396324,
+      "top_cell_level": "serous cell of epithelium of trachea",
+      "top_pseudobulk": "serous cell of epithelium of trachea"
+    }
+  ],
+  "hpa_lens": [
+    {
+      "disease": "retinitis pigmentosa",
+      "expected": "rod photoreceptor",
+      "found": true,
+      "genes": 110,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "rod photoreceptor cells",
+      "q": 4.265292426713314e-42,
+      "top_cell": "rod photoreceptor cells"
+    },
+    {
+      "disease": "Alzheimer disease",
+      "expected": "microglia",
+      "found": true,
+      "genes": 521,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "microglia",
+      "q": 4.521957344894609e-05,
+      "top_cell": "microglia"
+    },
+    {
+      "disease": "type 1 diabetes mellitus",
+      "expected": "T-cells|pancreatic endocrine|beta",
+      "found": true,
+      "genes": 244,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "t-cells",
+      "q": 5.49530871518893e-12,
+      "top_cell": "t-cells"
+    },
+    {
+      "disease": "atrial fibrillation",
+      "expected": "cardiomyocyte",
+      "found": true,
+      "genes": 822,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "cardiomyocytes",
+      "q": 3.965402291235717e-19,
+      "top_cell": "cardiomyocytes"
+    },
+    {
+      "disease": "celiac disease",
+      "expected": "T-cells",
+      "found": true,
+      "genes": 110,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "t-cells",
+      "q": 4.889591770936e-09,
+      "top_cell": "t-cells"
+    },
+    {
+      "disease": "familial hypercholesterolemia",
+      "expected": "hepatocytes",
+      "found": true,
+      "genes": 42,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "hepatocytes",
+      "q": 3.789121736870639e-08,
+      "top_cell": "hepatocytes"
+    },
+    {
+      "disease": "nephronophthisis",
+      "expected": "proximal tubule|collecting duct|distal convoluted|connecting tubule",
+      "found": true,
+      "genes": 18,
+      "best_rank": 8,
+      "of": 155,
+      "cell": "renal connecting tubule cells",
+      "q": 0.7471468190551452,
+      "top_cell": "respiratory ciliated cells"
+    },
+    {
+      "disease": "epidermolysis bullosa",
+      "expected": "basal keratinocytes|keratinocytes",
+      "found": true,
+      "genes": 19,
+      "best_rank": 4,
+      "of": 155,
+      "cell": "basal keratinocytes",
+      "q": 0.00030536522596083526,
+      "top_cell": "epididymal basal cells"
+    },
+    {
+      "disease": "congenital myasthenic syndrome",
+      "expected": "myonuclei|myosatellite",
+      "found": true,
+      "genes": 29,
+      "best_rank": 1,
+      "of": 155,
+      "cell": "myonuclei",
+      "q": 0.0015912319025155797,
+      "top_cell": "myonuclei"
+    },
+    {
+      "disease": "Hirschsprung disease",
+      "expected": "enteric neurons|enteric glia",
+      "found": true,
+      "genes": 10,
+      "best_rank": null,
+      "of": 155,
+      "cell": null,
+      "q": null,
+      "top_cell": "respiratory ionocytes"
+    }
+  ],
+  "seconds": 129.3
+}

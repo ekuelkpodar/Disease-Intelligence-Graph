@@ -62,6 +62,29 @@ test("hypotheses: three prediction tables", async ({ page }) => {
   }
 });
 
+test("hypotheses: v3 direction badge and signed path", async ({ page }) => {
+  await page.goto("./#/hypotheses?tab=repurposing&why=" + encodeURIComponent("CHEMBL900|MONDO:0037871"));
+  await ready(page);
+  await expect(page.getByRole("columnheader", { name: /Direction \(v3/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Direction of effect/ })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/net effect: MET activity/)).toBeVisible();
+});
+
+test("disease page: where does the genetics act (v3)", async ({ page }) => {
+  await page.goto("./#/disease/MONDO:0005011?tab=cells");
+  await ready(page);
+  await expect(page.getByRole("heading", { name: "Where does the genetics act?" })).toBeVisible({ timeout: 30_000 });
+  for (const s of ["Cell types", "Enhancer biosamples", "Enhancer-linked genes"])
+    await expect(page.getByRole("region", { name: s })).toBeVisible();
+});
+
+test("disease page: multi-omics factor membership (v3)", async ({ page }) => {
+  await page.goto("./#/disease/MONDO:0005010?tab=cells");
+  await ready(page);
+  await expect(page.getByRole("heading", { name: "Shared multi-omics axes" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/^Factor \d+/).first()).toBeVisible();
+});
+
 test("v1 links redirect", async ({ page }) => {
   await page.goto("./#/explorer?d=MONDO:0009061");
   await expect(page).toHaveURL(/#\/disease\/MONDO:0009061/);

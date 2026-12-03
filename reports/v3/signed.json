@@ -1,0 +1,327 @@
+{
+  "params": {
+    "max_depth": 3,
+    "label_threshold": 0.5,
+    "min_genes": 1,
+    "n_boot": 1000,
+    "clpp_min": 0.01,
+    "agree": 0.6666666666666666
+  },
+  "signed_network": {
+    "signor_rows": 43845,
+    "signed_protein_rows": 25366,
+    "edges": 18505,
+    "conflicting_pairs_dropped": 180,
+    "genes": 6161,
+    "positive": 12133,
+    "negative": 6372
+  },
+  "gene_direction": {
+    "coloc_pairs": 1043135,
+    "burden_evidence": 11412,
+    "expression_evidence": 220904,
+    "direct": {
+      "coloc_calls": 102078,
+      "coloc_conflicting": 9943,
+      "burden_calls": 2030,
+      "genetic_calls": 103874,
+      "coloc_vs_burden_both": 168,
+      "coloc_agrees_burden": 102
+    },
+    "propagated": {
+      "genetic_pairs": 341579,
+      "genetic_diseases": 1681,
+      "expression_pairs": 1285614
+    },
+    "genetic_vs_expression": {
+      "pairs": 46927,
+      "agree": 24646,
+      "fraction": 0.5251987128944957
+    },
+    "seconds": 262.7
+  },
+  "drug_targets": {
+    "edges": 11905,
+    "signed": 11032,
+    "inhibiting": 8326,
+    "activating": 2706
+  },
+  "coverage": {
+    "diseases_with_direction_in_network": 1538,
+    "drugs_with_signed_seed": 3573,
+    "pairs": 5495274,
+    "pairs_scored": 2622939,
+    "labels": {
+      "likely_therapeutic": 532010,
+      "likely_harmful": 541445,
+      "direction_unknown": 1549484
+    }
+  },
+  "validation": {
+    "contraindication": {
+      "a": "likely_harmful",
+      "b": "likely_therapeutic",
+      "pairs_a": 541445,
+      "pairs_b": 532010,
+      "pairs_unknown": 1549484,
+      "rate_a": 0.0007443045923408657,
+      "rate_b": 0.0007800605251780981,
+      "rate_unknown": 0.0021658823195334705,
+      "odds_ratio": 0.9541626792199155,
+      "ci": [
+        0.7494390099467719,
+        1.2351966789431772
+      ],
+      "diseases_with_both": 1450
+    },
+    "onsides_adverse_event": {
+      "a": "likely_harmful",
+      "b": "likely_therapeutic",
+      "pairs_a": 541445,
+      "pairs_b": 532010,
+      "pairs_unknown": 1549484,
+      "rate_a": 0.006153902981835643,
+      "rate_b": 0.00715212120072931,
+      "rate_unknown": 0.01730769727212414,
+      "odds_ratio": 0.8595822981267909,
+      "ci": [
+        0.780204531407959,
+        0.9409751607457892
+      ],
+      "diseases_with_both": 1450
+    },
+    "faers_adverse_event": {
+      "a": "likely_harmful",
+      "b": "likely_therapeutic",
+      "pairs_a": 541445,
+      "pairs_b": 532010,
+      "pairs_unknown": 1549484,
+      "rate_a": 0.004343931516589866,
+      "rate_b": 0.006097629743801809,
+      "rate_unknown": 0.014298308340066757,
+      "odds_ratio": 0.7111835305592263,
+      "ci": [
+        0.6497014435275249,
+        0.7783931036811924
+      ],
+      "diseases_with_both": 1450
+    },
+    "approved_indication": {
+      "a": "likely_therapeutic",
+      "b": "likely_harmful",
+      "pairs_a": 532010,
+      "pairs_b": 541445,
+      "pairs_unknown": 1549484,
+      "rate_a": 0.0035582037931617826,
+      "rate_b": 0.0028202310483982675,
+      "rate_unknown": 0.009137235363514563,
+      "odds_ratio": 1.2625254980643554,
+      "ci": [
+        1.1079440172225037,
+        1.4235637248449455
+      ],
+      "diseases_with_both": 1450
+    },
+    "onsides_adverse_event_excl_indicated": {
+      "a": "likely_harmful",
+      "b": "likely_therapeutic",
+      "pairs_a": 539918,
+      "pairs_b": 530117,
+      "pairs_unknown": 1535326,
+      "rate_a": 0.005454531984486533,
+      "rate_b": 0.006249563775543889,
+      "rate_unknown": 0.014376751256736355,
+      "odds_ratio": 0.8721047957750184,
+      "ci": [
+        0.7837586477204526,
+        0.956928217190459
+      ],
+      "diseases_with_both": 1450
+    },
+    "faers_adverse_event_excl_indicated": {
+      "a": "likely_harmful",
+      "b": "likely_therapeutic",
+      "pairs_a": 539918,
+      "pairs_b": 530117,
+      "pairs_unknown": 1535326,
+      "rate_a": 0.003611659548301779,
+      "rate_b": 0.004870622900227686,
+      "rate_unknown": 0.01073973866136573,
+      "odds_ratio": 0.7406285816813439,
+      "ci": [
+        0.6705349154343987,
+        0.8148800652233217
+      ],
+      "diseases_with_both": 1450
+    },
+    "time_split_indication": {
+      "a": "likely_therapeutic",
+      "b": "likely_harmful",
+      "pairs_a": 37079,
+      "pairs_b": 35925,
+      "pairs_unknown": 198735,
+      "rate_a": 0.00242724992583403,
+      "rate_b": 0.0022825330549756436,
+      "rate_unknown": 0.002566231413691599,
+      "odds_ratio": 1.0629836395013,
+      "ci": [
+        0.6800112267732439,
+        1.7014730417384807
+      ],
+      "diseases_with_both": 155,
+      "positives_scored": 682
+    }
+  },
+  "sensitivity": {
+    "depth_1": {
+      "contraindication": {
+        "a": "likely_harmful",
+        "b": "likely_therapeutic",
+        "pairs_a": 229761,
+        "pairs_b": 262646,
+        "pairs_unknown": 160521,
+        "rate_a": 0.004234835328885233,
+        "rate_b": 0.0036208432643177507,
+        "rate_unknown": 0.004367029859021561,
+        "odds_ratio": 1.1702785017856245,
+        "ci": [
+          0.9862814173945267,
+          1.4122012430852633
+        ],
+        "diseases_with_both": 1262
+      },
+      "approved_indication": {
+        "a": "likely_therapeutic",
+        "b": "likely_harmful",
+        "pairs_a": 262646,
+        "pairs_b": 229761,
+        "pairs_unknown": 160521,
+        "rate_a": 0.015183935791902409,
+        "rate_b": 0.01597311989415088,
+        "rate_unknown": 0.02672547517147289,
+        "odds_ratio": 0.9498211773644116,
+        "ci": [
+          0.8534033815209788,
+          1.0661895324423225
+        ],
+        "diseases_with_both": 1262
+      }
+    },
+    "depth_2": {
+      "contraindication": {
+        "a": "likely_harmful",
+        "b": "likely_therapeutic",
+        "pairs_a": 402054,
+        "pairs_b": 435219,
+        "pairs_unknown": 644005,
+        "rate_a": 0.0017559830271555563,
+        "rate_b": 0.0014636309536118597,
+        "rate_unknown": 0.003475128298693333,
+        "odds_ratio": 1.200003649461459,
+        "ci": [
+          0.9768014052360977,
+          1.4770321016482246
+        ],
+        "diseases_with_both": 1406
+      },
+      "approved_indication": {
+        "a": "likely_therapeutic",
+        "b": "likely_harmful",
+        "pairs_a": 435219,
+        "pairs_b": 402054,
+        "pairs_unknown": 644005,
+        "rate_a": 0.007704167327253635,
+        "rate_b": 0.006312584876658359,
+        "rate_unknown": 0.015315098485260208,
+        "odds_ratio": 1.2220988805124164,
+        "ci": [
+          1.0773012199897278,
+          1.3752436279606393
+        ],
+        "diseases_with_both": 1406
+      }
+    },
+    "min_genes_3": {
+      "contraindication": {
+        "a": "likely_harmful",
+        "b": "likely_therapeutic",
+        "pairs_a": 133337,
+        "pairs_b": 137427,
+        "pairs_unknown": 2352175,
+        "rate_a": 0.0007349797880558285,
+        "rate_b": 0.0008586376767301913,
+        "rate_unknown": 0.001682697928512972,
+        "odds_ratio": 0.8566145988530567,
+        "ci": [
+          0.5251565840154665,
+          1.2149988988730633
+        ],
+        "diseases_with_both": 1004
+      },
+      "approved_indication": {
+        "a": "likely_therapeutic",
+        "b": "likely_harmful",
+        "pairs_a": 137427,
+        "pairs_b": 133337,
+        "pairs_unknown": 2352175,
+        "rate_a": 0.0033472316211515933,
+        "rate_b": 0.002827422245888238,
+        "rate_unknown": 0.0071172425521060295,
+        "odds_ratio": 1.1841801838958026,
+        "ci": [
+          0.9495572505991863,
+          1.4767010780808947
+        ],
+        "diseases_with_both": 1004
+      }
+    },
+    "expression_direction": {
+      "contraindication": {
+        "a": "likely_harmful",
+        "b": "likely_therapeutic",
+        "pairs_a": 136844,
+        "pairs_b": 160529,
+        "pairs_unknown": 1184710,
+        "rate_a": 0.00273303908099734,
+        "rate_b": 0.002734708370450199,
+        "rate_unknown": 0.0024529209680006075,
+        "odds_ratio": 0.9995849782534982,
+        "ci": [
+          0.7836061662817693,
+          1.2611143876768491
+        ],
+        "diseases_with_both": 558
+      },
+      "approved_indication": {
+        "a": "likely_therapeutic",
+        "b": "likely_harmful",
+        "pairs_a": 160529,
+        "pairs_b": 136844,
+        "pairs_unknown": 1184710,
+        "rate_a": 0.014240417619246366,
+        "rate_b": 0.011136768875507878,
+        "rate_unknown": 0.010893805235036422,
+        "odds_ratio": 1.2825712211607392,
+        "ci": [
+          1.074341032280381,
+          1.5767195616965792
+        ],
+        "diseases_with_both": 558
+      }
+    }
+  },
+  "hypotheses": {
+    "hypotheses": 7315,
+    "by_label": {
+      "likely_therapeutic": 407,
+      "direction_unknown": 6389,
+      "likely_harmful": 519
+    },
+    "network_robust_by_label": {
+      "direction_unknown": 988,
+      "likely_harmful": 43,
+      "likely_therapeutic": 54
+    }
+  },
+  "seconds": 69.7
+}

@@ -117,8 +117,12 @@ export const searchIndex = () => json<SearchIndex>("search.json.gz");
 export const xrefs = () => json<Record<string, number>>("xrefs.json.gz");
 
 export interface Table<C extends string> { cols: C[]; rows: unknown[][] }
+export type Direction = "likely_therapeutic" | "likely_harmful" | "direction_unknown";
+// v3 signed evidence: a disease risk gene (risk +1 = higher activity raises risk) and one SIGNOR path to it;
+// path[0] carries the drug's action sign on that target, later entries the sign of the edge into that gene.
+export interface SignedChain { gene: string; symbol: string; risk: number; path: [string, string, number][] }
 export interface Hypotheses {
-  repurposing: Table<string> & { auroc: number; pairs: number; threshold: number };
+  repurposing: Table<string> & { auroc: number; pairs: number; threshold: number; signed?: Record<string, SignedChain[]>; signedValidated?: boolean | null };
   linkPred: Table<string> & { eval: Record<string, Record<string, { auroc: number; auprc: number }>> };
   diamond: Table<string> & { eval: Record<string, unknown> };
 }
@@ -180,6 +184,25 @@ export interface V2Disease {
   gwasLoci?: number;
 }
 export const v2Disease = (id: string) => optional<V2Disease>(`v2/disease/${fileOf(id)}.json.gz`);
+
+// v3 "where does the genetics act" (Phase 3): genetics-weighted cell types (Tabula Sapiens), enhancer biosamples
+// enriched for GWAS loci, top enhancer-linked genes (ENCODE-rE2G).
+export interface V3Disease {
+  cells?: [string, number, number][];          // cell type, z, q
+  cellGenes?: number;
+  biosamples?: [string, number, number][];     // biosample, z, enrichment
+  loci?: number;
+  genes?: [string, string, number, string][];  // gene id, symbol, rE2G support, biosample of the strongest link
+  factors?: [number, number][];                // MOFA+ factor, score standardised over the 330 fitted diseases
+}
+export const v3Disease = (id: string) => optional<V3Disease>(`v3/disease/${fileOf(id)}.json.gz`);
+
+// v3 Phase 4d: MOFA+ factor summaries.
+export interface MofaFactor {
+  factor: number; r2: number; eta2: number; views: Record<string, number>;
+  features: Record<string, string[]>; high: string[]; low: string[];
+}
+export const v3Factors = () => json<{ diseases: number; factors: MofaFactor[] }>("v3/factors.json.gz");
 
 export interface DrugSafety {
   warnings?: { type: string; class: string | null; country: string | null; year: number | null }[];

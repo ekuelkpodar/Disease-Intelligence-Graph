@@ -22,4 +22,5 @@ web/test-results/
 web/playwright-report/
 # v2: caches (441 MB comorbidity accumulators, API pages, non-commercial FooDB food lists) and the large pair table
 data/v2_cache/
+data/v3_cache/
 reports/v2/drug_proximity_full.parquet

@@ -24,6 +24,7 @@ const VIEWS = [
   ["map-fibrosis", "#/map?overlay=fibrosis&only=1"],
   ["map-nongenetic", "#/map?overlay=nonGenetic"],
   ["hypotheses", "#/hypotheses"],
+  ["hypotheses-signed", "#/hypotheses?tab=repurposing&why=CHEMBL900%7CMONDO%3A0037871"],
   ["methods", "#/methods"],
   ["tools", "#/tools"],
   ["builder", "#/builder"],

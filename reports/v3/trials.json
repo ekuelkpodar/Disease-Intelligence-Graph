@@ -1,0 +1,36 @@
+{
+  "studies_interventional_drug": 224721,
+  "with_phase": 200107,
+  "status": {
+    "COMPLETED": 127581,
+    "UNKNOWN": 28383,
+    "RECRUITING": 20986,
+    "TERMINATED": 20379,
+    "NOT_YET_RECRUITING": 8945,
+    "ACTIVE_NOT_RECRUITING": 8761,
+    "WITHDRAWN": 8166,
+    "ENROLLING_BY_INVITATION": 819
+  },
+  "stopped": 29246,
+  "stopped_with_reason": 25665,
+  "stop_category": {
+    "enrolment": 7914,
+    "other": 7630,
+    "business": 6159,
+    "none": 3581,
+    "efficacy": 2062,
+    "safety": 1900
+  },
+  "mapped": {
+    "trials_with_pair": 99778,
+    "pairs": 84730,
+    "diseases": 2469,
+    "drugs": 7028
+  },
+  "hard_negatives": {
+    "pairs": 1735,
+    "diseases": 437,
+    "drugs": 687
+  },
+  "seconds": 105.3
+}
