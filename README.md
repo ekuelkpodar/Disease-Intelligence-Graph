@@ -97,6 +97,14 @@ The home page: search, then four questions to start from. This shot shows the to
 |---|---|---|
 | ![Gene layer view](docs/screenshots/v3/gene-layers.png) | ![Structure notice](docs/screenshots/v3/structure-notice.png) | ![Structure viewer](docs/screenshots/v3/structure.png) |
 
+**Hypotheses page** (synthetic fixtures). Each card is labelled a hypothesis and shows its score, direction, robustness across networks, counter-evidence and supporting path. Every value in this shot is a test value, including the calibration figures and the comparison against popularity in the yellow banner: the ensemble has not been run on the real graph yet, so there is no real number to show.
+
+![Hypotheses page](docs/screenshots/v3/hypotheses.png)
+
+**Map of diseases** (real graph). This shot was taken on the real data on 2026-12-02, before the visual refresh, so the header and styling differ from the shots above. The Map cannot be drawn from the test fixtures, so it has not been retaken in the new design.
+
+![Map of diseases](docs/screenshots/phase3/map.png)
+
 ### Views from v1
 
 The screenshots below are from v1 on the real graph; the views still exist but the layout has changed.
