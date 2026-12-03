@@ -1,3 +1,4 @@
+import { FlaskConical, GitCompareArrows, Lightbulb, Map as MapIcon, Menu, Wrench, X, type LucideIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { EvidenceLegend } from "./components/EvidenceLegend";
 import { CommandPalette } from "./components/Search";
@@ -24,10 +25,22 @@ const pages: Record<Page, React.LazyExoticComponent<() => React.JSX.Element>> = 
   attention: lazy(() => import("./pages/Attention")),
 };
 
-const NAV: { page: Page; label: string }[] = [
-  { page: "compare", label: "Compare" }, { page: "map", label: "Map" },
-  { page: "hypotheses", label: "Hypotheses" }, { page: "tools", label: "Tools" }, { page: "methods", label: "Methods" },
+const NAV: { page: Page; label: string; icon: LucideIcon }[] = [
+  { page: "compare", label: "Compare", icon: GitCompareArrows }, { page: "map", label: "Map", icon: MapIcon },
+  { page: "hypotheses", label: "Hypotheses", icon: Lightbulb }, { page: "tools", label: "Tools", icon: Wrench },
+  { page: "methods", label: "Methods", icon: FlaskConical },
 ];
+
+/** Three stacked layers: the mark of the app, drawn inline so it costs no request. */
+const Logo = () => (
+  <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden className="shrink-0">
+    <rect width="26" height="26" rx="7" fill="#16181d" />
+    <ellipse cx="13" cy="17.5" rx="8" ry="3" fill="#00b894" opacity="0.95" />
+    <ellipse cx="13" cy="13" rx="8" ry="3" fill="#f2a600" opacity="0.95" />
+    <ellipse cx="13" cy="8.5" rx="8" ry="3" fill="#519ced" />
+    <line x1="13" y1="6" x2="13" y2="20" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+);
 
 const TOOLS: Page[] = ["builder", "sandbox", "foods", "attention"];
 
@@ -55,39 +68,44 @@ export default function App() {
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
         Skip to content</a>
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-        <div className="flex items-center gap-3 px-4 py-2 sm:px-5">
-          <a href={href("home")} className="shrink-0 text-[15px] font-semibold tracking-tight">Disease Intelligence Graph</a>
-          <nav aria-label="Tools" className="ml-2 hidden items-center gap-1 md:flex">
-            {NAV.map((n) => (
-              <a key={n.page} href={href(n.page)} aria-current={route.page === n.page || (n.page === "tools" && TOOLS.includes(route.page)) ? "page" : undefined}
-                className={`rounded-md px-2.5 py-1 text-sm ${route.page === n.page || (n.page === "tools" && TOOLS.includes(route.page)) ? "bg-panel font-medium text-ink" : "text-ink2 hover:text-ink"}`}>{n.label}</a>
-            ))}
+      <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex h-[52px] max-w-[1600px] items-center gap-3 px-4 sm:px-5">
+          <a href={href("home")} className="flex shrink-0 items-center gap-2 text-[15px] font-semibold tracking-tight">
+            <Logo /><span className="hidden min-[420px]:inline">Disease Intelligence Graph</span><span className="sr-only min-[420px]:hidden">Disease Intelligence Graph</span><span aria-hidden className="min-[420px]:hidden">DIG</span></a>
+          <nav aria-label="Tools" className="ml-3 hidden items-center gap-0.5 md:flex">
+            {NAV.map((n) => {
+              const on = route.page === n.page || (n.page === "tools" && TOOLS.includes(route.page));
+              return (
+                <a key={n.page} href={href(n.page)} aria-current={on ? "page" : undefined}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${on ? "bg-ink font-medium text-white" : "text-ink2 hover:bg-panel hover:text-ink"}`}>
+                  <n.icon size={15} aria-hidden strokeWidth={on ? 2.2 : 1.8} />{n.label}</a>
+              );
+            })}
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <CommandPalette />
-            <span className="hidden rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-900 ring-1 ring-amber-200 lg:inline">
+            <span className="hidden rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-900 ring-1 ring-amber-200 xl:inline">
               Research tool · not for clinical decision-making</span>
-            <button type="button" className="rounded border border-line px-2.5 py-1 text-sm md:hidden" aria-expanded={menu}
-              aria-controls="mobile-nav" onClick={() => setMenu(!menu)}>Menu</button>
+            <button type="button" className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm md:hidden" aria-expanded={menu}
+              aria-controls="mobile-nav" onClick={() => setMenu(!menu)}>{menu ? <X size={15} aria-hidden /> : <Menu size={15} aria-hidden />}Menu</button>
           </div>
         </div>
         {menu && (
-          <nav id="mobile-nav" aria-label="Tools" className="grid gap-1 border-t border-line px-4 py-2 md:hidden">
-            <a href={href("home")} className="py-1.5 text-sm">Home & search</a>
-            {NAV.map((n) => <a key={n.page} href={href(n.page)} className="py-1.5 text-sm">{n.label}</a>)}
-            <span className="py-1 text-xs text-amber-900">Research tool · not for clinical decision-making</span>
+          <nav id="mobile-nav" aria-label="Tools" className="grid gap-0.5 border-t border-line px-3 py-2 md:hidden">
+            <a href={href("home")} className="rounded-lg px-2 py-2 text-sm hover:bg-panel">Home & search</a>
+            {NAV.map((n) => <a key={n.page} href={href(n.page)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-panel"><n.icon size={15} aria-hidden />{n.label}</a>)}
+            <span className="px-2 py-1 text-xs text-amber-900">Research tool · not for clinical decision-making</span>
           </nav>
         )}
       </header>
       <Trail current={route.id} />
       <main id="main" tabIndex={-1} className="min-h-screen min-w-0 flex-1 outline-none">
         <Suspense fallback={<Loading what="page" />}>
-          <P key={route.page + (route.id ?? "")} />
+          <div key={route.page + (route.id ?? "")} className="page-enter"><P /></div>
         </Suspense>
       </main>
       {entityPage && <EvidenceLegend />}
-      <footer className="border-t border-line px-5 py-3 text-xs text-ink2">
+      <footer className="border-t border-line bg-panel/60 px-5 py-4 text-xs text-ink2">
         Disease Intelligence Graph · a research tool, not for clinical decision-making · every number comes from the
         build reports · <a className="link" href={href("methods")}>Methods, sources & licences</a>
       </footer>

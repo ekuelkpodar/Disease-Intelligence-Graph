@@ -15,6 +15,13 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
 - **Phase 5** Text embeddings in the Map and text scorers (5a); path model (5b), ensemble with calibration and
   conformal sets (5d), counter-evidence per hypothesis (5e): code and tests, full benchmark run still pending;
   ClinicalTrials.gov labels, local only (5f).
+- **App: layer stack and visual refresh.** `web/src/components/LayerStack.tsx` (D3): every kind of link a disease,
+  gene or drug has, drawn as a stack of discs around a shared spine; a layer opens into a top-down view with one wedge
+  per evidence type, an evidence filter, tooltips and a keyboard-reachable list of the same links. The open layer is
+  in the URL (`?layer=genes`). Counts come from the build's totals; predictions are never drawn as a layer. Home gets
+  a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
+  `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
+  and `npm run perf` still have to be run on the data machine.
 - **Phase 6** `dig/v3/trajectories.py` (`make v3-trajectories`): age-layered comorbidity network, communities across
   age layers, structural reducibility of the disease-disease layers. Runs from committed tables; the sex-specific
   networks and the genetic share need the raw data and the graph.

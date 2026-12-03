@@ -48,10 +48,10 @@ export function PageTabs({ tabs, value }: { tabs: { key: string; label: ReactNod
   const cur = visible.some((t) => t.key === value) ? value : visible[0].key;
   return (
     <Tabs.Root value={cur} onValueChange={(v) => setParams({ tab: v === visible[0].key ? null : v }, false)}>
-      <Tabs.List aria-label="Sections" className="sticky top-[49px] z-20 -mx-4 flex gap-1 overflow-x-auto border-b border-line bg-white px-4 sm:-mx-5 sm:px-5">
+      <Tabs.List aria-label="Sections" className="sticky top-[var(--header-h)] z-20 -mx-4 flex gap-0.5 overflow-x-auto border-b border-line bg-white/90 px-4 backdrop-blur-md sm:-mx-5 sm:px-5">
         {visible.map((t) => (
           <Tabs.Trigger key={t.key} value={t.key}
-            className="shrink-0 border-b-2 border-transparent px-3 py-2 text-sm text-ink2 hover:text-ink data-[state=active]:border-accent data-[state=active]:font-medium data-[state=active]:text-ink">
+            className="-mb-px shrink-0 rounded-t-md border-b-2 border-transparent px-3 py-2.5 text-sm text-ink2 transition-colors hover:bg-panel hover:text-ink data-[state=active]:border-accent data-[state=active]:font-medium data-[state=active]:text-ink">
             {t.label}
           </Tabs.Trigger>
         ))}

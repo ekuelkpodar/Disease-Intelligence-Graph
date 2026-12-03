@@ -1,4 +1,6 @@
-import { useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
+import { LayerPanelFallback } from "../components/LayerFallback";
+import { geneLayers } from "../lib/layers";
 import { DataTable } from "../components/DataTable";
 import { Metric } from "../components/Metric";
 import { PageTabs, rowColumns, rowCsv, scoreKeyOf } from "../components/rows";
@@ -9,10 +11,13 @@ import { entityHref, href, useRoute } from "../lib/router";
 import { fmt } from "../lib/style";
 import { visit } from "../lib/trail";
 
+const LayerPanel = lazy(() => import("../components/LayerPanel"));
+
 export default function GenePage() {
   const { id, params } = useRoute();
   const { data, error, retry } = useAsync(() => Promise.all([entity("gene", id!), vocab()]), [id]);
   useEffect(() => { if (data) { visit({ id: data[0].id, name: data[0].symbol }); document.title = `${data[0].symbol} · Disease Intelligence Graph`; } }, [data]);
+  const layers = useMemo(() => (data ? geneLayers(data[0]) : []), [data]);
   if (error) return <div className="p-5"><ErrorBox error={error} retry={retry} what={id ?? "this gene"} /></div>;
   if (!data) return <Loading what="gene" />;
   const [g, v] = data;
@@ -21,7 +26,7 @@ export default function GenePage() {
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-4 sm:px-5" data-ready="1">
       <header className="mb-4">
         <div className="text-xs uppercase tracking-wide text-ink2">Gene</div>
-        <h1 className="text-2xl font-semibold tracking-tight">{g.symbol} <span className="text-base font-normal text-ink2">{g.name}</span></h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{g.symbol} <span className="text-base font-normal text-ink2">{g.name}</span></h1>
         <div className="mt-1 flex flex-wrap gap-1.5 text-xs text-ink2">
           <span>{g.id}</span>{g.hgnc && <span>· {g.hgnc}</span>}{g.biotype && <Pill>{g.biotype.replace(/_/g, " ")}</Pill>}
           {g.inInteractome ? <Pill>in interactome · {fmt(g.nInteractors)} partners</Pill> : <Pill tone="warn">not in the interactome</Pill>}
@@ -51,6 +56,10 @@ export default function GenePage() {
           </Panel>) },
         { key: "modules", label: "Modules & predictions", content: () => <Modules g={g} /> },
         { key: "gwas", label: `GWAS loci (${g.gwas.length})`, hidden: !g.gwas.length, content: () => <Gwas g={g} /> },
+        { key: "layers", label: "Layer view", content: () => (
+          <Suspense fallback={<LayerPanelFallback n={layers.length} />}>
+            <LayerPanel name={g.symbol} layers={layers} note="Module membership and predictions are on the Modules & predictions tab; they are not graph links." />
+          </Suspense>) },
       ]} />
     </div>
   );
