@@ -809,3 +809,75 @@ igv_reference_tracks:
     Dropped on 2026-12-03: the licence of the hosted reference files is not stated, and the GWAS loci files in the
     bundle carry a variant id, lead p, the L2G gene and the nearest gene but no chromosome, position or assembly
     column, so a track view would also need an exporter change. To revisit, confirm the licence first.
+
+# ------------------------------------------------------------------ roadmap R2 candidates (licence gate, 2026-12-03)
+# Proposed, NOT downloaded; waiting for Ekue's approval. Terms and sizes were read from the providers' pages and
+# HTTP headers on 2026-12-03.
+
+gnomad_constraint:
+  name: gnomAD v4.1 gene constraint metrics
+  layer: gene node attribute (loss-of-function intolerance)
+  version: v4.1 (file dated 2024-04-18)
+  url: https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/constraint/gnomad.v4.1.constraint_metrics.tsv
+  license: CC0 1.0 (gnomAD terms; attribution requested, no re-identification)
+  commercial: true
+  redistribute: true
+  bundle: per-gene constraint scores on gene pages
+  bytes: 95.5 MB
+  status: candidate
+  note: The CC0 text names "primary data from the gnomAD exomes and genomes"; no separate statement for the constraint table was found.
+
+finngen:
+  name: FinnGen public summary results (R12 and R13 manifests, credible sets, endpoint definitions)
+  layer: dated GWAS releases for a second prospective split
+  version: R12 (2024-11-04), R13 (2026-06-02)
+  url: https://storage.googleapis.com/finngen-public-data-r13/summary_stats/finngen_R13_manifest.tsv
+  license: no named licence; "freely used by the scientific community"; "not intended to serve as a basis for product development"
+  commercial: unclear
+  redistribute: unknown
+  bundle: nothing (local evaluation and report statistics only)
+  bytes: manifests under 1 MB each; credible sets per endpoint, total not measured; LoF burden file 360 MB (R12)
+  status: candidate
+  note: Full per-endpoint summary statistics are NOT proposed (far over the 2 GB limit). Credible-set and LoF paths were found by probing, not from a documented page.
+
+eqtlgen:
+  name: eQTLGen phase I significant cis- and trans-eQTLs (blood)
+  layer: variant-to-gene evidence for Mendelian randomisation
+  version: cis 2019-12-11, trans 2018-09-04
+  url: https://download.gcc.rug.nl/downloads/eqtlgen/cis-eqtl/2019-12-11-cis-eQTLsFDR0.05-ProbeLevel-CohortInfoRemoved-BonferroniAdded.txt.gz
+  license: none stated (copyright notice and citation request only)
+  commercial: unclear
+  redistribute: unknown
+  bundle: nothing
+  bytes: 323 MB (cis) + 1.8 MB (trans)
+  status: candidate
+
+ukbb_genetic_correlation:
+  name: UK Biobank genetic correlation results (Neale lab, ukbb-rg)
+  layer: disease-disease genetic correlation
+  version: not verified
+  url: https://ukbb-rg.hail.is
+  license: none stated for the data (the code and results repository is MIT)
+  commercial: unclear
+  redistribute: unknown
+  bundle: nothing until terms are confirmed
+  bytes: not verified (the download folder did not load)
+  status: candidate
+
+tcrd_tdl:
+  name: Pharos / TCRD target development levels
+  layer: gene node attribute (how well studied a target is); roadmap R1
+  version: pharos400 canonical TDL table
+  url: https://opendata.ncats.nih.gov/public/pharos/pharos400_tdls_canonicals.csv
+  license: CC BY-SA 4.0 per the TCRD README (which links the CC BY 4.0 deed); source licences still apply
+  commercial: true
+  redistribute: true (attribution, share-alike)
+  bundle: development level per gene, with attribution
+  bytes: 44.6 MB
+  status: candidate
+  note: A 2021 snapshot for the time split exists only as full SQL dumps of 3.6 to 7.4 GB, over the 2 GB ask-first limit; not proposed.
+
+rejected_r2:
+  - {name: OpenGWAS, reason: "EULA limits use to non-commercial research, needs a token and forbids bulk download through the API"}
+  - {name: EpiGraphDB (MR-EvE), reason: "no licence or bulk download found; API only"}
+  - {name: GWAS Atlas, reason: "site did not answer on 2026-12-03; terms not verified"}

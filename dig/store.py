@@ -45,12 +45,13 @@ HYPOTHESIS_LABEL = "computational hypothesis, not a finding; not medical advice"
 
 # Edge `source` values (case-insensitive prefix match) that must never leave the machine.
 LOCAL_ONLY_EDGE_SOURCES = ("HMDB", "CTD", "FooDB", "DisGeNET", "LOINC", "HuRI", "BioPlex", "Deng", "ClinicalTrials",
-                           "Nightingale", "OmniPath")
+                           "Nightingale", "OmniPath", "FinnGen", "eQTLGen", "UKBB-rg")
 # sources.yaml keys with a restrictive or unconfirmed licence -> the pattern above that covers their edges, or None
 # when the source never produces a graph edge (used for validation, features or report statistics only).
 RESTRICTED = {"hmdb": "HMDB", "ctd_chem_disease": "CTD", "foodb": "FooDB", "disgenet": "DisGeNET", "loinc": "LOINC",
               "huri": "HuRI", "bioplex": "BioPlex", "deng_plasma_proteome_atlas": "Deng",
               "clinicaltrials_gov": "ClinicalTrials", "nightingale_nmr_atlas": "Nightingale", "omnipath": "OmniPath",
+              "finngen": "FinnGen", "eqtlgen": "eQTLGen", "ukbb_genetic_correlation": "UKBB-rg",
               "igv_reference_tracks": None}                         # candidate, app view only: never a graph edge
 _NOT_SHIPPABLE = re.compile(r"^\s*(false|no\b|unknown|none|treat as local-only|only edges)", re.IGNORECASE)
 
