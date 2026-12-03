@@ -114,7 +114,7 @@ function CodeBlock({ c, ages }: { c: ComorbCode; ages: string[] }) {
   );
 }
 
-const AGES = ["0-9", "10-19", "20-29", "30-39", "40-49", "50-59", "60-69", "70-79"];
+export const AGES = ["0-9", "10-19", "20-29", "30-39", "40-49", "50-59", "60-69", "70-79"];
 
 export function ComorbidityTab({ id, name }: { id: string; name: string }) {
   const { data, error } = useV2(id);

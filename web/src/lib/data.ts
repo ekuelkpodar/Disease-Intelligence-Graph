@@ -307,3 +307,17 @@ export interface BenchRow {
 }
 export interface BenchSplit { key: string; title: string; task: string; k: number; diseases: number; candidates: number; positives: number; rows: BenchRow[] }
 export const v3Benchmark = () => optional<{ splits: BenchSplit[] }>("v3/benchmark.json.gz");
+
+// ------------------------------------------------------------------ v3 Phase 6 (dig/web_v3.py lifecourse), optional
+/** Age-layered comorbidity communities. codes: [ICD-10 code, label, MONDO id of an exact cross-reference or null,
+ *  community per age layer (-1 = no comorbidity link in that layer)]. Every number in `stats` comes from
+ *  reports/v3/trajectories.json. */
+export interface Lifecourse {
+  source: string; ages: string[]; omega: number; min_codes: number; min_span: number;
+  stats: { codes: number; state_nodes: number; communities: number; reported: number; trajectories: number; changing: number | null;
+    seed_ari: number | null; seed_ari_min: number | null; seeds: number; pairs_per_age: number[] };
+  not_run: Record<string, string>;
+  communities: { id: number; codes: number; per_age: number[]; run: number; trajectory: boolean }[];
+  codes: [string, string, string | null, number[]][];
+}
+export const v3Lifecourse = () => optional<Lifecourse>("v3/lifecourse.json.gz");
