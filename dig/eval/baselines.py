@@ -111,6 +111,7 @@ class Popularity(Scorer):
 class Literature(Scorer):
     name = "literature"
     tasks = ("gene",)
+    leaky = True          # 2026 paper counts include papers written after (and about) the held-out associations
     description = "PubTator3 papers mentioning the gene (2026 counts: shares the future-knowledge leak)"
 
     def score(self, split):

@@ -20,6 +20,11 @@ Calibration: isotonic regression of the stacker probability, cross-fitted the sa
 Conformal: split-conformal threshold per held-out group from the other groups' positives (level 1 - alpha); each
 disease's set is every candidate at or above it, so "the true candidate is in the top K" with K = set size.
 
+Leak in a covariate: on gene tasks the literature covariate is the 2026 PubTator paper count, which includes papers
+written after the held-out associations (the `literature` scorer is flagged leaky for the same reason). It is in the
+stacker to absorb study bias, but it means the stacked ensemble on the gene time split is NOT leak-free; the report
+says so (meta["leaky_covariates"]). The Borda ensemble uses no covariates and is unaffected.
+
 Covariate scale: covariates are standardised with the mean and SD of the split they were fitted on, and the saved
 artifact carries that mean and SD, so a production split is scored on the scale the weights were learned on (not
 re-standardised on its own distribution). A covariate that is constant on the fitting split (earlier_trial on the
@@ -241,6 +246,7 @@ class Ensemble(Scorer):
         W = np.array(weights)
         self.meta[split.name] = {
             "components": names, "covariates": cnames, "groups": len(groups),
+            "leaky_covariates": [n for n in cnames if n == "log_literature"],
             "covariates_constant": [n for n, sd in zip(cnames, scale["std"], strict=True) if sd <= MIN_STD],
             "weights_mean": {n: float(v) for n, v in zip(names + cnames + ["intercept"], W.mean(0), strict=True)},
             "weights_min": {n: float(v) for n, v in zip(names + cnames + ["intercept"], W.min(0), strict=True)},

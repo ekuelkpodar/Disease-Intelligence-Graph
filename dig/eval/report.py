@@ -98,6 +98,9 @@ def learning_verdict(s: dict) -> str:
     if "ensemble_stacker" in done:
         txt += (" The stacked ensemble learns its weights from other diseases' held-out labels, so its row is "
                 "optimistic; the Borda ensemble uses no labels.")
+        if s["task"] == "gene":
+            txt += (" On gene tasks the stacker also uses the 2026 literature count as a covariate, which has seen papers "
+                    "written after the held-out associations, so its row here is not leak-free.")
     if missing:
         txt += f" Not run on this split: {', '.join(missing)}."
     return txt
