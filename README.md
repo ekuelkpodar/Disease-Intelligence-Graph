@@ -83,7 +83,19 @@ These views were added after the screenshots below were taken. They are tested o
 - **Protein structure tab** (gene pages). A 3D viewer (Mol*) with predicted structures from AlphaFold DB and experimental ones from RCSB PDB, listed apart and labelled. A predicted structure is a model, and the view says so and shows the provider's confidence (pLDDT). Structures are not part of this site's data: the reader's browser fetches them from the two providers, and only after the reader clicks a notice that names both hosts. These are the only requests the app makes to a third party. The tab is shown for genes with exactly one reviewed UniProt accession. It has been tested with mocked provider responses only, not yet against the live providers.
 - **Refreshed home and shell.** A question-first home page with a bubble view of the graph's node types, a new header, typography and loading states.
 
-The screenshots below are from v1; the views still exist but the layout has changed.
+The screenshots in this section were taken from the app running on the repository's **synthetic test fixtures**, not on the real graph. The disease, gene and drug names, the counts, the scores and the protein structure shown are made up for testing ("test disease beta", `LGENE1`, accession `X9TEST`). They show how the views look and behave, not real findings.
+
+| Layer stack on a disease page | A layer opened (one wedge per evidence type) |
+|---|---|
+| ![Layer stack](docs/screenshots/v3/layer-stack.png) | ![Open layer](docs/screenshots/v3/layer-open.png) |
+
+| Layer view on a gene page | Structure tab: notice shown before any request | Structure tab: 3D viewer |
+|---|---|---|
+| ![Gene layer view](docs/screenshots/v3/gene-layers.png) | ![Structure notice](docs/screenshots/v3/structure-notice.png) | ![Structure viewer](docs/screenshots/v3/structure.png) |
+
+### Views from v1
+
+The screenshots below are from v1 on the real graph; the views still exist but the layout has changed.
 
 ### Multi-omics hub
 Evidence for a disease across each omics layer (genomics, transcriptomics, proteomics, interactomics, epigenomics, metabolomics, …). Circle area is the number of evidence edges. Click a layer to open its subgraph.
