@@ -1,0 +1,21 @@
+{
+ "_comment": "SYNTHETIC TEST FIXTURE for e2e/glance.spec.ts. Not real data.",
+ "cells": [
+  [
+   "test cell weak",
+   9.0,
+   0.4
+  ],
+  [
+   "test cell B",
+   2.5,
+   0.01
+  ],
+  [
+   "test cell A",
+   4.0,
+   0.001
+  ]
+ ],
+ "cellGenes": 5
+}

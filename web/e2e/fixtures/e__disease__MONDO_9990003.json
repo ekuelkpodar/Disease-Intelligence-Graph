@@ -1,0 +1,152 @@
+{
+ "_comment": "SYNTHETIC TEST FIXTURE for e2e/glance.spec.ts. Not real data; never copy these numbers into a report.",
+ "id": "MONDO:9990003",
+ "name": "test disease gamma",
+ "def": "A synthetic disease used only by the e2e fixtures.",
+ "syn": [],
+ "xrefs": [],
+ "cat": "test_category",
+ "cats": [
+  "test_category"
+ ],
+ "rare": false,
+ "tier": "core",
+ "lineage": [],
+ "children": [],
+ "nChildren": 0,
+ "fp": {},
+ "genes": [
+  [
+   "ENSG99900000002",
+   "TESTGENE2",
+   "GWAS_LOCUS",
+   "statistical",
+   0.9,
+   [
+    "test_b"
+   ],
+   null
+  ],
+  [
+   "ENSG99900000003",
+   "TESTGENE3",
+   "ASSOCIATED_WITH_GENE",
+   "text_mined",
+   0.99,
+   [
+    "test_c"
+   ],
+   null
+  ],
+  [
+   "ENSG99900000001",
+   "TESTGENE1",
+   "CAUSED_BY_GENE",
+   "curated",
+   0.5,
+   [
+    "test_a"
+   ],
+   null
+  ],
+  [
+   "ENSG99900000002",
+   "TESTGENE2",
+   "ASSOCIATED_WITH_GENE",
+   "statistical",
+   0.4,
+   [
+    "test_b"
+   ],
+   null
+  ],
+  [
+   "ENSG99900000004",
+   "TESTGENE4",
+   "GWAS_LOCUS",
+   "statistical",
+   0.6,
+   [
+    "test_b"
+   ],
+   null
+  ]
+ ],
+ "geneTotals": {
+  "curated": 1,
+  "statistical": 5,
+  "text_mined": 14
+ },
+ "phenotypes": [],
+ "drugs": {
+  "approved": [],
+  "trials": [],
+  "contraindicated": [],
+  "offLabel": []
+ },
+ "signals": [],
+ "cpg": [],
+ "pathogens": [],
+ "anatomy": [],
+ "molecules": [],
+ "hyps": [
+  {
+   "drug": "CHEMBL9990001",
+   "name": "TESTDRUG-A",
+   "z": -2.1,
+   "dc": 1.2,
+   "nTargets": 2,
+   "inTrials": false,
+   "approvedInLineage": false,
+   "targets": [
+    "TESTGENE1"
+   ]
+  },
+  {
+   "drug": "CHEMBL9990002",
+   "name": "TESTDRUG-B",
+   "z": -3.5,
+   "dc": 1.0,
+   "nTargets": 1,
+   "inTrials": true,
+   "approvedInLineage": false,
+   "targets": [
+    "TESTGENE2"
+   ]
+  },
+  {
+   "drug": "CHEMBL9990003",
+   "name": "TESTDRUG-C",
+   "z": -1.0,
+   "dc": 1.5,
+   "nTargets": 3,
+   "inTrials": false,
+   "approvedInLineage": true,
+   "targets": [
+    "TESTGENE4"
+   ]
+  }
+ ],
+ "related": {
+  "sab": [],
+  "sharedGenes": [],
+  "sharedSymptoms": [],
+  "surprising": []
+ },
+ "counts": {
+  "causal": 1,
+  "assoc": 19
+ },
+ "gwasFrac": null,
+ "evTotal": 20,
+ "module": null,
+ "tissue": {
+  "n": 3,
+  "z": [
+   0.2,
+   2.4,
+   1.1
+  ],
+  "top": []
+ }
+}

@@ -1,0 +1,134 @@
+{
+ "_comment": "SYNTHETIC TEST FIXTURE for e2e/glance.spec.ts. Not real data.",
+ "comorb": [
+  {
+   "icd": "T01",
+   "name": "test code",
+   "match": "narrower",
+   "meanAge": 50,
+   "prev": [
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "nPartners": 3,
+   "partners": [
+    [
+     "T02",
+     "test partner low",
+     1.5,
+     1.0,
+     2.0,
+     0.001,
+     100,
+     [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     null,
+     null,
+     2.0,
+     []
+    ],
+    [
+     "T03",
+     "test partner high",
+     4.2,
+     3.7,
+     4.7,
+     0.001,
+     100,
+     [
+      null,
+      null,
+      2.0,
+      6.0,
+      3.0,
+      9.0,
+      null,
+      null
+     ],
+     [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     null,
+     null,
+     2.0,
+     [
+      "MONDO:9990002"
+     ]
+    ],
+    [
+     "T04",
+     "test partner mid",
+     2.8,
+     2.3,
+     3.3,
+     0.001,
+     100,
+     [
+      null,
+      3.0,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     null,
+     null,
+     2.0,
+     []
+    ]
+   ]
+  }
+ ],
+ "cells": [
+  [
+   "test cell expression",
+   5,
+   10,
+   3.0,
+   0.001
+  ]
+ ]
+}

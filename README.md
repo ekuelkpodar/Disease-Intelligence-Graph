@@ -101,6 +101,10 @@ The home page: search, then four questions to start from. This shot shows the to
 
 ![Life-course comorbidity](docs/screenshots/v3/lifecourse.png)
 
+**Five-second disease summary** (synthetic fixture). The disease Overview now opens with five cells: top genes with their evidence type, cell types, tissues, strongest comorbidities with the age group where each peaks, and the top drug hypotheses. Each cell links to the tab with the full list and says so when there is nothing to show. The hypotheses are ranked by network proximity, not by the direction labels, because those labels did not predict held-out outcomes (Phase 2).
+
+![At a glance](docs/screenshots/v3/glance.png)
+
 **Hypotheses page** (synthetic fixtures). Each card is labelled a hypothesis and shows its score, direction, robustness across networks, counter-evidence and supporting path. Every value in this shot is a test value, including the calibration figures and the comparison against popularity in the yellow banner: the ensemble has not been run on the real graph yet, so there is no real number to show.
 
 ![Hypotheses page](docs/screenshots/v3/hypotheses.png)

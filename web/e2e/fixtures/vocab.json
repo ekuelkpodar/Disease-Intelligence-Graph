@@ -1,6 +1,10 @@
 {
  "_comment": "SYNTHETIC TEST FIXTURE for e2e/v3_fixtures.spec.ts. Not real data; never copy these numbers into a report.",
- "tissues": [],
+ "tissues": [
+  "Test tissue one",
+  "Test tissue two",
+  "Test tissue three"
+ ],
  "hpoSystems": [],
  "evidence": [
   "curated",

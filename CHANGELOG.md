@@ -22,6 +22,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
   `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
   and `npm run perf` still have to be run on the data machine.
+- **App: five-second disease summary** (Phase 8d). Five cells at the top of the disease Overview: top genes by
+  evidence tier, cell types, tissues, comorbidities with peak age, drug hypotheses (ranked by proximity, labelled
+  as hypotheses). Tested on synthetic fixtures.
 - **App: life-course comorbidity view** (`#/lifecourse`, Phase 6). Age layers as columns, communities as rows,
   code moves between communities, one code's path, CSV export. `dig/web_v3.py` writes `v3/lifecourse.json.gz` from
   the committed trajectory tables. Tested on a synthetic fixture; not yet run against the real bundle.
