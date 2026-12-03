@@ -241,16 +241,16 @@ make data-card                     # reports/v3/data_card.md (no data needed)
 ```bash
 dig tables
 dig query "SELECT predicate, evidence_type, edges FROM evidence_counts"
-dig query "SELECT n.name, e.source, e.evidence_type FROM edges e JOIN nodes n ON n.id = e.object \
+dig query "SELECT n.name, e.sources, e.evidence_type FROM edges_shippable e JOIN nodes n ON n.id = e.object \
            WHERE e.subject = 'MONDO:0004979' AND e.predicate = 'CAUSED_BY_GENE'" --format csv
 dig release dig-v3.tar.gz          # shippable graph + SHA-256 checksums + data card
 ```
 
-The view `edges_shippable` leaves out every edge from a local-only source. The release tarball and the MCP server read that view.
+An edge is one row per subject, predicate, object and evidence type, with its sources in the list columns `sources`, `source_versions` and `source_scores` (there is no single `source` column; `edge_sources_shippable` and `source_counts` give one row per edge and source). The table `edges_shippable` applies the same rule as the web export: an edge known only from local-only sources is left out, and an edge that also has a shippable source is kept with the local-only names, versions, scores and qualifiers removed. `dig store` reads the table back and fails if a local-only name is left. The release tarball and the MCP server read that table, never `edges`.
 
 ### Agent access (MCP)
 
-`dig mcp` starts a read-only [Model Context Protocol](https://modelcontextprotocol.io) server on stdio (`uv pip install -e ".[agent]"`, then `make store`). Tools: `search_entity`, `get_disease_profile`, `get_module`, `get_hypotheses`, `explain_path`, `compare_diseases`, `cite_sources`. Every row carries its evidence type, source and version, every response carries the label "hypothesis, not medical advice", no tool accepts SQL, and local-only sources are never returned.
+`dig mcp` starts a read-only [Model Context Protocol](https://modelcontextprotocol.io) server on stdio (`uv pip install -e ".[agent]"`, then `make store`). Tools: `search_entity`, `get_disease_profile`, `get_module`, `get_hypotheses`, `explain_path`, `compare_diseases`, `cite_sources`. Every edge row carries its evidence type, sources and their versions, every response carries the label "hypothesis, not medical advice", no tool accepts SQL, and local-only sources are never returned.
 
 ```json
 {"mcpServers": {"dig": {"command": "dig", "args": ["mcp"]}}}

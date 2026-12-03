@@ -4,11 +4,13 @@ Tools: search_entity, get_disease_profile, get_module, get_hypotheses, explain_p
 
 Rules the server enforces:
   * Read-only. The DuckDB store is opened read-only and no tool accepts SQL.
-  * Shippable data only. Every edge comes from the `edges_shippable` view (dig/store.py), so local-only sources
-    (CTD, FooDB, HMDB, the Deng atlas, ClinicalTrials.gov, unconfirmed-licence interactomes) are never returned.
+  * Shippable data only. Every edge comes from the `edges_shippable` table (dig/store.py), so local-only sources
+    (CTD, FooDB, HMDB, the Deng atlas, ClinicalTrials.gov, unconfirmed-licence interactomes) are never returned:
+    an edge known only from them is absent, and an edge that also has a shippable source lists that source only.
     Hypothesis tables are read through an allow-list of columns, so trial-derived columns cannot leak either.
-  * Evidence stays typed. Every edge row carries evidence_type, source and source_version; predictions are returned
-    only by get_hypotheses, with evidence_type "predicted".
+  * Evidence stays typed. Every edge row carries evidence_type and the parallel lists sources and source_versions
+    (a graph edge is one row per subject, predicate, object and evidence type, and may have several sources);
+    predictions are returned only by get_hypotheses, with evidence_type "predicted" and a single source.
   * Every response carries the label "hypothesis, not medical advice" (LABEL) and the graph's intended use.
 
 Run:  dig mcp          (stdio transport; needs data/store, built with `dig store`)
@@ -30,7 +32,9 @@ from .config import REPORTS, sources
 LABEL = "hypothesis, not medical advice"
 USE = "Research tool. Not for clinical decisions. Predictions are computational hypotheses, never curated facts."
 MAX_LIMIT = 200
-EDGE_COLS = "subject, predicate, object, evidence_type, source, source_version, score"
+EDGE_COLS = "subject, predicate, object, evidence_type, sources, source_versions, score"
+# every source of a group of edges, as one sorted "a; b" string
+SRC_AGG = "array_to_string(list_sort(list_distinct(flatten(list(sources)))), '; ')"
 EVIDENCE_ORDER = "CASE evidence_type WHEN 'curated' THEN 0 WHEN 'statistical' THEN 1 WHEN 'text_mined' THEN 2 ELSE 3 END"
 # hypothesis columns an agent may see (anything else in the parquet, e.g. a trial-derived column, is dropped)
 HYP_COLS = ["disease", "disease_name", "drug", "drug_name", "z", "d_c", "n_targets", "in_trials", "approved_in_lineage",
@@ -75,7 +79,7 @@ class Backend:
         me, other = ("object", "subject") if as_object else ("subject", "object")
         marks = ", ".join("?" for _ in predicates)
         return self._rows(
-            f"SELECT e.{other} AS id, n.name, e.predicate, e.evidence_type, e.source, e.source_version, e.score "
+            f"SELECT e.{other} AS id, n.name, e.predicate, e.evidence_type, e.sources, e.source_versions, e.score "
             f"FROM edges_shippable e LEFT JOIN nodes n ON n.id = e.{other} "
             f"WHERE e.{me} = ? AND e.predicate IN ({marks}) ORDER BY {EVIDENCE_ORDER}, e.score DESC NULLS LAST, id LIMIT ?",
             [node_id, *predicates, limit])
@@ -168,7 +172,8 @@ class Backend:
 
         def edge(prefix: str) -> str:
             return (f"{{'subject': {prefix}.subject, 'predicate': {prefix}.predicate, 'object': {prefix}.object, "
-                    f"'evidence_type': {prefix}.evidence_type, 'source': {prefix}.source, 'source_version': {prefix}.source_version}}")
+                    f"'evidence_type': {prefix}.evidence_type, 'sources': {prefix}.sources, "
+                    f"'source_versions': {prefix}.source_versions}}")
         paths = []
         for r in self._rows(f"SELECT {edge('x')} AS e1 FROM {und} x WHERE x.u = ? AND x.v = ? LIMIT ?", [from_id, to_id, n]):
             paths.append({"length": 1, "nodes": [from_id, to_id], "edges": [r["e1"]]})
@@ -201,9 +206,9 @@ class Backend:
         for layer, (preds, _) in layers.items():
             marks = ", ".join("?" for _ in preds)
             rows = self._rows(
-                f"WITH x AS (SELECT object AS id, min({EVIDENCE_ORDER}) AS tier, string_agg(DISTINCT source, '; ') AS sources "
+                f"WITH x AS (SELECT object AS id, min({EVIDENCE_ORDER}) AS tier, {SRC_AGG} AS sources "
                 f"           FROM edges_shippable WHERE subject = ? AND predicate IN ({marks}) GROUP BY object), "
-                f"     y AS (SELECT object AS id, min({EVIDENCE_ORDER}) AS tier, string_agg(DISTINCT source, '; ') AS sources "
+                f"     y AS (SELECT object AS id, min({EVIDENCE_ORDER}) AS tier, {SRC_AGG} AS sources "
                 f"           FROM edges_shippable WHERE subject = ? AND predicate IN ({marks}) GROUP BY object) "
                 "SELECT (SELECT count(*) FROM x) AS n_a, (SELECT count(*) FROM y) AS n_b, x.id, n.name, "
                 "       ['curated', 'statistical', 'text_mined', 'predicted'][greatest(x.tier, y.tier) + 1] AS evidence_type, "
@@ -248,8 +253,8 @@ def build_server(backend: Backend | None = None):
     be = backend or Backend()
     srv = Server("disease-intelligence-graph", instructions=(
         "Read-only access to the Disease Intelligence Graph (MONDO diseases linked to genes, phenotypes, drugs and omics "
-        f"layers). {USE} Every row carries evidence_type (curated | statistical | text_mined | predicted), source and "
-        "source_version: keep them when you report a fact. Start with search_entity to get ids."))
+        f"layers). {USE} Every edge row carries evidence_type (curated | statistical | text_mined | predicted) and the "
+        "parallel lists sources and source_versions: keep them when you report a fact. Start with search_entity to get ids."))
 
     def text(fn):
         def run(**kw) -> str:

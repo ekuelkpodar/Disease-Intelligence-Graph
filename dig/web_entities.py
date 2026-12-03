@@ -93,8 +93,9 @@ def shippable_edges(E: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
     """Remove local-only sources (dig/store.py LOCAL_ONLY_EDGE_SOURCES) from collapsed graph edges before export.
 
     An edge whose every source is local-only is dropped. An edge with both kinds keeps its shippable sources only:
-    the local-only names leave `sources`, `source_versions` and the per-source `qualifiers`, and the score becomes
-    the best score among the sources that remain (when `source_scores` is present). Returns the edges, in their
+    the local-only names leave `sources`, `source_versions` and the per-source `qualifiers`, `n_sources` is
+    recounted, and the score becomes the best score among the sources that remain (when `source_scores` is
+    present). dig/store.py builds `edges_shippable` with the same rule in SQL; a test compares the two. Returns the edges, in their
     original order, and counts for the export report. The bundle is public once deployed; dig/web_audit.py checks
     the result."""
     from .store import is_local_only
@@ -119,6 +120,8 @@ def shippable_edges(E: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
                 if r.get(col) is not None:
                     # a list that is not parallel to `sources` cannot be trimmed safely: export none of it
                     r[col] = [r[col][j] for j in keep] if len(r[col]) == n else None
+            if r.get("n_sources") is not None:
+                r["n_sources"] = len(keep)           # a count of 3 beside one name would say two sources were hidden
             if r.get("source_scores") is not None and "score" in r:
                 kept = [x for x in r["source_scores"] if x is not None]
                 r["score"] = max(kept) if kept else None

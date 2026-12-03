@@ -4,7 +4,7 @@
 
 The bundle becomes public when it is deployed (docs/deploy.md), so nothing from a source that may not be
 redistributed may be in it. The list of such sources is `LOCAL_ONLY_EDGE_SOURCES` in dig/store.py, the same list the
-store's `edges_shippable` view and the MCP server use. Every .json and .json.gz file is parsed and walked.
+store's `edges_shippable` table and the MCP server use. Every .json and .json.gz file is parsed and walked.
 
 What fails the audit (each finding names the source, the kind and the file; values are printed, never written):
 
