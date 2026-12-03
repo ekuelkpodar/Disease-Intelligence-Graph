@@ -1,0 +1,861 @@
+{
+ "_comment": "Sample of the v3/benchmark.json.gz bundle file (two splits, as written by dig/web_v3.py benchmark_payload from the committed reports/v3/benchmark.json). Used only as an e2e fixture.",
+ "splits": [
+  {
+   "key": "time_split_genes",
+   "title": "Time split, genes",
+   "task": "gene",
+   "k": 100,
+   "diseases": 277,
+   "candidates": 13996,
+   "positives": 8254,
+   "rows": [
+    {
+     "scorer": "node2vec",
+     "kind": "embedding",
+     "leaky": true,
+     "median": 0.897,
+     "ci": [
+      0.882,
+      0.914
+     ],
+     "delta": 0.093,
+     "dci": [
+      0.068,
+      0.116
+     ],
+     "share": 0.73,
+     "coverage": 1.0,
+     "auprc": 0.102,
+     "hits": 0.29,
+     "verdict": "beats",
+     "about": "cosine of v1 node2vec vectors; trained on the current graph, so it has seen the held-out labels"
+    },
+    {
+     "scorer": "multimodal+popularity",
+     "kind": "combination",
+     "leaky": false,
+     "median": 0.758,
+     "ci": [
+      0.733,
+      0.771
+     ],
+     "delta": 0.008,
+     "dci": [
+      -0.002,
+      0.018
+     ],
+     "share": 0.55,
+     "coverage": 1.0,
+     "auprc": 0.027,
+     "hits": 0.115,
+     "verdict": "same",
+     "about": "sum of ordinal rank percentiles of multimodal and popularity (v2, exploratory)"
+    },
+    {
+     "scorer": "popularity",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.745,
+     "ci": [
+      0.731,
+      0.768
+     ],
+     "delta": null,
+     "dci": null,
+     "share": null,
+     "coverage": 1.0,
+     "auprc": 0.018,
+     "hits": 0.078,
+     "verdict": "baseline",
+     "about": "training degree: diseases per gene, or training indications per drug"
+    },
+    {
+     "scorer": "literature",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.689,
+     "ci": [
+      0.675,
+      0.702
+     ],
+     "delta": -0.061,
+     "dci": [
+      -0.073,
+      -0.049
+     ],
+     "share": 0.27,
+     "coverage": 1.0,
+     "auprc": 0.007,
+     "hits": 0.03,
+     "verdict": "worse",
+     "about": "PubTator3 papers mentioning the gene (2026 counts: shares the future-knowledge leak)"
+    },
+    {
+     "scorer": "multimodal",
+     "kind": "embedding",
+     "leaky": false,
+     "median": 0.649,
+     "ci": [
+      0.639,
+      0.661
+     ],
+     "delta": -0.091,
+     "dci": [
+      -0.111,
+      -0.072
+     ],
+     "share": 0.25,
+     "coverage": 1.0,
+     "auprc": 0.018,
+     "hits": 0.072,
+     "verdict": "worse",
+     "about": "cosine to the disease-gene centroid, multimodal gene embedding"
+    },
+    {
+     "scorer": "expression",
+     "kind": "embedding",
+     "leaky": false,
+     "median": 0.642,
+     "ci": [
+      0.618,
+      0.658
+     ],
+     "delta": -0.1,
+     "dci": [
+      -0.122,
+      -0.079
+     ],
+     "share": 0.27,
+     "coverage": 1.0,
+     "auprc": 0.012,
+     "hits": 0.053,
+     "verdict": "worse",
+     "about": "cosine to the disease-gene centroid, expression gene embedding"
+    },
+    {
+     "scorer": "rwr",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.616,
+     "ci": [
+      0.595,
+      0.633
+     ],
+     "delta": -0.113,
+     "dci": [
+      -0.131,
+      -0.095
+     ],
+     "share": 0.18,
+     "coverage": 1.0,
+     "auprc": 0.018,
+     "hits": 0.104,
+     "verdict": "worse",
+     "about": "random walk with restart 0.5 from the disease genes on the interactome"
+    },
+    {
+     "scorer": "pathways",
+     "kind": "embedding",
+     "leaky": false,
+     "median": 0.615,
+     "ci": [
+      0.603,
+      0.632
+     ],
+     "delta": -0.112,
+     "dci": [
+      -0.13,
+      -0.094
+     ],
+     "share": 0.17,
+     "coverage": 1.0,
+     "auprc": 0.017,
+     "hits": 0.076,
+     "verdict": "worse",
+     "about": "cosine to the disease-gene centroid, pathways gene embedding"
+    },
+    {
+     "scorer": "adamic_adar",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.596,
+     "ci": [
+      0.578,
+      0.604
+     ],
+     "delta": -0.128,
+     "dci": [
+      -0.146,
+      -0.112
+     ],
+     "share": 0.15,
+     "coverage": 1.0,
+     "auprc": 0.017,
+     "hits": 0.078,
+     "verdict": "worse",
+     "about": "Adamic-Adar on the interactome between candidate (or its targets) and the disease genes"
+    },
+    {
+     "scorer": "ppi_embedding",
+     "kind": "embedding",
+     "leaky": false,
+     "median": 0.591,
+     "ci": [
+      0.578,
+      0.607
+     ],
+     "delta": -0.148,
+     "dci": [
+      -0.167,
+      -0.129
+     ],
+     "share": 0.12,
+     "coverage": 1.0,
+     "auprc": 0.007,
+     "hits": 0.036,
+     "verdict": "worse",
+     "about": "cosine to the disease-gene centroid, PPI gene embedding"
+    },
+    {
+     "scorer": "distance",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.589,
+     "ci": [
+      0.577,
+      0.608
+     ],
+     "delta": -0.134,
+     "dci": [
+      -0.152,
+      -0.116
+     ],
+     "share": 0.16,
+     "coverage": 1.0,
+     "auprc": 0.005,
+     "hits": 0.07,
+     "verdict": "worse",
+     "about": "minus the shortest interactome distance to the nearest disease gene"
+    },
+    {
+     "scorer": "diamond",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.578,
+     "ci": [
+      0.564,
+      0.59
+     ],
+     "delta": -0.143,
+     "dci": [
+      -0.162,
+      -0.125
+     ],
+     "share": 0.14,
+     "coverage": 1.0,
+     "auprc": 0.019,
+     "hits": 0.079,
+     "verdict": "worse",
+     "about": "DIAMOnD: the 200 added genes in addition order, then every other gene by its connectivity significance -log10 p to the final module"
+    },
+    {
+     "scorer": "rwr@consensus",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.534,
+     "ci": [
+      0.517,
+      0.56
+     ],
+     "delta": -0.193,
+     "dci": [
+      -0.218,
+      -0.17
+     ],
+     "share": 0.13,
+     "coverage": 0.61,
+     "auprc": 0.012,
+     "hits": 0.063,
+     "verdict": "worse",
+     "about": "random walk with restart 0.5 from the disease genes on the interactome"
+    },
+    {
+     "scorer": "distance@bioplex",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.525,
+     "ci": [
+      0.514,
+      0.534
+     ],
+     "delta": -0.202,
+     "dci": [
+      -0.221,
+      -0.183
+     ],
+     "share": 0.09,
+     "coverage": 0.82,
+     "auprc": 0.003,
+     "hits": 0.027,
+     "verdict": "worse",
+     "about": "minus the shortest interactome distance to the nearest disease gene"
+    },
+    {
+     "scorer": "rwr@bioplex",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.524,
+     "ci": [
+      0.513,
+      0.541
+     ],
+     "delta": -0.196,
+     "dci": [
+      -0.217,
+      -0.176
+     ],
+     "share": 0.11,
+     "coverage": 0.82,
+     "auprc": 0.007,
+     "hits": 0.039,
+     "verdict": "worse",
+     "about": "random walk with restart 0.5 from the disease genes on the interactome"
+    },
+    {
+     "scorer": "distance@consensus",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.524,
+     "ci": [
+      0.511,
+      0.54
+     ],
+     "delta": -0.201,
+     "dci": [
+      -0.228,
+      -0.177
+     ],
+     "share": 0.13,
+     "coverage": 0.61,
+     "auprc": 0.005,
+     "hits": 0.056,
+     "verdict": "worse",
+     "about": "minus the shortest interactome distance to the nearest disease gene"
+    },
+    {
+     "scorer": "rwr@huri",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.509,
+     "ci": [
+      0.493,
+      0.525
+     ],
+     "delta": -0.236,
+     "dci": [
+      -0.263,
+      -0.208
+     ],
+     "share": 0.12,
+     "coverage": 0.44,
+     "auprc": 0.006,
+     "hits": 0.032,
+     "verdict": "worse",
+     "about": "random walk with restart 0.5 from the disease genes on the interactome"
+    },
+    {
+     "scorer": "distance@huri",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.505,
+     "ci": [
+      0.497,
+      0.521
+     ],
+     "delta": -0.235,
+     "dci": [
+      -0.261,
+      -0.209
+     ],
+     "share": 0.1,
+     "coverage": 0.44,
+     "auprc": 0.004,
+     "hits": 0.036,
+     "verdict": "worse",
+     "about": "minus the shortest interactome distance to the nearest disease gene"
+    },
+    {
+     "scorer": "random",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.498,
+     "ci": [
+      0.487,
+      0.507
+     ],
+     "delta": -0.24,
+     "dci": [
+      -0.258,
+      -0.222
+     ],
+     "share": 0.05,
+     "coverage": 1.0,
+     "auprc": 0.003,
+     "hits": 0.008,
+     "verdict": "worse",
+     "about": "uniform random scores (seeded)"
+    }
+   ]
+  },
+  {
+   "key": "zero_shot_disease",
+   "title": "Zero-shot diseases",
+   "task": "drug",
+   "k": 25,
+   "diseases": 490,
+   "candidates": 2144,
+   "positives": 8115,
+   "rows": [
+    {
+     "scorer": "node2vec",
+     "kind": "embedding",
+     "leaky": true,
+     "median": 0.872,
+     "ci": [
+      0.858,
+      0.885
+     ],
+     "delta": 0.278,
+     "dci": [
+      0.249,
+      0.307
+     ],
+     "share": 0.81,
+     "coverage": 1.0,
+     "auprc": 0.303,
+     "hits": 0.377,
+     "verdict": "beats",
+     "about": "cosine of v1 node2vec vectors; trained on the current graph, so it has seen the held-out labels"
+    },
+    {
+     "scorer": "multimodal",
+     "kind": "embedding",
+     "leaky": false,
+     "median": 0.635,
+     "ci": [
+      0.61,
+      0.668
+     ],
+     "delta": 0.074,
+     "dci": [
+      0.046,
+      0.101
+     ],
+     "share": 0.58,
+     "coverage": 1.0,
+     "auprc": 0.032,
+     "hits": 0.041,
+     "verdict": "beats",
+     "about": "cosine to the disease-gene centroid, multimodal gene embedding"
+    },
+    {
+     "scorer": "rwr",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.631,
+     "ci": [
+      0.605,
+      0.651
+     ],
+     "delta": 0.077,
+     "dci": [
+      0.049,
+      0.104
+     ],
+     "share": 0.57,
+     "coverage": 1.0,
+     "auprc": 0.046,
+     "hits": 0.073,
+     "verdict": "beats",
+     "about": "random walk with restart 0.5 from the disease genes on the interactome"
+    },
+    {
+     "scorer": "expression",
+     "kind": "embedding",
+     "leaky": false,
+     "median": 0.63,
+     "ci": [
+      0.61,
+      0.654
+     ],
+     "delta": 0.083,
+     "dci": [
+      0.055,
+      0.111
+     ],
+     "share": 0.6,
+     "coverage": 1.0,
+     "auprc": 0.027,
+     "hits": 0.032,
+     "verdict": "beats",
+     "about": "cosine to the disease-gene centroid, expression gene embedding"
+    },
+    {
+     "scorer": "proximity_closest",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.629,
+     "ci": [
+      0.609,
+      0.643
+     ],
+     "delta": 0.073,
+     "dci": [
+      0.045,
+      0.1
+     ],
+     "share": 0.59,
+     "coverage": 1.0,
+     "auprc": 0.031,
+     "hits": 0.073,
+     "verdict": "beats",
+     "about": "minus Guney 2016 closest distance d_c from the drug targets to the disease genes"
+    },
+    {
+     "scorer": "proximity_z_lit",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.611,
+     "ci": [
+      0.59,
+      0.628
+     ],
+     "delta": 0.059,
+     "dci": [
+      0.028,
+      0.089
+     ],
+     "share": 0.58,
+     "coverage": 1.0,
+     "auprc": 0.029,
+     "hits": 0.044,
+     "verdict": "beats",
+     "about": "minus z of d_c vs 100 random target sets matched on degree+literature (disease genes fixed)"
+    },
+    {
+     "scorer": "proximity_z",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.611,
+     "ci": [
+      0.595,
+      0.628
+     ],
+     "delta": 0.062,
+     "dci": [
+      0.031,
+      0.093
+     ],
+     "share": 0.58,
+     "coverage": 1.0,
+     "auprc": 0.029,
+     "hits": 0.043,
+     "verdict": "beats",
+     "about": "minus z of d_c vs 100 random target sets matched on degree (disease genes fixed)"
+    },
+    {
+     "scorer": "adamic_adar",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.604,
+     "ci": [
+      0.584,
+      0.626
+     ],
+     "delta": 0.061,
+     "dci": [
+      0.033,
+      0.087
+     ],
+     "share": 0.57,
+     "coverage": 1.0,
+     "auprc": 0.028,
+     "hits": 0.036,
+     "verdict": "beats",
+     "about": "Adamic-Adar on the interactome between candidate (or its targets) and the disease genes"
+    },
+    {
+     "scorer": "diamond",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.604,
+     "ci": [
+      0.587,
+      0.616
+     ],
+     "delta": 0.06,
+     "dci": [
+      0.032,
+      0.088
+     ],
+     "share": 0.58,
+     "coverage": 1.0,
+     "auprc": 0.034,
+     "hits": 0.06,
+     "verdict": "beats",
+     "about": "DIAMOnD: the 200 added genes in addition order, then every other gene by its connectivity significance -log10 p to the final module"
+    },
+    {
+     "scorer": "ppi_embedding",
+     "kind": "embedding",
+     "leaky": false,
+     "median": 0.602,
+     "ci": [
+      0.576,
+      0.628
+     ],
+     "delta": 0.03,
+     "dci": [
+      0.003,
+      0.055
+     ],
+     "share": 0.51,
+     "coverage": 1.0,
+     "auprc": 0.019,
+     "hits": 0.024,
+     "verdict": "beats",
+     "about": "cosine to the disease-gene centroid, PPI gene embedding"
+    },
+    {
+     "scorer": "pathways",
+     "kind": "embedding",
+     "leaky": false,
+     "median": 0.599,
+     "ci": [
+      0.581,
+      0.622
+     ],
+     "delta": 0.056,
+     "dci": [
+      0.029,
+      0.082
+     ],
+     "share": 0.58,
+     "coverage": 1.0,
+     "auprc": 0.031,
+     "hits": 0.041,
+     "verdict": "beats",
+     "about": "cosine to the disease-gene centroid, pathways gene embedding"
+    },
+    {
+     "scorer": "similar_diseases",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.577,
+     "ci": [
+      0.547,
+      0.601
+     ],
+     "delta": 0.053,
+     "dci": [
+      0.037,
+      0.068
+     ],
+     "share": 0.64,
+     "coverage": 1.0,
+     "auprc": 0.061,
+     "hits": 0.113,
+     "verdict": "beats",
+     "about": "drugs of the 25 training diseases with the highest disease-gene Jaccard, weighted by it"
+    },
+    {
+     "scorer": "proximity_closest@bioplex",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.576,
+     "ci": [
+      0.557,
+      0.586
+     ],
+     "delta": 0.014,
+     "dci": [
+      -0.017,
+      0.042
+     ],
+     "share": 0.52,
+     "coverage": 0.75,
+     "auprc": 0.024,
+     "hits": 0.054,
+     "verdict": "same",
+     "about": "minus Guney 2016 closest distance d_c from the drug targets to the disease genes"
+    },
+    {
+     "scorer": "rwr@huri",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.555,
+     "ci": [
+      0.534,
+      0.58
+     ],
+     "delta": 0.015,
+     "dci": [
+      -0.018,
+      0.052
+     ],
+     "share": 0.48,
+     "coverage": 0.39,
+     "auprc": 0.036,
+     "hits": 0.084,
+     "verdict": "same",
+     "about": "random walk with restart 0.5 from the disease genes on the interactome"
+    },
+    {
+     "scorer": "rwr@bioplex",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.555,
+     "ci": [
+      0.539,
+      0.574
+     ],
+     "delta": 0.007,
+     "dci": [
+      -0.024,
+      0.036
+     ],
+     "share": 0.52,
+     "coverage": 0.75,
+     "auprc": 0.035,
+     "hits": 0.054,
+     "verdict": "same",
+     "about": "random walk with restart 0.5 from the disease genes on the interactome"
+    },
+    {
+     "scorer": "proximity_closest@consensus",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.551,
+     "ci": [
+      0.523,
+      0.573
+     ],
+     "delta": -0.03,
+     "dci": [
+      -0.063,
+      0.003
+     ],
+     "share": 0.43,
+     "coverage": 0.39,
+     "auprc": 0.028,
+     "hits": 0.065,
+     "verdict": "same",
+     "about": "minus Guney 2016 closest distance d_c from the drug targets to the disease genes"
+    },
+    {
+     "scorer": "rwr@consensus",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.551,
+     "ci": [
+      0.527,
+      0.574
+     ],
+     "delta": -0.036,
+     "dci": [
+      -0.072,
+      -0.003
+     ],
+     "share": 0.46,
+     "coverage": 0.39,
+     "auprc": 0.039,
+     "hits": 0.071,
+     "verdict": "worse",
+     "about": "random walk with restart 0.5 from the disease genes on the interactome"
+    },
+    {
+     "scorer": "popularity",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.546,
+     "ci": [
+      0.509,
+      0.569
+     ],
+     "delta": null,
+     "dci": null,
+     "share": null,
+     "coverage": 1.0,
+     "auprc": 0.068,
+     "hits": 0.103,
+     "verdict": "baseline",
+     "about": "training degree: diseases per gene, or training indications per drug"
+    },
+    {
+     "scorer": "proximity_closest@huri",
+     "kind": "network",
+     "leaky": false,
+     "median": 0.543,
+     "ci": [
+      0.516,
+      0.561
+     ],
+     "delta": 0.008,
+     "dci": [
+      -0.027,
+      0.044
+     ],
+     "share": 0.46,
+     "coverage": 0.39,
+     "auprc": 0.029,
+     "hits": 0.093,
+     "verdict": "same",
+     "about": "minus Guney 2016 closest distance d_c from the drug targets to the disease genes"
+    },
+    {
+     "scorer": "random",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.504,
+     "ci": [
+      0.497,
+      0.513
+     ],
+     "delta": -0.038,
+     "dci": [
+      -0.06,
+      -0.015
+     ],
+     "share": 0.45,
+     "coverage": 1.0,
+     "auprc": 0.011,
+     "hits": 0.011,
+     "verdict": "worse",
+     "about": "uniform random scores (seeded)"
+    },
+    {
+     "scorer": "earlier_trial",
+     "kind": "baseline",
+     "leaky": false,
+     "median": 0.5,
+     "ci": [
+      0.5,
+      0.5
+     ],
+     "delta": -0.044,
+     "dci": [
+      -0.066,
+      -0.023
+     ],
+     "share": 0.43,
+     "coverage": 1.0,
+     "auprc": 0.008,
+     "hits": 0.01,
+     "verdict": "worse",
+     "about": "1 if the drug-disease pair was already in the training labels at any phase (trial history), else 0"
+    }
+   ]
+  }
+ ]
+}

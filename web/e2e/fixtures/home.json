@@ -1,0 +1,21 @@
+{
+ "_comment": "SYNTHETIC TEST FIXTURE for e2e/v3_fixtures.spec.ts. Not real data; never copy these numbers into a report.",
+ "built": "2000-01-01",
+ "nodes": 1000,
+ "edges": 5000,
+ "nodesByType": {
+  "disease": 100,
+  "gene": 900
+ },
+ "edgesByEvidence": {
+  "curated": 2000,
+  "statistical": 2500,
+  "text_mined": 400,
+  "predicted": 100
+ },
+ "sources": [
+  "TEST SOURCE A",
+  "TEST SOURCE B"
+ ],
+ "stories": []
+}

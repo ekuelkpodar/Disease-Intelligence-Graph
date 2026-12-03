@@ -254,3 +254,51 @@ export const mapEmbedding = () => json<MapEmbedding>("v2/map/embedding.json.gz")
 export const mapNet = (layer: string) => json<MapNet>(`v2/map/net_${layer}.json.gz`);
 export const mapOverlays = () => json<MapOverlays>("v2/map/overlays.json.gz");
 export const mapSummary = () => json<MapSummary>("v2/map/summary.json.gz");
+
+// ------------------------------------------------------------------ v3 Phase 5e / 8 (dig/web_v3.py), both optional
+/** One supporting path of the path model: nodes as [id, name]; relations[i] joins nodes[i] and nodes[i+1]
+ *  ("^-1" suffix = the edge is stored in the other direction). */
+export interface EnsemblePath { score: number | null; nodes: [string, string][]; relations: string[] }
+/** One repurposing hypothesis with its Phase 5e fields. null = the column or value is not in the file. */
+export interface EnsembleRow {
+  drug: string; disease: string; p: number | null; rank: number | null; in80: boolean | null; in90: boolean | null;
+  nAgree: number | null; agree: string[]; contra: boolean | null; contraNames: [string, string][];
+  safetyEvents: number | null; safetyExamples: string[]; paths: EnsemblePath[];
+}
+export interface EnsembleMeta {
+  split: string; validated: boolean | null;
+  deltaVsPopularity?: [number, number, number];             // mean, CI low, CI high (AUROC difference)
+  ece?: number; baseRate?: number;
+  coverage?: Record<string, [number, number, number]>;      // alpha -> [target, achieved, median set share]
+  components?: string[]; thresholds?: Record<string, number>;
+}
+export interface Ensemble extends Table<string> { nComponents: number | null; meta: EnsembleMeta }
+export const v3Ensemble = () => optional<Ensemble>("v3/hypotheses_ensemble.json.gz");
+
+/** Rows keyed by "drug|disease". Columns are read by name, so a file without some columns still loads. */
+export function ensembleIndex(e: Ensemble): Map<string, EnsembleRow> {
+  const at = (k: string) => e.cols.indexOf(k);
+  const ix = { drug: at("drug"), disease: at("disease"), p: at("p"), rank: at("rank"), in80: at("in80"), in90: at("in90"), nAgree: at("nAgree"),
+    agree: at("agree"), contra: at("contra"), contraNames: at("contraNames"), safetyEvents: at("safetyEvents"),
+    safetyExamples: at("safetyExamples"), paths: at("paths") };
+  const out = new Map<string, EnsembleRow>();
+  for (const r of e.rows) {
+    const v = <T,>(i: number) => (i < 0 || r[i] == null ? null : (r[i] as T));
+    const row: EnsembleRow = {
+      drug: r[ix.drug] as string, disease: r[ix.disease] as string, p: v<number>(ix.p), rank: v<number>(ix.rank),
+      in80: v<boolean>(ix.in80), in90: v<boolean>(ix.in90), nAgree: v<number>(ix.nAgree), agree: v<string[]>(ix.agree) ?? [],
+      contra: v<boolean>(ix.contra), contraNames: v<[string, string][]>(ix.contraNames) ?? [], safetyEvents: v<number>(ix.safetyEvents),
+      safetyExamples: v<string[]>(ix.safetyExamples) ?? [], paths: v<EnsemblePath[]>(ix.paths) ?? [],
+    };
+    out.set(`${row.drug}|${row.disease}`, row);
+  }
+  return out;
+}
+
+export type Verdict = "beats" | "worse" | "same" | "baseline";
+export interface BenchRow {
+  scorer: string; kind: string; leaky: boolean; median: number; ci: [number, number]; delta: number | null;
+  dci: [number, number] | null; share: number | null; coverage: number; auprc: number; hits: number; verdict: Verdict; about: string | null;
+}
+export interface BenchSplit { key: string; title: string; task: string; k: number; diseases: number; candidates: number; positives: number; rows: BenchRow[] }
+export const v3Benchmark = () => optional<{ splits: BenchSplit[] }>("v3/benchmark.json.gz");

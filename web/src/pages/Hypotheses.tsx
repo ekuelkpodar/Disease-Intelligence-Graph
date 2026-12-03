@@ -7,9 +7,9 @@ import { DirectionBadge } from "../components/Direction";
 import { Metric } from "../components/Metric";
 import { PageTabs } from "../components/rows";
 import { Empty, ErrorBox, Loading, Pill, Stat, useAsync } from "../components/ui";
-import { hypotheses, hypothesesFull, v2Summary, type Direction, type HypFull } from "../lib/data";
+import { ensembleIndex, hypotheses, hypothesesFull, v2Summary, v3Ensemble, type Direction, type Ensemble, type EnsembleMeta, type EnsemblePath, type EnsembleRow, type HypFull } from "../lib/data";
 import { entityHref, setParams, useRoute } from "../lib/router";
-import { fmt } from "../lib/style";
+import { fmt, pct, predLabel } from "../lib/style";
 
 const PathExplainer = lazy(() => import("../components/PathExplainer").then((m) => ({ default: m.PathExplainer })));
 type R = unknown[];
@@ -63,7 +63,7 @@ export default function Hypotheses() {
   if (error) return <div className="p-5"><ErrorBox error={error} retry={retry} what="the hypotheses" /></div>;
   if (!H) return <Loading what="hypotheses" />;
   const lpEval = H.linkPred.eval;
-  const dirOf = new Map(H.repurposing.rows.map((r) => [`${r[0]}|${r[2]}`, [r[9] as Direction | undefined, r[10] as number | null] as const]));
+  const dirOf = new Map(H.repurposing.rows.map((r) => [`${r[0]}|${r[2]}`, [r[9] as Direction | undefined, r[10] as number | null, (r[11] as number | null | undefined) ?? null] as const]));
   const whyDir = why ? dirOf.get(why)?.[0] : undefined;
   const side = whyFrom && whyTo ? (
     <Suspense fallback={<Loading what="path explainer" />}>
@@ -86,7 +86,7 @@ export default function Hypotheses() {
       </div>
       <div className="mt-4">
         <PageTabs value={params.get("tab") ?? "cards"} tabs={[
-          { key: "cards", label: "Repurposing cards", content: () => <Cards q={q} dirOf={dirOf} /> },
+          { key: "cards", label: "Repurposing cards", content: () => <Cards q={q} dirOf={dirOf} dirExploratory={H.repurposing.signedValidated === false} /> },
           { key: "repurposing", label: `Drug repurposing (${fmt(H.repurposing.rows.length)})`, content: () => (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -122,25 +122,81 @@ export default function Hypotheses() {
 }
 
 const SAFETY = ["drug warnings", "target liabilities", "label adverse events", "adverse-event modules nearby"];
+const NETWORKS = 4;
 
-type DirOf = Map<string, readonly [Direction | undefined, number | null]>;
+/** direction label, signed consistency, networks (of 4) on which the drug is proximal */
+type DirOf = Map<string, readonly [Direction | undefined, number | null, number | null]>;
+type Sort = "p" | "robust" | "z";
+type FullRow = HypFull["rows"][number];
 
-function Cards({ q, dirOf }: { q: string; dirOf: DirOf }) {
-  const { data, error, retry } = useAsync(() => Promise.all([hypothesesFull(), v2Summary()]), []);
+const keyOf = (r: FullRow) => `${r[0]}|${r[2]}`;
+/** Small probabilities keep two significant digits instead of rounding to 0%. */
+const fmtP = (p: number) => (p >= 0.1 ? pct(p) : p >= 0.01 ? pct(p, 1) : `${Number((100 * p).toPrecision(2))}%`);
+const setLabel = (e: EnsembleRow) => (e.in80 == null && e.in90 == null ? null : e.in80 ? "in the 80% set" : e.in90 ? "in the 90% set" : "outside the 90% set");
+const linkable = (id: string) => /^(MONDO:|ENSG|CHEMBL|HP:|REACT:)/.test(id);
+const topPath = (e?: EnsembleRow): EnsemblePath | undefined => e?.paths.reduce<EnsemblePath | undefined>((a, b) => (!a || (b.score ?? -Infinity) > (a.score ?? -Infinity) ? b : a), undefined);
+/** "^-1" marks an edge stored in the other direction: the arrow points back. */
+const relText = (rel: string | undefined) => (!rel ? "→" : rel.endsWith("^-1") ? `←[${predLabel(rel.slice(0, -3))}]—` : `—[${predLabel(rel)}]→`);
+const pathText = (p: EnsemblePath) => p.nodes.map(([, n], i) => (i ? `${relText(p.relations[i - 1])} ${n}` : n)).join(" ");
+const TRIALS_NOTE = "Failed or stopped trials are not shown: ClinicalTrials.gov data is used locally only (licence), so nothing here says whether a trial failed.";
+
+/** How far the calibrated score can be trusted, from the benchmark row of the stacker (meta.validated). */
+function ensembleStatus(m: EnsembleMeta): string {
+  const d = m.deltaVsPopularity;
+  const ci = d ? ` (Δ AUROC ${d[0] > 0 ? "+" : ""}${d[0].toFixed(3)}, 95% CI ${d[1].toFixed(3)} to ${d[2].toFixed(3)})` : "";
+  return m.validated === true ? `Validated: the ensemble beat popularity on the zero-shot benchmark split${ci}.`
+    : m.validated === false ? `Exploratory: the ensemble did not beat popularity on the zero-shot benchmark split${ci}.`
+      : "Exploratory: the ensemble has not been benchmarked against popularity.";
+}
+
+function EnsembleNote({ ens }: { ens: Ensemble }) {
+  const m = ens.meta, ok = m.validated === true;
+  const cov = Object.entries(m.coverage ?? {}).sort((a, b) => b[1][0] - a[1][0]);
+  return (
+    <div data-testid="ensemble-note" className={`rounded-md px-3 py-2 text-sm ring-1 ${ok ? "bg-panel ring-line" : "bg-amber-50 text-amber-950 ring-amber-200"}`}>
+      <b>Calibrated score (v3 ensemble{ok ? "" : ", exploratory"}).</b> {ensembleStatus(m)}{" "}
+      It stacks {ens.nComponents ?? "several"} component scorers with popularity and literature as covariates; the weights are cross-fitted
+      over disease groups, not strictly prospective. <a className="link" href="#/methods#v3-benchmark">Benchmark →</a>
+      {(m.ece != null || cov.length > 0) && <span className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
+        {m.ece != null && <Metric k="ece" value={m.ece}>calibration error (ECE) {m.ece.toFixed(3)}</Metric>}
+        {m.baseRate != null && <span>base rate {fmtP(m.baseRate)}</span>}
+        {cov.map(([a, [target, got, share]]) => <Metric key={a} k="conformal" value={target}>{pct(target)} set: covered {pct(got, 1)} of held-out indications, median set = {pct(share, 1)} of drugs</Metric>)}
+      </span>}
+    </div>
+  );
+}
+
+function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExploratory: boolean }) {
+  // the ensemble file is optional (Phase 5e may not have been run): without it the cards are the v2 cards
+  const { data, error, retry } = useAsync(() => Promise.all([hypothesesFull(), v2Summary(), v3Ensemble().catch(() => null)]), []);
   const [text, setText] = useState(q);
   const [few, setFew] = useState(false);
   const [trials, setTrials] = useState(false);
+  const [clean, setClean] = useState(false);
   const [dir, setDir] = useState<"" | Direction>("");
+  const [sortBy, setSortBy] = useState<Sort | null>(null);
   const [n, setN] = useState(24);
+  const ens = data?.[2] ?? null;
+  const E = useMemo(() => (ens ? ensembleIndex(ens) : null), [ens]);
+  const sort: Sort = sortBy ?? (ens ? "p" : "z");
   const rows = useMemo(() => {
     if (!data) return [];
     const t = text.toLowerCase();
-    return data[0].rows.filter((r) => (!t || r[1].toLowerCase().includes(t) || r[3].toLowerCase().includes(t)) && (!few || r[7] <= 5) && (!trials || r[8])
-      && (!dir || (dirOf.get(`${r[0]}|${r[2]}`)?.[0] ?? "direction_unknown") === dir));
-  }, [data, text, few, trials, dir, dirOf]);
+    const against = (k: string) => dirOf.get(k)?.[0] === "likely_harmful" || E?.get(k)?.contra === true;
+    const out = data[0].rows.filter((r) => (!t || r[1].toLowerCase().includes(t) || r[3].toLowerCase().includes(t)) && (!few || r[7] <= 5) && (!trials || r[8])
+      && (!dir || (dirOf.get(keyOf(r))?.[0] ?? "direction_unknown") === dir) && (!clean || !against(keyOf(r))));
+    const p = (r: FullRow) => E?.get(keyOf(r))?.p ?? -1;
+    const robust = (r: FullRow) => (dirOf.get(keyOf(r))?.[2] ?? 0) + (E?.get(keyOf(r))?.nAgree ?? 0);
+    // Array.sort is stable: ties keep the file order (z with off-targets, most proximal first)
+    if (sort === "p") out.sort((a, b) => p(b) - p(a));
+    else if (sort === "robust") out.sort((a, b) => robust(b) - robust(a) || p(b) - p(a));
+    else out.sort((a, b) => a[5] - b[5]);
+    return out;
+  }, [data, text, few, trials, dir, clean, sort, dirOf, E]);
   if (error) return <ErrorBox error={error} retry={retry} what="the repurposing cards" />;
   if (!data) return <Loading what="repurposing cards" />;
   const t = data[1].targets as Record<string, number> | undefined;
+  const sel = "rounded-md border border-line px-1 py-0.5";
   return (
     <div className="space-y-3">
       {t && <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -149,45 +205,154 @@ function Cards({ q, dirOf }: { q: string; dirOf: DirOf }) {
         <Stat label={<>AUROC, + off-targets <Metric k="auroc" value={t.auroc_full} /></>} value={t.auroc_full.toFixed(3)} sub={`mechanism only ${t.auroc_moa.toFixed(3)}`} />
         <Stat label="Median targets per drug" value={`${t.median_targets_moa} → ${t.median_targets_full}`} sub="mechanism → + measured off-targets" />
       </div>}
+      {ens && <EnsembleNote ens={ens} />}
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Filter by drug or disease" aria-label="Filter cards"
           className="rounded-md border border-line px-2 py-1" />
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={few} onChange={(e) => setFew(e.target.checked)} />≤ 5 targets (easier to interpret)</label>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={trials} onChange={(e) => setTrials(e.target.checked)} />already in trials</label>
+        <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={clean} onChange={(e) => setClean(e.target.checked)} />hide hypotheses with counter-evidence
+          <span className="text-ink2">({ens ? "harmful direction or contraindication" : "harmful direction"})</span></label>
         <label className="inline-flex items-center gap-1.5">Direction
-          <select value={dir} onChange={(e) => setDir(e.target.value as "" | Direction)} className="rounded-md border border-line px-1 py-0.5">
+          <select value={dir} onChange={(e) => setDir(e.target.value as "" | Direction)} className={sel}>
             <option value="">any</option><option value="likely_therapeutic">likely therapeutic</option>
             <option value="likely_harmful">likely harmful</option><option value="direction_unknown">unknown</option>
+          </select></label>
+        <label className="inline-flex items-center gap-1.5">Sort by
+          <select value={sort} onChange={(e) => setSortBy(e.target.value as Sort)} className={sel}>
+            {ens && <option value="p">calibrated score</option>}
+            <option value="robust">robustness</option><option value="z">proximity z</option>
           </select></label>
         <span className="text-ink2">{fmt(rows.length)} hypotheses</span>
       </div>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {rows.slice(0, n).map((r) => <Card key={r[0] + r[2]} r={r} dir={dirOf.get(`${r[0]}|${r[2]}`)} />)}
+        {rows.slice(0, n).map((r) => <Card key={r[0] + r[2]} r={r} dir={dirOf.get(keyOf(r))} ens={ens} e={E?.get(keyOf(r))} dirExploratory={dirExploratory} />)}
       </ul>
       {rows.length > n && <button type="button" className="rounded border border-line px-3 py-1 text-sm hover:border-accent" onClick={() => setN(n + 24)}>Show more</button>}
     </div>
   );
 }
 
-function Card({ r, dir }: { r: HypFull["rows"][number]; dir?: readonly [Direction | undefined, number | null] }) {
+interface CardProps { r: FullRow; dir?: DirOf extends Map<string, infer V> ? V : never; ens: Ensemble | null; e?: EnsembleRow; dirExploratory: boolean }
+
+const safetyText = (sf: FullRow[9]) => (sf.some(Boolean)
+  ? sf.map((k, i) => (k ? `${fmt(k)} ${SAFETY[i]}` : null)).filter(Boolean).join(" · ") : "none recorded (absence of records is not evidence of safety)");
+
+/** Citation-style summary of one card. Only fields shown on the card, every number from the data files. */
+function cardMarkdown({ r, dir, ens, e, dirExploratory }: CardProps): string {
   const [drug, dn, dis, disn, zm, zf, nm, nf, inTrials, sf] = r;
+  const d = dir?.[0] ?? "direction_unknown", path = topPath(e);
+  const L = [`### ${dn} → ${disn}`, "", "Computational hypothesis, not medical advice.", "",
+    `- Drug: ${dn} (${drug})`, `- Disease: ${disn} (${dis})`,
+    `- Proximity z with off-targets: ${zf.toFixed(2)}; mechanism targets only: ${zm.toFixed(2)}${zm > -2 ? " (not proximal)" : ""}`,
+    `- Targets: ${nm} mechanism, ${nf} with off-targets`,
+    `- Direction of effect${dirExploratory ? " (exploratory)" : ""}: ${d.replace(/_/g, " ")}${dir?.[1] != null && d !== "direction_unknown" ? ` (signed consistency ${dir[1] > 0 ? "+" : ""}${dir[1].toFixed(2)})` : ""}`,
+    `- Status: ${inTrials ? "in clinical trials" : "untested"}`];
+  if (ens && e) {
+    const set = setLabel(e);
+    if (e.p != null) L.push(`- Calibrated ensemble score${ens.meta.validated === true ? "" : " (exploratory)"}: ${fmtP(e.p)}${e.rank != null ? `, rank ${fmt(e.rank)} among drugs for this disease` : ""}${set ? `, ${set}` : ""}`);
+    L.push(`- ${ensembleStatus(ens.meta)}`);
+  } else if (ens) L.push("- Calibrated ensemble score: not scored by the ensemble");
+  const rob = [dir?.[2] != null ? `proximal on ${dir[2]} of ${NETWORKS} networks` : null,
+    e?.nAgree != null ? `${e.nAgree}${ens?.nComponents != null ? ` of ${ens.nComponents}` : ""} ensemble components rank the drug in the top 10%${e.agree.length ? ` (${e.agree.join(", ")})` : ""}` : null].filter(Boolean);
+  if (rob.length) L.push(`- Robustness: ${rob.join("; ")}`);
+  const against = [d === "likely_harmful" ? "direction of effect: likely harmful" : null,
+    e?.contra ? `contraindicated for the disease or its lineage (text-mined, MeDIC)${e.contraNames.length ? `: ${e.contraNames.map(([id, n]) => `${n} (${id})`).join(", ")}` : ""}` : null,
+    e?.safetyEvents ? `${fmt(e.safetyEvents)} target safety liabilities${e.safetyExamples.length ? ` (e.g. ${e.safetyExamples.join(", ")})` : ""}` : null].filter(Boolean);
+  L.push(`- Counter-evidence: ${against.length ? against.join("; ") : e ? "none of the checked kinds recorded (not evidence of safety or benefit)" : "direction only was checked; no harmful direction"}`);
+  L.push(`- Trial failures: ${TRIALS_NOTE}`);
+  L.push(`- Safety record: ${safetyText(sf)}`);
+  if (path) L.push(`- Top supporting path (path model${path.score != null ? `, score ${path.score.toFixed(2)}` : ""}; a model explanation, not a mechanism): ${pathText(path)}`);
+  L.push("", `Source: Disease Intelligence Graph (research tool, not for clinical decision-making), ${location.origin}${location.pathname}#/hypotheses?q=${encodeURIComponent(dn)}. Retrieved ${new Date().toISOString().slice(0, 10)}.`);
+  return L.join("\n");
+}
+
+async function copyText(text: string): Promise<void> {
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+  const ta = Object.assign(document.createElement("textarea"), { value: text });
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand("copy");
+  ta.remove();
+  if (!ok) throw new Error("copy failed");
+}
+
+function CopyMarkdown({ make }: { make: () => string }) {
+  const [state, setState] = useState<"" | "Copied" | "Copy failed">("");
+  const click = () => copyText(make()).then(() => setState("Copied"), () => setState("Copy failed")).then(() => setTimeout(() => setState(""), 2500));
   return (
-    <li className="flex flex-col rounded-xl border border-line p-4 text-sm">
+    <span className="inline-flex items-center gap-2">
+      <button type="button" onClick={click} className="rounded border border-line px-2 py-0.5 text-xs hover:border-accent hover:text-accent">Copy as markdown</button>
+      <span role="status" className="text-xs text-ink2">{state}</span>
+    </span>
+  );
+}
+
+function PathChain({ p }: { p: EnsemblePath }) {
+  return (
+    <ol className="mt-0.5 flex flex-wrap items-baseline gap-x-1 gap-y-0.5" aria-label={`Path: ${pathText(p)}`}>
+      {p.nodes.map(([id, name], i) => (
+        <li key={i} className="inline-flex items-baseline gap-1">
+          {i > 0 && <span className="whitespace-nowrap text-ink2">{relText(p.relations[i - 1])}</span>}
+          {linkable(id) ? <a className="link" href={entityHref(id)}>{name}</a> : <span>{name}</span>}
+        </li>))}
+    </ol>
+  );
+}
+
+/** Chip with its full reading as a tooltip and as screen-reader text. */
+const Tag = ({ title, children }: { title: string; children: React.ReactNode }) => <span title={title}><Pill>{children}</Pill><span className="sr-only"> ({title})</span></span>;
+
+function Card(props: CardProps) {
+  const { r, dir, ens, e } = props;
+  const [drug, dn, dis, disn, zm, zf, nm, nf, inTrials, sf] = r;
+  const exploratory = ens?.meta.validated !== true;
+  const set = e ? setLabel(e) : null, path = topPath(e), nNet = dir?.[2];
+  const harmful = dir?.[0] === "likely_harmful";
+  return (
+    <li className="flex flex-col rounded-xl border border-line p-4 text-sm" data-testid="hyp-card">
       <div className="text-[11px] uppercase tracking-wide text-ink2">Hypothesis, not a recommendation</div>
       <h3 className="mt-1 font-semibold"><a className="link" href={entityHref(drug)}>{dn}</a> → <a className="link" href={entityHref(dis)}>{disn}</a></h3>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+        {ens && <><dt className="text-ink2"><Metric k="calP" value={e?.p ?? undefined}>Calibrated score{exploratory && " (exploratory)"}</Metric></dt>
+          <dd className="tabular">{e?.p != null ? <><b className="font-semibold">{fmtP(e.p)}</b>{e.rank != null && <span className="text-ink2"> · rank {fmt(e.rank)} for this disease</span>}</>
+            : <span className="text-ink2">not scored by the ensemble</span>}</dd></>}
+        {set && <><dt className="text-ink2"><Metric k="conformal">Conformal set</Metric></dt><dd>{set}</dd></>}
         <dt className="text-ink2"><Metric k="proxZFull">z with off-targets</Metric></dt><dd className="tabular">{zf.toFixed(2)}</dd>
         <dt className="text-ink2"><Metric k="proxZ">z, mechanism only</Metric></dt><dd className="tabular">{zm.toFixed(2)}{zm > -2 && <span className="text-ink2"> (not proximal)</span>}</dd>
         <dt className="text-ink2">Targets</dt><dd className="tabular">{nm} mechanism, {nf} with off-targets{nf === 1 && <span className="text-ink2"> (fragile)</span>}</dd>
         <dt className="text-ink2">Direction</dt><dd><DirectionBadge d={dir?.[0]} score={dir?.[1]} /></dd>
+        {(nNet != null || e?.nAgree != null) && <><dt className="text-ink2"><Metric k="robustness">Robustness</Metric></dt>
+          <dd className="flex flex-wrap gap-1">
+            {nNet != null && <Tag title={`Proximal (z ≤ −2) on ${nNet} of ${NETWORKS} interactomes`}>{nNet}/{NETWORKS} networks</Tag>}
+            {e?.nAgree != null && <Tag title={`${e.nAgree}${ens?.nComponents != null ? ` of ${ens.nComponents}` : ""} ensemble components rank the drug in the disease's top 10%${e.agree.length ? `: ${e.agree.join(", ")}` : ""}`}>
+              {e.nAgree}{ens?.nComponents != null && `/${ens.nComponents}`} components agree</Tag>}
+          </dd></>}
         <dt className="text-ink2">Status</dt><dd>{inTrials ? <Pill tone="good">in clinical trials</Pill> : <Pill tone="warn">untested</Pill>}</dd>
       </dl>
-      <p className="mt-2 text-xs"><span className="text-ink2">Safety: </span>{sf.some(Boolean)
-        ? sf.map((k, i) => (k ? `${fmt(k)} ${SAFETY[i]}` : null)).filter(Boolean).join(" · ") : "none recorded (absence of records is not evidence of safety)"}</p>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+      {ens && <div className="mt-2 text-xs" data-testid="counter-evidence">
+        <div className="font-medium">Counter-evidence</div>
+        <ul className="mt-0.5 list-disc space-y-0.5 pl-4">
+          {harmful && <li>Direction of effect: likely harmful (signed paths push risk genes the risk-increasing way).</li>}
+          {e?.contra && <li>Contraindicated for the disease or its MONDO lineage (text-mined, MeDIC){e.contraNames.length > 0 && <>:{" "}
+            {e.contraNames.map(([id, name], i) => <span key={id}>{i > 0 && ", "}{linkable(id) ? <a className="link" href={entityHref(id)}>{name}</a> : name}</span>)}</>}.</li>}
+          {!!e?.safetyEvents && <li>{fmt(e.safetyEvents)} target safety {e.safetyEvents === 1 ? "liability" : "liabilities"} (Open Targets){e.safetyExamples.length > 0 && <>, e.g. {e.safetyExamples.join(", ")}</>}.</li>}
+          {!harmful && !e?.contra && !e?.safetyEvents && <li className="text-ink2">{e ? "None of the checked kinds recorded (not evidence of safety or benefit)." : "Not checked for this pair beyond direction."}</li>}
+          <li className="text-ink2">{TRIALS_NOTE}</li>
+        </ul>
+      </div>}
+      {path && <div className="mt-2 text-xs" data-testid="top-path">
+        <div className="font-medium">Top supporting path <span className="font-normal text-ink2">(path model{path.score != null && <>, score {path.score.toFixed(2)}</>}; a model explanation, not a mechanism)</span></div>
+        <PathChain p={path} />
+      </div>}
+      <p className="mt-2 text-xs"><span className="text-ink2">Safety: </span>{safetyText(sf)}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
         <a className="link" href={entityHref(dis, { tab: "treatments", why: drug })}>Why? Network paths →</a>
         {dir?.[0] && dir[0] !== "direction_unknown" && <a className="link" href={`#/hypotheses?tab=repurposing&q=${encodeURIComponent(dn)}&why=${encodeURIComponent(`${drug}|${dis}`)}`}>Direction evidence →</a>}
         <a className="link" href={entityHref(drug, { tab: "safety" })}>Safety record →</a>
+        <CopyMarkdown make={() => cardMarkdown(props)} />
       </div>
     </li>
   );

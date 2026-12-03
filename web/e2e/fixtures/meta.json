@@ -1,0 +1,55 @@
+{
+ "_comment": "SYNTHETIC TEST FIXTURE for e2e/v3_fixtures.spec.ts. Not real data; never copy these numbers into a report.",
+ "built": "2000-01-01",
+ "sources": {
+  "test_a": {
+   "name": "TEST SOURCE A",
+   "layer": "genes",
+   "version": "v0-test",
+   "license": "TEST-LICENCE-1",
+   "status": "ok"
+  },
+  "test_b": {
+   "name": "TEST SOURCE B",
+   "layer": "drugs",
+   "version": "v1-test",
+   "license": "TEST-LICENCE-2",
+   "status": "optional"
+  },
+  "test_c": {
+   "name": "TEST SOURCE C",
+   "layer": "none",
+   "version": "v2-test",
+   "license": "TEST-LICENCE-3",
+   "status": "candidate"
+  }
+ },
+ "graph": {
+  "nodes": 1000,
+  "edges": 5000,
+  "nodes_by_type": {
+   "disease": 100,
+   "gene": 900
+  },
+  "edges_by_evidence_type": {
+   "curated": 2000,
+   "statistical": 2500,
+   "text_mined": 400,
+   "predicted": 100
+  },
+  "edges_by_predicate": {}
+ },
+ "ingest_mapping": {},
+ "netsci": {
+  "disease_modules": {
+   "significant_fdr_0.05": 10,
+   "diseases_tested": 20
+  },
+  "drug_proximity": {
+   "auroc_neg_z": 0.6
+  }
+ },
+ "caveats": [
+  "Synthetic fixture caveat."
+ ]
+}

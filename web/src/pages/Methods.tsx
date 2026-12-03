@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import { Histogram } from "../components/Metric";
-import { ErrorBox, Loading, ShapeIcon, Stat, useAsync } from "../components/ui";
-import { dist, EVIDENCE, meta, v2Summary } from "../lib/data";
+import { Histogram, Metric } from "../components/Metric";
+import { ErrorBox, Loading, Pill, ShapeIcon, Stat, useAsync } from "../components/ui";
+import { dist, EVIDENCE, meta, v2Summary, v3Benchmark, type BenchRow, type BenchSplit } from "../lib/data";
 import { GLOSSARY } from "../lib/glossary";
 import { EVIDENCE_STYLE, fmt, pct, pretty } from "../lib/style";
 
@@ -13,14 +13,14 @@ const EVIDENCE_TEXT: Record<string, string> = {
 };
 
 export default function Methods() {
-  const { data, error, retry } = useAsync(() => Promise.all([meta(), dist(), v2Summary().catch(() => ({}))]), []);
+  const { data, error, retry } = useAsync(() => Promise.all([meta(), dist(), v2Summary().catch(() => ({})), v3Benchmark().catch(() => null)]), []);
   useEffect(() => {
     document.title = "Methods · Disease Intelligence Graph";
     if (data && location.hash.includes("#", 1)) document.getElementById(location.hash.split("#").pop()!)?.scrollIntoView();
   }, [data]);
   if (error) return <div className="p-5"><ErrorBox error={error} retry={retry} what="methods" /></div>;
   if (!data) return <Loading what="methods" />;
-  const [m, D, S] = data;
+  const [m, D, S, B] = data;
   const n = m.netsci as Record<string, Record<string, unknown>>;
   const l2g = n.locus_to_gene as Record<string, number> | undefined;
   const emb = (n.embeddings?.results ?? {}) as Record<string, Record<string, { auroc: number; auprc: number }>>;
@@ -98,6 +98,8 @@ export default function Methods() {
       </section>
 
       <V2Section S={S as Record<string, Record<string, unknown>>} />
+
+      {B && B.splits.length > 0 && <Benchmark splits={B.splits} />}
 
       <section>
         <h2 className="text-lg font-semibold">Sources, versions and licences</h2>
@@ -245,5 +247,76 @@ function MapBox({ mp }: { mp: J }) {
         {" "}{fmt(us.modules_with_understudied)} of {fmt(us.significant_modules)} significant disease modules contain at least one (the Map's understudied overlay).</p>}
       <p className="mt-1.5 text-xs text-ink2">Full report: <code>reports/v2/map.md</code></p>
     </div>
+  );
+}
+
+// ------------------------------------------------------------------ v3 Phase 8f: benchmark leaderboards
+const signed = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(3)}`;
+const TASK: Record<string, string> = { gene: "rank genes for a disease", drug: "rank drugs for a disease" };
+
+/** A leaky scorer never gets the "beats" pill: its features have seen the held-out labels. */
+function VerdictPill({ r }: { r: BenchRow }) {
+  if (r.verdict === "baseline") return <Pill>baseline</Pill>;
+  if (r.leaky) return <Pill tone="warn">leaky: not a valid comparison</Pill>;
+  if (r.verdict === "beats") return <Pill tone="good">✓ beats popularity</Pill>;
+  if (r.verdict === "worse") return <Pill>✗ worse than popularity</Pill>;
+  return <Pill>≈ no clear difference</Pill>;
+}
+
+function BenchTable({ s }: { s: BenchSplit }) {
+  const valid = s.rows.filter((r) => r.verdict !== "baseline" && !r.leaky);
+  const wins = valid.filter((r) => r.verdict === "beats");
+  const full = wins.filter((r) => r.coverage >= 0.999);
+  const th = "px-2 py-1.5";
+  return (
+    <section aria-labelledby={`bench-${s.key}`} className="rounded-lg border border-line" data-split={s.key}>
+      <div className="px-3 pt-3">
+        <h3 id={`bench-${s.key}`} className="font-semibold">{s.title}</h3>
+        <p className="mt-0.5 text-xs text-ink2">Task: {TASK[s.task] ?? s.task}. {fmt(s.diseases)} diseases, {fmt(s.candidates)} candidates, {fmt(s.positives)} held-out positives.</p>
+        <p className="mt-1" data-testid="bench-summary">{wins.length === 0
+          ? <><b>No non-leaky scorer beats popularity on this split</b> ({fmt(valid.length)} compared).</>
+          : <><b>{fmt(wins.length)} of {fmt(valid.length)} non-leaky scorers beat popularity on this split</b>
+            {full.length < wins.length && <> ({fmt(full.length)} of them scoring every candidate)</>}.</>}</p>
+      </div>
+      <div className="mt-2 overflow-x-auto" tabIndex={0} role="group" aria-label={`${s.title}: leaderboard, scroll sideways on small screens`}>
+        <table className="w-full min-w-[860px] text-left text-xs">
+          <caption className="sr-only">{s.title}: every scorer against the popularity baseline</caption>
+          <thead className="bg-panel text-ink2"><tr>
+            <th scope="col" className={th}>Scorer</th><th scope="col" className={th}>What it is</th>
+            <th scope="col" className={th}>Median AUROC (95% CI)</th><th scope="col" className={th}>Δ vs popularity (95% CI)</th>
+            <th scope="col" className={th}>Diseases won</th><th scope="col" className={th}>Verdict</th></tr></thead>
+          <tbody>{s.rows.map((r) => (
+            <tr key={r.scorer} className="border-t border-line align-top" data-scorer={r.scorer}>
+              <th scope="row" className={`${th} font-medium`}><span className="whitespace-nowrap">{r.scorer}</span>
+                <span className="block font-normal text-ink2">{r.kind}</span>
+                {r.leaky && <span className="mt-0.5 block"><Pill tone="warn">⚠ leaky</Pill></span>}</th>
+              <td className={`${th} max-w-[280px]`}>{r.about ?? <span className="text-ink2">no description</span>}
+                {r.coverage < 0.999 && <span className="mt-0.5 block text-ink2">Partial coverage: ranks {pct(r.coverage)} of candidates; compared with popularity on those only.</span>}</td>
+              <td className={`${th} tabular whitespace-nowrap`}>{r.median.toFixed(3)} <span className="text-ink2">({r.ci[0].toFixed(3)} to {r.ci[1].toFixed(3)})</span></td>
+              <td className={`${th} tabular whitespace-nowrap`}>{r.delta == null ? <span className="text-ink2">–</span>
+                : <>{signed(r.delta)}{r.dci && <span className="text-ink2"> ({signed(r.dci[0])} to {signed(r.dci[1])})</span>}</>}</td>
+              <td className={`${th} tabular`}>{r.share == null ? <span className="text-ink2">–</span> : pct(r.share)}</td>
+              <td className={th}><VerdictPill r={r} /></td>
+            </tr>))}</tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function Benchmark({ splits }: { splits: BenchSplit[] }) {
+  return (
+    <section id="v3-benchmark" className="scroll-mt-20">
+      <h2 className="text-lg font-semibold">Benchmark: does it beat popularity?</h2>
+      <p className="mt-1">How to read this. Each table is one held-out test: some known gene or drug links are hidden, every scorer ranks all candidates for
+        each disease, and the ranking is scored against the hidden links with <Metric k="auroc">AUROC</Metric> (0.5 = chance). The row to beat is
+        {" "}<b>popularity</b>: ranking candidates only by how many diseases they were already linked to. <Metric k="deltaPop">Δ vs popularity</Metric> is
+        the mean per-disease AUROC difference; a scorer “beats popularity” only when its whole 95% interval is above zero, and “diseases won” is the share
+        of diseases where it ranks better. A scorer marked <b>leaky</b> was built from data that already contains the held-out links, so its numbers are
+        shown for transparency and never count as a win. Scorers with partial coverage rank only the candidates their network contains. The
+        {" "}<Metric k="zeroShot">zero-shot split</Metric> hides every indication of a disease and its relatives; the time splits hide links discovered after the training release.</p>
+      <div className="mt-3 space-y-4">{splits.map((s) => <BenchTable key={s.key} s={s} />)}</div>
+      <p className="mt-2 text-xs text-ink2">Every number is read from <code>reports/v3/benchmark.json</code>. Full report: <code>reports/v3/benchmark.md</code></p>
+    </section>
   );
 }

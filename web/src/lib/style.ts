@@ -21,6 +21,14 @@ export const EVIDENCE_STYLE: Record<string, { label: string; short: string; shap
   predicted: { label: "predicted", short: "predicted", shape: "ring", dash: "1.5 3.5", color: "#1f1f1f" },
 };
 
+/** One-line reading of each evidence type (evidence key, evidence ladder). */
+export const EVIDENCE_NOTE: Record<string, string> = {
+  curated: "expert-reviewed (OMIM, Orphanet, ClinGen, drug labels…)",
+  statistical: "measured association (GWAS, EWAS, expression, STRING)",
+  text_mined: "co-mentioned in the literature",
+  predicted: "computational prediction (e.g. mouse models)",
+};
+
 export function seqColor(t: number): string {
   const i = Math.max(0, Math.min(SEQ.length - 1, Math.round(t * (SEQ.length - 1))));
   return SEQ[i];

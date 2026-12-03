@@ -1,0 +1,29 @@
+{
+ "_comment": "SYNTHETIC TEST FIXTURE for e2e/v3_fixtures.spec.ts. Not real data; never copy these numbers into a report.",
+ "d": {
+  "ids": [],
+  "names": [],
+  "syn": [],
+  "cat": [],
+  "rare": [],
+  "core": []
+ },
+ "categories": [],
+ "g": {
+  "ids": [],
+  "sym": [],
+  "name": []
+ },
+ "c": {
+  "ids": [],
+  "names": []
+ },
+ "p": {
+  "ids": [],
+  "names": []
+ },
+ "w": {
+  "ids": [],
+  "names": []
+ }
+}

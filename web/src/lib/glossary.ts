@@ -142,6 +142,44 @@ export const GLOSSARY: Record<string, Term> = {
     formula: "Guney closest-distance z; targets = mechanism targets ∪ DrugCentral and ChEMBL activities with pChEMBL ≥ 6",
     ref: "Guney E et al., Nat Commun 2016; ChEMBL 37; DrugCentral", higherIs: "weaker",
   },
+  calP: {
+    term: "Calibrated ensemble probability",
+    plain: (v) => `${v === undefined ? "The" : `${(100 * v).toPrecision(2)}%: the`} stacked ensemble's estimate that the drug is a real indication for the disease, calibrated so that, on held-out diseases, pairs scored p were true about p of the time. It ranks hypotheses; it is not a probability of clinical benefit, and it is exploratory unless the ensemble beat popularity on the benchmark.`,
+    formula: "isotonic regression of the stacker output (logistic regression on component rank percentiles, weights ≥ 0, plus popularity and literature covariates), cross-fitted over disease groups",
+    ref: "Zadrozny B, Elkan C, KDD 2002 (isotonic calibration); reports/v3/benchmark.md, reports/v3/hypotheses.md", higherIs: "stronger",
+  },
+  conformal: {
+    term: "Conformal set",
+    plain: (v) => `Every drug scoring at or above a threshold chosen so that a held-out true indication falls inside the set about ${v === undefined ? "80% or 90%" : `${Math.round(100 * v)}%`} of the time. Being in the set means "not ruled out at that level", not "likely to work": sets can contain many drugs.`,
+    formula: "split conformal: threshold = the α quantile of calibrated scores of held-out positives of other disease groups; set = candidates with score ≥ threshold (level 1 − α)",
+    ref: "Vovk V, Gammerman A, Shafer G, Algorithmic Learning in a Random World (2005); Lei J et al., J Am Stat Assoc 113:1094 (2018)",
+  },
+  ece: {
+    term: "Expected calibration error (ECE)",
+    plain: (v) => `${v === undefined ? "The" : `ECE = ${f(v, 3)}: the`} average gap between the predicted probability and the observed share of true pairs, over probability bins, on held-out diseases. 0 = perfectly calibrated.`,
+    formula: "ECE = Σ_b (n_b / n) · |mean predicted p in bin b − observed positive rate in bin b|, 10 equal-width probability bins",
+    ref: "Naeini MP, Cooper GF, Hauskrecht M, AAAI 2015; Guo C et al., ICML 2017", higherIs: "weaker",
+  },
+  robustness: {
+    term: "Robustness (networks and components agreeing)",
+    plain: (v) => `${v === undefined ? "How" : `${f(v, 0)}: how`} many independent views support the hypothesis: interactomes (of 4) on which the drug is proximal to the disease (z ≤ −2), plus ensemble components that rank the drug in the disease's top 10%. Agreement means the result does not depend on one network or one method; it is not validation.`,
+    formula: "networks with proximity z ≤ −2 (STRING, HuRI, BioPlex, consensus) + components with the drug's rank percentile ≥ 0.9 for the disease",
+    ref: "reports/v3/networks.md; reports/v3/hypotheses.md", higherIs: "stronger",
+  },
+  deltaPop: {
+    term: "Δ vs popularity",
+    plain: (v) => v === undefined
+      ? "How much better (positive) or worse (negative) a method ranks held-out pairs than simply ranking by popularity: how many diseases a gene, or indications a drug, already had in training. A method counts as beating popularity only if the whole 95% interval is above 0."
+      : `Δ = ${v > 0 ? "+" : ""}${f(v, 3)}: per-disease AUROC is on average ${f(Math.abs(v), 3)} ${v > 0 ? "higher" : "lower"} than the popularity baseline's on the same diseases. A method counts as beating popularity only if the whole 95% interval is above 0.`,
+    formula: "mean over diseases of (AUROC_method − AUROC_popularity), paired; 95% CI from 1,000 bootstrap resamples of diseases",
+    ref: "reports/v3/benchmark.md", higherIs: "stronger",
+  },
+  zeroShot: {
+    term: "Zero-shot split",
+    plain: () => "A test where a disease and its MONDO relatives have every known indication hidden during training, so a method must rank drugs for a disease it has seen no treatments for. Popularity is weakest here, which is why methods can beat it on this split and not on the time splits.",
+    formula: "per held-out disease group: remove all indication edges of the disease and its MONDO lineage; rank all candidate drugs; score against the hidden indications",
+    ref: "Huang K et al., Nat Med 30:3601 (2024) (TxGNN zero-shot protocol); reports/v3/benchmark.md",
+  },
 };
 
 export const term = (k: string) => GLOSSARY[k];
