@@ -105,6 +105,14 @@ The home page: search, then four questions to start from. This shot shows the to
 
 ![Map of diseases](docs/screenshots/phase3/map.png)
 
+**Compare page** (real graph). Asthma and Crohn disease: network separation, shared genes and the overlapping modules. Like the Map shot, this was taken on the real data on 2026-12-02, before the visual refresh. Compare needs the network-separation matrix, which is not in the test fixtures, so it has not been retaken in the new design.
+
+![Compare page](docs/screenshots/phase3/compare.png)
+
+**Methods page** (synthetic fixtures). The disclaimer, the four evidence types with their shapes and line styles, and the glossary of metrics. The node, edge, disease and gene counts and the build date in this shot are test values; the real counts are in "At a glance" above.
+
+![Methods page](docs/screenshots/v3/methods.png)
+
 ### Views from v1
 
 The screenshots below are from v1 on the real graph; the views still exist but the layout has changed.
