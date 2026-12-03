@@ -113,6 +113,14 @@ The home page: search, then four questions to start from. This shot shows the to
 
 ![Methods page](docs/screenshots/v3/methods.png)
 
+**Tools page** (current design). The entry points to the GWAS module builder, the network sandbox, the foodome, research attention, Compare and the Map. This page shows no data.
+
+![Tools page](docs/screenshots/v3/tools.png)
+
+**Drug page** (real graph). Metformin, on the Network proximity tab. Taken on the real data on 2026-12-02, before the visual refresh, so the header and styling are the older ones and the "Layer view" tab added since is not shown. There is no drug in the test fixtures, so it has not been retaken in the new design.
+
+![Drug page](docs/screenshots/phase3/drug.png)
+
 ### Views from v1
 
 The screenshots below are from v1 on the real graph; the views still exist but the layout has changed.
