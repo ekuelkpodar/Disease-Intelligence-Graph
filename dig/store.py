@@ -43,7 +43,8 @@ LOCAL_ONLY_EDGE_SOURCES = ("HMDB", "CTD", "FooDB", "DisGeNET", "LOINC", "HuRI", 
 # when the source never produces a graph edge (used for validation, features or report statistics only).
 RESTRICTED = {"hmdb": "HMDB", "ctd_chem_disease": "CTD", "foodb": "FooDB", "disgenet": "DisGeNET", "loinc": "LOINC",
               "huri": "HuRI", "bioplex": "BioPlex", "deng_plasma_proteome_atlas": "Deng",
-              "clinicaltrials_gov": "ClinicalTrials", "nightingale_nmr_atlas": "Nightingale", "omnipath": "OmniPath"}
+              "clinicaltrials_gov": "ClinicalTrials", "nightingale_nmr_atlas": "Nightingale", "omnipath": "OmniPath",
+              "igv_reference_tracks": None}                         # candidate, app view only: never a graph edge
 _NOT_SHIPPABLE = re.compile(r"^\s*(false|no\b|unknown|none|treat as local-only|only edges)", re.IGNORECASE)
 
 
