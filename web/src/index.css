@@ -1,15 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #191919;
-  --color-ink2: #5c5c5c;
-  --color-line: #e3e3e3;
-  --color-panel: #f6f7f8;
+  --color-ink: #16181d;
+  --color-ink2: #585d66;
+  --color-line: #e4e6ea;
+  --color-panel: #f5f6f8;
   --color-accent: #1b64be;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-lift: 0 4px 6px -2px rgb(16 24 40 / 0.05), 0 12px 24px -6px rgb(16 24 40 / 0.12);
 }
 
+:root { --header-h: 53px; }
 html, body, #root { min-height: 100%; }
-body { color: var(--color-ink); background: #ffffff; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+html { scroll-padding-top: calc(var(--header-h) + 3rem); }
+body { color: var(--color-ink); background: #ffffff; font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
 .tabular { font-variant-numeric: tabular-nums; }
 
 /* links are underlined so they never rely on colour alone (WCAG 1.4.1) */
@@ -21,4 +26,40 @@ body { color: var(--color-ink); background: #ffffff; font-family: ui-sans-serif,
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* surfaces */
+.card { border: 1px solid var(--color-line); border-radius: 0.875rem; background: #ffffff; box-shadow: var(--shadow-card); }
+.card-hover { transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease; }
+.card-hover:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line)); }
+.hero-bg {
+  background:
+    radial-gradient(60rem 22rem at 15% -10%, rgb(37 125 224 / 0.13), transparent 60%),
+    radial-gradient(48rem 20rem at 90% 0%, rgb(0 184 148 / 0.10), transparent 60%),
+    radial-gradient(40rem 18rem at 50% 110%, rgb(106 76 226 / 0.07), transparent 60%);
+}
+.dot-grid { background-image: radial-gradient(rgb(22 24 29 / 0.07) 1px, transparent 1px); background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); }
+
+/* loading placeholder */
+.skeleton { background: linear-gradient(100deg, var(--color-panel) 40%, #eceef2 50%, var(--color-panel) 60%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* a page fades in when the route changes (opacity only: sticky and fixed children keep working) */
+.page-enter { animation: page-in 0.22s ease-out; }
+@keyframes page-in { from { opacity: 0; } }
+
+/* D3 drawings */
+.layer-stack .disc .top { transition: fill-opacity 0.15s ease, stroke-width 0.15s ease; }
+.layer-stack .disc:not(.empty):hover .top { stroke-width: 2.4; }
+.layer-stack .disc[data-mode="iso"]:not(.empty):hover .top, .layer-stack .disc[data-mode="slab"]:not(.empty):hover .top { fill-opacity: 0.3; }
+.layer-stack .node { cursor: pointer; }
+.layer-stack .node text { font-size: 10.5px; fill: var(--color-ink); paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.bubbles text { pointer-events: none; fill: var(--color-ink); }
+.bubbles circle { transition: stroke-width 0.15s ease, fill-opacity 0.15s ease; }
+.bubbles g:hover circle { stroke-width: 2.5; fill-opacity: 0.32; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .skeleton { animation: none; }
+  .card-hover, .card-hover:hover { transition: none; transform: none; }
 }

@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
+import { LayerPanelFallback } from "../components/LayerFallback";
+import { drugLayers } from "../lib/layers";
 import { DataTable } from "../components/DataTable";
 import { Metric } from "../components/Metric";
 import { PageTabs, rowColumns, rowCsv } from "../components/rows";
@@ -8,6 +10,7 @@ import { entityHref, setParams, useRoute } from "../lib/router";
 import { EVIDENCE_STYLE, fmt, stageLabel } from "../lib/style";
 import { visit } from "../lib/trail";
 
+const LayerPanel = lazy(() => import("../components/LayerPanel"));
 const PathExplainer = lazy(() => import("../components/PathExplainer").then((m) => ({ default: m.PathExplainer })));
 
 export default function DrugPage() {
@@ -16,6 +19,7 @@ export default function DrugPage() {
   const { data: x2 } = useAsync(() => v2Drug(id!).then((v) => ({ v })), [id]);
   const v = x2?.v ?? null;
   useEffect(() => { if (d) { visit({ id: d.id, name: d.name }); document.title = `${d.name} · Disease Intelligence Graph`; } }, [d]);
+  const layers = useMemo(() => (d ? drugLayers(d) : []), [d]);
   if (error) return <div className="p-5"><ErrorBox error={error} retry={retry} what={id ?? "this drug"} /></div>;
   if (!d) return <Loading what="drug" />;
   const ind = d.indications;
@@ -23,7 +27,7 @@ export default function DrugPage() {
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-4 sm:px-5" data-ready="1">
       <header className="mb-4">
         <div className="text-xs uppercase tracking-wide text-ink2">Drug</div>
-        <h1 className="text-2xl font-semibold tracking-tight">{d.name}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{d.name}</h1>
         <div className="mt-1 flex flex-wrap gap-1.5 text-xs text-ink2"><span>{d.id}</span>{d.type && <Pill>{d.type}</Pill>}
           {d.stage && <Pill>{stageLabel(d.stage)}</Pill>}</div>
         <div className="mt-3 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">
@@ -52,6 +56,10 @@ export default function DrugPage() {
         { key: "proximity", label: "Network proximity", hidden: !d.proximity.length && !v?.proxFull, content: () => <Proximity d={d} v={v} /> },
         { key: "safety", label: "Safety", content: () => <Safety v={v} name={d.name} /> },
         { key: "hypotheses", label: `Hypotheses (${d.hyps.length})`, hidden: !d.hyps.length, content: () => <Hyps d={d} why={params.get("why")} /> },
+        { key: "layers", label: "Layer view", content: () => (
+          <Suspense fallback={<LayerPanelFallback n={layers.length} />}>
+            <LayerPanel name={d.name} layers={layers} note="Hypotheses and network proximity are predictions, not graph links; they have their own tabs." />
+          </Suspense>) },
       ]} />
     </div>
   );

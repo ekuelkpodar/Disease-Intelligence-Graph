@@ -1,4 +1,5 @@
 // Search box (ARIA combobox) over every entity type, and the command palette (Cmd/Ctrl+K, or "/").
+import { Search as SearchIcon } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useId, useRef, useState } from "react";
 import { entityHref, go, href } from "../lib/router";
@@ -45,7 +46,7 @@ export function SearchBox({ autoFocus = false, size = "md", onDone, placeholder,
           else if (e.key === "Enter" && hits[active]) pick(hits[active]);
           else if (e.key === "Escape") setOpen(false);
         }}
-        className={`w-full rounded-lg border border-ink2/40 bg-white outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 ${big ? "px-4 py-3 text-base" : "px-3 py-1.5 text-sm"}`} />
+        className={`w-full border border-ink2/40 bg-white outline-none transition-shadow focus:border-accent focus:ring-4 focus:ring-accent/15 ${big ? "rounded-2xl px-5 py-3.5 text-base shadow-[var(--shadow-lift)]" : "rounded-lg px-3 py-1.5 text-sm"}`} />
       {open && q.trim().length >= 2 && (
         <ul id={listId} role="listbox" aria-label="Search results"
           className="absolute z-40 mt-1 max-h-[60vh] w-full overflow-auto rounded-lg border border-line bg-white py-1 text-left shadow-xl">
@@ -94,11 +95,11 @@ export function CommandPalette() {
   }, []);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="hidden items-center gap-2 rounded-md border border-line px-2.5 py-1 text-xs text-ink2 hover:border-accent sm:inline-flex">
-        Search <kbd className="rounded border border-line px-1 font-sans text-[10px]">⌘K</kbd>
+      <Dialog.Trigger className="hidden items-center gap-2 rounded-full border border-line bg-panel/60 py-1.5 pl-3 pr-2 text-xs text-ink2 transition-colors hover:border-accent hover:bg-white sm:inline-flex">
+        <SearchIcon size={13} aria-hidden />Search <kbd className="rounded border border-line px-1 font-sans text-[10px]">⌘K</kbd>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px]" />
         <Dialog.Content className="fixed left-1/2 top-[12vh] z-50 w-[min(640px,94vw)] -translate-x-1/2 rounded-xl bg-white p-4 shadow-2xl"
           aria-describedby={undefined}>
           <Dialog.Title className="mb-2 text-sm font-semibold">Jump to anything</Dialog.Title>

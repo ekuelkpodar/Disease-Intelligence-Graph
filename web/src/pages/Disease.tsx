@@ -11,10 +11,13 @@ import { Chip, Empty, ErrorBox, EvidenceBadge, Loading, Panel, Pill, Stat, useAs
 import { diseaseEv, entity, EVIDENCE, vocab, type Disease, type Evidence, type Hyp, type Row, type Vocab } from "../lib/data";
 import { entityHref, href, setParams, useRoute } from "../lib/router";
 import { EVIDENCE_STYLE, fmt, pct, predLabel, pretty } from "../lib/style";
+import { diseaseLayers } from "../lib/layers";
+import { LayerPanelFallback } from "../components/LayerFallback";
 import { visit } from "../lib/trail";
 import { CellTypes, ComorbidityTab, EndoPanel, FoodsPanel, HypFullPanel, useV2, V2Facts } from "../components/V2Disease";
 
 const ModuleGraph = lazy(() => import("../components/ModuleGraph").then((m) => ({ default: m.ModuleGraph })));
+const LayerPanel = lazy(() => import("../components/LayerPanel"));
 const PathExplainer = lazy(() => import("../components/PathExplainer").then((m) => ({ default: m.PathExplainer })));
 
 export default function DiseasePage() {
@@ -52,7 +55,7 @@ function Header({ d }: { d: Disease }) {
         <nav aria-label="MONDO ancestry" className="text-xs text-ink2">
           {d.lineage.map(([a, n], k) => <span key={a}>{k > 0 && <span aria-hidden> › </span>}<a className="hover:text-accent hover:underline" href={entityHref(a)}>{n}</a></span>)}
         </nav>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{d.name}</h1>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight">{d.name}</h1>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink2">
           <span>{d.id}</span><Pill>{pretty(d.cat)}</Pill>{d.rare && <Pill>rare</Pill>}
           {d.nChildren > 0 && <span>· {fmt(d.nChildren)} subtypes</span>}
@@ -63,7 +66,7 @@ function Header({ d }: { d: Disease }) {
           {d.syn.length > 8 && <button type="button" className="link ml-1" onClick={() => setAllSyn(!allSyn)}>{allSyn ? "fewer" : `+${d.syn.length - 8} more`}</button>}</p>}
         <p className="mt-1 text-[11px] text-ink2">{d.xrefs.join(" · ")}</p>
       </div>
-      <div className="rounded-lg border border-line p-3">
+      <div className="card p-3.5">
         <h2 className="mb-2 text-sm font-semibold">Evidence fingerprint</h2>
         <Fingerprint fp={d.fp} onPick={(l) => setParams({ tab: { genes: "genes", phenotypes: "phenotypes", drugs: "treatments" }[l] ?? "evidence" }, false)} />
       </div>
@@ -74,6 +77,7 @@ function Header({ d }: { d: Disease }) {
 // ------------------------------------------------------------------ overview
 function Overview({ d, v }: { d: Disease; v: Vocab }) {
   const c = d.counts, m = d.module;
+  const layers = useMemo(() => diseaseLayers(d), [d]);
   const tabLink = (tab: string, text: ReactNode) => <a className="link" href={href("disease", d.id, { tab })}>{text}</a>;
   const sentences: ReactNode[] = [];
   const genes = [c.causal && `${fmt(c.causal)} curated causal gene${c.causal > 1 ? "s" : ""}`,
@@ -103,8 +107,9 @@ function Overview({ d, v }: { d: Disease; v: Vocab }) {
     sentences.push(<>Its genes are most expressed in {tabLink("cells", top.map((x) => x.t).join(" and "))} (GTEx).</>);
   }
   return (
+    <div className="space-y-4">
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <section aria-labelledby="summary-h" className="rounded-lg border border-line p-4">
+      <section aria-labelledby="summary-h" className="card p-4">
         <h2 id="summary-h" className="text-base font-semibold">What the graph says</h2>
         <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">{sentences.map((s, i) => <li key={i}>{s}</li>)}<V2Facts id={d.id} name={d.name} /></ul>
         <p className="mt-3 text-xs text-ink2">Generated from graph facts only. Statistical, text-mined and predicted links are associations, not causes.</p>
@@ -125,6 +130,11 @@ function Overview({ d, v }: { d: Disease; v: Vocab }) {
           </details>
         )}
       </aside>
+    </div>
+    <Suspense fallback={<LayerPanelFallback n={layers.length} />}>
+      <LayerPanel name={d.name} layers={layers}
+        note={d.hyps.length ? "Repurposing hypotheses are predictions, not graph links, so they are not drawn here; they are on the Treatments tab." : undefined} />
+    </Suspense>
     </div>
   );
 }

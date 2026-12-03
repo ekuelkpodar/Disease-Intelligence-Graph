@@ -54,9 +54,9 @@ export function Panel({ title, subtitle, name, children, onExport, svg = false, 
   csv?: () => void; className?: string; actions?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const btn = "shrink-0 rounded border border-line px-2 py-1 text-xs text-ink2 hover:border-accent hover:text-accent";
+  const btn = "shrink-0 rounded-md border border-line px-2 py-1 text-xs text-ink2 transition-colors hover:border-accent hover:text-accent";
   return (
-    <section ref={ref} className={`min-w-0 rounded-lg border border-line bg-white ${className}`}>
+    <section ref={ref} className={`card min-w-0 overflow-hidden ${className}`}>
       <header className="flex flex-wrap items-start justify-between gap-2 border-b border-line px-4 py-2.5">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold">{title}</h2>
@@ -80,9 +80,9 @@ export function Panel({ title, subtitle, name, children, onExport, svg = false, 
 
 export function Stat({ label, value, sub }: { label: ReactNode; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="rounded-md border border-line px-3 py-2">
+    <div className="card bg-gradient-to-b from-white to-panel/70 px-3.5 py-2.5">
       <div className="text-[11px] uppercase tracking-wide text-ink2">{label}</div>
-      <div className="tabular text-lg font-semibold">{value}</div>
+      <div className="tabular text-xl font-semibold tracking-tight">{value}</div>
       {sub && <div className="text-xs text-ink2">{sub}</div>}
     </div>
   );
@@ -115,13 +115,13 @@ export function EvidenceBadge({ ev }: { ev: string }) {
 export function Chip({ children, on, onClick, label }: { children: ReactNode; on: boolean; onClick: () => void; label?: string }) {
   return (
     <button type="button" aria-pressed={on} aria-label={label} onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${on ? "border-accent bg-accent/10 text-ink" : "border-line text-ink2 line-through decoration-ink2/40"}`}>
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors ${on ? "border-accent bg-accent/10 text-ink" : "border-line text-ink2 line-through decoration-ink2/40"}`}>
       {children}
     </button>
   );
 }
 
 export const Pill = ({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "warn" | "good" }) => (
-  <span className={`inline-block rounded px-1.5 py-0.5 text-[11px] ${tone === "warn" ? "bg-amber-50 text-amber-900 ring-1 ring-amber-200"
+  <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] ${tone === "warn" ? "bg-amber-50 text-amber-900 ring-1 ring-amber-200"
     : tone === "good" ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200" : "bg-panel text-ink"}`}>{children}</span>
 );
