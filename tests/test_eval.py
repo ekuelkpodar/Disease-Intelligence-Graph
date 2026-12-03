@@ -207,3 +207,57 @@ def test_novelty_report_section_is_generated_from_the_numbers():
                           "share_mostly_connected": 0.7, "share_fully_connected": 0.2}}
     md = novelty(s)
     assert "| m | 4 | 0.610" in md and "| yes | 0 | – |" in md and "7 (70%)" in md and "2 (20%)" in md
+
+
+def test_multiplex_rwr_two_identical_layers_analytic():
+    from dig.eval.r1 import multiplex_rwr
+    # two nodes joined by an edge, in two identical layers, seed = node 0. By symmetry each layer holds half of the
+    # mass; per layer b = (1-r)[(1-d) a + d b] and a + b = 1  =>  b = (1-r)(1-d) / (1 + (1-r)(1-2d))
+    A = sp.csr_matrix(np.array([[0, 1], [1, 0]], float))
+    r, d = 0.5, 0.3
+    P = multiplex_rwr([A, A], np.array([[1.0], [0.0]]), restart=r, delta=d, iters=300)[0]
+    b = (1 - r) * (1 - d) / (1 + (1 - r) * (1 - 2 * d))
+    assert P == pytest.approx([(1 - b) / 2, b / 2]) and P.sum() == pytest.approx(0.5)   # mean over layers of half each
+    # one layer = plain random walk with restart
+    from dig.eval.baselines import rwr_matrix
+    X = np.array([[1.0], [0.0]])
+    assert multiplex_rwr([A], X, iters=200) == pytest.approx(rwr_matrix(A, X, iters=200))
+
+
+def test_multiplex_rwr_reaches_a_gene_linked_only_in_the_second_layer():
+    from dig.eval.r1 import multiplex_rwr
+    # layer 1: edge 0-1 (node 2 isolated); layer 2: edge 1-2 (node 0 isolated). Seed 0 reaches 2 only by a layer jump.
+    A1 = sp.csr_matrix(np.array([[0, 1, 0], [1, 0, 0], [0, 0, 0]], float))
+    A2 = sp.csr_matrix(np.array([[0, 0, 0], [0, 0, 1], [0, 1, 0]], float))
+    X = np.array([[1.0], [0.0], [0.0]])
+    P = multiplex_rwr([A1, A2], X, iters=300)[0]
+    assert P[2] > 0 and P[0] > P[1] > P[2] and P.sum() == pytest.approx(0.5)
+    assert multiplex_rwr([A1, A2], X, delta=0.0, iters=300)[0][2] == pytest.approx(0.0)   # no jumps: unreachable
+
+
+def test_dwpc_known_answer():
+    from dig.eval.r1 import dwpc
+    # drug x gene: drug0 -> g0, g1; drug1 -> g1.   gene x disease: g0 -> D0; g1 -> D0
+    T = sp.csr_matrix(np.array([[1, 1], [0, 1]], float))
+    G = sp.csr_matrix(np.array([[1], [1]], float))
+    w = 0.4
+    # step degrees: T rows (2, 1), T cols (1, 2); G rows (1, 1), G col (2)
+    p00 = (2 * 1) ** -w * (1 * 2) ** -w + (2 * 2) ** -w * (1 * 2) ** -w        # drug0 via g0 and via g1
+    p10 = (1 * 2) ** -w * (1 * 2) ** -w                                        # drug1 via g1
+    assert dwpc([T, G], w).ravel() == pytest.approx([p00, p10])
+    assert dwpc([T, G], 0.0).ravel() == pytest.approx([2.0, 1.0])              # no damping = plain path count
+
+
+def test_gene_classifier_prefers_the_seed_clique():
+    from dig.eval.r1 import MIN_POS, classifier_scores
+    # two cliques of 8 genes joined by one edge. Disease A's training genes are 5 genes of clique 1; disease B's
+    # are 5 genes of clique 2 (they are A's negatives). The 3 unlabelled genes of clique 1 must outrank clique 2's.
+    n = 16
+    M_ = np.zeros((n, n))
+    M_[:8, :8] = 1
+    M_[8:, 8:] = 1
+    np.fill_diagonal(M_, 0)
+    M_[7, 8] = M_[8, 7] = 1
+    S = classifier_scores(sp.csr_matrix(M_), [np.arange(5), np.arange(8, 13), np.arange(MIN_POS - 1)])
+    assert S[0, 5:7].min() > S[0, 13:].max() and S[1, 13:].min() > S[1, 5:7].max()
+    assert np.isnan(S[2]).all()                                                # too few training genes: not scored
