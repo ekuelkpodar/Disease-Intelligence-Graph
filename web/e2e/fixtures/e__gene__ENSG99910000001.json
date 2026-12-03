@@ -5,6 +5,7 @@
  "name": "layer test gene 1",
  "biotype": "protein_coding",
  "hgnc": null,
+ "uniprot": "X9TEST",
  "tau": null,
  "maxTissue": null,
  "diseases": [

@@ -425,6 +425,28 @@ def diseases(ctx: Ctx, systems: dict[str, list[int]], tissues: list[str], Z: dic
 
 
 # ------------------------------------------------------------------ genes
+def canonical_uniprot(pairs) -> dict[str, str]:
+    """gene -> its reviewed (Swiss-Prot) UniProt accession, from (gene, accession) pairs. Kept only when the mapping
+    is one-to-one: a gene with two reviewed accessions, or an accession shared by two genes, gets none. The app
+    uses the accession to look up protein structures, so an ambiguous mapping would show the wrong protein."""
+    by_gene, by_acc = defaultdict(set), defaultdict(set)
+    for g, acc in pairs:
+        by_gene[g].add(acc)
+        by_acc[acc].add(g)
+    return {g: next(iter(a)) for g, a in by_gene.items() if len(a) == 1 and len(by_acc[next(iter(a))]) == 1}
+
+
+def _uniprot() -> dict[str, str]:
+    """Open Targets target table (already a local source; UniProt identifiers are CC BY 4.0). {} if it is absent."""
+    files = sorted((DATA / "raw" / "open_targets" / "target").glob("*.parquet"))
+    if not files:
+        return {}
+    t = pl.read_parquet(files, columns=["id", "proteinIds"]).explode("proteinIds").drop_nulls("proteinIds")
+    t = t.select(pl.col("id").alias("gene"), pl.col("proteinIds").struct.field("id").alias("acc"),
+                 pl.col("proteinIds").struct.field("source").alias("source")).filter(pl.col("source") == "uniprot_swissprot")
+    return canonical_uniprot(t.select("gene", "acc").iter_rows())
+
+
 def genes(ctx: Ctx, Z: dict[str, np.ndarray], diamond: dict[str, list], l2g: dict[str, list]) -> tuple[dict, list[str]]:
     t0 = time.time()
     E = ctx.E
@@ -458,10 +480,11 @@ def genes(ctx: Ctx, Z: dict[str, np.ndarray], diamond: dict[str, list], l2g: dic
     ids = sorted({g for g in ctx.ntype if ctx.ntype[g] == "gene"} &
                  (set(dis) | set(drugs) | set(inter) | set(paths)))
     size = 0
+    uniprot = _uniprot()
     for g in ids:
         a = json.loads(ctx.attrs.get(g) or "{}")
         rec = {"id": g, "symbol": ctx.name.get(g, g), "name": a.get("full_name"), "biotype": a.get("biotype"),
-               "hgnc": a.get("hgnc_id"), "tau": _r(a.get("tau"), 2),
+               "hgnc": a.get("hgnc_id"), "uniprot": uniprot.get(g), "tau": _r(a.get("tau"), 2),
                "maxTissue": (a.get("max_tissue") or "").removeprefix("GTEX:").replace("_", " ") or None,
                "diseases": dis.get(g, []), "diseaseTotals": dtot.get(g, {}), "drugs": drugs.get(g, []),
                "interactors": inter.get(g, []), "nInteractors": inter_n.get(g, 0), "inInteractome": g in ctx.I.index,

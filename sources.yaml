@@ -761,45 +761,51 @@ clinicaltrials_gov:
 alphafold_db:
   name: AlphaFold Protein Structure Database (predicted structures)
   layer: app only (3D structure view on gene pages; predicted, never a graph edge)
-  version: not pinned yet (would be pinned at approval)
-  url: https://alphafold.ebi.ac.uk/download
+  version: not pinned; the view asks the provider's API for the current model and shows the model version it received
+  url: https://alphafold.ebi.ac.uk/api/prediction/{UniProt accession}
   license: CC BY 4.0 ("Data is available for academic and commercial use, under a CC-BY-4.0 licence.")
   license_read: https://alphafold.ebi.ac.uk/download (2026-12-03)
   redistribute: yes under CC BY 4.0 (attribution and citation of the AlphaFold papers); inferred from the licence name, the page does not spell it out
   bundle: >-
-    Option A: nothing; the reader's browser fetches one structure file from EBI when the view is opened (a third-party
-    request at view time). Option B: structure files for a chosen gene subset shipped in the bundle (size not measured).
-  bytes: not measured (no download made); one file per protein
-  status: candidate
+    Nothing. No structure file is downloaded by the build or shipped. The reader's browser fetches the metadata and one
+    mmCIF file from EBI, only after the reader clicks "Look up structures" on a notice that names the host.
+  bytes: 0 in the bundle; one file per protein at view time
+  status: ok
+  approved: 2026-12-03 (Ekue; fetch at view time chosen over shipping a subset)
   note: >
-    A public per-accession API could not be confirmed from the pages read (the API docs page renders client-side).
-    The bundle has no UniProt accession per gene yet; the mapping is already local (Open Targets target proteinIds)
-    and would have to be added to the gene files. Every structure must be labelled predicted.
+    Every structure is labelled predicted, with mean pLDDT and the confidence bands the API reports. The gene files
+    carry a reviewed UniProt accession (dig/web_entities.py, from Open Targets target proteinIds) only when the
+    gene-to-accession mapping is one-to-one. Not verified from the build environment: the structure file URL answered
+    403 to a plain command-line request there, so the first real load must be checked in a browser.
 
 rcsb_pdb:
   name: RCSB Protein Data Bank (experimental structures, wwPDB archive)
   layer: app only (3D structure view on gene pages; experimental structures)
-  version: not pinned yet
-  url: https://www.rcsb.org/pages/usage-policy
+  version: not pinned; live search by UniProt accession, best resolution first, release date shown per entry
+  url: https://search.rcsb.org/rcsbsearch/v2/query (search), https://data.rcsb.org/rest/v1/core/entry/{id} (details), https://files.rcsb.org/download/{id}.cif (file)
   license: CC0 1.0 Universal (PDB archive data files); attribution of the structure authors is encouraged, not required
   license_read: https://www.rcsb.org/pages/usage-policy (2026-12-03)
   redistribute: yes (CC0 1.0); inferred from the licence name
-  bundle: same two options as alphafold_db
-  bytes: not measured (no download made)
-  status: candidate
-  note: Needs a gene -> PDB entry mapping (not in the graph today). Experimental and predicted structures must be told apart in the view.
+  bundle: Nothing; fetched by the reader's browser at view time, after the same notice as alphafold_db
+  bytes: 0 in the bundle
+  status: ok
+  approved: 2026-12-03 (Ekue)
+  note: >
+    No gene -> PDB mapping is stored: the view searches RCSB by the gene's UniProt accession when opened. An entry may
+    hold part of the protein, a mutant or a complex; the view says so and labels entries experimental.
 
 igv_reference_tracks:
   name: Reference genome and gene annotation tracks for a genome browser view (igv.js hosted genomes or equivalent)
-  layer: app only (genome track view for GWAS loci)
-  version: not pinned yet; assembly must match the Open Targets variant coordinates and be shown in the view
+  layer: app only (genome track view for GWAS loci); not built
+  version: none
   url: https://igv.org/doc/igvjs/Reference-Genome/
   license: UNVERIFIED - the igv.js docs list hosted genome ids (hg38, hs1, ...) but state no licence for the hosted sequence and annotation files
   license_read: https://igv.org/doc/igvjs/ and https://igv.org/doc/igvjs/Reference-Genome/ (2026-12-03)
   redistribute: unknown until the licence of the hosted files is confirmed
-  bundle: none until confirmed; a browser view would fetch tiles from the host at view time (a third-party request)
-  bytes: not measured (no download made)
-  status: candidate
+  bundle: none
+  bytes: 0 (no download made)
+  status: skipped
   note: >
-    The GWAS loci files in the bundle carry a variant id, lead p, the L2G gene and the nearest gene, but no explicit
-    chromosome, position or assembly column. A track view would need those added by dig/web_v2.py first.
+    Dropped on 2026-12-03: the licence of the hosted reference files is not stated, and the GWAS loci files in the
+    bundle carry a variant id, lead p, the L2G gene and the nearest gene but no chromosome, position or assembly
+    column, so a track view would also need an exporter change. To revisit, confirm the licence first.

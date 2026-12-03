@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { LayerPanelFallback } from "../components/LayerFallback";
+import { StructureView } from "../components/StructureView";
 import { geneLayers } from "../lib/layers";
 import { DataTable } from "../components/DataTable";
 import { Metric } from "../components/Metric";
@@ -56,6 +57,7 @@ export default function GenePage() {
           </Panel>) },
         { key: "modules", label: "Modules & predictions", content: () => <Modules g={g} /> },
         { key: "gwas", label: `GWAS loci (${g.gwas.length})`, hidden: !g.gwas.length, content: () => <Gwas g={g} /> },
+        { key: "structure", label: "Structure", hidden: !g.uniprot, content: () => <StructureView symbol={g.symbol} uniprot={g.uniprot ?? null} /> },
         { key: "layers", label: "Layer view", content: () => (
           <Suspense fallback={<LayerPanelFallback n={layers.length} />}>
             <LayerPanel name={g.symbol} layers={layers} note="Module membership and predictions are on the Modules & predictions tab; they are not graph links." />

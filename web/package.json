@@ -32,6 +32,7 @@
     "graphology-layout-forceatlas2": "^0.10.1",
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.87.0",
+    "molstar": "^5.13.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sigma": "^3.0.3"

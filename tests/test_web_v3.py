@@ -62,3 +62,15 @@ def test_benchmark_payload_verdicts():
     assert out["title"] == "Zero-shot diseases"
     assert [r["verdict"] for r in out["rows"]] == ["baseline", "beats", "worse", "same"]
     assert out["rows"][2]["about"] == "about b" and out["rows"][2]["coverage"] == 0.4 and out["rows"][0]["median"] == 0.612
+
+
+def test_canonical_uniprot_keeps_only_one_to_one():
+    """Known answer: a gene with two reviewed accessions, and two genes sharing one, are both left out."""
+    from dig.web_entities import canonical_uniprot
+
+    pairs = [("G1", "P1"), ("G1", "P1"),          # duplicate row, still one-to-one
+             ("G2", "P2"), ("G2", "P3"),          # one gene, two accessions
+             ("G3", "P4"), ("G4", "P4"),          # two genes, one accession
+             ("G5", "P5")]
+    assert canonical_uniprot(pairs) == {"G1": "P1", "G5": "P5"}
+    assert canonical_uniprot([]) == {}

@@ -27,6 +27,14 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   exportable as CSV or JSON from a tray) and the layer being pointed at (the evidence fingerprint and the layer stack
   highlight together). An open layer now shows its evidence ladder with source, version and licence, names the source
   in each tooltip, and exports its links as CSV; the stack exports as SVG or PNG. Tested on synthetic fixtures only.
+- **App: protein structure tab on gene pages.** `web/src/components/StructureView.tsx` + `MolViewer.tsx` (Mol*, MIT,
+  its own lazy chunk) + `web/src/lib/structures.ts`. Predicted structures come from AlphaFold DB (CC BY 4.0) and
+  experimental ones from RCSB PDB (CC0), both approved on 2026-12-03 and both fetched by the reader's browser at view
+  time: nothing is added to the bundle. These are the app's only third-party requests, so nothing is requested until
+  the reader clicks through a notice naming both hosts. Predicted and experimental structures are listed apart and
+  labelled in text. Gene files gain a `uniprot` field (one-to-one reviewed accessions only), so the tab appears after
+  the next `make web`. Tested with mocked, synthetic provider responses only; not yet tried against the live
+  providers. The genome-track view was dropped (reference-track licence unverified; `igv_reference_tracks: skipped`).
 - **Phase 6** `dig/v3/trajectories.py` (`make v3-trajectories`): age-layered comorbidity network, communities across
   age layers, structural reducibility of the disease-disease layers. Runs from committed tables; the sex-specific
   networks and the genetic share need the raw data and the graph.
