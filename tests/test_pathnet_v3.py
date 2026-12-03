@@ -95,3 +95,17 @@ def test_zero_shot_training_does_not_use_sibling_indications():
         P.BATCH, P.NEG = old
     s = P.predict(m, kg, [3])[0]                                  # disease 3: no indication edge, gene 5
     assert s[1] > s[0]
+
+
+def test_cache_tag_follows_graph_labels_and_training_mode():
+    # The fingerprint must not depend on edge order, and must change with an edge, a label or the training mode,
+    # so a model trained the old way (or on another graph) is never loaded as if it were the current one.
+    edges = [(0, 2, 0), (1, 2, 0), (3, 2, 1), (0, 3, 2)]
+    kg = toy(edges, ["dg", "tg", "target"], 4, [3], 2)
+    tr = {"n0": {0}}
+    tag = P.cache_tag(kg, tr, 10)
+    assert tag == P.cache_tag(toy(edges[::-1], ["dg", "tg", "target"], 4, [3], 2), tr, 10)
+    assert tag != P.cache_tag(toy(edges[:-1], ["dg", "tg", "target"], 4, [3], 2), tr, 10)
+    assert tag != P.cache_tag(kg, {"n0": {0}, "n1": {0}}, 10)
+    assert tag != P.cache_tag(kg, tr, 11)
+    assert tag != P.cache_tag(kg, tr, 10, zero_shot=True)

@@ -22,7 +22,7 @@ The goal is a disease graph whose predictions can be trusted because they are te
 | v2 | Question-first app, comorbidity, endophenotypes, safety lens, time-split holdout, the fused disease Map | done, on `main` |
 | v3 | Evaluation harness, more interactomes, signed hypotheses, regulatory and cell-context layers, new omics layers, learning layer | in progress, on the `v3` branch |
 
-v3 follows [`docs/v3_plan.md`](docs/v3_plan.md). Phases 0 to 4, 5a (text embeddings) and 5f (clinical-trial labels) are finished and reported. Phase 6 (life-course comorbidity, redundant layers) is reported for the parts that run from committed tables. The code for 5b (path model), 5d (ensemble, calibration, conformal sets), 5e (counter-evidence per hypothesis), 7 (DuckDB store, `dig query`, MCP server, data card) and most of 8 (hypothesis card v2, evidence ladder, question-first home, benchmark table) is written and tested on synthetic data, but has not been run on the full graph, so it has no reported numbers yet. See [`CHANGELOG.md`](CHANGELOG.md) and "What still has to run on the data machine" below.
+v3 follows [`docs/v3_plan.md`](docs/v3_plan.md). Phases 0 to 4, 5a (text embeddings) and 5f (clinical-trial labels) are finished and reported. Phase 6 (life-course comorbidity, redundant layers) is reported for the parts that run from committed tables. The code for 5b (path model), 5d (ensemble, calibration, conformal sets), 5e (counter-evidence per hypothesis), 7 (DuckDB store, `dig query`, MCP server, data card) and most of 8 (hypothesis card v2, evidence ladder, question-first home, benchmark table) is written and tested on synthetic data, but has not been run on the full graph, so it has no reported numbers yet. See [`CHANGELOG.md`](CHANGELOG.md) and "What still has to run on the data machine" below. An audit before the full run found one time leak in the path model, now fixed: on the indications time split its graph used current disease genes where it should have used the 2021 ones. The same audit found no label leakage in the path model on the gene time split.
 
 ## At a glance
 
@@ -198,7 +198,7 @@ The view `edges_shippable` leaves out every edge from a local-only source. The r
 
 These need `data/` (not in the repository) and were not run:
 
-1. `make bench` with the Phase 5 scorers, then `make v3-hypotheses`. This regenerates `reports/v3/benchmark.*`, the README table above and `reports/v3/hypotheses.*`. Cached path models from before this change are ignored (the cache files are tagged).
+1. `make bench` with the Phase 5 scorers, then `make v3-hypotheses`. This regenerates `reports/v3/benchmark.*`, the README table above and `reports/v3/hypotheses.*`. Cached path models from before this change are ignored (the cache is keyed on a fingerprint of the graph, labels, hyper-parameters and training mode).
 2. `make v3-trajectories` again, to add the sex-specific networks and the genetic share to `reports/v3/trajectories.md`.
 3. `make store`, then `make kgx-validate`.
 4. `make web`, then in `web/`: `npm run e2e` and `npm run perf` (the existing specs and the perf budget were not run for the new views).

@@ -87,11 +87,13 @@ Deviations from the plan worth knowing: OmniPath is still `candidate` and SIGNOR
 
 Written and tested on synthetic data, but not yet run on the full graph (no `data/` where they were written):
 
-- **5b** `dig/v3/pathnet.py`: an NBFNet/BioPathNet re-implementation in plain PyTorch, with path extraction. On the zero-shot split it trains zero-shot style (each training query hides the indications of the query disease's MONDO lineage). Cached models are tagged (`CACHE_TAG`); bump the tag when training changes.
+- **5b** `dig/v3/pathnet.py`: an NBFNet/BioPathNet re-implementation in plain PyTorch, with path extraction. On the zero-shot split it trains zero-shot style (each training query hides the indications of the query disease's MONDO lineage). Cached models and scores are keyed on a fingerprint (`cache_tag`: graph, labels, hyper-parameters, zero-shot mode and `CACHE_TAG`); bump `CACHE_TAG` when the training code changes in a way the fingerprint cannot see.
 - **5d** `dig/v3/ensemble.py`: wrapped Phase 2 to 4 signals, a Borda ensemble, a monotone logistic stacker with popularity and literature as covariates, isotonic calibration and split-conformal sets. The stacker is cross-fitted over disease groups, not strictly prospective, and on gene tasks its literature covariate is leaky (2026 paper counts). Both deviations are in the module docstring and must stay visible in the report.
 - **5e** `dig/v3/hypotheses.py`: calibrated score, counter-evidence and robustness for each of the 7,315 hypotheses; `dig/web_v3.py` exports the fields through an allow-list (`ENSEMBLE_COLS`), so trial-derived columns cannot ship.
 - **7** `dig/store.py` (partitioned parquet + DuckDB, `edges_shippable` view, release tarball), `dig/cli.py` (`dig store | query | tables | release | mcp`), `dig/mcp_server.py` (seven read-only tools, shippable edges only), `dig/v3/datacard.py` (run; `reports/v3/data_card.md`).
 - **8** Hypothesis card v2, evidence ladder, question-first home, Methods benchmark table, glossary entries. `web/e2e/v3_fixtures.spec.ts` runs on in-repo fixtures without the bundle (`PW_CHROMIUM_PATH` selects an installed Chromium).
+
+A leakage audit on 2026-12-03 fixed one time leak in `pathnet.py` (the drug-task graph on a time split now uses `split.genes_all`, the training-release genes, not current ones) and keyed the model cache on a fingerprint of the graph, labels, hyper-parameters and training mode. Any new scorer that builds its own graph must take disease genes and labels from the `Split` object, never from the current graph, on a time split.
 
 Run and reported from committed tables: **6** `dig/v3/trajectories.py` (`reports/v3/trajectories.md`). Its sex-specific networks and genetic share are skipped, and reported as skipped, without the raw data and the graph.
 
