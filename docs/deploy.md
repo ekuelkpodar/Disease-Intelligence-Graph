@@ -37,9 +37,9 @@ Publishing the bundle redistributes every source in it, and the site is public.
 
 ## One-time setup (Cloudflare dashboard and your machine)
 
-1. **Enable R2.** Cloudflare dashboard → R2 object storage → enable it. R2 is not enabled on the account yet (the API
-   answered "Please enable R2 through the Cloudflare Dashboard" on 2026-12-03). It asks for a payment method; check
-   the current free allowance and prices on that page before agreeing.
+1. **Enable R2.** Cloudflare dashboard → R2 object storage → enable it. Done on 2026-12-03: the bucket `dig-data`
+   exists, so steps 1 and 2 can be skipped. Ekue reported step 4 (the data host) as done too; it was not checked
+   from the build container.
 2. **Log in and create the bucket.**
    ```sh
    cd web
@@ -57,6 +57,69 @@ Publishing the bundle redistributes every source in it, and the site is public.
    npx wrangler pages project create disease-intelligence-graph --production-branch main
    ```
    If Cloudflare gives the project a different `pages.dev` name, put that address in `deploy/r2-cors.json`.
+
+Instead of `rclone config` and `wrangler login`, the credentials can be given as environment variables, which keeps
+them out of every file. Set them in the shell, never in the repository:
+
+```sh
+export CLOUDFLARE_API_TOKEN=...          # needs Pages edit and R2 edit
+export CLOUDFLARE_ACCOUNT_ID=<account id>
+export RCLONE_CONFIG_R2_TYPE=s3
+export RCLONE_CONFIG_R2_PROVIDER=Cloudflare
+export RCLONE_CONFIG_R2_REGION=auto
+export RCLONE_CONFIG_R2_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
+export RCLONE_CONFIG_R2_ACCESS_KEY_ID=...       # from the R2 API token
+export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=...
+rclone lsd r2:                           # should list dig-data
+```
+
+## The first full run on the build machine
+
+None of this has been run on real data. Run it in order on the machine with `data/` and stop at the first failure.
+
+1. **Get the code and check it.**
+   ```sh
+   git checkout main && git pull
+   make setup          # picks up the DuckDB >= 1.3 requirement
+   make test
+   ```
+2. **Run the science.** The bundle exports the hypothesis fields, so this comes before `make web`.
+   ```sh
+   make bench
+   make v3-hypotheses
+   make v3-trajectories
+   python -m dig.v3.index
+   ```
+3. **Build the store.**
+   ```sh
+   make store
+   make kgx-validate
+   ```
+   Compare `edges` with `edges_shippable` in `data/store/store.json` (the second should be smaller) and read the
+   `source_counts` view: every local-only source should have `shippable = false`.
+4. **Rebuild and audit the bundle.**
+   ```sh
+   make web
+   make web-audit
+   ```
+   Read `local_only_filter` in `reports/web_export.json`. If the audit reports anything, do not deploy.
+5. **Test the app against the real bundle.**
+   ```sh
+   cd web && npm run e2e && npm run perf && cd ..
+   ```
+   Open one gene page in a browser and confirm the Structure tab loads from both AlphaFold DB and RCSB PDB.
+6. **Deploy.** Finish the one-time setup above, then:
+   ```sh
+   bash scripts/deploy_cloudflare.sh check
+   make deploy
+   ```
+7. **Attach the domain and check the site** (see "After the first deploy").
+8. **Commit the regenerated reports.** Steps 2 to 5 rewrite files under `reports/` and `predictions/` (including
+   `reports/web_performance.json`) and the generated README table. Commit those. Never commit anything under `data/`
+   or `web/public/data/`.
+
+To get the site live sooner, steps 1, 4, 6 and 7 are enough. The hypothesis cards then lack the Phase 5 fields until
+step 2 has run and the bundle has been rebuilt and uploaded again.
 
 ## Each deploy
 
