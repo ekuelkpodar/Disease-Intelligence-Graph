@@ -5,7 +5,7 @@
 import { EVIDENCE, type Disease, type Drug, type Evidence, type Gene, type Row } from "./data";
 import { href } from "./router";
 
-export interface StackNode { id: string; name: string; ev: Evidence; score: number | null; rels: string[]; flag?: "contra" }
+export interface StackNode { id: string; name: string; ev: Evidence; score: number | null; rels: string[]; sources: string[]; flag?: "contra" }
 export type Counts = [number, number, number, number];           // curated, statistical, text-mined, predicted
 export interface StackLayer {
   key: string; label: string; counts: Counts; total: number; nodes: StackNode[];
@@ -25,8 +25,9 @@ export function nodesOf(rows: Row[], flag?: (r: Row) => boolean): StackNode[] {
   const m = new Map<string, StackNode>();
   for (const r of rows) {
     const cur = m.get(r[0]);
-    if (!cur) { m.set(r[0], { id: r[0], name: r[1], ev: r[3], score: r[4], rels: [r[2]], ...(flag?.(r) ? { flag: "contra" as const } : {}) }); continue; }
+    if (!cur) { m.set(r[0], { id: r[0], name: r[1], ev: r[3], score: r[4], rels: [r[2]], sources: [...r[5]], ...(flag?.(r) ? { flag: "contra" as const } : {}) }); continue; }
     if (!cur.rels.includes(r[2])) cur.rels.push(r[2]);
+    for (const s of r[5]) if (!cur.sources.includes(s)) cur.sources.push(s);
     if (RANK[r[3]] < RANK[cur.ev]) { cur.ev = r[3]; cur.score = r[4]; }
     if (flag?.(r)) cur.flag = "contra";
   }
