@@ -90,6 +90,8 @@ Written but not yet run on the full benchmark:
 - **5d** `dig/v3/ensemble.py`: wrapped Phase 2 to 4 signals, a Borda ensemble, a monotone logistic stacker with popularity and literature as covariates, isotonic calibration and split-conformal sets. The stacker is cross-fitted over disease groups, not strictly prospective. That deviation is documented in the module docstring and must stay visible in the report.
 - **5e** `dig/v3/hypotheses.py`: calibrated score, counter-evidence and robustness for each of the 7,315 hypotheses.
 
+A leakage audit on 2026-12-03 fixed one time leak in `pathnet.py` (the drug-task graph on a time split now uses `split.genes_all`, the training-release genes, not current ones) and keyed the model cache on a fingerprint of the graph, labels and hyper-parameters. Any new scorer that builds its own graph must take disease genes and labels from the `Split` object, never from the current graph, on a time split.
+
 The committed `reports/v3/benchmark.*` predates these scorers. `reports/v3/hypotheses.*` and `predictions/drug_repurposing_hypotheses_v3_ensemble.parquet` do not exist yet.
 
 Next steps, in order:

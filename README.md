@@ -22,7 +22,7 @@ The goal is a disease graph whose predictions can be trusted because they are te
 | v2 | Question-first app, comorbidity, endophenotypes, safety lens, time-split holdout, the fused disease Map | done, on `main` |
 | v3 | Evaluation harness, more interactomes, signed hypotheses, regulatory and cell-context layers, new omics layers, learning layer | in progress, on the `v3` branch |
 
-v3 follows [`docs/v3_plan.md`](docs/v3_plan.md). Phases 0 to 4, 5a (text embeddings) and 5f (clinical-trial labels) are finished and reported. The code for 5b (path model), 5d (ensemble, calibration, conformal sets) and 5e (counter-evidence per hypothesis) is written and unit-tested, but the full benchmark has not been re-run with those scorers, so they have no reported numbers yet. Phases 5c, 6, 7 and 8 have not started.
+v3 follows [`docs/v3_plan.md`](docs/v3_plan.md). Phases 0 to 4, 5a (text embeddings) and 5f (clinical-trial labels) are finished and reported. The code for 5b (path model), 5d (ensemble, calibration, conformal sets) and 5e (counter-evidence per hypothesis) is written and unit-tested. The full benchmark is being re-run with those scorers, and their numbers will be added here once that run has finished and been checked for leakage. An audit before the run found one time leak, now fixed: on the indications time split the path model's graph used current disease genes where it should have used the 2021 ones. The same audit found no label leakage in the path model on the gene time split. Phases 5c, 6, 7 and 8 have not started.
 
 ## At a glance
 
@@ -46,7 +46,7 @@ This is the main v3 question. The numbers are from [`reports/v3/benchmark.md`](r
 | Zero-shot diseases (disease and its MONDO lineage hidden, 490 diseases) | 0.546 | expression 0.630, RWR 0.631, multimodal 0.635 (Δ mean +0.07 to +0.08) | **11 scorers beat popularity** |
 | Random edge hold-out (legacy, leaks time) | 0.875 | multimodal + popularity, 0.868 | Nothing beats popularity |
 
-So network and embedding methods add something when a disease has no known treatments, and add nothing measurable over study bias when predicting what was discovered after 2021. The path model and the ensemble are not in this table yet.
+So network and embedding methods add something when a disease has no known treatments, and add nothing measurable over study bias when predicting what was discovered after 2021. The path model and the ensemble are not in this table yet; the table reflects the benchmark as of 2 December 2026, before those scorers were added.
 
 ## v3 findings so far
 

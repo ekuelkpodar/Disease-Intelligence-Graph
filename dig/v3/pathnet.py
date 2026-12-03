@@ -10,7 +10,9 @@ Graph (per split and fold group, from TRAINING knowledge only):
   gene-gene        the DIG interactome (STRING-consensus core, as every other scorer)
   gene-pathway     Reactome PARTICIPATES_IN
   disease-disease  MONDO IS_A
-  disease-gene     gene task: the split's training genes (fold_train); drug task: direct (unpropagated) disease genes
+  disease-gene     gene task: the split's training genes (fold_train); drug task: the split's own disease genes on a
+                   time split (split.genes_all, i.e. the training release), direct (unpropagated) current genes
+                   otherwise (zero-shot and production, where the hidden labels are indications, not genes)
   drug-gene        drug targets (drug tasks)
   disease-drug     training indications of the fold group (drug tasks)
 Every relation also has its inverse. During training, the query edges of the batch are removed from the graph.
@@ -25,6 +27,8 @@ paths (length <= 3) are found by beam search over edges ranked by importance and
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 from collections import defaultdict
 from dataclasses import dataclass
@@ -88,23 +92,26 @@ def build_graph(split: Split, train: dict[str, set[int]]) -> KG:
                          & pl.col("object").str.starts_with("MONDO:")).select("subject", "object").iter_rows():
         trip["disease_isa"].append((node(a), node(b)))
     if split.task == "gene":
-        for d, s in train.items():
-            for g in s:
+        for d, s in sorted(train.items()):
+            for g in sorted(s):
                 trip["disease_gene"].append((node(d), int(g)))
         cand = np.array([index[c] for c in split.candidates])
     else:
-        for d, s in nc.disease_genes(propagate=False).items():
-            for g in s:
+        # a time split must not see disease genes newer than its training release
+        dg = split.genes_all if split.meta.get("train_release") else nc.disease_genes(propagate=False)
+        for d, s in sorted(dg.items()):
+            for g in sorted(s):
                 trip["disease_gene"].append((node(d), int(g)))
         cand = np.array([node(x) for x in split.candidates])
         for j, t in enumerate(split.targets):
             for g in t:
                 trip["drug_gene"].append((int(cand[j]), int(g)))
-        for d, s in train.items():
-            for j in s:
+        for d, s in sorted(train.items()):
+            for j in sorted(s):
                 trip["disease_drug"].append((node(d), int(cand[j])))
     for d in split.diseases:
         node(d)
+    trip = {k: sorted(set(v)) for k, v in trip.items()}
     rels = sorted(trip)
     src, dst, rel = [], [], []
     for r, name in enumerate(rels):
@@ -272,6 +279,21 @@ def intersect_train(split: Split, folds: list[str]) -> dict[str, set[int]]:
     return {d: set.intersection(*(set(t[d]) for t in ts)) for d in keys}
 
 
+def cache_tag(kg: KG, tr: dict[str, set[int]], steps: int) -> str:
+    """Fingerprint of the training graph, labels and hyper-parameters: a cached model or score matrix is reused
+    only if none of them changed (a stale cache would silently report an old graph's numbers)."""
+    h = hashlib.sha1()
+    h.update(json.dumps([kg.relations, kg.n, DIM, LAYERS, BATCH, NEG, steps, LR, SEED]).encode())
+    # by node name, sorted: independent of node numbering and of the row order the split happened to load in
+    names = np.array(kg.nodes)
+    fwd = (kg.rel % 2 == 0).numpy()
+    trip = np.char.add(np.char.add(names[kg.src.numpy()[fwd]], "|"), np.char.add(names[kg.dst.numpy()[fwd]], "|"))
+    trip = np.sort(np.char.add(trip, np.array(kg.relations)[kg.rel.numpy()[fwd]]))
+    h.update("\n".join(trip.tolist()).encode())
+    h.update(json.dumps(sorted((d, sorted(int(j) for j in s)) for d, s in tr.items())).encode())
+    return h.hexdigest()[:10]
+
+
 class PathNet(Scorer):
     name = "pathnet"
     kind = "path"
@@ -288,32 +310,35 @@ class PathNet(Scorer):
             return np.full((len(split.diseases), len(split.candidates)), np.nan)
         torch.set_num_threads(8)
         MODEL_DIR.mkdir(parents=True, exist_ok=True)
-        cache = MODEL_DIR / f"{split.name}_scores.npy"
         out = np.zeros((len(split.diseases), len(split.candidates)), dtype=np.float32)
-        runs, meta = [], []
-        t0 = time.time()
+        runs, meta, seconds = [], [], 0.0
         for g, folds in enumerate(fold_groups(split)):
             tr = intersect_train(split, folds)
             kg = build_graph(split, tr)
-            f = MODEL_DIR / f"{split.name}_g{g}.pt"
+            tag = cache_tag(kg, tr, self.steps)
+            f = MODEL_DIR / f"{split.name}_g{g}_{tag}.pt"
+            fs, ft = f.with_suffix(".scores.npy"), f.with_suffix(".json")
+            rows = [i for i, d in enumerate(split.diseases) if split.folds[d] in folds]
+            t0 = time.time()
             if f.exists():
                 m = NBFNet(len(kg.relations))
                 m.load_state_dict(torch.load(f, map_location="cpu"))
             else:
-                pairs = [(kg.index[d], int(kg.cand_nodes[j])) for d, s in tr.items() if d in kg.index for j in s]
+                pairs = [(kg.index[d], int(kg.cand_nodes[j])) for d, s in sorted(tr.items()) if d in kg.index for j in sorted(s)]
                 m = train(kg, pairs, self.steps, log=True)
                 torch.save(m.state_dict(), f)
-            rows = [i for i, d in enumerate(split.diseases) if split.folds[d] in folds]
-            if not cache.exists():
+            if fs.exists():
+                out[rows] = np.load(fs)
+            else:
                 out[rows] = predict(m, kg, [kg.index[split.diseases[i]] for i in rows])
+                np.save(fs, out[rows])
+                ft.write_text(json.dumps({"seconds": round(time.time() - t0)}))
+            seconds += json.loads(ft.read_text())["seconds"] if ft.exists() else 0  # time of the run that trained it
             runs.append((folds, kg, m))
-            meta.append({"folds": folds, "train_pairs": int(sum(len(v) for v in tr.values())), "evaluated": len(rows)})
-        if cache.exists():
-            out = np.load(cache)
-        else:
-            np.save(cache, out)
+            meta.append({"folds": folds, "train_pairs": int(sum(len(v) for v in tr.values())), "evaluated": len(rows),
+                         "cache_tag": tag})
         self.models[split.name] = runs
         kg0 = runs[0][1]
         self.meta[split.name] = {"groups": meta, "nodes": kg0.n, "edges": len(kg0.src), "relations": kg0.relations,
-                                 "dim": DIM, "layers": LAYERS, "steps": self.steps, "seconds": round(time.time() - t0)}
+                                 "dim": DIM, "layers": LAYERS, "steps": self.steps, "seconds": round(seconds)}
         return out

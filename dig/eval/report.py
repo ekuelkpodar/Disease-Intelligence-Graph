@@ -86,7 +86,7 @@ def phase5(s: dict) -> str:
         out.append(f"**Path model** (NBFNet re-implementation): {pn['nodes']:,} nodes, {pn['edges']:,} directed edges, "
                    f"{len(pn['relations'])} relation types, {len(pn['groups'])} model(s) (training pairs: "
                    + ", ".join(f"{g['train_pairs']:,}" for g in pn["groups"]) + f"), {pn['steps']} steps, {pn['dim']}-d, "
-                   f"{pn['layers']} layers, {pn['seconds']:,} s.")
+                   f"{pn['layers']} layers, " + (f"{pn['seconds']:,} s." if pn["seconds"] else "training time not recorded (model reused from an earlier run)."))
     hn = {k: v for k, v in p5.get("hard_negatives", {}).items() if v.get("auroc") is not None}
     if hn:
         n = next(iter(hn.values()))
