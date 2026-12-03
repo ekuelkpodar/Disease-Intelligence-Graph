@@ -12,6 +12,10 @@
                             allow-list (ENSEMBLE_COLS): nothing derived from ClinicalTrials.gov can be exported.
   v3/benchmark.json.gz      Phase 8f, one row per scorer per split from reports/v3/benchmark.json (median AUROC with CI,
                             difference to popularity with CI, share of diseases won, leaky flag, coverage, description)
+  v3/lifecourse.json.gz     Phase 6, the age-layered comorbidity communities: for each ICD-10 code its community in
+                            each ten-year age layer (reports/v3/trajectory_communities.parquet), the communities
+                            with at least `min_codes` codes, and the headline statistics, caveat inputs and skipped
+                            analyses from reports/v3/trajectories.json. Source: Austrian hospital data, CC BY 4.0
 Only derived statistics ship (Tabula Sapiens and Census CC BY 4.0, OT CC0). Run on its own with `python -m dig.web_v3`.
 """
 from __future__ import annotations
@@ -144,6 +148,72 @@ def benchmark() -> int:
     return _w(V3OUT / "benchmark.json.gz", benchmark_payload(json.loads(p.read_text()), describe))
 
 
+LIFECOURSE_SRC = REPORTS / "v3" / "trajectory_communities.parquet"
+
+
+def _longest_run(present: list[bool]) -> int:
+    best = cur = 0
+    for x in present:
+        cur = cur + 1 if x else 0
+        best = max(best, cur)
+    return best
+
+
+def lifecourse_payload(comm: pl.DataFrame, stats: dict, names: dict[str, str] | None = None,
+                       mondo: dict[str, str] | None = None) -> dict:
+    """Life-course view. `comm` has one row per (icd, age, community) state node; `stats` is trajectories.json.
+    codes: [icd, label, MONDO id of an exact cross-reference or null, community per age layer (-1 = the code has no
+    comorbidity link in that layer)]. communities: those with >= min_codes distinct codes, largest first, with the
+    number of codes per age layer and the longest run of consecutive layers; `trajectory` = that run >= min_span,
+    the definition used in dig/v3/trajectories.py. Every headline number is copied from `stats`."""
+    names, mondo = names or {}, mondo or {}
+    ages = list(stats["ages"])
+    pos = {a: i for i, a in enumerate(ages)}
+    by_code: dict[str, list[int]] = {}
+    for icd, age, c in comm.select("icd", "age", "community").iter_rows():
+        by_code.setdefault(icd, [-1] * len(ages))[pos[age]] = int(c)
+    members: dict[int, set[str]] = {}
+    per_age: dict[int, list[int]] = {}
+    for icd, v in by_code.items():
+        for i, c in enumerate(v):
+            if c >= 0:
+                members.setdefault(c, set()).add(icd)
+                per_age.setdefault(c, [0] * len(ages))[i] += 1
+    min_codes, min_span = int(stats["min_codes"]), int(stats["min_span"])
+    comms = []
+    for c in sorted(members, key=lambda c: (-len(members[c]), c)):
+        if len(members[c]) < min_codes:
+            continue
+        run = _longest_run([n > 0 for n in per_age[c]])
+        comms.append({"id": c, "codes": len(members[c]), "per_age": per_age[c], "run": run, "trajectory": run >= min_span})
+    ml = stats["multilayer"]
+    return {"source": stats["source"], "ages": ages, "omega": stats["omega"], "min_codes": min_codes, "min_span": min_span,
+            "stats": {"codes": ml["codes"], "state_nodes": ml["state_nodes"], "communities": ml["communities"],
+                      "reported": ml["communities_reported"], "trajectories": ml["trajectories"],
+                      "changing": _r(ml["codes_in_more_than_one_community"], 3), "seed_ari": _r(ml["seed_ari_mean"], 2),
+                      "seed_ari_min": _r(ml["seed_ari_min"], 2), "seeds": stats["seeds"],
+                      "pairs_per_age": ml["intra_edges_per_age"]},
+            "not_run": {k: stats[k]["reason"] for k in ("sex_specific", "genetic")
+                        if isinstance(stats.get(k), dict) and stats[k].get("run") is False},
+            "communities": comms,
+            "codes": [[icd, names.get(icd, icd), mondo.get(icd), v] for icd, v in sorted(by_code.items())]}
+
+
+def lifecourse() -> int:
+    sp = REPORTS / "v3" / "trajectories.json"
+    if not (LIFECOURSE_SRC.exists() and sp.exists()):
+        return 0
+    from .v3.trajectories import code_names
+    comm = pl.read_parquet(LIFECOURSE_SRC)
+    mondo: dict[str, str] = {}
+    mp = REPORTS / "v2" / "icd10_mondo_map.parquet"
+    if mp.exists():
+        for icd, m in pl.read_parquet(mp).filter(pl.col("match") == "exact").sort("icd", "mondo").select("icd", "mondo").iter_rows():
+            mondo.setdefault(icd, m)
+    return _w(V3OUT / "lifecourse.json.gz",
+              lifecourse_payload(comm, json.loads(sp.read_text()), code_names(comm["icd"].unique().to_list()), mondo))
+
+
 def run() -> dict:
     t0 = time.time()
     names = dict(pl.read_parquet(RAW / "open_targets" / "biosample" / "*.parquet", columns=["biosampleId", "biosampleName"]).iter_rows())
@@ -187,7 +257,7 @@ def run() -> dict:
     for d, r in rec.items():
         size += _w(V3OUT / "disease" / f"{fname(d)}.json.gz", r)
     out = {"v3_disease_files": len(rec), "v3_disease_bytes": size, "v3_hypotheses_ensemble_bytes": hypotheses_ensemble(),
-           "v3_benchmark_bytes": benchmark(),
+           "v3_benchmark_bytes": benchmark(), "v3_lifecourse_bytes": lifecourse(),
            "seconds": round(time.time() - t0, 1)}
     print(json.dumps(out))
     return out

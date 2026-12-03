@@ -24,6 +24,7 @@ const pages: Record<Page, React.LazyExoticComponent<() => React.JSX.Element>> = 
   sandbox: lazy(() => import("./pages/Sandbox")),
   foods: lazy(() => import("./pages/Foodome")),
   attention: lazy(() => import("./pages/Attention")),
+  lifecourse: lazy(() => import("./pages/LifeCourse")),
 };
 
 const NAV: { page: Page; label: string; icon: LucideIcon }[] = [
@@ -43,7 +44,7 @@ const Logo = () => (
   </svg>
 );
 
-const TOOLS: Page[] = ["builder", "sandbox", "foods", "attention"];
+const TOOLS: Page[] = ["builder", "sandbox", "foods", "attention", "lifecourse"];
 
 function Trail({ current }: { current: string | null }) {
   const t = useTrail().filter((c) => c.id !== current);

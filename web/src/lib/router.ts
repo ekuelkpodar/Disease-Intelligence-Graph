@@ -3,11 +3,12 @@
 //   #/                         home
 //   #/disease/MONDO:0004979    entity pages: disease, gene, drug, phenotype, pathway
 //   #/compare?ids=a,b          cross-cutting tools: compare, map, hypotheses, methods
+//   #/lifecourse?c=3&code=G20  life-course view: selected community and ICD-10 code
 // v1 links (#/explorer?d=..., #/modules?a=..., ...) are redirected to their v2 equivalents.
 import { useEffect, useState } from "react";
 
 export const ENTITY_PAGES = ["disease", "gene", "drug", "phenotype", "pathway"] as const;
-export const TOOL_PAGES = ["compare", "map", "hypotheses", "methods", "tools", "builder", "sandbox", "foods", "attention"] as const;
+export const TOOL_PAGES = ["compare", "map", "hypotheses", "methods", "tools", "builder", "sandbox", "foods", "attention", "lifecourse"] as const;
 export type EntityPage = (typeof ENTITY_PAGES)[number];
 export type Page = "home" | EntityPage | (typeof TOOL_PAGES)[number];
 

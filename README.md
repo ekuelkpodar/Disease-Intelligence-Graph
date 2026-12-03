@@ -97,6 +97,10 @@ The home page: search, then four questions to start from. This shot shows the to
 |---|---|---|
 | ![Gene layer view](docs/screenshots/v3/gene-layers.png) | ![Structure notice](docs/screenshots/v3/structure-notice.png) | ![Structure viewer](docs/screenshots/v3/structure.png) |
 
+**Life-course comorbidity** (`#/lifecourse`, under Tools). Age groups as columns and comorbidity communities as rows; selecting a community draws the ICD-10 codes that move between communities from one age group to the next, and selecting a code draws its path. These are population patterns, not patient trajectories, and the page says so. The screenshot is drawn from the committed report tables (`reports/v3/trajectory_communities.parquet`, Austrian hospital data, CC BY 4.0), so its numbers are real; most codes show without a name because the ICD labels come from a cache that is only on the data machine.
+
+![Life-course comorbidity](docs/screenshots/v3/lifecourse.png)
+
 **Hypotheses page** (synthetic fixtures). Each card is labelled a hypothesis and shows its score, direction, robustness across networks, counter-evidence and supporting path. Every value in this shot is a test value, including the calibration figures and the comparison against popularity in the yellow banner: the ensemble has not been run on the real graph yet, so there is no real number to show.
 
 ![Hypotheses page](docs/screenshots/v3/hypotheses.png)
