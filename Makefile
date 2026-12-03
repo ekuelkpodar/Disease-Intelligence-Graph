@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup backbone fetch fetch-v2 fetch-v3 data graph analyze analyze-v2 bench v3-networks v3-signed v3-hypotheses web web-dev test lint
+.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 data graph analyze analyze-v2 bench v3-networks v3-signed v3-hypotheses web web-dev test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -40,6 +40,19 @@ v3-signed:           ## v3 Phase 2: gene/drug direction, signed proximity, direc
 
 v3-hypotheses:       ## v3 Phase 5e: calibrated score, counter-evidence, robustness per hypothesis (run `make bench` first)
 	$(PY) -m dig.v3.hypotheses
+
+v3-trajectories:     ## v3 Phase 6: age-layered comorbidity communities + structural reducibility -> reports/v3/trajectories.*
+	$(PY) -m dig.v3.trajectories
+
+store:               ## v3 Phase 7a: partitioned parquet + DuckDB under data/store; then `dig query "<SQL>"`
+	$(PY) -m dig.cli store
+
+data-card:           ## v3 Phase 7d: reports/v3/data_card.* from sources.yaml and reports/graph_stats.json
+	$(PY) -m dig.v3.datacard
+
+kgx-validate:        ## v3 Phase 7e: Biolink validation of the KGX export (needs `pip install kgx`; skipped if absent)
+	@if command -v kgx >/dev/null 2>&1; then kgx validate -i tsv data/export/kgx/dig_nodes.tsv data/export/kgx/dig_edges.tsv -o reports/v3/kgx_validate.json; \
+	else echo "kgx not installed: skipped (pip install kgx)"; fi
 
 web:                 ## Phase 5: export static data and build the app -> web/dist
 	$(PY) -m dig.web_export
