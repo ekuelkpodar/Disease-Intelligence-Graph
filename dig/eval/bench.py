@@ -19,6 +19,7 @@ import numpy as np
 import polars as pl
 
 from ..config import FIGURES
+from ..netsci import common as nc
 from ..netsci.plotstyle import CATEGORICAL, TEXT, TEXT2, finish, new_fig
 from ..v2 import common as v2
 from . import metrics as M
@@ -202,6 +203,10 @@ def run(split_names: list[str] | None = None, scorer_names: list[str] | None = N
         print(f"{k}: {len(sp.diseases)} diseases x {len(sp.candidates)} candidates", flush=True)
         res[k], per = evaluate(sp, scorer_names)
         res[k]["phase5"] = phase5_extras(sp)
+        from .r1 import connected_share, novelty_strata
+        from .registry import _SCORES
+        res[k]["novelty"] = novelty_strata(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
+        res[k]["connectivity"] = connected_share(nc.interactome().A, [sp.seeds[d] for d in sp.diseases])
         pers.append(per)
     pl.concat(pers).write_parquet(V3 / "benchmark_per_disease.parquet")
     out = {"splits": res, "reproduction": reproduction(res), "seconds": round(time.time() - t0, 1)}

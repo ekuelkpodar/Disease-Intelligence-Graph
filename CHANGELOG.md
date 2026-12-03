@@ -22,6 +22,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
   `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
   and `npm run perf` still have to be run on the data machine.
+- **Roadmap after v3** (`docs/roadmap_after_v3.md`) and the first R1 batch (`dig/eval/r1.py`): scorers `l3` and
+  `heat`, a new-versus-known-candidates section in the benchmark, and the share of connected disease gene sets.
+  Tested on synthetic graphs; no numbers until `make bench` runs on the data machine.
 - **App: five-second disease summary** (Phase 8d). Five cells at the top of the disease Overview: top genes by
   evidence tier, cell types, tissues, comorbidities with peak age, drug hypotheses (ranked by proximity, labelled
   as hypotheses). Tested on synthetic fixtures.

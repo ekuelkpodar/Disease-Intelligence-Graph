@@ -178,6 +178,30 @@ def phase5(s: dict) -> str:
     return "\n\n".join(out)
 
 
+def novelty(s: dict) -> str:
+    """Roadmap R1: AUROC among candidates with no training label ("new") and with at least one ("known")."""
+    cand = "genes" if s["task"] == "gene" else "drugs"
+    intro = (f"**New versus known {cand}.** \"New\" {cand} have no training label in the disease's fold, so popularity "
+             "cannot tell them apart and scores exactly 0.5 among them. A method counts as doing more than rediscovery "
+             "only if its interval on the new candidates is above 0.5.\n")
+    out = [intro,
+           "| Scorer | New: diseases | New: median AUROC (95% CI) | Above chance on new? | Known: diseases | Known: median AUROC (95% CI) |",
+           "|---|---|---|---|---|---|"]
+
+    def cell(x: dict) -> tuple[str, str]:
+        return (str(x["diseases"]), f"{_f(x['median_auroc'])} {_ci(x['ci'])}") if x.get("diseases") else ("0", "–")
+    for name, r in sorted(s["novelty"].items(), key=lambda kv: -(kv[1]["new"].get("median_auroc") or 0)):
+        (n1, a1), (n2, a2) = cell(r["new"]), cell(r["known"])
+        out.append(f"| {name} | {n1} | {a1} | {'yes' if r['above_chance_on_new'] else 'no'} | {n2} | {a2} |")
+    c = s.get("connectivity")
+    if c and c.get("sets"):
+        out.append(f"\nOf {c['sets']:,} evaluated disease gene sets, {c['mostly_connected']:,} "
+                   f"({100 * c['share_mostly_connected']:.0f}%) have at least half of their genes in one connected "
+                   f"piece of the interactome and {c['fully_connected']:,} ({100 * c['share_fully_connected']:.0f}%) "
+                   "are fully connected.")
+    return "\n".join(out)
+
+
 def benchmark_md() -> None:
     b = load_json("benchmark")
     rp = b["reproduction"]
@@ -201,6 +225,8 @@ def benchmark_md() -> None:
             parts.append("Notes: " + " ".join(s["notes"]) + "\n")
         if s.get("phase5"):
             parts.append(phase5(s) + "\n")
+        if s.get("novelty"):
+            parts.append(novelty(s) + "\n")
     parts.append("""## How to read this
 
 - **Δ vs popularity** is the paired mean difference in per-disease AUROC with a bootstrap 95% CI over diseases.

@@ -147,3 +147,63 @@ def test_partial_coverage_compares_with_popularity_on_the_same_candidates():
     assert lb["partial"]["mean_coverage"] == pytest.approx(4 / 6)
     assert lb["partial"]["popularity_median_auroc_same"] == 0.0   # popularity re-scored on the 4 covered candidates
     assert lb["partial"]["delta_vs_popularity_mean"] == pytest.approx(1.0)
+
+
+# ---------------------------------------------------------------- roadmap R1
+def test_l3_path_graph_analytic():
+    from dig.eval.r1 import l3_matrix
+    # path 0-1-2-3, degrees 1, 2, 2, 1; seed {3}. Length-3 walks ending at 3:
+    # 0-1-2-3 -> 1/sqrt(k1 k2) = 1/2;  2-1-2-3 -> 1/2 and 2-3-2-3 -> 1/sqrt(k3 k2) = 1/sqrt(2);  none from 1 or 3
+    A = sp.csr_matrix(np.array([[0, 1, 0, 0], [1, 0, 1, 0], [0, 1, 0, 1], [0, 0, 1, 0]], float))
+    s = l3_matrix(A, np.array([[0.0], [0.0], [0.0], [1.0]]))[0]
+    assert s == pytest.approx([0.5, 0.0, 0.5 + 1 / math.sqrt(2), 0.0])
+
+
+def test_heat_two_nodes_analytic():
+    from dig.eval.r1 import heat_matrix
+    # L = [[1, -1], [-1, 1]]: eigenvalues 0 and 2, so exp(-tL) e0 = ((1 + e^-2t)/2, (1 - e^-2t)/2); heat is conserved
+    A = sp.csr_matrix(np.array([[0, 1], [1, 0]], float))
+    h = heat_matrix(A, np.array([[1.0], [0.0]]), t=0.7)[0]
+    assert h == pytest.approx([(1 + math.exp(-1.4)) / 2, (1 - math.exp(-1.4)) / 2]) and h.sum() == pytest.approx(1)
+
+
+def test_novelty_strata_popularity_is_chance_on_new_candidates():
+    from dig.eval.r1 import novelty_strata
+    # 12 candidates; 0-5 have a training label somewhere in the fold ("known"), 6-11 have none ("new").
+    # Positives: 0 (known) and 6 (new). "oracle" ranks both first; "pop" is the training degree.
+    train = {"other": set(range(6)), "other2": {0, 1}}
+    spl = Split(name="toy", task="drug", candidates=list("abcdefghijkl"), diseases=["D"], seeds={"D": np.array([0])},
+                test={"D": {0, 6}}, exclude={"D": set()}, folds={"D": "f"}, fold_train={"f": train})
+    pop = np.zeros(12)
+    for v in train.values():
+        pop[list(v)] += 1
+    oracle = np.zeros(12)
+    oracle[[0, 6]] = 1.0
+    r = novelty_strata(spl, {"pop": pop[None, :], "oracle": oracle[None, :]})
+    assert r["pop"]["new"]["median_auroc"] == pytest.approx(0.5) and r["pop"]["above_chance_on_new"] is False
+    assert r["oracle"]["new"] == {"diseases": 1, "median_auroc": 1.0, "ci": [1.0, 1.0]}
+    assert r["oracle"]["above_chance_on_new"] is True
+    assert r["pop"]["known"]["median_auroc"] == pytest.approx(0.9)      # candidate 0 ties with 1 above four others
+    # a stratum without both a positive and a negative is skipped, not scored
+    spl.test = {"D": {0}}
+    assert novelty_strata(spl, {"oracle": oracle[None, :]})["oracle"]["new"] == {"diseases": 0}
+
+
+def test_connected_share_known_answer():
+    from dig.eval.r1 import connected_share
+    # path 0-1-2 and a separate edge 3-4, node 5 isolated
+    A = sp.csr_matrix((np.ones(6), ([0, 1, 1, 2, 3, 4], [1, 0, 2, 1, 4, 3])), shape=(6, 6))
+    r = connected_share(A, [np.array([0, 1, 2]), np.array([0, 2]), np.array([0, 1, 3, 5]), np.array([5])])
+    # {0,1,2} connected; {0,2} not adjacent (LCC 1 of 2 = half); {0,1,3,5} LCC 2 of 4 = half; {5} too small
+    assert r == {"sets": 3, "mostly_connected": 3, "fully_connected": 1,
+                 "share_mostly_connected": 1.0, "share_fully_connected": pytest.approx(1 / 3)}
+
+
+def test_novelty_report_section_is_generated_from_the_numbers():
+    from dig.eval.report import novelty
+    s = {"task": "drug", "novelty": {"m": {"new": {"diseases": 4, "median_auroc": 0.61, "ci": [0.55, 0.7]},
+                                           "known": {"diseases": 0}, "above_chance_on_new": True}},
+         "connectivity": {"sets": 10, "mostly_connected": 7, "fully_connected": 2,
+                          "share_mostly_connected": 0.7, "share_fully_connected": 0.2}}
+    md = novelty(s)
+    assert "| m | 4 | 0.610" in md and "| yes | 0 | – |" in md and "7 (70%)" in md and "2 (20%)" in md
