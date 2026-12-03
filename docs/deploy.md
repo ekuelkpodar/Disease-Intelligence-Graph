@@ -26,9 +26,12 @@ Publishing the bundle redistributes every source in it, and the site is public.
    The audit has limits, listed at the top of `dig/web_audit.py`: it does not look inside binary files, and it cannot
    see a row that came from a local-only source but carries no source name or identifier. It has been run on
    synthetic test data only, never on the real bundle, so read its output the first time.
-   The web exporter (`dig/web_entities.py`) reads the graph's edges without the `edges_shippable` filter that the
-   store and the MCP server use. If the graph holds edges from HMDB or LOINC, the audit is expected to fail on the
-   metabolite and diagnostic-signal layers, and the exporter then needs that filter before anything is published.
+   The web exporter removes local-only sources itself (`shippable_edges` in `dig/web_entities.py`): a link whose
+   only sources are local-only is not exported, a link with other sources keeps those, and LOINC codes are no longer
+   written to phenotype files. So `make web` must be re-run before deploying; a bundle built before 2026-12-03 was
+   not filtered and is expected to fail the audit. The filter prints how many links it dropped, and the counts are in
+   `reports/web_export.json` under `local_only_filter`. Expect the metabolite and diagnostic-signal layers to shrink
+   if the graph holds HMDB or LOINC links.
 2. Read the `license` and `redistribute` fields in `sources.yaml` for the sources that do ship, and keep the
    attribution the app's Methods page shows.
 

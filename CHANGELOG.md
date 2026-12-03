@@ -35,6 +35,10 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   labelled in text. Gene files gain a `uniprot` field (one-to-one reviewed accessions only), so the tab appears after
   the next `make web`. Tested with mocked, synthetic provider responses only; not yet tried against the live
   providers. The genome-track view was dropped (reference-track licence unverified; `igv_reference_tracks: skipped`).
+- **Local-only sources are filtered out of the web bundle.** `shippable_edges` in `dig/web_entities.py`: a link whose
+  only sources are local-only (HMDB, LOINC and the rest of `LOCAL_ONLY_EDGE_SOURCES`) is not exported; a link with
+  other sources keeps those, with its score recomputed from them; phenotype files no longer carry LOINC codes. The
+  graph totals shown on the site still count those links, and a caveat says so. Not yet run on the real graph.
 - **Bundle audit.** `dig/web_audit.py` (`make web-audit`): parses every JSON file in the web data bundle and fails if
   a local-only source appears as an edge source, identifier, named field, file name or the FooDB flag. `make deploy`
   runs it first and uploads nothing on failure. Known-answer tests on synthetic bundles; not yet run on the real one.

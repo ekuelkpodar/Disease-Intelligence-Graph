@@ -74,3 +74,41 @@ def test_canonical_uniprot_keeps_only_one_to_one():
              ("G5", "P5")]
     assert canonical_uniprot(pairs) == {"G1": "P1", "G5": "P5"}
     assert canonical_uniprot([]) == {}
+
+
+def _edges(rows):
+    cols = ["subject", "predicate", "object", "evidence_type", "score", "sources", "qualifiers", "source_versions", "source_scores"]
+    return pl.DataFrame([dict(zip(cols, r, strict=True)) for r in rows],
+                        schema={"subject": pl.Utf8, "predicate": pl.Utf8, "object": pl.Utf8, "evidence_type": pl.Utf8, "score": pl.Float64,
+                                "sources": pl.List(pl.Utf8), "qualifiers": pl.Utf8, "source_versions": pl.List(pl.Utf8),
+                                "source_scores": pl.List(pl.Float64)})
+
+
+def test_shippable_edges_drops_and_strips_local_only_sources():
+    """Known answer: one clean edge is untouched, one all-local edge is dropped, one mixed edge keeps only its
+    shippable source, with that source's version, score and qualifiers."""
+    from dig import web_audit
+    from dig.web_entities import shippable_edges
+
+    E = _edges([
+        ["D1", "CAUSED_BY_GENE", "G1", "curated", 1.0, ["GenCC"], '{"GenCC": {"classifications": ["Definitive"]}}', ["v1"], [1.0]],
+        ["D1", "METABOLITE_ASSOCIATED", "M1", "statistical", 0.9, ["HMDB"], '{"HMDB": {"x": 1}}', ["5.0"], [0.9]],
+        ["D1", "HAS_DIAGNOSTIC_SIGNAL", "P1", "curated", 0.8, ["HPO", "LOINC:2.76"], '{"HPO": {"signal_class": "lab"}, "LOINC:2.76": {"code": "1-2"}}',
+         ["2026", "2.76"], [0.4, 0.8]],
+        ["D2", "GWAS_LOCUS", "G2", "statistical", 0.7, ["OpenTargets:gwas_credible_sets", "ctd"], "not json", ["26.03", "x"], [0.7, None]],
+    ])
+    out, stats = shippable_edges(E)
+    assert stats == {"edges_in": 4, "edges_dropped": 1, "edges_stripped": 2, "by_source": {"HMDB": 1, "LOINC:2.76": 1, "ctd": 1}}
+    assert out.columns == E.columns and out["object"].to_list() == ["G1", "P1", "G2"]          # order kept
+    assert out.row(0) == E.row(0)
+    p1 = out.row(1, named=True)
+    assert p1["sources"] == ["HPO"] and p1["source_versions"] == ["2026"] and p1["source_scores"] == [0.4] and p1["score"] == 0.4
+    assert json.loads(p1["qualifiers"]) == {"HPO": {"signal_class": "lab"}}
+    g2 = out.row(2, named=True)
+    assert g2["sources"] == ["OpenTargets:gwas_credible_sets"] and g2["score"] == 0.7 and g2["qualifiers"] is None
+    # what is left passes the bundle audit's source rule
+    m = web_audit.Matcher(web_audit.local_only())
+    assert not any(m.source(s) for srcs in out["sources"] for s in srcs)
+    # nothing to do: same frame back
+    same, st = shippable_edges(out)
+    assert same.equals(out) and st["edges_dropped"] == 0 and st["edges_stripped"] == 0 and st["by_source"] == {}

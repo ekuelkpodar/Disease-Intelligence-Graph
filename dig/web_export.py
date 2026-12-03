@@ -87,6 +87,8 @@ def meta(stats: dict) -> dict:
             "Off-target binding is measured in assays; it does not show that a drug reaches that target in patients.",
             "Network proximity cannot tell a drug that treats a disease from one that causes it.",
             "FooDB (non-commercial) and CTD (no redistribution) are used on the build machine only.",
+            ("Links whose only source may not be redistributed (HMDB, LOINC and others listed in sources.yaml) are counted "
+             "in the graph totals but are not listed on this site."),
         ],
         "export_stats": stats,
     }

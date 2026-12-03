@@ -89,6 +89,51 @@ def _hist(v: np.ndarray, bins: int = 40, lo: float | None = None, hi: float | No
             "median": round(float(np.median(v)), 4)}
 
 
+def shippable_edges(E: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
+    """Remove local-only sources (dig/store.py LOCAL_ONLY_EDGE_SOURCES) from collapsed graph edges before export.
+
+    An edge whose every source is local-only is dropped. An edge with both kinds keeps its shippable sources only:
+    the local-only names leave `sources`, `source_versions` and the per-source `qualifiers`, and the score becomes
+    the best score among the sources that remain (when `source_scores` is present). Returns the edges, in their
+    original order, and counts for the export report. The bundle is public once deployed; dig/web_audit.py checks
+    the result."""
+    from .store import is_local_only
+    n_in = E.height
+    if "sources" not in E.columns or n_in == 0:
+        return E, {"edges_in": n_in, "edges_dropped": 0, "edges_stripped": 0, "by_source": {}}
+    bad = {s: is_local_only(s) for s in E["sources"].explode().drop_nulls().unique().to_list()}
+    flags = E.with_row_index("_i").select("_i", "sources").explode("sources").with_columns(
+        pl.col("sources").cast(pl.Utf8).replace_strict(bad, default=False, return_dtype=pl.Boolean).alias("_bad"))
+    by_source = dict(flags.filter("_bad").group_by("sources").len().sort("sources").iter_rows())
+    per = flags.group_by("_i").agg(pl.col("_bad").sum().alias("_nbad"), pl.len().alias("_n"))
+    E = E.with_row_index("_i").join(per, on="_i", how="left").with_columns(pl.col("_nbad").fill_null(0))
+    dropped = E.filter((pl.col("_nbad") > 0) & (pl.col("_nbad") == pl.col("_n"))).height
+    mixed = E.filter((pl.col("_nbad") > 0) & (pl.col("_nbad") < pl.col("_n")))
+    clean = E.filter(pl.col("_nbad") == 0)
+    if mixed.height:
+        rows = []
+        for r in mixed.iter_rows(named=True):
+            n = len(r["sources"])
+            keep = [j for j, s in enumerate(r["sources"]) if not is_local_only(s)]
+            for col in ("source_versions", "source_scores", "sources"):      # parallel lists, one entry per source
+                if r.get(col) is not None:
+                    # a list that is not parallel to `sources` cannot be trimmed safely: export none of it
+                    r[col] = [r[col][j] for j in keep] if len(r[col]) == n else None
+            if r.get("source_scores") is not None and "score" in r:
+                kept = [x for x in r["source_scores"] if x is not None]
+                r["score"] = max(kept) if kept else None
+            if r.get("qualifiers"):
+                try:
+                    q = json.loads(r["qualifiers"])
+                    r["qualifiers"] = json.dumps({k: v for k, v in q.items() if not is_local_only(k)}) if isinstance(q, dict) else None
+                except ValueError:
+                    r["qualifiers"] = None          # cannot tell whose detail it is: do not export it
+            rows.append(r)
+        clean = pl.concat([clean, pl.DataFrame(rows, schema=mixed.schema)]).sort("_i")
+    return clean.drop("_i", "_nbad", "_n"), {"edges_in": n_in, "edges_dropped": dropped, "edges_stripped": mixed.height,
+                                             "by_source": by_source}
+
+
 class Ctx:
     """Everything loaded once and shared by the per-entity writers."""
 
@@ -96,7 +141,12 @@ class Ctx:
         t = time.time()
         self.E = pl.read_parquet(DATA / "graph" / "edges.parquet",
                                  columns=["subject", "predicate", "object", "evidence_type", "score", "sources",
-                                          "qualifiers", "source_versions"])
+                                          "qualifiers", "source_versions", "source_scores"])
+        # nothing from a local-only source may reach the bundle: every writer below reads self.E
+        self.E, self.local_only_filter = shippable_edges(self.E)
+        self.E = self.E.drop("source_scores")
+        print(f"  local-only filter: dropped {self.local_only_filter['edges_dropped']:,} edges, stripped "
+              f"{self.local_only_filter['edges_stripped']:,} of {self.local_only_filter['edges_in']:,}", flush=True)
         N = pl.read_parquet(DATA / "graph" / "nodes.parquet", columns=["id", "name", "node_type", "attributes"])
         self.name = dict(zip(N["id"], N["name"]))
         self.ntype = dict(zip(N["id"], N["node_type"]))
@@ -569,7 +619,8 @@ def phenotypes(ctx: Ctx, systems: dict[str, list[int]]) -> dict:
         rec = {"id": p, "name": ctx.name.get(p, p), "def": a.get("definition"), "systems": systems.get(p, []),
                "parents": [[x, ctx.name.get(x, x)] for x in par.get(p, [])],
                "children": [[x, ctx.name.get(x, x)] for x in kids.get(p, [])][:80], "nChildren": len(kids.get(p, [])),
-               "diseases": dis.get(p, []), "nDiseases": tot.get(p, 0), "loinc": a.get("loinc") or []}
+               "diseases": dis.get(p, []), "nDiseases": tot.get(p, 0),
+               "loinc": []}        # LOINC codes are licence-restricted (dig/store.py): never exported; the key stays for the app
         size += _w(OUT / "e" / "phenotype" / f"{fname(p)}.json.gz", rec)
     print(f"  wrote {len(ids):,} phenotype files in {time.time() - t0:.0f}s", flush=True)
     return {"phenotype": size, "n_phenotype": len(ids)}
@@ -768,7 +819,7 @@ def run(dist: dict | None = None) -> dict:
     _w(OUT / "vocab.json", {"tissues": tissues, "hpoSystems": names, "evidence": EVIDENCE,
                             "fpLayers": list(FP_LAYERS), "showcase": [d for d, _ in SHOWCASE],
                             "moduleRange": [c.MIN_GENES, c.MAX_GENES], "l2gMin": c.L2G_MIN})
-    sizes = {"interactome_scores": interactome_scores(ctx)}
+    sizes = {"interactome_scores": interactome_scores(ctx), "local_only_filter": ctx.local_only_filter}
     sizes.update(diseases(ctx, systems, tissues, Z, diamond, dist))
     gsz, gene_ids = genes(ctx, Z, diamond, l2g_by_gene())
     sizes.update(gsz)

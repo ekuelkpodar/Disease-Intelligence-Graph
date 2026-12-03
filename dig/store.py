@@ -57,6 +57,12 @@ def restricted_sources() -> list[str]:
     return out
 
 
+def is_local_only(source: str) -> bool:
+    """True for an edge source that must not leave the machine (same prefix rule as shippable_sql)."""
+    s = str(source).lower()
+    return any(s.startswith(p.lower()) for p in LOCAL_ONLY_EDGE_SOURCES)
+
+
 def shippable_sql(col: str = "source") -> str:
     """SQL predicate that is true for edges that may be redistributed."""
     return " AND ".join(f"NOT starts_with(lower({col}), '{p.lower()}')" for p in LOCAL_ONLY_EDGE_SOURCES)
