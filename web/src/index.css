@@ -54,6 +54,9 @@ body { color: var(--color-ink); background: #ffffff; font-family: var(--font-san
 .layer-stack .disc:not(.empty):hover .top { stroke-width: 2.4; }
 .layer-stack .disc[data-mode="iso"]:not(.empty):hover .top, .layer-stack .disc[data-mode="slab"]:not(.empty):hover .top { fill-opacity: 0.3; }
 .layer-stack .node { cursor: pointer; }
+.layer-stack .node .pin { display: none; }
+.layer-stack .node.pinned .pin { display: inline; }
+.layer-stack .disc.linked:not(.empty) .top { stroke-width: 2.4; }
 .layer-stack .node text { font-size: 10.5px; fill: var(--color-ink); paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .bubbles text { pointer-events: none; fill: var(--color-ink); }
 .bubbles circle { transition: stroke-width 0.15s ease, fill-opacity 0.15s ease; }

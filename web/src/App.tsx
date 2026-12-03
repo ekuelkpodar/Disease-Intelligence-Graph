@@ -1,6 +1,7 @@
 import { FlaskConical, GitCompareArrows, Lightbulb, Map as MapIcon, Menu, Wrench, X, type LucideIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { EvidenceLegend } from "./components/EvidenceLegend";
+import { PinTray } from "./components/PinTray";
 import { CommandPalette } from "./components/Search";
 import { Loading } from "./components/ui";
 import { entityHref, href, useRoute, type Page } from "./lib/router";
@@ -105,6 +106,7 @@ export default function App() {
         </Suspense>
       </main>
       {entityPage && <EvidenceLegend />}
+      <PinTray />
       <footer className="border-t border-line bg-panel/60 px-5 py-4 text-xs text-ink2">
         Disease Intelligence Graph · a research tool, not for clinical decision-making · every number comes from the
         build reports · <a className="link" href={href("methods")}>Methods, sources & licences</a>

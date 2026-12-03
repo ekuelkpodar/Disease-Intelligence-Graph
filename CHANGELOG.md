@@ -22,6 +22,11 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
   `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
   and `npm run perf` still have to be run on the data machine.
+- **App: linked selection, pins and per-view provenance.** `web/src/lib/selection.ts` holds two stores keyed by
+  stable identifiers: pinned entities (versioned JSON in the browser, ringed wherever the same identifier is drawn,
+  exportable as CSV or JSON from a tray) and the layer being pointed at (the evidence fingerprint and the layer stack
+  highlight together). An open layer now shows its evidence ladder with source, version and licence, names the source
+  in each tooltip, and exports its links as CSV; the stack exports as SVG or PNG. Tested on synthetic fixtures only.
 - **Phase 6** `dig/v3/trajectories.py` (`make v3-trajectories`): age-layered comorbidity network, communities across
   age layers, structural reducibility of the disease-disease layers. Runs from committed tables; the sex-specific
   networks and the genetic share need the raw data and the graph.

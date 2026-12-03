@@ -135,3 +135,55 @@ test("layer stack on a phone: layer buttons scroll sideways, the drawing fits @m
   await expect(stack.locator("g.disc[data-layer='phenotypes']")).toHaveAttribute("data-mode", "flat");
   await axe(page);
 });
+
+test("linked selection: a pinned gene follows the reader, is ringed where drawn, and exports", async ({ page }) => {
+  await serve(page);
+  await page.goto("./#/disease/MONDO:9990002?layer=genes");
+  await ready(page);
+  const stack = page.getByTestId("layer-stack");
+  const side = stack.getByRole("complementary");
+  await expect(page.getByTestId("pin-tray")).toHaveCount(0);
+  await side.getByRole("button", { name: "Pin LGENE1", exact: true }).click();
+  await expect(side.getByRole("button", { name: "Unpin LGENE1", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(stack.locator("g.node.pinned")).toHaveCount(1);
+  await expect(stack.locator("g.node.pinned")).toHaveAttribute("data-id", "ENSG99910000001");
+  const tray = page.getByTestId("pin-tray");
+  await tray.getByRole("button", { name: /Pinned/ }).click();
+  await expect(tray.getByRole("link", { name: "LGENE1" })).toHaveAttribute("href", "#/gene/ENSG99910000001");
+  // the export states the selection contract: versioned, typed, by identifier
+  const [dl] = await Promise.all([page.waitForEvent("download"), tray.getByRole("button", { name: "JSON" }).click()]);
+  const out = JSON.parse(readFileSync((await dl.path())!, "utf8"));
+  expect(out.schema_version).toBe("1.0");
+  expect(out.selections).toEqual([{ v: 1, entityType: "gene", entityIds: ["ENSG99910000001"], sourceView: "pins" }]);
+  // the pin survives a reload and a change of page, and is still ringed when the stack is closed
+  await page.goto("./#/disease/MONDO:9990002");
+  await page.reload();
+  await ready(page);
+  await expect(page.getByTestId("layer-stack").locator("g.node.pinned")).toHaveCount(1);
+  await page.getByTestId("pin-tray").getByRole("button", { name: /Pinned/ }).click();
+  await page.getByTestId("pin-tray").getByRole("button", { name: "Unpin LGENE1" }).click();
+  await expect(page.getByTestId("pin-tray")).toHaveCount(0);
+  await expect(page.getByTestId("layer-stack").locator("g.node.pinned")).toHaveCount(0);
+});
+
+test("linked views and provenance: fingerprint row and disc highlight together; open layer names its sources", async ({ page }) => {
+  await serve(page);
+  await page.goto("./#/disease/MONDO:9990002");
+  await ready(page);
+  const stack = page.getByTestId("layer-stack");
+  await expect(stack.locator("g.disc")).toHaveCount(8);
+  await page.getByRole("list", { name: /Evidence fingerprint/ }).getByRole("listitem").filter({ hasText: "Phenotypes" }).hover();
+  await expect(stack.locator("g.disc.linked")).toHaveAttribute("data-layer", "phenotypes");
+  await stack.getByRole("button", { name: /^Genes/ }).click();
+  const side = stack.getByRole("complementary");
+  await expect(side.getByRole("img", { name: /200 links in the graph: 12 curated, 70 statistical, 112 text-mined, 6 predicted links\./ })).toBeVisible();
+  await side.getByRole("button", { name: "Why believe this?" }).click();
+  const pop = page.getByRole("dialog", { name: "Why believe this?" });
+  await expect(pop).toContainText("TEST SOURCE A");
+  await expect(pop).toContainText("TEST-LICENCE-1");
+  await page.keyboard.press("Escape");
+  const [dl] = await Promise.all([page.waitForEvent("download"), side.getByRole("button", { name: "CSV" }).click()]);
+  const csv = readFileSync((await dl.path())!, "utf8").split("\n");
+  expect(csv[0]).toBe("id,name,relation,evidence,score,sources,flag");
+  expect(csv).toHaveLength(61);
+});

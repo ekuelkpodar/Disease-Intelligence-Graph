@@ -7,12 +7,15 @@ import { easeCubicInOut } from "d3-ease";
 import { select } from "d3-selection";
 import { symbol, symbolCircle, symbolDiamond, symbolTimes, symbolTriangle } from "d3-shape";
 import "d3-transition";
-import { ArrowLeft, ArrowRight, Layers } from "lucide-react";
+import { ArrowLeft, ArrowRight, Layers, Pin as PinIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EVIDENCE, type Evidence } from "../lib/data";
 import { discs, place, wedges, CAP, type Disc, type Pt, type StackLayer } from "../lib/layers";
+import { downloadCsv } from "../lib/csv";
 import { entityHref, go } from "../lib/router";
+import { linkLayer, togglePin, useLinkedLayer, usePins } from "../lib/selection";
 import { CAT, EVIDENCE_NOTE, EVIDENCE_STYLE, fmt, INK, predLabel } from "../lib/style";
+import { EvidenceLadder } from "./EvidenceLadder";
 import { Chip, EvidenceBadge, ShapeIcon } from "./ui";
 
 const SHAPES = { circle: symbolCircle, diamond: symbolDiamond, triangle: symbolTriangle, ring: symbolCircle } as const;
@@ -41,6 +44,8 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
 }) {
   const [on, setOn] = useState<Set<Evidence>>(() => new Set(EVIDENCE));
   const [hover, setHover] = useState<Pt | null>(null);
+  const pins = usePins();
+  const linked = useLinkedLayer();
   const [wrap, W] = useWidth();
   const svg = useRef<SVGSVGElement>(null);
   const first = useRef(true);
@@ -80,6 +85,7 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
     });
     g.attr("data-layer", (d) => d.key).attr("data-mode", (d) => d.mode).classed("empty", (d) => d.empty)
       .style("cursor", (d) => (d.empty ? "default" : "pointer"))
+      .on("pointerenter", (_, d) => linkLayer(d.key)).on("pointerleave", () => linkLayer(null))
       .on("click", (ev: MouseEvent, d) => { ev.stopPropagation(); if (!d.empty) pick.current(d.key === selKey ? null : d.key); });
     tr(g.select<SVGEllipseElement>("ellipse.side")).call(disc).attr("transform", (d: Disc) => `translate(0,${d.mode === "flat" ? 0 : d.mode === "slab" ? 3 : 6})`)
       .attr("fill", (d: Disc) => (d.empty ? "none" : color(d.i))).attr("fill-opacity", (d: Disc) => (d.mode === "flat" ? 0 : 0.45));
@@ -137,6 +143,7 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
       (enter) => {
         const e = enter.append("g").attr("class", "node").attr("transform", (p) => `translate(${p.hx},${p.hy})`).attr("opacity", 0);
         e.append("circle").attr("r", 6).attr("fill", "transparent");   // a slightly larger pointer target
+        e.append("circle").attr("class", "pin").attr("fill", "none").attr("stroke", INK).attr("stroke-width", 1.6);
         e.append("path");
         e.append("text");
         return e;
@@ -146,6 +153,7 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
     nd.attr("data-id", (p) => p.node.id)
       .on("pointerenter", (_, p) => setHover(p)).on("pointerleave", () => setHover(null))
       .on("click", (ev: MouseEvent, p) => { ev.stopPropagation(); go(entityHref(p.node.id)); });
+    nd.select("circle.pin").attr("r", (p) => Math.sqrt(p.size) * 0.75 + 4);
     nd.select("path").attr("d", glyph)
       .attr("fill", (p) => (p.node.flag ? INK : EVIDENCE_STYLE[p.node.ev].shape === "ring" ? "#ffffff" : color(p.i)))
       .attr("stroke", (p) => (p.node.flag ? INK : EVIDENCE_STYLE[p.node.ev].shape === "ring" ? color(p.i) : "#ffffff"))
@@ -166,8 +174,21 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
     root.select("g.links").selectAll<SVGLineElement, Pt>("line").attr("stroke-width", (p) => (hot && p.key === hot.key ? 2.4 : 1));
   }, [hot, geo]);
 
+  // ---- linked highlights: pinned entities are ringed; the layer pointed at in another view is outlined
+  useEffect(() => {
+    if (!svg.current) return;
+    const ids = new Set(pins.map((p) => p.id));
+    const root = select(svg.current);
+    root.select("g.nodes").selectAll<SVGGElement, Pt>("g.node").classed("pinned", (p) => ids.has(p.node.id));
+    root.select("g.discs").selectAll<SVGGElement, Disc>("g.disc").classed("linked", (d) => d.key === linked);
+  }, [pins, linked, geo]);
+
   const toggle = (e: Evidence) => { const n = new Set(on); if (n.has(e)) n.delete(e); else n.add(e); if (n.size) setOn(n); };
   const listed = cur ? cur.nodes.filter((n) => on.has(n.ev)) : [];
+  const sources = useMemo(() => (cur ? [...new Set(cur.nodes.flatMap((n) => n.sources))].sort() : []), [cur]);
+  const pinned = new Set(pins.map((p) => p.id));
+  const view = `layer-stack:${name}`;
+  const curCounts = cur ? Object.fromEntries(EVIDENCE.map((e, k) => [e, cur.counts[k]])) : {};
   const summary = `Layer stack for ${name}: ${layers.map((l) => `${l.label} ${l.total ? fmt(l.total) + " links" : "no evidence"}`).join("; ")}.`;
 
   return (
@@ -177,7 +198,8 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
         {layers.map((l, i) => {
           const off = l.total === 0;
           return (
-            <li key={l.key} className="shrink-0 md:flex md:items-stretch" style={{ height: narrow || !W ? undefined : row }}>
+            <li key={l.key} className={`shrink-0 md:flex md:items-stretch ${linked === l.key && !off ? "bg-accent/8" : ""}`} style={{ height: narrow || !W ? undefined : row }}
+              onPointerEnter={() => linkLayer(l.key)} onPointerLeave={() => linkLayer(null)}>
               <button type="button" disabled={off} aria-pressed={selKey === l.key} onClick={() => onSel(selKey === l.key ? null : l.key)}
                 className={`group flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left text-sm transition-colors md:rounded-none md:border-0 md:border-l-[3px] md:px-3
                   ${selKey === l.key ? "border-accent bg-accent/8 md:border-l-accent" : "border-line md:border-l-transparent"} ${off ? "text-ink2" : "hover:bg-panel"}`}>
@@ -212,6 +234,7 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
               <EvidenceBadge ev={hot.node.ev} /><span>{hot.node.rels.map(predLabel).join(", ")}</span>
               {hot.node.score !== null && <span className="tabular">score {hot.node.score.toFixed(2)}</span>}
             </div>
+            {hot.node.sources.length > 0 && <div className="mt-0.5 text-[11px] text-ink2">Source: {hot.node.sources.slice(0, 3).join(", ")}{hot.node.sources.length > 3 && ` +${hot.node.sources.length - 3}`}</div>}
           </div>
         )}
         {cur && (
@@ -229,9 +252,11 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
           <>
             <h3 className="flex items-center gap-2 text-[15px] font-semibold">
               <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: color(layers.indexOf(cur)) }} />{cur.label}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-ink2">
-              {fmt(cur.total)} link{cur.total === 1 ? "" : "s"} in the graph: {EVIDENCE.filter((_, k) => cur.counts[k] > 0).map((e) => `${fmt(cur.counts[EVIDENCE.indexOf(e)])} ${EVIDENCE_STYLE[e].label}`).join(", ")}.
-              {" "}{cur.nodes.length === 0 ? "None are listed in this page's file; the full table has them."
+            <EvidenceLadder className="mt-2" counts={curCounts} unit="links" label={`${fmt(cur.total)} link${cur.total === 1 ? "" : "s"} in the graph`}
+              sources={sources.length ? sources : undefined}
+              sourcesNote={sources.length ? "Sources named on the links listed for this layer; links not listed here may cite others." : undefined} />
+            <p className="mt-2 text-xs leading-relaxed text-ink2">
+              {cur.nodes.length === 0 ? "None are listed in this page's file; the full table has them."
                 : `Drawn: the ${fmt(Math.min(listed.length, CAP.flat))} strongest of the ${fmt(cur.nodes.length)} linked entities this page lists, one wedge per evidence type, strongest nearest the centre.`}</p>
             {listed.length > 0 && (
               <ul className="mt-2 max-h-72 divide-y divide-line overflow-y-auto rounded-lg border border-line text-xs">
@@ -242,6 +267,8 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
                       className={`flex items-center justify-between gap-2 px-2 py-1 ${hot && hot.key === p?.key ? "bg-accent/8" : ""}`}>
                       <a className="link min-w-0 truncate" href={entityHref(n.id)} onFocus={() => setHover(p)} onBlur={() => setHover(null)}>{n.name}</a>
                       <span className="flex shrink-0 items-center gap-1.5 text-ink2">
+                        <button type="button" aria-pressed={pinned.has(n.id)} aria-label={`${pinned.has(n.id) ? "Unpin" : "Pin"} ${n.name}`} onClick={() => togglePin(n.id, n.name, view)}
+                          className={`rounded p-0.5 hover:bg-panel ${pinned.has(n.id) ? "text-ink" : "text-ink2/70"}`}><PinIcon size={12} aria-hidden fill={pinned.has(n.id) ? "currentColor" : "none"} /></button>
                         {n.flag && <span className="rounded bg-amber-50 px-1 text-[10px] text-amber-900 ring-1 ring-amber-200">contraindicated</span>}
                         <ShapeIcon shape={EVIDENCE_STYLE[n.ev].shape} size={9} title={EVIDENCE_STYLE[n.ev].label} />
                         {n.score !== null && <span className="tabular">{n.score.toFixed(2)}</span>}
@@ -251,7 +278,12 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
                 })}
               </ul>
             )}
-            {cur.more && <a className="link mt-3 inline-flex items-center gap-1 text-sm" href={cur.more.href}>{cur.more.label} <ArrowRight size={14} aria-hidden /></a>}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              {cur.more && <a className="link inline-flex items-center gap-1 text-sm" href={cur.more.href}>{cur.more.label} <ArrowRight size={14} aria-hidden /></a>}
+              {listed.length > 0 && <button type="button" className="rounded-md border border-line px-2 py-1 text-xs text-ink2 hover:border-accent hover:text-accent"
+                onClick={() => downloadCsv(["id", "name", "relation", "evidence", "score", "sources", "flag"],
+                  listed.map((n) => [n.id, n.name, n.rels.join("; "), n.ev, n.score, n.sources, n.flag ?? ""]), `${name}_${cur.key}_layer`.replace(/\W+/g, "_"))}>CSV</button>}
+            </div>
           </>
         ) : (
           <>
