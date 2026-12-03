@@ -1,0 +1,15 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": [
+          "https://diseaseintelligencegraph.com",
+          "https://www.diseaseintelligencegraph.com",
+          "https://disease-intelligence-graph.pages.dev"
+        ],
+        "methods": ["GET", "HEAD"]
+      },
+      "maxAgeSeconds": 86400
+    }
+  ]
+}

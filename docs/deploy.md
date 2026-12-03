@@ -1,0 +1,85 @@
+# Deploying to diseaseintelligencegraph.com (Cloudflare Pages + R2)
+
+The site is published in two parts:
+
+| Part | Where | Address |
+|---|---|---|
+| The app (HTML, JS, CSS, a few hundred files) | Cloudflare Pages, project `disease-intelligence-graph` | `https://diseaseintelligencegraph.com` |
+| The data bundle (`web/public/data`, about 605 MB, one file per disease, gene and drug) | R2 bucket `dig-data` | `https://data.diseaseintelligencegraph.com` |
+
+The bundle does not fit on Pages: a Pages site on the Free plan may hold 20,000 files of at most 25 MiB each. The app
+is built with `VITE_DATA_BASE` set to the data host, so it fetches every data file from R2 (`web/src/lib/data.ts`).
+
+**Status: written, not yet run.** `scripts/deploy_cloudflare.sh` was written without the data bundle and without
+access to the Cloudflare account. What was checked: the script parses, `check` stops when there is no bundle, the app
+builds with the data host baked in, and the default build still passes the fixture tests. The upload, the CORS
+command and the Pages deploy have not been run. Expect to fix small things on the first run.
+
+## Before the first publish
+
+Publishing the bundle redistributes every source in it, and the site is public.
+
+1. Confirm nothing from the local-only sources is in `web/public/data`: CTD, FooDB, HMDB, the Deng plasma proteome
+   atlas, ClinicalTrials.gov (`sources.yaml` entries whose `redistribute` is no or unknown; `RESTRICTED` in
+   `dig/store.py`). There is no automatic check for the web bundle yet.
+2. Read the `license` and `redistribute` fields in `sources.yaml` for the sources that do ship, and keep the
+   attribution the app's Methods page shows.
+
+## One-time setup (Cloudflare dashboard and your machine)
+
+1. **Enable R2.** Cloudflare dashboard → R2 object storage → enable it. R2 is not enabled on the account yet (the API
+   answered "Please enable R2 through the Cloudflare Dashboard" on 2026-12-03). It asks for a payment method; check
+   the current free allowance and prices on that page before agreeing.
+2. **Log in and create the bucket.**
+   ```sh
+   cd web
+   npx wrangler login
+   npx wrangler r2 bucket create dig-data
+   ```
+3. **Give rclone access to R2.** In the dashboard: R2 → Manage API tokens → create a token with Object Read & Write
+   on `dig-data`. Then `rclone config` → new remote named `r2`, type `s3`, provider `Cloudflare`, the token's access
+   key and secret, and the endpoint `https://<account id>.r2.cloudflarestorage.com`. Keep the keys out of the
+   repository.
+4. **Connect the data host.** R2 → `dig-data` → Settings → Custom Domains → add `data.diseaseintelligencegraph.com`.
+   Cloudflare adds the DNS record itself. This makes the bucket public at that address.
+5. **Create the Pages project.**
+   ```sh
+   npx wrangler pages project create disease-intelligence-graph --production-branch main
+   ```
+   If Cloudflare gives the project a different `pages.dev` name, put that address in `deploy/r2-cors.json`.
+
+## Each deploy
+
+On the machine with `data/`:
+
+```sh
+make web                                # build the data bundle (and a local app build)
+bash scripts/deploy_cloudflare.sh check # file count and size of the bundle; changes nothing
+make deploy                             # upload the bundle to R2, set CORS, build the app, deploy it to Pages
+```
+
+`data` and `app` can be run separately (`bash scripts/deploy_cloudflare.sh data`, `... app`). The upload is a sync:
+files that are no longer in the bundle are removed from the bucket.
+
+## After the first deploy
+
+1. **Attach the domain.** Workers & Pages → `disease-intelligence-graph` → Custom domains → add
+   `diseaseintelligencegraph.com` (and `www` if wanted). Cloudflare adds the DNS records.
+2. **Check it.**
+   ```sh
+   curl -sI -H 'Origin: https://diseaseintelligencegraph.com' https://data.diseaseintelligencegraph.com/meta.json
+   ```
+   The answer should be `200` with an `access-control-allow-origin` header. Then open the site and load one disease,
+   one gene, the Map and Compare.
+3. **Check the structure tab** on one gene page: this is the first time it meets the live AlphaFold DB and RCSB PDB.
+
+## Things to know
+
+- Data files keep the same names between builds, so they are served with a ten-minute browser cache. After a new
+  upload, a reader may see old data for up to ten minutes. If the data host is cached at Cloudflare's edge, purge the
+  cache for `data.diseaseintelligencegraph.com` after an upload.
+- If the CORS policy is changed after the host has served traffic, purge the cache for the data host too.
+- `web/scripts/perf.mjs` measures the local bundle. The published site fetches data from a second host, so its load
+  times are not covered by `reports/web_performance.json`.
+- The names are set at the top of `scripts/deploy_cloudflare.sh` and can be overridden with `DIG_DOMAIN`,
+  `DIG_DATA_HOST`, `DIG_R2_BUCKET`, `DIG_PAGES_PROJECT` and `DIG_RCLONE_REMOTE`.

@@ -2,7 +2,10 @@
 // Every number the app shows comes from these files.
 import { pageOf, type EntityPage } from "./router";
 
-const BASE = "./data/";
+// Where the data bundle is served from. Default: next to the app (./data/, as on a local build). A deployment that
+// keeps the bundle on another host (scripts/deploy_cloudflare.sh puts it in an R2 bucket) sets VITE_DATA_BASE at
+// build time to that host's URL. The host must allow cross-origin GET from the app's origin.
+const BASE = ((import.meta.env.VITE_DATA_BASE as string | undefined)?.trim() || "./data").replace(/\/+$/, "") + "/";
 const cache = new Map<string, Promise<unknown>>();
 
 function load<T>(path: string, kind: "json" | "bin"): Promise<T> {
