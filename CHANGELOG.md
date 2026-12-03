@@ -22,6 +22,11 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
   `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
   and `npm run perf` still have to be run on the data machine.
+- **Store: the shippable filter follows the real edge table.** `edges_shippable` assumed a scalar `source` column,
+  but the assembled graph has one row per link with the list column `sources`. The view now drops links whose only
+  sources are local-only and strips local-only sources (versions, scores, qualifiers, `n_sources`, `score`) from
+  mixed links; `source_counts` counts per source. Tests build their graph through `collapse()`. Not yet run on the
+  real graph. Needs DuckDB 1.3 or later.
 - **App: linked selection, pins and per-view provenance.** `web/src/lib/selection.ts` holds two stores keyed by
   stable identifiers: pinned entities (versioned JSON in the browser, ringed wherever the same identifier is drawn,
   exportable as CSV or JSON from a tray) and the layer being pointed at (the evidence fingerprint and the layer stack

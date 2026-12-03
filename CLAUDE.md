@@ -104,7 +104,7 @@ Run and reported from committed tables: **6** `dig/v3/trajectories.py` (`reports
 
 The committed `reports/v3/benchmark.json` predates the Phase 5 scorers; `benchmark.md` and the README table say "not run" for them. `reports/v3/hypotheses.*` and `predictions/drug_repurposing_hypotheses_v3_ensemble.parquet` do not exist yet.
 
-A new source that may not be redistributed must be added to `RESTRICTED` in `dig/store.py` (a test fails otherwise).
+A new source that may not be redistributed must be added to `RESTRICTED` in `dig/store.py` (a test fails otherwise). The store's `edges_shippable` view follows the real collapsed edge table (list column `sources`): it drops links whose only sources are local-only and strips local-only sources from mixed links, the same rule as `shippable_edges`. It is tested on a synthetic graph passed through `collapse()`, never on the real graph: after `make store`, compare `edges` with `edges_shippable` in `data/store/store.json` and read `source_counts`. It needs DuckDB 1.3 or later.
 
 Next steps, in order:
 
