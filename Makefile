@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 data graph analyze analyze-v2 bench v3-networks v3-signed v3-hypotheses web web-dev deploy test lint
+.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 data graph analyze analyze-v2 bench v3-networks v3-signed v3-hypotheses web web-dev web-audit deploy test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -57,6 +57,9 @@ kgx-validate:        ## v3 Phase 7e: Biolink validation of the KGX export (needs
 web:                 ## Phase 5: export static data and build the app -> web/dist
 	$(PY) -m dig.web_export
 	cd web && npm ci && npm run build
+
+web-audit:           ## check the web data bundle for local-only sources (exit 1 if any is found)
+	$(PY) -m dig.web_audit
 
 deploy:              ## publish to Cloudflare: data bundle -> R2, app -> Pages (see docs/deploy.md; needs make web first)
 	bash scripts/deploy_cloudflare.sh all

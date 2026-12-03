@@ -35,6 +35,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   labelled in text. Gene files gain a `uniprot` field (one-to-one reviewed accessions only), so the tab appears after
   the next `make web`. Tested with mocked, synthetic provider responses only; not yet tried against the live
   providers. The genome-track view was dropped (reference-track licence unverified; `igv_reference_tracks: skipped`).
+- **Bundle audit.** `dig/web_audit.py` (`make web-audit`): parses every JSON file in the web data bundle and fails if
+  a local-only source appears as an edge source, identifier, named field, file name or the FooDB flag. `make deploy`
+  runs it first and uploads nothing on failure. Known-answer tests on synthetic bundles; not yet run on the real one.
 - **Deployment tooling for Cloudflare (not yet run).** `scripts/deploy_cloudflare.sh` and `make deploy`: the data
   bundle goes to an R2 bucket, the app to Cloudflare Pages; `VITE_DATA_BASE` tells the app where the bundle is
   (default `./data/`, unchanged for local builds). Steps and open checks are in `docs/deploy.md`.

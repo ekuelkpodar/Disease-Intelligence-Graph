@@ -19,9 +19,16 @@ command and the Pages deploy have not been run. Expect to fix small things on th
 
 Publishing the bundle redistributes every source in it, and the site is public.
 
-1. Confirm nothing from the local-only sources is in `web/public/data`: CTD, FooDB, HMDB, the Deng plasma proteome
-   atlas, ClinicalTrials.gov (`sources.yaml` entries whose `redistribute` is no or unknown; `RESTRICTED` in
-   `dig/store.py`). There is no automatic check for the web bundle yet.
+1. Run `make web-audit`. It parses every JSON file in `web/public/data` and fails if it finds a local-only source
+   (the `LOCAL_ONLY_EDGE_SOURCES` list in `dig/store.py`: HMDB, CTD, FooDB, DisGeNET, LOINC, HuRI, BioPlex, Deng,
+   ClinicalTrials.gov, Nightingale, OmniPath) as an edge source, an identifier, a named field, a file name, or the
+   FooDB food-names flag. `make deploy` runs the same audit first and uploads nothing if it fails.
+   The audit has limits, listed at the top of `dig/web_audit.py`: it does not look inside binary files, and it cannot
+   see a row that came from a local-only source but carries no source name or identifier. It has been run on
+   synthetic test data only, never on the real bundle, so read its output the first time.
+   The web exporter (`dig/web_entities.py`) reads the graph's edges without the `edges_shippable` filter that the
+   store and the MCP server use. If the graph holds edges from HMDB or LOINC, the audit is expected to fail on the
+   metabolite and diagnostic-signal layers, and the exporter then needs that filter before anything is published.
 2. Read the `license` and `redistribute` fields in `sources.yaml` for the sources that do ship, and keep the
    attribution the app's Methods page shows.
 
@@ -54,7 +61,7 @@ On the machine with `data/`:
 
 ```sh
 make web                                # build the data bundle (and a local app build)
-bash scripts/deploy_cloudflare.sh check # file count and size of the bundle; changes nothing
+bash scripts/deploy_cloudflare.sh check # bundle size and the local-only audit; changes nothing
 make deploy                             # upload the bundle to R2, set CORS, build the app, deploy it to Pages
 ```
 

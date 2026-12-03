@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Publish the site to Cloudflare: the data bundle to an R2 bucket, the app to Pages. See docs/deploy.md first.
 #
-#   scripts/deploy_cloudflare.sh check   # look at the bundle, change nothing
+#   scripts/deploy_cloudflare.sh check   # size of the bundle and the local-only audit; changes nothing
 #   scripts/deploy_cloudflare.sh data    # upload web/public/data to the R2 bucket
 #   scripts/deploy_cloudflare.sh app     # build the app against the R2 data host and deploy it to Pages
-#   scripts/deploy_cloudflare.sh all     # check, data, app
+#   scripts/deploy_cloudflare.sh all     # check, data, app (stops before any upload if the audit fails)
 #
 # Why two places: Pages allows 20,000 files of at most 25 MiB per site on the Free plan, and the bundle has one file
 # per disease, gene and drug. Needs: node/npx (wrangler, logged in with `npx wrangler login`) and rclone with a
@@ -31,8 +31,9 @@ check() {
   [ "$big" = "0" ] || echo "Note: $big file(s) over 300 MB; rclone uploads them in parts."
   echo "Bucket: $BUCKET (rclone remote '$RCLONE_REMOTE')   data host: https://$DATA_HOST   Pages project: $PROJECT"
   echo
-  echo "Publishing the bundle redistributes every source in it. Before the first upload, confirm that nothing from the"
-  echo "local-only sources (sources.yaml: redistribute no/unknown; dig/store.py RESTRICTED) is in $DATA."
+  echo "Publishing the bundle redistributes every source in it. Auditing it for local-only sources (dig/web_audit.py):"
+  local py="$ROOT/.venv/bin/python"; [ -x "$py" ] || py=python3
+  (cd "$ROOT" && "$py" -m dig.web_audit "$DATA") || { echo "The audit did not pass. Nothing was uploaded." >&2; exit 1; }
 }
 
 data() {
