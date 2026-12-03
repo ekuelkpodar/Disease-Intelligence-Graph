@@ -258,13 +258,48 @@ dig release dig-v3.tar.gz          # shippable graph + SHA-256 checksums + data 
 
 ### What still has to run on the data machine
 
-These need `data/` (not in the repository) and were not run:
+These need `data/` (not in the repository) and were not run. Run them in this order and stop at the first failure. [`docs/deploy.md`](docs/deploy.md) has the same list with the Cloudflare setup.
 
-1. `make bench` with the Phase 5 scorers, then `make v3-hypotheses`. This regenerates `reports/v3/benchmark.*`, the README table above and `reports/v3/hypotheses.*`. Cached path models from before this change are ignored (the cache is keyed on a fingerprint of the graph, labels, hyper-parameters and training mode).
-2. `make v3-trajectories` again, to add the sex-specific networks and the genetic share to `reports/v3/trajectories.md`.
-3. `make store`, then `make kgx-validate`.
-4. `make web`, then in `web/`: `npm run e2e` and `npm run perf` (the existing specs and the perf budget were not run for the new views). The gene page's structure tab appears only after this `make web`, because it needs the UniProt accession the exporter now writes. After that, open one gene's Structure tab in a browser and confirm that both AlphaFold DB and RCSB PDB load.
-5. `python -m dig.v3.index` to regenerate `reports/v3/README.md`.
+1. **Get the code and check it.**
+   ```bash
+   git checkout main && git pull
+   make setup          # picks up the DuckDB >= 1.3 requirement
+   make test
+   ```
+2. **Run the science.** The web bundle exports the hypothesis fields, so this comes before `make web`.
+   ```bash
+   make bench              # with the Phase 5 scorers
+   make v3-hypotheses
+   make v3-trajectories    # adds the sex-specific networks and the genetic share
+   python -m dig.v3.index
+   ```
+   This regenerates `reports/v3/benchmark.*`, the README table above, `reports/v3/hypotheses.*`, `reports/v3/trajectories.md` and `reports/v3/README.md`. Cached path models from before the leakage fix are ignored (the cache is keyed on a fingerprint of the graph, labels, hyper-parameters and training mode).
+3. **Build the store.**
+   ```bash
+   make store
+   make kgx-validate
+   ```
+   Compare `edges` with `edges_shippable` in `data/store/store.json`; the second should be smaller. In the `source_counts` view every local-only source should have `shippable = false`.
+4. **Rebuild and audit the web bundle.**
+   ```bash
+   make web
+   make web-audit
+   ```
+   A bundle built before 2026-12-03 was not filtered for local-only sources and is expected to fail the audit, so `make web` must be re-run. Read `local_only_filter` in `reports/web_export.json`; expect the metabolite and diagnostic-signal layers to shrink. If the audit reports anything, do not deploy.
+5. **Test the app against the real bundle.**
+   ```bash
+   cd web && npm run e2e && npm run perf && cd ..
+   ```
+   The existing specs and the perf budget were not run for the new views. The gene page's structure tab appears only after this `make web`, because it needs the UniProt accession the exporter now writes. Open one gene's Structure tab in a browser and confirm that both AlphaFold DB and RCSB PDB load.
+6. **Deploy** to Cloudflare Pages and R2, after the one-time setup in [`docs/deploy.md`](docs/deploy.md) (credentials go in shell environment variables, never in a file in the repository).
+   ```bash
+   bash scripts/deploy_cloudflare.sh check
+   make deploy
+   ```
+7. **Attach the domain** `diseaseintelligencegraph.com` to the Pages project in the Cloudflare dashboard, then load the site and check one disease, one gene, the Map and Compare.
+8. **Commit the regenerated reports.** Steps 2 to 5 rewrite files under `reports/` and `predictions/` (including `reports/web_performance.json`) and the generated README table. Never commit anything under `data/` or `web/public/data/`.
+
+To get the site live sooner, steps 1, 4, 6 and 7 are enough. The hypothesis cards then lack the Phase 5 fields until step 2 has run and the bundle has been rebuilt and uploaded again.
 
 Optional extras: `uv pip install -e ".[learn]"` (torch and sentence-transformers for the text and path models), `".[singlecell]"` (CELLxGENE Census) and `".[mofa]"` (MOFA+).
 
