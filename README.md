@@ -121,6 +121,16 @@ The home page: search, then four questions to start from. This shot shows the to
 
 ![Drug page](docs/screenshots/phase3/drug.png)
 
+**Disease page** (real graph). Alzheimer disease on the "Genes & module" tab: the evidence fingerprint, the gene table with evidence type and source per row, and the interactome module. Taken on the real data on 2026-12-02, before the visual refresh. The disease Overview in the new design, with the layer stack, is the first pair of shots in this section (on synthetic fixtures).
+
+![Disease page: Alzheimer disease, Genes & module tab](docs/screenshots/phase3/disease-genes.png)
+
+**Gene page.** Two shots of the same view, the "Diseases" tab. The first is APOE on the real graph, taken on 2026-12-02 before the visual refresh. The second is the current design on the synthetic fixtures (`LGENE1` and its diseases, scores and source are test values); it also shows the "Structure" and "Layer view" tabs added since.
+
+| APOE (real graph, earlier styling) | Current design (synthetic fixtures) |
+|---|---|
+| ![Gene page: APOE](docs/screenshots/phase3/gene.png) | ![Gene page in the current design](docs/screenshots/v3/gene.png) |
+
 ### Views from v1
 
 The screenshots below are from v1 on the real graph; the views still exist but the layout has changed.
