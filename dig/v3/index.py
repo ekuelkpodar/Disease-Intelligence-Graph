@@ -698,3 +698,159 @@ production scores sit on a shifted popularity distribution. A covariate that was
 (the earlier-trial flag) is ignored. Ranks use the stacker logit; the calibrated probability has ties. Paths
 are gradient-importance paths of one model, an explanation of the model, not of biology.
 """)
+
+
+# ------------------------------------------------------------------------------------------------ Phase 6
+def trajectories_md(s: dict | None = None) -> None:
+    s = s or load_json("trajectories")
+    m, r = s["multilayer"], s["reducibility"]
+    ages = s["ages"]
+    sens = "\n".join(f"| {x['omega']} | {x['communities_reported']} | {x['spanning_ge_2_ages']} | {x['trajectories']} "
+                     f"| {100 * x['codes_in_more_than_one_community']:.0f}% | {x['seed_ari_mean']:.2f} |" for x in s["omega_sensitivity"])
+    a = s["all_significant_pairs"]
+
+    def traj_rows(ts: list[dict]) -> str:
+        rows = []
+        for t in ts:
+            first = t["ages"][0]
+            start = ", ".join(f"{n} ({c})" if n != c else c for c, n in t["by_age"][first][:5])
+            later = "; ".join(f"{g}: {', '.join(v[:4])}" for g, v in t["entering"].items() if g != first and v)
+            rows.append(f"| {t['community']} | {t['n_codes']} | {t['ages'][0]} to {t['ages'][-1]} | {start} | {later or '–'} |")
+        return "| Community | ICD codes | Ages | Codes at the first age | Codes entering later |\n|---|---|---|---|---|\n" + "\n".join(rows)
+    sx = s["sex_specific"]
+    if sx["run"]:
+        sex = "\n".join(f"- **{k.capitalize()}**: {v['communities_reported']} communities, {v['trajectories']} spanning ≥ {s['min_span']} "
+                        f"consecutive age groups; {100 * v['codes_in_more_than_one_community']:.0f}% of codes change community with age."
+                        for k, v in sx.items() if k != "run")
+    else:
+        sex = f"**Not run:** {sx['reason']}. The committed pair table pools the sexes."
+    g = s["genetic"]
+    if g["run"]:
+        o = g["overall"]
+        gen = (f"On the {g['network']} interactome, {o['edges_with_genes']:,} of {o['edges']:,} within-community comorbidity pairs have "
+               f"disease genes on both sides; {100 * o['non_genetic_share']:.0f}% of those share no gene and have non-overlapping modules "
+               "(s_AB ≥ 0). Per trajectory community: "
+               + "; ".join(f"#{k} {100 * v['non_genetic_share']:.0f}% of {v['edges_with_genes']}" for k, v in g["by_trajectory"].items()
+                           if v["non_genetic_share"] is not None) + ".")
+    else:
+        gen = f"**Not run:** {g['reason']}."
+    js = sorted(r["js_distance"].items(), key=lambda kv: kv[1])
+    steps = "\n".join(f"| {x['n_layers']} | {('+'.join(x['merged'][0]) + ' ∪ ' + '+'.join(x['merged'][1])) if x['merged'] else '(all layers separate)'} "
+                      f"| {'–' if x['distance'] is None else format(x['distance'], '.3f')} | {x['q']:.4f} |" for x in r["steps"])
+    groups = "; ".join(" + ".join(x) for x in r["redundant_groups"]) or "none"
+    kept = ", ".join(" + ".join(x) for x in r["best_layers"])
+    rs = "\n".join(f"- Diseases in ≥ {x['min_layers']} layers ({x['diseases']:,}): best at {x['best_n_layers']} layer(s) "
+                   f"({', '.join(' + '.join(g) for g in x['best_layers'])}), q = {x['best_q']:.4f}; "
+                   f"first merge {'+'.join(x['first_merge'][0])} ∪ {'+'.join(x['first_merge'][1])} (distance {x['first_merge_distance']:.3f})."
+                   for x in s["reducibility_sensitivity"])
+    write_md("trajectories", f"""
+# Comorbidity across the life course and redundant disease layers (Phase 6)
+
+## Age-layered comorbidity network
+
+**Finding.** {m['codes']} ICD-10 codes form {m['state_nodes']:,} (code, age group) state nodes over {len(ages)} ten-year age layers. Leiden
+finds {m['communities']} communities, {m['communities_reported']} with at least {s['min_codes']} codes; {m['spanning_ge_2_ages']} of those span two or
+more age layers and **{m['trajectories']} span at least {s['min_span']} consecutive age groups** ("population trajectories"). Among codes
+present in two or more age layers, {100 * m['codes_in_more_than_one_community']:.0f}% sit in a different community at different ages.
+Agreement between {s['seeds']} random seeds: adjusted Rand index {m['seed_ari_mean']:.2f} (minimum {m['seed_ari_min']:.2f}).
+
+Comorbidity pairs per age layer ({', '.join(ages)}): {', '.join(f'{x:,}' for x in m['intra_edges_per_age'])}. The network grows with age,
+so most communities start in mid-life.
+
+{traj_rows(s['trajectories'])}
+
+**Sensitivity to the inter-layer coupling ω.** The number of trajectories depends on ω: weak coupling splits communities by age
+layer and strong coupling ties each code to itself. ω = {s['omega']} is the reported setting; nothing was tuned against an outcome.
+
+| ω | communities (≥ {s['min_codes']} codes) | spanning ≥ 2 ages | spanning ≥ {s['min_span']} consecutive | codes changing community | seed ARI |
+|---|---|---|---|---|---|
+{sens}
+
+Without the backbone filter (all {s['pairs_significant']:,} significant pairs instead of {s['pairs_backbone']:,}): {a['communities_reported']}
+communities, {a['trajectories']} spanning ≥ {s['min_span']} consecutive age groups, seed ARI {a['seed_ari_mean']:.2f}.
+
+**Sex-specific networks.** {sex}
+
+**Genetic vs non-genetic share (s_AB).** {gen}
+
+**Method.** Source: {s['source']}. A layer per age group; an edge when the pair is significant in that age group (Mantel-Haenszel
+OR > 1, BH q < 0.01, from v2) and in the overall disparity backbone; weight ln OR scaled to mean 1 per layer. The same code in
+consecutive age groups is linked with weight ω × Jaccard index of its partner sets. Communities: Leiden, modularity, on the
+supra-graph. Row-level output: `reports/v3/trajectory_communities.parquet`.
+
+**Caveats.** These are not patient trajectories. The public release has cross-sectional pair counts per stratum, so the order of
+diagnoses within a patient is never observed; a community spanning age groups means the same codes stay comorbid as the
+population ages, not that patients move through them. Austria only, hospital stays only, 1997 to 2014. Modularity has a
+resolution limit and the result depends on ω (table above). Three-character ICD-10 codes are coarse. The largest
+communities hold most of their codes in one or two age groups (figure `reports/figures/v3_trajectories.png`), so "spans
+three age groups" can rest on a few persistent codes. Seed agreement is moderate: individual memberships are not stable.
+
+## Which disease-disease layers are redundant?
+
+**Finding.** Of {len(r['layers'])} disease-disease layers on {r['diseases']:,} diseases, structural reducibility is highest
+(q = {r['best_q']:.4f}) with **{r['best_n_layers']} layer(s)**: {kept}. Redundant groups (merged before the peak): {groups}.
+The closest pair of layers is {js[0][0].replace('|', ' and ')} (Jensen-Shannon distance {js[0][1]:.3f}); the most different is
+{js[-1][0].replace('|', ' and ')} ({js[-1][1]:.3f}). A distance near 1 means two layers connect almost entirely different diseases.
+
+| Layers left | Merge | Jensen-Shannon distance | q |
+|---|---|---|---|
+{steps}
+
+Layer sizes: {'; '.join(f"{k} {v['edges']:,} links over {v['diseases_with_a_link']:,} diseases" for k, v in r['layers_info'].items()) if 'layers_info' in r else '; '.join(f"{k}: entropy {v:.2f} bits" for k, v in r['entropy'].items())}.
+Layers too small to compare: {', '.join(r['too_small']) or 'none'}.
+
+**Does the choice of diseases change it?**
+
+{rs or 'Not run.'}
+
+**Method.** De Domenico, Nicosia, Arenas and Latora (Nat Commun 2015). Each layer is an unweighted graph on the diseases present
+in at least {r['min_layers']} layers; density matrix = Laplacian / trace; Von Neumann entropy; layers are merged greedily by
+Jensen-Shannon distance (aggregate = sum of the adjacency matrices); q = 1 − mean layer entropy / entropy of the full aggregate.
+
+**Caveats.** Layers differ in coverage by an order of magnitude, so part of every distance is "which diseases are annotated at
+all", not different biology. Edges are unweighted because weights mean different things in different layers. The projection
+thresholds (cosine ≥ 0.3, share ≥ 1) were fixed in v1 and not varied here. q measures distinguishability of structure, not
+usefulness for prediction.
+""")
+
+
+# ------------------------------------------------------------------------------------------------ close-out
+V3_REPORTS = [("benchmark", "0 and 5", "Benchmark: every scorer on every split"),
+              ("interactomes", "1", "Four interactomes"), ("signed", "2", "Signed hypotheses"),
+              ("regulatory", "3a", "Enhancer to gene (ENCODE-rE2G)"), ("celltype_genetic", "3b", "Genetics-weighted cell types"),
+              ("protein_biomarker", "4a", "Plasma protein biomarkers"), ("metabolomics", "4b", "Metabolomics without HMDB"),
+              ("perturbation", "4c", "Perturbation signatures"), ("omics_integration", "4d", "Multi-omics factors"),
+              ("text", "5a", "Text embeddings"), ("trials", "5f", "Clinical-trial labels (local only)"),
+              ("hypotheses", "5e", "Hypotheses with uncertainty and counter-evidence"),
+              ("trajectories", "6", "Life-course comorbidity and redundant layers"), ("data_card", "7d", "Data card")]
+
+
+def _first_finding(md: str) -> str:
+    """The report's own first finding paragraph (already generated from its JSON), on one line."""
+    paras = [p.strip() for p in md.split("\n\n")]
+    for p in paras:
+        if p.startswith(("**Finding", "**Nothing beats", "**Beats popularity", "**Reproduction")):
+            return " ".join(p.split())
+    body = [p for p in paras if p and not p.startswith(("#", "|", "Numbers are read", "Generated by"))]
+    return " ".join(body[0].split()) if body else ""
+
+
+def readme_md() -> None:
+    """reports/v3/README.md: one row per report, quoting the finding the report itself generated from its JSON."""
+    from ..eval.common import V3
+    from ..eval.report import readme_table
+    rows, missing = [], []
+    for name, phase, title in V3_REPORTS:
+        f = V3 / f"{name}.md"
+        if not f.exists():
+            missing.append(f"{title} (`{name}.md`, Phase {phase})")
+            continue
+        rows.append(f"### Phase {phase}: [{title}]({name}.md)\n\n{_first_finding(f.read_text())}")
+    write_md("README", "# v3 findings\n\nGenerated by `dig/v3/index.py` (`readme_md`). Each paragraph is the first finding of the linked "
+             "report, which is itself generated from `reports/v3/<name>.json`. Nothing here is typed by hand.\n\n"
+             "## Does anything beat popularity?\n\n" + readme_table() + "\n\n" + "\n\n".join(rows)
+             + ("\n\n## Not generated yet\n\n" + "\n".join(f"- {m}: needs a run on a machine with the data." for m in missing) if missing else ""))
+
+
+if __name__ == "__main__":
+    readme_md()
