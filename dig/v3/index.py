@@ -575,3 +575,123 @@ why these layers co-occur.
 and "coronary atherosclerosis") both enter when both carry direct annotations, so some factors are partly
 redundant disease groupings. A single seed and K; factors with < 1% variance are not robust.
 """)
+
+
+# ------------------------------------------------------------------------------------------------ Phase 5
+def _bench_rows(names: list[str]) -> str:
+    """Leaderboard rows for the named scorers on every split (from benchmark.json), or '' if not benchmarked yet."""
+    b = load_json("benchmark")
+    if not b:
+        return ""
+    rows = []
+    for sp, s in b["splits"].items():
+        lb = {r["scorer"]: r for r in s["leaderboard"]}
+        for n in names:
+            if n in lb and "delta_vs_popularity_mean" in lb[n]:
+                r = lb[n]
+                rows.append(f"| {sp} | {n} | {r['median_auroc']:.3f} ({r['median_auroc_ci'][0]:.3f}–{r['median_auroc_ci'][1]:.3f}) "
+                            f"| {lb['popularity']['median_auroc']:.3f} | {r['delta_vs_popularity_mean']:+.3f} "
+                            f"({r['delta_vs_popularity_ci'][0]:+.3f} to {r['delta_vs_popularity_ci'][1]:+.3f}) "
+                            f"| {100 * r['beats_popularity_share']:.0f}% |")
+    if not rows:
+        return ""
+    return ("| Split | Scorer | median AUROC (95% CI) | popularity | Δ mean vs popularity (95% CI) | beats popularity |\n"
+            "|---|---|---|---|---|---|\n" + "\n".join(rows))
+
+
+def text_md(s: dict | None = None) -> None:
+    s = s or load_json("text")
+    ab = s["map_ablation"]["blocks"]
+    keys = [("knn10_share_gene", "10-NN share a curated gene"), ("knn10_same_category", "10-NN same MONDO category"),
+            ("auroc_shared_gene_pairs", "AUROC, gene-sharing pairs")]
+    t = "\n".join(f"| {b} | " + " | ".join(f"{v[k]:.3f}" for k, _ in keys) + " |" for b, v in ab.items())
+    d = {k: ab["pubmedbert"][k] - ab["tfidf"][k] for k, _ in keys}
+    lk = s["leakage"]
+    bench = _bench_rows(["text_gene_centroid", "text_disease_gene", "text_similar_diseases"])
+    write_md("text", f"""
+# Text embeddings (Phase 5a): a biomedical sentence encoder replaces TF-IDF in the Map
+
+**Finding.** On the Map's held-out-structure test ({s['map_ablation']['diseases']:,} diseases), the PubMedBERT sentence
+encoder changes the share of 10 nearest neighbours that share a curated gene by {d['knn10_share_gene']:+.3f}, the share in the
+same MONDO category by {d['knn10_same_category']:+.3f}, and the AUROC for gene-sharing disease pairs by
+{d['auroc_shared_gene_pairs']:+.3f}, relative to TF-IDF. The Map's text block now uses the encoder (PCA to 64-d); TF-IDF is kept
+as an ablation.
+
+| Text block | {' | '.join(n for _, n in keys)} |
+|---|---|---|---|
+{t}
+
+**Gene text leakage audit.** For time-split positives (new 2021→2026 associations), the gene's text names the disease
+(label or synonym) in {100 * lk['share_positive_text_names_disease']:.2f}% of pairs, against {100 * lk['share_random_pair']:.2f}% of random
+disease-gene pairs and {100 * lk['share_training_pair']:.2f}% of training (pre-2021) pairs
+({lk['ratio_positive_vs_random']:.1f}× random). Gene summaries are a 2026 snapshot, so some of what a text scorer "predicts" on the
+time split may be text written after the association was found.
+
+{('**Text scorers on the benchmark** (from `benchmark.json`):' + chr(10) + chr(10) + bench) if bench else ''}
+
+**Method.** Encoders: {', '.join(f"{k} = {v['model']}@{v['revision'][:7]} ({v['pooling']} pooling)" for k, v in s['encoders'].items())}; local
+inference, 256 tokens, L2-normalised. Disease text: MONDO label, synonyms, definition. Gene text ({s['gene_text']['genes']:,} genes; {s['gene_text']['with_ncbi_summary']:,}
+with an NCBI Gene summary): symbol, approved name, NCBI summary, UniProt function (OT 26.09). Scorers: text_gene_centroid
+(GenePT-style centroid of the disease's training genes), text_disease_gene (disease text vs gene text, no labels),
+text_similar_diseases (drugs of the 25 nearest training diseases in text space, lineage excluded).
+
+**Caveats.** BioLORD-2023 was not used (it needs UMLS and SNOMED CT licences). Text sees names, so category agreement is
+partly lexical. The encoder was not fine-tuned on DIG.
+""")
+
+
+def trials_md(s: dict | None = None) -> None:
+    s = s or load_json("trials")
+    sc, m, hn = s["stop_category"], s["mapped"], s["hard_negatives"]
+    cats = ", ".join(f"{k} {v:,}" for k, v in sc.items())
+    write_md("trials", f"""
+# Clinical-trial labels (Phase 5f): failed trials as hard negatives
+
+**Finding.** {s['studies_interventional_drug']:,} interventional drug/biological trials; {s['stopped']:,} were terminated, suspended or
+withdrawn ({s['stopped_with_reason']:,} with a reason). Stop reasons: {cats}. {m['trials_with_pair']:,} trials map to at least one
+MONDO disease × ChEMBL drug pair ({m['pairs']:,} distinct pairs, {m['diseases']:,} diseases, {m['drugs']:,} drugs).
+**{hn['pairs']:,} hard negatives** ({hn['diseases']} diseases, {hn['drugs']} drugs): a phase ≥ 2 trial stopped for efficacy and the pair
+never reached phase ≥ 3 or approval. They are used in `benchmark.md` ("held-out positives vs trial failures") and as
+counter-evidence in Phase 5e; never as graph edges.
+
+**Method.** ClinicalTrials.gov API v2 bulk export, streamed from the zip (never unpacked). Conditions: CT.gov's derived
+MeSH condition terms, mapped to MONDO through MONDO's MeSH cross-references (exact id). Interventions: name and other
+names, mapped to ChEMBL parents through Open Targets 26.09 drug names, synonyms and trade names (exact,
+case-insensitive, parenthetical dose text removed). why_stopped: keyword rules with precedence efficacy > safety >
+business > enrolment > other; known-answer tests in `tests/test_trials_v3.py`.
+
+**Caveats.** Keyword rules miss free-text reasons and cannot tell "futility for this dose" from "the drug does not
+work". Exact MeSH and name matching under-maps (combination products, codes like ABC-123). A failed trial for one
+population or line of therapy is not proof the drug never works for the disease. ClinicalTrials.gov terms were not
+read in full, so the data stay local (data/processed, gitignored) and never reach the web bundle.
+""")
+
+
+def hypotheses_md(s: dict | None = None) -> None:
+    s = s or load_json("hypotheses")
+    a, pc = s["against"], s["probability_by_counter_evidence"]
+    agree = " · ".join(f"{k}: {v:,}" for k, v in sorted(s["components_top10_hist"].items(), key=lambda kv: int(kv[0])))
+    nets = " · ".join(f"{k}: {v:,}" for k, v in sorted(s["networks_supporting_hist"].items(), key=lambda kv: int(kv[0])))
+    write_md("hypotheses", f"""
+# Hypotheses with uncertainty and counter-evidence (Phase 5e)
+
+**Finding.** Of {s['hypotheses']:,} drug-repurposing hypotheses ({s['diseases']} diseases), the ensemble scores {s['scored_by_ensemble']:,};
+median calibrated probability {s['ensemble_probability_median']:.4f}. {s['in_conformal_90']:,} fall inside the disease's 90% conformal set and
+{s['in_conformal_80']:,} inside the 80% set. {a['any_of_harmful_contraindicated_trials']:,} carry at least one strong piece of counter-evidence
+(harmful direction {a['likely_harmful']:,}; contraindicated in the disease lineage {a['contraindicated_in_lineage']:,}; a trial in the lineage
+failed for efficacy {a['trials_failed_efficacy']:,} or stopped for safety {a['trials_stopped_safety']:,}). Median probability with counter-evidence
+{pc['with']:.4f}, without {pc['without']:.4f}. {a['target_safety_events_any']:,} hypotheses involve a drug whose targets have a recorded safety
+liability (common; shown, not counted as evidence against).
+
+**Robustness.** Components (of {len(s['components'])}) ranking the drug in the disease's top 10%: {agree}. Interactomes supporting
+(Phase 1): {nets}. Supporting paths from the path model exported for {s['with_paths']:,} hypotheses (top 5 per disease).
+
+**Method.** Production split: current graph, every current indication as a training label. Components:
+{', '.join(s['components'])}. Calibration and conformal thresholds come from the zero-shot split's cross-fitted stacker
+(thresholds: {', '.join(f"{100 * (1 - float(k)):.0f}% set p ≥ {v:.4f}" for k, v in s['conformal_thresholds'].items())}). Counter-evidence: MeDIC
+contraindications (text-mined), Phase 2 signed label, OT target safety events, ClinicalTrials.gov (local only).
+
+**Caveats.** The conformal guarantee is marginal over zero-shot held-out positives, not per hypothesis, and assumes
+production diseases resemble the zero-shot ones. The covariates are standardised on the production split. Paths
+are gradient-importance paths of one model, an explanation of the model, not of biology.
+""")

@@ -27,6 +27,27 @@ def register(s: Scorer) -> Scorer:
 for _s in BASELINES + METHODS:
     register(_s)
 
+# v3 Phase 5: wrapped Phase 2-4 signals, text and path scorers, then the ensembles (which read the others' cached
+# scores, so they must come last)
+try:
+    from ..v3.ensemble import ENSEMBLES, PHASE5_SIGNALS
+    from ..v3.pathnet import PathNet
+    from ..v3.text import TEXT_SCORERS
+    for _s in [*PHASE5_SIGNALS, *TEXT_SCORERS, PathNet(), *ENSEMBLES]:
+        register(_s)
+except ImportError:  # torch / sentence-transformers not installed: the v1-v3 Phase 4 scorers still run
+    pass
+
+_SCORES: dict[tuple[str, str], np.ndarray] = {}
+
+
+def cached_score(scorer: Scorer, split: Split) -> np.ndarray:
+    """Score once per (split, scorer) per process; the ensembles reuse the components' matrices."""
+    key = (split.name, scorer.name)
+    if key not in _SCORES:
+        _SCORES[key] = np.asarray(scorer.score(split), dtype=np.float32)
+    return _SCORES[key]
+
 
 def applicable(split: Split, names: list[str] | None = None) -> list[Scorer]:
     return [s for k, s in REGISTRY.items() if split.task in s.tasks and (names is None or k in names)]

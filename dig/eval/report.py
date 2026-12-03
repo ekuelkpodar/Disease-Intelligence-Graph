@@ -68,6 +68,36 @@ def verdict(s: dict) -> str:
             f"{best['delta_vs_popularity_ci'][1]:+.3f}); popularity median {pop['median_auroc']:.3f}.")
 
 
+def phase5(s: dict) -> str:
+    """Calibration, conformal coverage, ensemble weights and the failed-trial test for one split."""
+    p5, out = s["phase5"], []
+    st = p5.get("stacker")
+    if st:
+        w = ", ".join(f"{k} {v:.2f}" for k, v in sorted(st["weights_mean"].items(), key=lambda kv: -abs(kv[1])) if k != "intercept")
+        zero = [k for k in st["components"] if st["weights_mean"][k] < 1e-6]
+        conf = "; ".join(f"target {100 * c['target_coverage']:.0f}%: covered {100 * c['coverage']:.1f}% of held-out positives with a "
+                         f"median set of {c['median_set_size']:.0f} candidates ({100 * c['median_set_share']:.1f}%)"
+                         for c in st["conformal"].values())
+        out.append(f"**Stacker** (cross-fitted over {st['groups']} disease groups). Mean weights: {w}. "
+                   + (f"Weight 0 (no added value given the rest): {', '.join(zero)}. " if zero else "")
+                   + f"Calibration: ECE {st['ece']:.4f} at a base rate of {st['base_rate']:.4f}. Conformal sets: {conf}.")
+    pn = p5.get("pathnet")
+    if pn:
+        out.append(f"**Path model** (NBFNet re-implementation): {pn['nodes']:,} nodes, {pn['edges']:,} directed edges, "
+                   f"{len(pn['relations'])} relation types, {len(pn['groups'])} model(s) (training pairs: "
+                   + ", ".join(f"{g['train_pairs']:,}" for g in pn["groups"]) + f"), {pn['steps']} steps, {pn['dim']}-d, "
+                   f"{pn['layers']} layers, {pn['seconds']:,} s.")
+    hn = {k: v for k, v in p5.get("hard_negatives", {}).items() if v.get("auroc") is not None}
+    if hn:
+        n = next(iter(hn.values()))
+        rows = "\n".join(f"| {k} | {v['auroc']:.3f} |" for k, v in sorted(hn.items(), key=lambda kv: -kv[1]["auroc"]))
+        out.append(f"**Held-out positives vs trial failures.** {n['positives']:,} positives against {n['negatives']:,} "
+                   "evaluated disease-drug pairs whose phase >= 2 trial stopped for efficacy (ClinicalTrials.gov; never "
+                   "reached phase >= 3). Pooled AUROC on per-disease rank percentiles; 0.5 = cannot tell a future success "
+                   "from a failure.\n\n| Scorer | AUROC, positives vs efficacy failures |\n|---|---|\n" + rows)
+    return "\n\n".join(out)
+
+
 def benchmark_md() -> None:
     b = load_json("benchmark")
     rp = b["reproduction"]
@@ -88,6 +118,8 @@ def benchmark_md() -> None:
         parts.append(table(s) + "\n")
         if s["notes"]:
             parts.append("Notes: " + " ".join(s["notes"]) + "\n")
+        if s.get("phase5"):
+            parts.append(phase5(s) + "\n")
     parts.append("""## How to read this
 
 - **Δ vs popularity** is the paired mean difference in per-disease AUROC with a bootstrap 95% CI over diseases.
@@ -97,8 +129,12 @@ def benchmark_md() -> None:
   near 0.5 by construction under its own matching.
 - **Residual over popularity**: AUROC after regressing the score's rank on popularity's rank; 0.5 = nothing beyond
   popularity. Popularity itself is exactly 0.5.
-- **⚠ leaky**: node2vec was trained on the current (2026) graph, which contains the held-out labels; shown only to
-  show how much a leak inflates a number.
+- **⚠ leaky**: node2vec was trained on the current (2026) graph, which contains the held-out labels; re2g_support is
+  built from 26.09 credible sets, the source of the time split's positives. Shown only to show how much a leak
+  inflates a number; never used in the ensembles.
+- **Ensembles** combine only non-leaky components. The stacker's weights for a disease are learned from other
+  diseases' held-out labels (cross-fitting), so its row is optimistic by however much "which method works" transfers
+  between diseases; Borda learns nothing from labels.
 - **Partial coverage** (scorers on HuRI / BioPlex / consensus): only candidates the network covers are ranked, and
   the Δ vs popularity compares against popularity on exactly those candidates.
 - Gene tasks rank all interactome genes; drug tasks rank drugs with at least one interactome target, and score a

@@ -25,7 +25,7 @@ from . import metrics as M
 from . import negatives as neg
 from .baselines import gene_papers, popularity_vector
 from .common import SEED, V3, write_json
-from .registry import applicable
+from .registry import applicable, cached_score
 from .splits import SPLITS, Split
 
 K = {"gene": 100, "drug": 25}
@@ -58,7 +58,7 @@ def evaluate(split: Split, names: list[str] | None = None, scorers: list | None 
     rows, timing = [], {}
     for sc in scorers if scorers is not None else applicable(split, names):
         t0 = time.time()
-        S = sc.score(split)
+        S = cached_score(sc, split)
         timing[sc.name] = round(time.time() - t0, 1)
         for i, d in enumerate(split.diseases):
             mask, y, lp, nm_pop, nm_lit = prep[i]
@@ -172,6 +172,26 @@ def figure(res: dict) -> None:
     finish(fig, FIGURES / "v3_benchmark.png", "Orange: popularity baseline. Grey: leaky reference. Source: reports/v3/benchmark.json")
 
 
+def phase5_extras(split: Split) -> dict:
+    """Ensemble calibration / conformal coverage, path-model settings, and (drug tasks) AUROC of held-out positives
+    against trial pairs stopped for efficacy (ClinicalTrials.gov), for every scorer scored on this split."""
+    from ..config import PROCESSED
+    from .registry import _SCORES, REGISTRY
+    out: dict = {}
+    st = REGISTRY.get("ensemble_stacker")
+    if st is not None and split.name in st.meta:
+        out["stacker"] = st.meta[split.name]
+    pn = REGISTRY.get("pathnet")
+    if pn is not None and split.name in getattr(pn, "meta", {}):
+        out["pathnet"] = pn.meta[split.name]
+    if split.task == "drug" and (PROCESSED / "v3_trial_pairs.parquet").exists():
+        from ..v3 import trials as TR
+        negs = TR.hard_negatives()
+        out["hard_negatives"] = {name: TR.hard_negative_auroc(split, S, negs)
+                                 for (sn, name), S in _SCORES.items() if sn == split.name and np.isfinite(S).all()}
+    return out
+
+
 def run(split_names: list[str] | None = None, scorer_names: list[str] | None = None) -> dict:
     t0 = time.time()
     res, pers = {}, []
@@ -181,6 +201,7 @@ def run(split_names: list[str] | None = None, scorer_names: list[str] | None = N
         sp = f()
         print(f"{k}: {len(sp.diseases)} diseases x {len(sp.candidates)} candidates", flush=True)
         res[k], per = evaluate(sp, scorer_names)
+        res[k]["phase5"] = phase5_extras(sp)
         pers.append(per)
     pl.concat(pers).write_parquet(V3 / "benchmark_per_disease.parquet")
     out = {"splits": res, "reproduction": reproduction(res), "seconds": round(time.time() - t0, 1)}

@@ -729,6 +729,7 @@ txgnn_predictions:
   name: TxGNN published predictions (Huang et al., Nat Med 2024)
   layer: comparator (5c)
   url: http://txgnn.org ; code https://github.com/mims-harvard/TxGNN (MIT); KG doi:10.7910/DVN/IXA7BM (PrimeKG, CC0)
+  license: n/a (no prediction file is published, so there is nothing to license; code MIT, PrimeKG CC0)
   status: rejected
   note: >-
     No bulk prediction file is published: txgnn.org is a browse-only explorer, and neither the GitHub repo nor its

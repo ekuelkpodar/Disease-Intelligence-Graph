@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup backbone fetch fetch-v2 fetch-v3 data graph analyze analyze-v2 bench v3-networks v3-signed web web-dev test lint
+.PHONY: setup backbone fetch fetch-v2 fetch-v3 data graph analyze analyze-v2 bench v3-networks v3-signed v3-hypotheses web web-dev test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -37,6 +37,9 @@ v3-networks:         ## v3 Phase 1: modules + proximity on every interactome -> 
 
 v3-signed:           ## v3 Phase 2: gene/drug direction, signed proximity, direction labels -> reports/v3/signed.*
 	$(PY) -m dig.v3.signed
+
+v3-hypotheses:       ## v3 Phase 5e: calibrated score, counter-evidence, robustness per hypothesis (run `make bench` first)
+	$(PY) -m dig.v3.hypotheses
 
 web:                 ## Phase 5: export static data and build the app -> web/dist
 	$(PY) -m dig.web_export
