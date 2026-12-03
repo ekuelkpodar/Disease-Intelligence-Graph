@@ -1,0 +1,110 @@
+# Disease Intelligence Graph: notes for Claude
+
+This file is the briefing for any Claude session working in this repository. Read it fully before changing anything. Then read `README.md`, `docs/v3_plan.md`, `sources.yaml`, `dig/schema.py` and `reports/v3/benchmark.md`.
+
+## What Ekue is building
+
+Disease Intelligence Graph (DIG) is a research-grade disease knowledge graph and a web app on top of it. It is anchored on the MONDO Disease Ontology and links 22,890 diseases to genes, phenotypes, drugs, pathways, tissues, cell types, CpG sites and other omics layers (about 232,000 nodes and 7.2 million edges). On top of the graph it runs network-medicine analyses (disease modules, network separation, DIAMOnD, drug proximity, diseasomes, comorbidity, embeddings) and produces drug-repurposing and gene-discovery hypotheses.
+
+The project has three parts that must stay in step:
+
+1. **The graph.** `dig/` ingests pinned public sources, assembles and validates the graph, and exports KGX TSV and Neo4j CSV.
+2. **The science.** `dig/netsci`, `dig/v2`, `dig/v3` and `dig/eval` run analyses and write reports. Each analysis is a JSON file of numbers, a markdown write-up and a figure.
+3. **The app.** `web/` is a static Vite + React + Sigma.js site (GitHub Pages) that lets a person explore a disease, compare diseases and read hypotheses with their evidence.
+
+It is a research tool. It is not for clinical decisions, and every hypothesis must be labelled as a hypothesis.
+
+## The goal that matters most
+
+The most important result in the repository is negative. On gene–disease associations discovered after 2021, no network or embedding method beats ranking genes by popularity (how well studied they already are). The same holds for new drug indications. Methods only beat popularity on the zero-shot split, where a disease and its MONDO relatives have all their indications hidden.
+
+So the aim of v3 is **predictions that measurably beat the popularity baseline on prospective and zero-shot holdouts, reported honestly where they don't**. Adding layers is secondary. Ekue values a true negative result over an inflated headline number. If a method fails, the report says it failed and explains why. Never tune, select or describe results to make them look better than they are, and flag any leakage you find (a feature built from data newer than the split is leaky and must be marked so).
+
+The longer-term direction, from `docs/v3_plan.md`: hypotheses that carry a direction (helps or harms), calibrated uncertainty, counter-evidence and robustness across networks; a question-first app; and read-only access for AI agents through an MCP server.
+
+## Rules that are not negotiable
+
+1. **Evidence types stay separate**: `curated | statistical | text_mined | predicted`. Nothing predicted enters the curated graph. Predictions live in `predictions/` and in `reports/*/` parquet files.
+2. **Licence gate.** Before downloading any new source, add a `sources.yaml` entry with `status: candidate`, print a licence table (source, licence, commercial use, redistribution, what would ship in the web bundle, size) and stop for Ekue's approval. Every entry needs `name`, `license` and `status` (a test checks this).
+3. **Local-only data never ships.** CTD, FooDB, HMDB, the Deng plasma proteome atlas and ClinicalTrials.gov data are non-commercial, no-redistribution or unconfirmed. They may be used for local validation and report statistics. They must never reach `web/public/data`, `docs/`, `predictions/` or any committed file with row-level content. The repository is public on GitHub.
+4. **Numbers are never typed by hand.** Each analysis writes `reports/<phase>/<name>.json`. The markdown is generated from that JSON by `dig/v2/index.py`, `dig/v3/index.py` or `dig/eval/report.py`. To change a sentence in a report, change the generator.
+5. **Known-answer tests.** Every new algorithm gets a test on a small synthetic graph with an analytically known result. Tests must run without any downloaded data.
+6. **The web bundle is static**: under 1 GB, gzip JSON, `data_rendered` ≤ 1,000 ms per view on `web/scripts/perf.mjs`, results recorded in `reports/web_performance.json`.
+7. **Pin versions, cache downloads, stream large files.** Never keep a raw file over 5 GB.
+8. **One commit per task on the `v3` branch**, with a message like `v3 Phase 5d: ...`. Update the README tables when headline numbers change.
+
+Stop and ask Ekue at every licence gate, before any download over 2 GB, when a phase's acceptance criterion can't be met (explain and propose alternatives), and before renaming or deleting any output file the web app reads or changing a public route.
+
+## Where things are
+
+```
+dig/backbone.py, obo.py, idmap.py   MONDO backbone and identifier mapping
+dig/ingest/                         one module per source layer
+dig/graph/                          assemble, validate, export
+dig/schema.py                       predicates with domain/range rules and Biolink mapping
+dig/netsci/                         v1 network-medicine analyses
+dig/v2/                             comorbidity, endophenotypes, safety, time split, the Map
+dig/v3/                             one module per v3 task; index.py generates the markdown
+dig/eval/                           benchmark harness: splits, negatives, metrics, baselines, registry, bench, report
+dig/web_export.py, web_v2.py, web_v3.py   build the static data bundle
+web/                                the app (src/pages, src/components, src/lib, e2e/)
+reports/netsci, reports/v2, reports/v3    findings; start with each README.md and v3/benchmark.md
+predictions/                        hypothesis tables
+sources.yaml                        every source: version, URL, licence, redistribution, status
+docs/v3_plan.md                     Part 1 research rationale, Part 2 the phase-by-phase specification
+```
+
+Commands: `make setup`, `make test`, `make lint`, `make bench`, `make v3-networks`, `make v3-signed`, `make v3-hypotheses`, `make web`. In `web/`: `npm run typecheck`, `npm run e2e`, `npm run perf`. Optional Python extras: `.[learn]` (torch, sentence-transformers), `.[singlecell]`, `.[mofa]`.
+
+Adding a scorer: subclass `Scorer` from `dig/eval/baselines.py` (`name`, `tasks`, `score(split)` returning a diseases × candidates matrix), then register it in `dig/eval/registry.py`. `make bench` evaluates every registered scorer on every split with bootstrap confidence intervals and the comparison against popularity.
+
+## Data is not in the repository
+
+`data/` (about 16 GB: 14 GB raw downloads plus processed tables, the assembled graph and caches) and `web/public/data/` (605 MB) are gitignored. A fresh clone has code, tests, reports and predictions only.
+
+- `make test` works on a fresh clone (108 tests, a few seconds).
+- `make bench`, every `dig.v3.*` analysis, `make web`, `npm run e2e` and `npm run perf` need the data.
+- A full rebuild is `make setup && make backbone && make data && make graph && make analyze && make fetch-v2 && make analyze-v2 && make fetch-v3`, then the v3 modules. It takes hours, needs outbound access to many hosts, and three sources need a manual browser download (FooDB, HMDB, the 2025 predicted-PPI set on Dryad).
+
+Before starting work, check whether `data/processed` and `data/graph` exist. If they don't, do not start a multi-gigabyte download on your own. Either work on tasks that need no data, or ask Ekue how to get the data into the environment. Never invent or estimate a number that needs data you don't have. Write the code and the tests, and state clearly which commands still have to be run on a machine with the data.
+
+## State of v3 (as of 2026-12-03)
+
+Finished and reported:
+
+| Phase | What | Outcome |
+|---|---|---|
+| 0 | Evaluation harness (`dig/eval`, `make bench`) | Reproduces the v2 time split within 0.0017 AUROC |
+| 1 | HuRI and BioPlex added; consensus network; degree + literature null; nf-core wrapper | Conclusions depend heavily on the network; 1,085 of 7,315 hypotheses hold on ≥ 3 of 4 networks |
+| 2 | Gene and drug direction, signed proximity on SIGNOR, direction labels | Labels do not predict held-out outcomes; kept as exploratory |
+| 3 | ENCODE-rE2G, scDRS-style cell types, PINNACLE features | rE2G does not beat L2G; cell-type lens roughly matches the expression-only one |
+| 4 | `PROTEIN_BIOMARKER_OF` edges, metabolomics evaluation, LINCS and Tahoe signature reversal, MOFA+ | Biomarker edges shipped; nothing beats popularity as a predictor |
+| 5a | PubMedBERT text embeddings in the Map, GenePT-style text scorers | Map neighbours improve over TF-IDF |
+| 5f | ClinicalTrials.gov labels (local only) | 1,735 efficacy-failure pairs as hard negatives |
+
+Deviations from the plan worth knowing: OmniPath is still `candidate` and SIGNOR is used for signed paths instead. The 2025 predicted-PPI set is `manual` and not ingested. TxGNN predictions are `rejected` because no bulk file is published, so Phase 5c reduces to the zero-shot protocol, which the harness already follows. BioLORD was rejected because it needs UMLS and SNOMED licences.
+
+Written but not yet run on the full benchmark:
+
+- **5b** `dig/v3/pathnet.py`: an NBFNet/BioPathNet re-implementation in plain PyTorch, with path extraction for the PathExplainer.
+- **5d** `dig/v3/ensemble.py`: wrapped Phase 2 to 4 signals, a Borda ensemble, a monotone logistic stacker with popularity and literature as covariates, isotonic calibration and split-conformal sets. The stacker is cross-fitted over disease groups, not strictly prospective. That deviation is documented in the module docstring and must stay visible in the report.
+- **5e** `dig/v3/hypotheses.py`: calibrated score, counter-evidence and robustness for each of the 7,315 hypotheses.
+
+The committed `reports/v3/benchmark.*` predates these scorers. `reports/v3/hypotheses.*` and `predictions/drug_repurposing_hypotheses_v3_ensemble.parquet` do not exist yet.
+
+Next steps, in order:
+
+1. Run `make bench` with the Phase 5 scorers, then `make v3-hypotheses`. Regenerate the markdown. State plainly in `benchmark.md` and the README whether the path model or the ensemble beats popularity on each split.
+2. Export the Phase 5e fields to the web bundle (`dig/web_v3.py`) and build hypothesis card v2 (Phase 8c).
+3. Phase 6: age-layered comorbidity network, multilayer communities, structural reducibility of the six disease–disease layers.
+4. Phase 7: parquet + DuckDB store and `dig query`, the DuckDB-WASM query page, the read-only MCP server (`dig/mcp_server.py`), data card, `kgx validate`.
+5. Phase 8: question-first home, evidence ladder, disease-page summary, glossary tooltips, methods page with benchmark rows, Playwright and axe tests for each new flow.
+6. Close out: `reports/v3/README.md` generated from JSON, a `CHANGELOG.md` entry, README updates, then a pull request from `v3` to `main`.
+
+## How Ekue likes the work done
+
+- Use a task list. After each phase report three things: what changed, the new headline numbers, and what did not work.
+- Write reports and README text in plain, direct language. Every finding comes with its method and its caveats.
+- Resource budget: the build machine is an 8 GB laptop. Prefer CPU-friendly methods and streaming, and say so when a choice was made for that reason.
+- Don't vendor GPL code (ROBUST, for example). Call it as an external tool and ingest only its outputs.
+- Don't commit generated bundles, raw data, model weights or anything from a local-only source.
