@@ -24,7 +24,6 @@ import numpy as np
 import polars as pl
 
 from ..config import FIGURES, PROCESSED, RAW, ROOT
-from ..eval.baselines import popularity_vector
 from ..eval.common import write_json
 from ..eval.splits import LATE_PHASE, Split, drug_targets, indication_pairs
 from ..netsci import common as nc
@@ -60,10 +59,7 @@ def score_production(sp: Split) -> tuple[dict[str, np.ndarray], np.ndarray, np.n
     from ..eval.registry import REGISTRY, cached_score
     a = json.loads(E._artifact("zero_shot_disease").read_text())
     R = {n: E.rank_rows(np.nan_to_num(cached_score(REGISTRY[n], sp), nan=0.0)) for n in a["components"]}
-    pop = popularity_vector(sp, "all")[None, :].repeat(len(sp.diseases), 0)
-    et = np.maximum(cached_score(REGISTRY["earlier_trial"], sp), 0)
-    C = np.stack([np.log1p(pop), np.log1p(et)], -1)
-    C = (C - C.mean((0, 1))) / np.maximum(C.std((0, 1)), 1e-9)
+    _, C = E.raw_covariates(sp)
     z, p, thr = E.apply_artifact("zero_shot_disease", [R[n] for n in a["components"]], C)
     return R, z, p, thr
 
@@ -126,7 +122,7 @@ def run() -> dict:
     t0 = time.time()
     h = pl.read_parquet(SRC)
     sp = production_split(sorted(h["disease"].unique()))
-    R, _, prob, thr = score_production(sp)
+    R, logit, prob, thr = score_production(sp)
     di = {d: i for i, d in enumerate(sp.diseases)}
     cj = {c: j for j, c in enumerate(sp.candidates)}
     names = list(R)
@@ -137,7 +133,7 @@ def run() -> dict:
             rec.append((dis, drug, None, None, None, None, None))
             continue
         agree = [n for n in names if R[n][i, j] >= 1 - TOP_SHARE]
-        rank = int((prob[i] > prob[i, j]).sum()) + 1
+        rank = int((logit[i] > logit[i, j]).sum()) + 1  # by logit: the isotonic map has plateaus
         rec.append((dis, drug, float(prob[i, j]), rank, bool(prob[i, j] >= thr["0.2"]), bool(prob[i, j] >= thr["0.1"]), agree))
     sc = pl.DataFrame(rec, schema=["disease", "drug", "ensemble_probability", "ensemble_rank", "in_conformal_80",
                                    "in_conformal_90", "components_top10"], orient="row")

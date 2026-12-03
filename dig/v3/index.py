@@ -692,6 +692,9 @@ liability (common; shown, not counted as evidence against).
 contraindications (text-mined), Phase 2 signed label, OT target safety events, ClinicalTrials.gov (local only).
 
 **Caveats.** The conformal guarantee is marginal over zero-shot held-out positives, not per hypothesis, and assumes
-production diseases resemble the zero-shot ones. The covariates are standardised on the production split. Paths
+production diseases resemble the zero-shot ones. Covariates use the mean and SD saved from the zero-shot fit, but
+production popularity counts every current indication while zero-shot popularity excluded the hidden lineage, so
+production scores sit on a shifted popularity distribution. A covariate that was constant on the zero-shot split
+(the earlier-trial flag) is ignored. Ranks use the stacker logit; the calibrated probability has ties. Paths
 are gradient-importance paths of one model, an explanation of the model, not of biology.
 """)

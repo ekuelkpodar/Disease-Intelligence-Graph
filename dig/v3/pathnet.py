@@ -20,6 +20,12 @@ laptop, so folds are merged into FOLD_GROUPS groups and each group's model is tr
 folds' training labels (every label hidden from any fold in the group is hidden). This is stricter than per-fold
 training (less training data), never looser.
 
+Zero-shot training (ZERO_SHOT_TRAINING): at test time a zero-shot disease has no indication edge at all, and neither
+has any disease of its MONDO lineage. A model trained with only the query edge removed learns to lean on "the other
+drugs of this disease", a path that never exists at test time. So on the zero-shot split every training query also
+removes all indication edges of the query disease and of its ancestors and descendants (lineage_edges), which makes
+the training queries look like the test queries. This uses training labels and the ontology only.
+
 Paths: for top predictions, edge importance = gradient of the score w.r.t. a per-edge gate (all ones); the best
 paths (length <= 3) are found by beam search over edges ranked by importance and exported for PathExplainer.
 """
@@ -45,6 +51,8 @@ DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 FOLD_GROUPS = 4
 TARGET = {"gene": "disease_gene", "drug": "disease_drug"}
 MODEL_DIR = CACHE / "pathnet"
+ZERO_SHOT_TRAINING = ("zero_shot_disease",)   # splits trained with the head's lineage indications removed
+CACHE_TAG = "v2"                              # bump when training changes, so stale cached models are not loaded
 
 
 # ---------------------------------------------------------------- graph
@@ -165,8 +173,25 @@ class NBFNet(nn.Module):
         return self.mlp(torch.cat([x, q[:, None].expand(-1, kg.n, -1)], -1)).squeeze(-1)  # B x N
 
 
-def train(kg: KG, train_pairs: list[tuple[int, int]], steps: int = STEPS, seed: int = SEED, log: bool = False) -> NBFNet:
-    """train_pairs: (disease node, candidate node) labels of the target relation (also edges in kg)."""
+def lineage_edges(kg: KG, relatives: dict[int, set[int]]) -> dict[int, np.ndarray]:
+    """head node -> positions of every target-relation edge (and inverse) whose disease end is the head or one of
+    its relatives. relatives: node -> related nodes (ancestors and descendants); heads without an entry drop only
+    their own edges."""
+    s_, d_, r_ = kg.src.numpy(), kg.dst.numpy(), kg.rel.numpy()
+    by_dis: dict[int, list[int]] = defaultdict(list)
+    for i in np.flatnonzero((r_ == kg.target) | (r_ == kg.target + 1)):
+        by_dis[int(s_[i]) if r_[i] == kg.target else int(d_[i])].append(int(i))
+    out = {}
+    for h in by_dis:
+        fam = {h, *relatives.get(h, ())}
+        out[h] = np.array(sorted(i for x in fam for i in by_dis.get(x, ())), dtype=np.int64)
+    return out
+
+
+def train(kg: KG, train_pairs: list[tuple[int, int]], steps: int = STEPS, seed: int = SEED, log: bool = False,
+          head_drop: dict[int, np.ndarray] | None = None) -> NBFNet:
+    """train_pairs: (disease node, candidate node) labels of the target relation (also edges in kg).
+    head_drop: head node -> edge positions removed whenever that head is queried (zero-shot training)."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     dev = DEVICE
@@ -193,6 +218,9 @@ def train(kg: KG, train_pairs: list[tuple[int, int]], steps: int = STEPS, seed: 
         drop = [i for h, t in zip(hb, tb, strict=True) for i in key[(int(h), int(t))]]
         mask = torch.ones(len(kg.src), dtype=torch.bool)
         mask[drop] = False
+        if head_drop is not None:
+            for h in hb:
+                mask[head_drop.get(int(h), ())] = False
         logits = m(kgd, torch.from_numpy(hb).to(dev), torch.full((BATCH,), kg.target, device=dev), mask.to(dev))
         neg = torch.from_numpy(cand[rng.integers(len(cand), size=(BATCH, NEG))]).to(dev)
         pos = logits[torch.arange(BATCH, device=dev), torch.from_numpy(tb).to(dev)]
@@ -272,6 +300,19 @@ def intersect_train(split: Split, folds: list[str]) -> dict[str, set[int]]:
     return {d: set.intersection(*(set(t[d]) for t in ts)) for d in keys}
 
 
+def _zero_shot_drop(kg: KG) -> dict[int, np.ndarray]:
+    """lineage_edges with MONDO ancestors and descendants as relatives."""
+    anc = nc.ancestors()
+    rel: dict[int, set[int]] = defaultdict(set)
+    for d, ups in anc.items():
+        if d in kg.index:
+            for a in ups:
+                if a in kg.index:
+                    rel[kg.index[d]].add(kg.index[a])
+                    rel[kg.index[a]].add(kg.index[d])
+    return lineage_edges(kg, rel)
+
+
 class PathNet(Scorer):
     name = "pathnet"
     kind = "path"
@@ -288,20 +329,21 @@ class PathNet(Scorer):
             return np.full((len(split.diseases), len(split.candidates)), np.nan)
         torch.set_num_threads(8)
         MODEL_DIR.mkdir(parents=True, exist_ok=True)
-        cache = MODEL_DIR / f"{split.name}_scores.npy"
+        cache = MODEL_DIR / f"{split.name}_scores_{CACHE_TAG}.npy"
         out = np.zeros((len(split.diseases), len(split.candidates)), dtype=np.float32)
         runs, meta = [], []
+        zs = split.name in ZERO_SHOT_TRAINING
         t0 = time.time()
         for g, folds in enumerate(fold_groups(split)):
             tr = intersect_train(split, folds)
             kg = build_graph(split, tr)
-            f = MODEL_DIR / f"{split.name}_g{g}.pt"
+            f = MODEL_DIR / f"{split.name}_g{g}_{CACHE_TAG}.pt"
             if f.exists():
                 m = NBFNet(len(kg.relations))
                 m.load_state_dict(torch.load(f, map_location="cpu"))
             else:
                 pairs = [(kg.index[d], int(kg.cand_nodes[j])) for d, s in tr.items() if d in kg.index for j in s]
-                m = train(kg, pairs, self.steps, log=True)
+                m = train(kg, pairs, self.steps, log=True, head_drop=_zero_shot_drop(kg) if zs else None)
                 torch.save(m.state_dict(), f)
             rows = [i for i, d in enumerate(split.diseases) if split.folds[d] in folds]
             if not cache.exists():
@@ -315,5 +357,5 @@ class PathNet(Scorer):
         self.models[split.name] = runs
         kg0 = runs[0][1]
         self.meta[split.name] = {"groups": meta, "nodes": kg0.n, "edges": len(kg0.src), "relations": kg0.relations,
-                                 "dim": DIM, "layers": LAYERS, "steps": self.steps, "seconds": round(time.time() - t0)}
+                                 "dim": DIM, "layers": LAYERS, "steps": self.steps, "zero_shot_training": zs, "seconds": round(time.time() - t0)}
         return out
