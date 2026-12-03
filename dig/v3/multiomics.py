@@ -20,7 +20,6 @@ from __future__ import annotations
 import json
 import time
 
-import h5py
 import numpy as np
 import polars as pl
 
@@ -132,6 +131,7 @@ def fit(diseases: list[str], views: dict[str, tuple[np.ndarray, list[str]]], k: 
 
 
 def read_model() -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray, list[str]]:
+    import h5py  # comes with the `mofa` extra; imported here so the module loads without it
     with h5py.File(MODEL, "r") as f:
         Z = f["expectations/Z/diseases"][:].T                                   # samples x K
         W = {v: f[f"expectations/W/{v}"][:].T for v in f["expectations/W"]}       # features x K
