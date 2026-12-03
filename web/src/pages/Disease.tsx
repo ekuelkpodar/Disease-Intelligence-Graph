@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { EvidenceLadder } from "../components/EvidenceLadder";
 import { DataTable } from "../components/DataTable";
 import { FactorPanel } from "../components/Factors";
 import { Fingerprint } from "../components/Fingerprint";
@@ -153,10 +154,13 @@ function Genes({ d }: { d: Disease }) {
     return base;
   }, [inModule]);
   const total = Object.values(d.geneTotals).reduce((a, b) => a + (b ?? 0), 0);
+  const geneSources = useMemo(() => [...new Set(d.genes.flatMap((r) => r[5]))].sort(), [d]);
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <Panel title="Genes" subtitle={<>Causal genes first, then GWAS loci, then associations. Showing the {fmt(d.genes.length)} strongest of
         {" "}{fmt(total)} gene edges; the Evidence tab and the KGX export list more.</>}>
+        {total > 0 && <EvidenceLadder className="border-b border-line px-4 py-2.5" counts={d.geneTotals} unit="gene edges" label={`All gene edges of ${d.name} by evidence type`}
+          sources={geneSources} sourcesNote={`Sources named on the ${fmt(d.genes.length)} strongest gene edges listed below; weaker edges may cite others.`} />}
         <DataTable data={rows} columns={cols} caption={`Genes linked to ${d.name}`} toolbar={chips} csv={rowCsv(`${d.id}_genes`)}
           placeholder="Filter genes" empty="No genes match the filters." />
       </Panel>

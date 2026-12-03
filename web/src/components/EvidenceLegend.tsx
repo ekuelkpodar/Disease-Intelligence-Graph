@@ -1,15 +1,8 @@
 // Always-visible, collapsible evidence key. Each type has a shape, a line style and a label, so it reads
 // without colour.
 import { useState } from "react";
-import { EVIDENCE_STYLE } from "../lib/style";
+import { EVIDENCE_NOTE as NOTE, EVIDENCE_STYLE } from "../lib/style";
 import { ShapeIcon } from "./ui";
-
-const NOTE: Record<string, string> = {
-  curated: "expert-reviewed (OMIM, Orphanet, ClinGen, drug labels…)",
-  statistical: "measured association (GWAS, EWAS, expression, STRING)",
-  text_mined: "co-mentioned in the literature",
-  predicted: "computational prediction (e.g. mouse models)",
-};
 
 export function EvidenceLegend() {
   // collapsed by default so it never covers content; the choice is remembered

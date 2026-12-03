@@ -65,3 +65,47 @@ def test_learns_a_two_hop_rule():
     # disease 0 had no training labels; it must still prefer its hub's genes (columns 0-5) over the other hub's
     assert s[0, :6].mean() > s[0, 6:].mean()
     assert s[1, 6:].mean() > s[1, :6].mean()
+
+
+def test_lineage_edges_drop_the_whole_family():
+    # diseases 0 (parent), 1 (child of 0), 2 (unrelated); drugs 3, 4. Indications: 0-3, 1-4, 2-3.
+    kg = toy([(0, 3, 0), (1, 4, 0), (2, 3, 0), (1, 0, 1)], ["target", "isa"], 5, [3, 4], 0)
+    drop = P.lineage_edges(kg, {0: {1}, 1: {0}})
+    pairs = lambda idx: {(int(kg.src[i]), int(kg.dst[i])) for i in idx}
+    # querying disease 1 hides its own and its parent's indications, in both directions; disease 2's edge stays
+    assert pairs(drop[1]) == {(0, 3), (3, 0), (1, 4), (4, 1)}
+    assert pairs(drop[0]) == pairs(drop[1])
+    assert pairs(drop[2]) == {(2, 3), (3, 2)}
+    assert all(int(kg.rel[i]) in (kg.target, kg.target + 1) for i in drop[1])      # never an is-a edge
+
+
+def test_zero_shot_training_does_not_use_sibling_indications():
+    # Two diseases share one drug-gene route (disease -> gene -> drug) and each has a second, route-free drug.
+    # With head edges dropped during training the score of an unseen disease can only come from the gene route.
+    edges = [(0, 4, 0), (1, 4, 0), (2, 5, 0), (3, 5, 0),          # disease -> gene
+             (6, 4, 1), (7, 5, 1)]                                # drug -> gene (drug 6 hits gene 4, drug 7 gene 5)
+    train = [(0, 6), (2, 7), (1, 6)]
+    edges += [(d, x, 2) for d, x in train]
+    kg = toy(edges, ["dg", "tg", "target"], 8, [6, 7], 2)
+    old = P.BATCH, P.NEG
+    P.BATCH, P.NEG = 3, 2
+    try:
+        m = P.train(kg, train, steps=250, seed=0, head_drop=P.lineage_edges(kg, {}))
+    finally:
+        P.BATCH, P.NEG = old
+    s = P.predict(m, kg, [3])[0]                                  # disease 3: no indication edge, gene 5
+    assert s[1] > s[0]
+
+
+def test_cache_tag_follows_graph_labels_and_training_mode():
+    # The fingerprint must not depend on edge order, and must change with an edge, a label or the training mode,
+    # so a model trained the old way (or on another graph) is never loaded as if it were the current one.
+    edges = [(0, 2, 0), (1, 2, 0), (3, 2, 1), (0, 3, 2)]
+    kg = toy(edges, ["dg", "tg", "target"], 4, [3], 2)
+    tr = {"n0": {0}}
+    tag = P.cache_tag(kg, tr, 10)
+    assert tag == P.cache_tag(toy(edges[::-1], ["dg", "tg", "target"], 4, [3], 2), tr, 10)
+    assert tag != P.cache_tag(toy(edges[:-1], ["dg", "tg", "target"], 4, [3], 2), tr, 10)
+    assert tag != P.cache_tag(kg, {"n0": {0}, "n1": {0}}, 10)
+    assert tag != P.cache_tag(kg, tr, 11)
+    assert tag != P.cache_tag(kg, tr, 10, zero_shot=True)

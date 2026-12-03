@@ -1,0 +1,184 @@
+{
+ "_comment": "SYNTHETIC TEST FIXTURE for e2e/v3_fixtures.spec.ts. Not real data; never copy these numbers into a report.",
+ "cols": [
+  "drug",
+  "disease",
+  "p",
+  "rank",
+  "in80",
+  "in90",
+  "nAgree",
+  "agree",
+  "contra",
+  "contraNames",
+  "safetyEvents",
+  "safetyExamples",
+  "paths"
+ ],
+ "rows": [
+  [
+   "CHEMBL9990001",
+   "MONDO:9990001",
+   0.12,
+   7,
+   true,
+   true,
+   5,
+   [
+    "test_component_1",
+    "test_component_2",
+    "test_component_3",
+    "test_component_4",
+    "test_component_5"
+   ],
+   false,
+   [],
+   0,
+   [],
+   [
+    {
+     "score": 0.2,
+     "nodes": [
+      [
+       "CHEMBL9990001",
+       "TESTDRUG-A"
+      ],
+      [
+       "ENSG99900000002",
+       "TESTGENE2"
+      ],
+      [
+       "MONDO:9990001",
+       "test disease alpha"
+      ]
+     ],
+     "relations": [
+      "DRUG_TARGETS",
+      "ASSOCIATED_WITH_GENE^-1"
+     ]
+    }
+   ]
+  ],
+  [
+   "CHEMBL9990002",
+   "MONDO:9990001",
+   0.31,
+   2,
+   true,
+   true,
+   3,
+   [
+    "test_component_1",
+    "test_component_2",
+    "test_component_3"
+   ],
+   false,
+   [],
+   2,
+   [
+    "test liability one",
+    "test liability two"
+   ],
+   [
+    {
+     "score": 0.11,
+     "nodes": [
+      [
+       "CHEMBL9990002",
+       "TESTDRUG-B"
+      ],
+      [
+       "ENSG99900000003",
+       "TESTGENE3"
+      ],
+      [
+       "MONDO:9990001",
+       "test disease alpha"
+      ]
+     ],
+     "relations": [
+      "DRUG_TARGETS",
+      "GWAS_LOCUS^-1"
+     ]
+    },
+    {
+     "score": 0.42,
+     "nodes": [
+      [
+       "CHEMBL9990002",
+       "TESTDRUG-B"
+      ],
+      [
+       "ENSG99900000001",
+       "TESTGENE1"
+      ],
+      [
+       "MONDO:9990001",
+       "test disease alpha"
+      ]
+     ],
+     "relations": [
+      "DRUG_TARGETS",
+      "CAUSED_BY_GENE^-1"
+     ]
+    }
+   ]
+  ],
+  [
+   "CHEMBL9990003",
+   "MONDO:9990002",
+   0.05,
+   40,
+   false,
+   true,
+   0,
+   [],
+   true,
+   [
+    [
+     "MONDO:9990003",
+     "test parent disease"
+    ]
+   ],
+   0,
+   [],
+   []
+  ]
+ ],
+ "nComponents": 6,
+ "meta": {
+  "split": "zero_shot_disease",
+  "validated": false,
+  "deltaVsPopularity": [
+   -0.01,
+   -0.03,
+   0.01
+  ],
+  "ece": 0.02,
+  "baseRate": 0.01,
+  "coverage": {
+   "0.1": [
+    0.9,
+    0.91,
+    0.4
+   ],
+   "0.2": [
+    0.8,
+    0.79,
+    0.25
+   ]
+  },
+  "components": [
+   "test_component_1",
+   "test_component_2",
+   "test_component_3",
+   "test_component_4",
+   "test_component_5",
+   "test_component_6"
+  ],
+  "thresholds": {
+   "0.1": 0.04,
+   "0.2": 0.1
+  }
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "_comment": "SYNTHETIC TEST FIXTURE for e2e/v3_fixtures.spec.ts. Not real data; never copy these numbers into a report.",
+ "id": "MONDO:9990001",
+ "name": "test disease alpha",
+ "def": "A synthetic disease used only by the e2e fixtures.",
+ "syn": [],
+ "xrefs": [],
+ "cat": "test_category",
+ "cats": [
+  "test_category"
+ ],
+ "rare": false,
+ "tier": "core",
+ "lineage": [],
+ "children": [],
+ "nChildren": 0,
+ "fp": {},
+ "genes": [
+  [
+   "ENSG99900000001",
+   "TESTGENE1",
+   "CAUSED_BY_GENE",
+   "curated",
+   1.0,
+   [
+    "test_a"
+   ],
+   null
+  ],
+  [
+   "ENSG99900000002",
+   "TESTGENE2",
+   "ASSOCIATED_WITH_GENE",
+   "statistical",
+   0.7,
+   [
+    "test_b"
+   ],
+   null
+  ],
+  [
+   "ENSG99900000003",
+   "TESTGENE3",
+   "ASSOCIATED_WITH_GENE",
+   "text_mined",
+   0.4,
+   [
+    "unlisted_source"
+   ],
+   null
+  ]
+ ],
+ "geneTotals": {
+  "curated": 1,
+  "statistical": 5,
+  "text_mined": 14
+ },
+ "phenotypes": [],
+ "drugs": {
+  "approved": [],
+  "trials": [],
+  "contraindicated": [],
+  "offLabel": []
+ },
+ "signals": [],
+ "cpg": [],
+ "pathogens": [],
+ "anatomy": [],
+ "molecules": [],
+ "hyps": [],
+ "related": {
+  "sab": [],
+  "sharedGenes": [],
+  "sharedSymptoms": [],
+  "surprising": []
+ },
+ "counts": {
+  "causal": 1,
+  "assoc": 19
+ },
+ "gwasFrac": null,
+ "evTotal": 20,
+ "module": null
+}

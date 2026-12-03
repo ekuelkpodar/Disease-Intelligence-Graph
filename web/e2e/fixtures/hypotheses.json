@@ -1,0 +1,106 @@
+{
+ "_comment": "SYNTHETIC TEST FIXTURE for e2e/v3_fixtures.spec.ts. Not real data; never copy these numbers into a report.",
+ "repurposing": {
+  "cols": [
+   "drug",
+   "drugName",
+   "disease",
+   "diseaseName",
+   "z",
+   "dc",
+   "nTargets",
+   "inTrials",
+   "approvedInLineage",
+   "direction",
+   "signedConsistency",
+   "nNetworks"
+  ],
+  "rows": [
+   [
+    "CHEMBL9990001",
+    "TESTDRUG-A",
+    "MONDO:9990001",
+    "test disease alpha",
+    -3.1,
+    1.0,
+    3,
+    false,
+    false,
+    "likely_therapeutic",
+    0.5,
+    4
+   ],
+   [
+    "CHEMBL9990002",
+    "TESTDRUG-B",
+    "MONDO:9990001",
+    "test disease alpha",
+    -2.6,
+    1.2,
+    2,
+    true,
+    false,
+    "direction_unknown",
+    null,
+    2
+   ],
+   [
+    "CHEMBL9990003",
+    "TESTDRUG-C",
+    "MONDO:9990002",
+    "test disease beta",
+    -2.2,
+    1.3,
+    1,
+    false,
+    false,
+    "likely_harmful",
+    -0.6,
+    1
+   ],
+   [
+    "CHEMBL9990004",
+    "TESTDRUG-D",
+    "MONDO:9990002",
+    "test disease beta",
+    -2.1,
+    1.4,
+    5,
+    false,
+    true,
+    "direction_unknown",
+    null,
+    null
+   ]
+  ],
+  "auroc": 0.6,
+  "pairs": 4,
+  "threshold": -2,
+  "signed": {},
+  "signedValidated": false
+ },
+ "linkPred": {
+  "cols": [
+   "disease",
+   "diseaseName",
+   "gene",
+   "symbol",
+   "score",
+   "rank"
+  ],
+  "rows": [],
+  "eval": {}
+ },
+ "diamond": {
+  "cols": [
+   "disease",
+   "diseaseName",
+   "gene",
+   "symbol",
+   "rank",
+   "p"
+  ],
+  "rows": [],
+  "eval": {}
+ }
+}

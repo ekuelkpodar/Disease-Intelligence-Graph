@@ -1,0 +1,204 @@
+// v3 Phase 8 flows on small in-repo fixtures (e2e/fixtures/*.json), so this spec runs without the 605 MB data bundle.
+// Every request under data/ is answered from a fixture or with 404; ".gz" URLs are gzipped here because the app
+// decompresses them itself (load() in src/lib/data.ts). All drug, disease and score values are synthetic, except
+// v3__benchmark.json, a two-split sample of the real benchmark file.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+
+const FIXTURES = fileURLToPath(new URL("./fixtures/", import.meta.url));
+const ENSEMBLE = "v3/hypotheses_ensemble.json.gz", BENCHMARK = "v3/benchmark.json.gz";
+
+/** Serve data/<path> from fixtures/<path with "/" as "__", without ".gz">; `absent` paths and everything else: 404. */
+async function serve(page: Page, absent: string[] = []) {
+  await page.route("**/data/**", (route) => {
+    const path = new URL(route.request().url()).pathname.split("/data/")[1];
+    const file = FIXTURES + path.replace(/\.gz$/, "").replaceAll("/", "__");
+    if (absent.includes(path) || !existsSync(file)) return route.fulfill({ status: 404, body: "not found" });
+    const body = readFileSync(file);
+    return path.endsWith(".gz") ? route.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(body) })
+      : route.fulfill({ status: 200, contentType: "application/json", body });
+  });
+}
+const ready = (page: Page) => page.locator("[data-ready='1']").first().waitFor({ timeout: 30_000 });
+const cards = (page: Page) => page.getByTestId("hyp-card");
+async function axe(page: Page) {
+  await page.waitForTimeout(300);
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(bad.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+}
+
+test("home: four question-first entry cards above the stories, evidence ladder with sources", async ({ page }) => {
+  await serve(page);
+  await page.goto("./");
+  await ready(page);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: /search diseases/i })).toBeVisible();
+  const want: [RegExp, string][] = [[/Understand a disease/, "#/disease/MONDO:0004979"], [/Find drug hypotheses/, "#/hypotheses"],
+    [/Compare two diseases/, "#/compare?ids=MONDO:0004979,MONDO:0004975"], [/What does this gene do in disease\?/, "#/gene/ENSG00000130203"]];
+  for (const [name, to] of want) await expect(page.getByRole("link", { name })).toHaveAttribute("href", to);
+  await expect(page.locator("a[data-entry]")).toHaveCount(4);
+  // entry cards come before "Start here"
+  const order = await page.getByRole("heading", { level: 2 }).allInnerTexts();
+  expect(order.indexOf("What do you want to know?")).toBeLessThan(order.indexOf("Start here"));
+  expect(order.indexOf("What do you want to know?")).toBeGreaterThanOrEqual(0);
+  // ladder: counts are readable without colour (text key + aria summary), popover lists source, version, licence
+  await expect(page.getByText(/What this graph is/)).toBeVisible();
+  await expect(page.getByRole("img", { name: /2,000 curated, 2,500 statistical, 400 text-mined, 100 predicted edges/ })).toBeVisible();
+  await page.getByRole("button", { name: "Why believe this?" }).click();
+  const pop = page.getByRole("dialog", { name: "Why believe this?" });
+  await expect(pop).toContainText("TEST SOURCE A");
+  await expect(pop).toContainText("v0-test");
+  await expect(pop).toContainText("TEST-LICENCE-1");
+  await expect(pop).not.toContainText("TEST SOURCE C"); // candidate sources are not in the build
+  await axe(page);
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: /Find drug hypotheses/ }).click();
+  await expect(page).toHaveURL(/#\/hypotheses$/);
+});
+
+test("disease page: evidence ladder on the genes tab lists the sources behind the listed edges", async ({ page }) => {
+  await serve(page);
+  await page.goto("./#/disease/MONDO:9990001?tab=genes");
+  await ready(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("test disease alpha");
+  await expect(page.getByRole("img", { name: /1 curated, 5 statistical, 14 text-mined, 0 predicted gene edges/ })).toBeVisible();
+  await page.getByRole("button", { name: "Why believe this?" }).click();
+  const pop = page.getByRole("dialog", { name: "Why believe this?" });
+  await expect(pop.getByRole("row", { name: /TEST SOURCE A/ })).toContainText("TEST-LICENCE-1");
+  // a source the build metadata does not describe is listed by name, with no invented version or licence
+  await expect(pop.getByRole("row", { name: /unlisted_source/ })).toContainText("not recorded");
+  await axe(page);
+});
+
+test("hypothesis cards v2: calibrated score, robustness, counter-evidence, path, copy as markdown", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await serve(page);
+  await page.goto("./#/hypotheses");
+  await ready(page);
+  await expect(cards(page)).toHaveCount(4);
+  await expect(page.getByText("Hypothesis, not a recommendation").first()).toBeVisible();
+  // the stacker did not beat popularity in the fixture (meta.validated = false): labelled exploratory everywhere
+  await expect(page.getByTestId("ensemble-note")).toContainText("Exploratory: the ensemble did not beat popularity");
+  await expect(page.getByTestId("ensemble-note")).toContainText("not strictly prospective");
+  // default sort = calibrated score: highest p first, the pair without an ensemble row last
+  await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("p");
+  await expect(cards(page).locator("h3")).toHaveText([/TESTDRUG-B/, /TESTDRUG-A/, /TESTDRUG-C/, /TESTDRUG-D/]);
+  const b = cards(page).first();
+  await expect(b).toContainText("Calibrated score (exploratory)");
+  await expect(b).toContainText("31%");
+  await expect(b).toContainText("rank 2 for this disease");
+  await expect(b).toContainText("in the 80% set");
+  await expect(b).toContainText("2/4 networks");
+  await expect(b).toContainText("3/6 components agree");
+  await expect(b.getByTitle(/test_component_1, test_component_2, test_component_3/)).toBeVisible();
+  await expect(b.getByTestId("counter-evidence")).toContainText("2 target safety liabilities (Open Targets), e.g. test liability one, test liability two");
+  await expect(b.getByTestId("counter-evidence")).toContainText("Failed or stopped trials are not shown");
+  // top path = the highest-scoring one, with relation labels and the inverse edge drawn backwards
+  await expect(b.getByTestId("top-path")).toContainText("score 0.42");
+  await expect(b.getByTestId("top-path").getByRole("listitem")).toHaveText(["TESTDRUG-B", /—\[drug target\]→\s*TESTGENE1/, /←\[causal gene\]—\s*test disease alpha/]);
+  const c = cards(page).filter({ hasText: "TESTDRUG-C" });
+  await expect(c.getByTestId("counter-evidence")).toContainText("likely harmful");
+  await expect(c.getByTestId("counter-evidence")).toContainText("Contraindicated for the disease or its MONDO lineage (text-mined, MeDIC): test parent disease");
+  await expect(c).toContainText("in the 90% set");
+  await expect(cards(page).filter({ hasText: "TESTDRUG-D" })).toContainText("not scored by the ensemble");
+  // glossary tooltip on a new number
+  await b.getByRole("button", { name: /What is Calibrated ensemble probability/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("isotonic regression");
+  await page.keyboard.press("Escape");
+  // copy as markdown
+  await b.getByRole("button", { name: "Copy as markdown" }).click();
+  await expect(b.getByRole("status")).toHaveText("Copied");
+  const md = await page.evaluate(() => navigator.clipboard.readText());
+  expect(md).toContain("Computational hypothesis, not medical advice.");
+  for (const s of ["### TESTDRUG-B → test disease alpha", "CHEMBL9990002", "MONDO:9990001", "Proximity z with off-targets: -3.50", "(exploratory): 31%, rank 2",
+    "in the 80% set", "proximal on 2 of 4 networks", "3 of 6 ensemble components", "test_component_3", "2 target safety liabilities", "Trial failures: Failed or stopped trials are not shown",
+    "TESTDRUG-B —[drug target]→ TESTGENE1 ←[causal gene]— test disease alpha", "Exploratory: the ensemble did not beat popularity"]) expect(md).toContain(s);
+  // sorting and the counter-evidence filter
+  await page.getByRole("combobox", { name: "Sort by" }).selectOption("robust");
+  await expect(cards(page).locator("h3").first()).toHaveText(/TESTDRUG-A/);
+  await page.getByRole("combobox", { name: "Sort by" }).selectOption("z");
+  await expect(cards(page).locator("h3")).toHaveText([/TESTDRUG-A/, /TESTDRUG-B/, /TESTDRUG-C/, /TESTDRUG-D/]);
+  await page.getByRole("checkbox", { name: /hide hypotheses with counter-evidence/ }).check();
+  await expect(cards(page)).toHaveCount(3);
+  await expect(cards(page).filter({ hasText: "TESTDRUG-C" })).toHaveCount(0);
+  await axe(page);
+});
+
+test("hypothesis cards without the ensemble file render as before", async ({ page }) => {
+  await serve(page, [ENSEMBLE]);
+  await page.goto("./#/hypotheses");
+  await ready(page);
+  await expect(cards(page)).toHaveCount(4);
+  await expect(cards(page).locator("h3")).toHaveText([/TESTDRUG-A/, /TESTDRUG-B/, /TESTDRUG-C/, /TESTDRUG-D/]); // file order (z with off-targets)
+  await expect(page.getByText("Hypothesis, not a recommendation").first()).toBeVisible();
+  await expect(page.getByText(/^Safety:/).first()).toBeVisible();
+  await expect(page.getByTestId("ensemble-note")).toHaveCount(0);
+  await expect(page.getByText(/Calibrated score/)).toHaveCount(0);
+  await expect(page.getByTestId("counter-evidence")).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("z");
+  await expect(page.getByRole("combobox", { name: "Sort by" }).getByRole("option")).toHaveText(["robustness", "proximity z"]);
+  await expect(cards(page).first().getByRole("button", { name: "Copy as markdown" })).toBeVisible();
+  await expect(cards(page).first()).toContainText("4/4 networks"); // from hypotheses.json, independent of the ensemble
+  for (const t of [/Drug repurposing/, /Gene–disease links/, /DIAMOnD candidates/]) {
+    await page.getByRole("tab", { name: t }).click();
+    await expect(page.getByRole("table")).toBeVisible();
+  }
+});
+
+test("methods: benchmark tables with verdict pills, leaky and partial-coverage markers", async ({ page }) => {
+  await serve(page);
+  await page.goto("./#/methods#v3-benchmark");
+  await ready(page);
+  const sec = page.locator("#v3-benchmark");
+  await expect(sec.getByRole("heading", { name: "Benchmark: does it beat popularity?" })).toBeVisible();
+  await expect(sec.getByRole("table")).toHaveCount(2);
+  for (const h of ["Scorer", "What it is", "Median AUROC (95% CI)", "Δ vs popularity (95% CI)", "Diseases won", "Verdict"])
+    await expect(sec.getByRole("table").first().getByRole("columnheader", { name: h })).toBeVisible();
+  const time = sec.locator("[data-split='time_split_genes']"), zero = sec.locator("[data-split='zero_shot_disease']");
+  // node2vec has the best AUROC on the time split but is leaky: marked, and never shown as beating popularity
+  const leaky = time.locator("tr[data-scorer='node2vec']");
+  await expect(leaky).toContainText("⚠ leaky");
+  await expect(leaky).toContainText("leaky: not a valid comparison");
+  await expect(leaky).not.toContainText("beats popularity");
+  await expect(time.getByTestId("bench-summary")).toContainText("No non-leaky scorer beats popularity on this split");
+  await expect(time.getByText("✓ beats popularity")).toHaveCount(0);
+  await expect(time.locator("tr[data-scorer='popularity']")).toContainText("baseline");
+  await expect(time.locator("tr[data-scorer='literature']")).toContainText("✗ worse than popularity");
+  await expect(time.locator("tr[data-scorer='literature']")).toContainText("−0.061 (−0.073 to −0.049)");
+  await expect(time.locator("tr[data-scorer='multimodal+popularity']")).toContainText("≈ no clear difference");
+  await expect(time.locator("tr[data-scorer='rwr@huri']")).toContainText("Partial coverage: ranks 44% of candidates");
+  await expect(zero.locator("tr[data-scorer='expression']")).toContainText("✓ beats popularity");
+  await expect(zero.locator("tr[data-scorer='expression']")).toContainText("+0.083");
+  await expect(zero.locator("tr[data-scorer='node2vec']")).not.toContainText("beats popularity");
+  await expect(zero.getByTestId("bench-summary")).toContainText(/\d+ of \d+ non-leaky scorers beat popularity on this split/);
+  // new glossary entries are listed and reachable from the reading guide
+  await expect(page.locator("#deltaPop")).toContainText("Δ vs popularity");
+  await expect(page.locator("#zeroShot")).toContainText("Zero-shot split");
+  await sec.getByRole("button", { name: /What is Δ vs popularity/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("whole 95% interval is above 0");
+  await page.keyboard.press("Escape");
+  await axe(page);
+});
+
+test("methods: benchmark section is hidden when the file is absent", async ({ page }) => {
+  await serve(page, [BENCHMARK]);
+  await page.goto("./#/methods");
+  await ready(page);
+  await expect(page.getByRole("heading", { name: "Methods, sources and glossary" })).toBeVisible();
+  await expect(page.locator("#v3-benchmark")).toHaveCount(0);
+});
+
+for (const url of ["./", "./#/hypotheses", "./#/methods", "./#/disease/MONDO:9990001?tab=genes"]) {
+  test(`@mobile v3 views use the viewport on ${url}`, async ({ page }) => {
+    await serve(page);
+    await page.goto(url);
+    await ready(page);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+}

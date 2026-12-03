@@ -1,10 +1,24 @@
 import { useEffect, type ReactNode } from "react";
 import { Metric } from "../components/Metric";
 import { Examples, SearchBox } from "../components/Search";
-import { ShapeIcon, useAsync } from "../components/ui";
-import { EVIDENCE, home, type Story } from "../lib/data";
+import { EvidenceLadder } from "../components/EvidenceLadder";
+import { useAsync } from "../components/ui";
+import { home, type Story } from "../lib/data";
 import { entityHref, href } from "../lib/router";
-import { EVIDENCE_STYLE, fmt, pct } from "../lib/style";
+import { fmt, pct } from "../lib/style";
+
+// Question-first entry points (v3 Phase 8a). Each opens an existing page on a default example; no data is needed
+// to render them, so they cause no layout shift.
+const ENTRIES: { q: string; to: string; text: string; start: string }[] = [
+  { q: "Understand a disease", to: entityHref("MONDO:0004979"),
+    text: "Its genes, symptoms, treatments, related diseases and the cells its genetics points to, each with its evidence type.", start: "Starts with asthma" },
+  { q: "Find drug hypotheses", to: href("hypotheses"),
+    text: "Repurposing hypotheses with their score, robustness and counter-evidence. Hypotheses, not recommendations.", start: "Starts with all hypotheses" },
+  { q: "Compare two diseases", to: href("compare", null, { ids: "MONDO:0004979,MONDO:0004975" }),
+    text: "Shared genes, symptoms and drugs, and whether the two gene modules overlap in the protein network.", start: "Starts with asthma and Alzheimer disease" },
+  { q: "What does this gene do in disease?", to: entityHref("ENSG00000130203"),
+    text: "The diseases a gene is linked to, by evidence type, with its GWAS loci, interactors, pathways and drugs.", start: "Starts with APOE" },
+];
 
 export default function Home() {
   const { data: h } = useAsync(home, []);
@@ -19,6 +33,21 @@ export default function Home() {
         <div className="mx-auto mt-6 max-w-2xl text-left"><SearchBox size="lg" autoFocus /><Examples /></div>
       </section>
 
+      <section aria-labelledby="ask-h" className="mb-10">
+        <h2 id="ask-h" className="mb-3 text-lg font-semibold">What do you want to know?</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {ENTRIES.map((e) => (
+            <li key={e.q} className="flex">
+              <a href={e.to} data-entry className="group flex flex-1 flex-col rounded-xl border border-line p-4 hover:border-accent">
+                <span className="text-base font-semibold underline decoration-1 underline-offset-2 group-hover:decoration-2">{e.q}</span>
+                <span className="mt-1.5 flex-1 text-sm leading-relaxed text-ink2">{e.text}</span>
+                <span className="mt-3 text-xs text-ink2">{e.start} <span aria-hidden>→</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section aria-labelledby="start-h">
         <h2 id="start-h" className="mb-3 text-lg font-semibold">Start here</h2>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -26,9 +55,9 @@ export default function Home() {
         </div>
       </section>
 
-      {!h && <div className="mt-10 h-[170px]" aria-hidden />}
+      {!h && <div className="mt-10 h-[190px]" aria-hidden />}
       {h && (
-        <section aria-labelledby="what-h" className="mt-10 min-h-[170px] rounded-xl border border-line p-4">
+        <section aria-labelledby="what-h" className="mt-10 min-h-[190px] rounded-xl border border-line p-4">
           <h2 id="what-h" className="text-base font-semibold">What this graph is</h2>
           <div className="mt-3 grid gap-4 md:grid-cols-[auto_1fr]">
             <dl className="grid grid-cols-3 gap-4 text-sm">
@@ -39,13 +68,8 @@ export default function Home() {
                 </div>
               ))}
             </dl>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
-              {EVIDENCE.map((e) => (
-                <li key={e}><a href={href("methods") + "#evidence"} className="flex items-center gap-1.5 hover:underline">
-                  <ShapeIcon shape={EVIDENCE_STYLE[e].shape} size={10} />{EVIDENCE_STYLE[e].label}
-                  <span className="tabular text-ink2">{fmt(h.edgesByEvidence[e] ?? 0)}</span></a></li>
-              ))}
-            </ul>
+            <EvidenceLadder counts={h.edgesByEvidence} unit="edges" label="All edges by evidence type" linkKey
+              sourcesNote="The build does not record which source feeds which evidence type across the whole graph; each disease page lists the sources per link." />
           </div>
           <p className="mt-3 text-xs text-ink2">Sources: {h.sources.join(" · ")}. Built {h.built}. A research tool, not for clinical decision-making.
             {" "}<a className="link" href={href("methods")}>Methods, licences and caveats →</a></p>
