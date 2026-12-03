@@ -3,6 +3,7 @@ Adamic-Adar, and label-based scorers on a synthetic Split. No project data neede
 import math
 
 import numpy as np
+import polars as pl
 import pytest
 import scipy.sparse as sp
 
@@ -261,3 +262,47 @@ def test_gene_classifier_prefers_the_seed_clique():
     S = classifier_scores(sp.csr_matrix(M_), [np.arange(5), np.arange(8, 13), np.arange(MIN_POS - 1)])
     assert S[0, 5:7].min() > S[0, 13:].max() and S[1, 13:].min() > S[1, 5:7].max()
     assert np.isnan(S[2]).all()                                                # too few training genes: not scored
+
+
+# ---------------------------------------------------------------- roadmap R2
+def test_evidence_matrix_takes_the_maximum_and_ignores_unknown_genes():
+    from dig.eval.r2 import evidence_matrix
+    pairs = pl.DataFrame({"mondo": ["D1", "D1", "D1", "D2", "D9"], "gene": ["g0", "g0", "gX", "g2", "g1"],
+                          "score": [0.2, 0.7, 0.9, 0.4, 1.0]})
+    E = evidence_matrix(pairs, ["D1", "D2", "D3"], {"g0": 0, "g1": 1, "g2": 2})
+    assert np.allclose(E, [[0.7, 0, 0], [0, 0, 0.4], [0, 0, 0]])      # gX is not a candidate; D3 has nothing
+
+
+def test_relatives_evidence_excludes_the_disease_itself():
+    from dig.eval.r2 import evidence_matrix, lineage
+    # MONDO: child -> parent -> root; "other" is unrelated
+    anc = {"child": {"parent", "root"}, "parent": {"root"}, "other": {"root"}}
+    rel = lineage(["parent", "child"], anc)
+    assert rel == {"parent": {"root", "child"}, "child": {"parent", "root"}}
+    pairs = pl.DataFrame({"mondo": ["parent", "child", "other", "root"], "gene": ["g0", "g1", "g2", "g0"],
+                          "score": [0.9, 0.6, 1.0, 0.3]})
+    E = evidence_matrix(pairs, ["parent", "child"], {"g0": 0, "g1": 1, "g2": 2}, rel)
+    # parent: its own g0 (0.9) is not used, root's g0 (0.3) and child's g1 (0.6) are; "other" is a sibling, not lineage
+    assert np.allclose(E, [[0.3, 0.6, 0.0], [0.9, 0.0, 0.0]])
+
+
+def test_load_2021_refuses_an_unknown_datasource(tmp_path, monkeypatch):
+    from dig.eval import r2
+    f = tmp_path / "part.parquet"
+    pl.DataFrame({"diseaseId": ["MONDO_0000001", "MONDO_0000001"], "targetId": ["ENSG1", "ENSG1"],
+                  "datasourceId": ["europepmc", "chembl"], "score": [0.4, 0.9]}).write_parquet(f)
+    monkeypatch.setattr(r2, "FILE_2109", f)
+    monkeypatch.setattr("dig.eval.splits.to_mondo", dict)                        # the identifier map needs data/; MONDO ids pass through
+    df, found = r2.load_2021({"europepmc"})
+    assert found == ["europepmc"] and df.rows() == [("MONDO:0000001", "ENSG1", 0.4)]
+    df, found = r2.load_2021(None, exclude={"chembl"})                           # "every other source" drops the drug labels
+    assert found == ["europepmc"] and df["score"].to_list() == [0.4]
+    with pytest.raises(ValueError, match="check the identifiers"):
+        r2.load_2021({"no_such_source"})
+
+
+def test_evidence_2021_report_section_lists_what_was_read():
+    from dig.eval.report import evidence_2021
+    md = evidence_2021({"evidence_2021": {"ot2021_literature": {"datasources": ["europepmc"], "pairs": 1234,
+                                                                "diseases_with_evidence": 7}}})
+    assert "| ot2021_literature | europepmc | 1,234 | 7 |" in md

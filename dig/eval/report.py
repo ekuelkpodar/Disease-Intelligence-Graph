@@ -202,6 +202,17 @@ def novelty(s: dict) -> str:
     return "\n".join(out)
 
 
+def evidence_2021(s: dict) -> str:
+    """Roadmap R2: what the scorers frozen at the 2021 release actually read."""
+    intro = ("**Evidence frozen at the split date.** The `ot2021_*` scorers read only the Open Targets 21.09 release, so "
+           "they cannot see anything published after the split. A scorer that found few datasources or few diseases "
+             "is weak for that reason, not because the idea failed.\n")
+    out = [intro, "| Scorer | 21.09 datasources read | Disease-gene pairs | Evaluated diseases with any evidence |", "|---|---|---|---|"]
+    for name, m in sorted(s["evidence_2021"].items()):
+        out.append(f"| {name} | {', '.join(m['datasources'])} | {m['pairs']:,} | {m['diseases_with_evidence']:,} |")
+    return "\n".join(out)
+
+
 def benchmark_md() -> None:
     b = load_json("benchmark")
     rp = b["reproduction"]
@@ -227,6 +238,8 @@ def benchmark_md() -> None:
             parts.append(phase5(s) + "\n")
         if s.get("novelty"):
             parts.append(novelty(s) + "\n")
+        if s.get("evidence_2021"):
+            parts.append(evidence_2021(s) + "\n")
     parts.append("""## How to read this
 
 - **Δ vs popularity** is the paired mean difference in per-disease AUROC with a bootstrap 95% CI over diseases.

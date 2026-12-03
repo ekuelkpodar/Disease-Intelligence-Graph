@@ -204,7 +204,11 @@ def run(split_names: list[str] | None = None, scorer_names: list[str] | None = N
         res[k], per = evaluate(sp, scorer_names)
         res[k]["phase5"] = phase5_extras(sp)
         from .r1 import connected_share, novelty_strata
+        from .r2 import R2_SCORERS
         from .registry import _SCORES
+        ev = {x.name: x.meta[k] for x in R2_SCORERS if k in x.meta}
+        if ev:
+            res[k]["evidence_2021"] = ev
         res[k]["novelty"] = novelty_strata(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
         res[k]["connectivity"] = connected_share(nc.interactome().A, [sp.seeds[d] for d in sp.diseases])
         pers.append(per)
