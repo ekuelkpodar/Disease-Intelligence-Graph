@@ -71,7 +71,19 @@ Each row has a report in [`reports/v3/`](reports/v3/) with its method and caveat
 
 ## The web app
 
-The app was reorganised in v2 around questions (understand a disease, find drug hypotheses, compare two diseases, look up a gene) and now has pages for diseases, genes, drugs, phenotypes, pathways, comparison, hypotheses, the Map, a GWAS module builder, the foodome, research attention and methods. v3 added a direction badge and signed path on each hypothesis, a "where does the genetics act" panel, and multi-omics factor membership on the disease page. The screenshots below are from v1; the views still exist but the layout has changed. All views are deep-linkable through the URL hash, with **Export PNG** on every chart.
+The app was reorganised in v2 around questions (understand a disease, find drug hypotheses, compare two diseases, look up a gene) and now has pages for diseases, genes, drugs, phenotypes, pathways, comparison, hypotheses, the Map, a GWAS module builder, the foodome, research attention and methods. v3 added a direction badge and signed path on each hypothesis, a "where does the genetics act" panel, and multi-omics factor membership on the disease page. All views are deep-linkable through the URL hash, with **Export PNG** on every chart.
+
+### New in the v3 app
+
+These views were added after the screenshots below were taken. They are tested on small synthetic fixtures in the repository; they have not yet been run against the full data bundle (see "What still has to run on the data machine").
+
+- **Layer stack** (disease Overview, and the "Layer view" tab on gene and drug pages). Every kind of link an entity has (genes, phenotypes, drugs, CpG sites, metabolites, and so on) is drawn with D3 as a stack of discs around a shared spine. Clicking a layer opens it into a top-down view with one wedge per evidence type, an evidence filter, tooltips that name the source, and a keyboard-reachable list of the same links. The open layer is kept in the URL (`?layer=genes`). Counts come from the build's own totals. Predictions are never drawn as a layer, because they are not graph edges.
+- **Linked selection and pins.** Pointing at a layer in the evidence fingerprint highlights the same layer in the stack. Any entity can be pinned; a pinned entity is ringed wherever it is drawn, and the pin tray exports the set as CSV or JSON. Pins are stored in the browser only.
+- **Provenance and export per view.** An open layer shows its evidence ladder with source, version and licence, and exports its links as CSV. The stack exports as SVG or PNG.
+- **Protein structure tab** (gene pages). A 3D viewer (Mol*) with predicted structures from AlphaFold DB and experimental ones from RCSB PDB, listed apart and labelled. A predicted structure is a model, and the view says so and shows the provider's confidence (pLDDT). Structures are not part of this site's data: the reader's browser fetches them from the two providers, and only after the reader clicks a notice that names both hosts. These are the only requests the app makes to a third party. The tab is shown for genes with exactly one reviewed UniProt accession. It has been tested with mocked provider responses only, not yet against the live providers.
+- **Refreshed home and shell.** A question-first home page with a bubble view of the graph's node types, a new header, typography and loading states.
+
+The screenshots below are from v1; the views still exist but the layout has changed.
 
 ### Multi-omics hub
 Evidence for a disease across each omics layer (genomics, transcriptomics, proteomics, interactomics, epigenomics, metabolomics, …). Circle area is the number of evidence edges. Click a layer to open its subgraph.
@@ -144,7 +156,7 @@ v2 results (comorbidity, endophenotypes, safety, cell types, research attention,
 
 ## Data sources
 
-MONDO, Monarch KG, GenCC, Open Targets Platform, Human Phenotype Ontology, ChEMBL, MeDIC, PrimeKG, GTEx, Human Protein Atlas, STRING, Reactome, HMDB, EWAS Catalog, ClinVar (via Monarch), LOINC and UniChem. v2 added the Austrian comorbidity data, PubTator3, Gene Ontology, DrugCentral and OnSIDES. v3 added HuRI, BioPlex, SIGNOR, ENCODE-rE2G, Tabula Sapiens (CELLxGENE Census), PINNACLE, UKB-PPP pQTLs, LINCS L1000 and Tahoe-100M. FooDB, CTD, the Deng plasma proteome atlas and ClinicalTrials.gov are used locally for validation only and are never bundled. Versions, URLs and licence terms are listed in [`sources.yaml`](sources.yaml) and on the app's About page. Each source keeps its own licence. Check those terms before you redistribute any data.
+MONDO, Monarch KG, GenCC, Open Targets Platform, Human Phenotype Ontology, ChEMBL, MeDIC, PrimeKG, GTEx, Human Protein Atlas, STRING, Reactome, HMDB, EWAS Catalog, ClinVar (via Monarch), LOINC and UniChem. v2 added the Austrian comorbidity data, PubTator3, Gene Ontology, DrugCentral and OnSIDES. v3 added HuRI, BioPlex, SIGNOR, ENCODE-rE2G, Tabula Sapiens (CELLxGENE Census), PINNACLE, UKB-PPP pQTLs, LINCS L1000 and Tahoe-100M. FooDB, CTD, the Deng plasma proteome atlas and ClinicalTrials.gov are used locally for validation only and are never bundled. AlphaFold DB (CC BY 4.0) and RCSB PDB (CC0 1.0) are used by the gene page's structure tab only: nothing from them is downloaded by the build or bundled, and the reader's browser fetches a structure when asked. Versions, URLs and licence terms are listed in [`sources.yaml`](sources.yaml) and on the app's About page. Each source keeps its own licence. Check those terms before you redistribute any data.
 
 ## Running it
 
@@ -201,7 +213,7 @@ These need `data/` (not in the repository) and were not run:
 1. `make bench` with the Phase 5 scorers, then `make v3-hypotheses`. This regenerates `reports/v3/benchmark.*`, the README table above and `reports/v3/hypotheses.*`. Cached path models from before this change are ignored (the cache is keyed on a fingerprint of the graph, labels, hyper-parameters and training mode).
 2. `make v3-trajectories` again, to add the sex-specific networks and the genetic share to `reports/v3/trajectories.md`.
 3. `make store`, then `make kgx-validate`.
-4. `make web`, then in `web/`: `npm run e2e` and `npm run perf` (the existing specs and the perf budget were not run for the new views).
+4. `make web`, then in `web/`: `npm run e2e` and `npm run perf` (the existing specs and the perf budget were not run for the new views). The gene page's structure tab appears only after this `make web`, because it needs the UniProt accession the exporter now writes. After that, open one gene's Structure tab in a browser and confirm that both AlphaFold DB and RCSB PDB load.
 5. `python -m dig.v3.index` to regenerate `reports/v3/README.md`.
 
 Optional extras: `uv pip install -e ".[learn]"` (torch and sentence-transformers for the text and path models), `".[singlecell]"` (CELLxGENE Census) and `".[mofa]"` (MOFA+).
@@ -219,7 +231,7 @@ scripts/        fetch_all.py, fetch_v2.py, fetch_v3.py, run_nfcore_dmd.sh
 tests/          known-answer tests on small synthetic graphs for every algorithm
 reports/        stats, validation, ingest summaries; netsci/, v2/ and v3/ reports and figures
 predictions/    repurposing and link-prediction hypotheses (kept out of the curated graph)
-web/            Vite + React + TypeScript + Sigma.js app, Playwright e2e tests
+web/            Vite + React + TypeScript app (Sigma.js graphs, D3 layer stack, Mol* structure viewer), Playwright e2e tests
 docs/           v3_plan.md (research brief and phase plan), UX audit, README screenshots
 sources.yaml    every source with version, URL, licence, redistribution and approval status
 CLAUDE.md       project goals, conventions and current state, for AI coding agents
