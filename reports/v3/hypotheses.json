@@ -1,0 +1,58 @@
+{
+  "hypotheses": 7315,
+  "diseases": 438,
+  "scored_by_ensemble": 7315,
+  "ensemble_probability_median": 0.006955369711020949,
+  "in_conformal_80": 5940,
+  "in_conformal_90": 7102,
+  "components": [
+    "proximity_z",
+    "diamond",
+    "rwr",
+    "multimodal",
+    "similar_diseases",
+    "signed_consistency",
+    "signature_reversal",
+    "text_gene_centroid",
+    "text_disease_gene",
+    "text_similar_diseases",
+    "pathnet"
+  ],
+  "components_top10_hist": {
+    "9": 2,
+    "3": 1613,
+    "6": 177,
+    "5": 464,
+    "4": 946,
+    "8": 20,
+    "7": 53,
+    "1": 1901,
+    "0": 407,
+    "2": 1732
+  },
+  "networks_supporting_hist": {
+    "4": 213,
+    "1": 4069,
+    "3": 872,
+    "2": 1558,
+    "0": 603
+  },
+  "with_paths": 1784,
+  "against": {
+    "likely_harmful": 519,
+    "contraindicated_in_lineage": 25,
+    "target_safety_events_any": 5868,
+    "trials_failed_efficacy": 20,
+    "trials_stopped_safety": 5,
+    "any_of_harmful_contraindicated_trials": 569
+  },
+  "probability_by_counter_evidence": {
+    "with": 0.006605510513905488,
+    "without": 0.008751966734097548
+  },
+  "conformal_thresholds": {
+    "0.1": 0.003214042895110946,
+    "0.2": 0.00421799958237628
+  },
+  "seconds": 2110.8
+}

@@ -159,4 +159,26 @@ class EarlierTrial(Scorer):
         return out
 
 
-BASELINES = [Popularity(), Literature(), Random(), AdamicAdar(), RWR(), EarlierTrial()]
+class SharedTarget(Scorer):
+    name = "shared_target"
+    tasks = ("drug",)
+    description = ("number of the disease's own training drugs that share a target with the candidate (a 'same class as "
+                   "a drug the disease already has' rule), ties broken by popularity; equals popularity when the "
+                   "disease has no training drugs (always, on the zero-shot split)")
+
+    def score(self, split):
+        n = len(split.candidates)
+        rows = [j for j, t in enumerate(split.targets) for _ in t]
+        cols = [int(g) for t in split.targets for g in t]
+        M = sp.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, max(cols, default=0) + 1))
+        share = ((M @ M.T) > 0).astype(np.float64)       # drug x drug, 1 if they share a target (diagonal included)
+        out = np.zeros((len(split.diseases), n))
+        for i, d in enumerate(split.diseases):
+            pop = popularity_vector(split, split.folds[d])
+            own = sorted(split.train_of(d).get(d, ()))
+            cnt = np.asarray(share[own].sum(0)).ravel() if own else np.zeros(n)
+            out[i] = cnt + pop / (pop.max() + 1)
+        return out
+
+
+BASELINES = [Popularity(), Literature(), Random(), AdamicAdar(), RWR(), EarlierTrial(), SharedTarget()]

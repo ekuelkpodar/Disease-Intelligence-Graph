@@ -62,7 +62,7 @@ Adding a scorer: subclass `Scorer` from `dig/eval/baselines.py` (`name`, `tasks`
 
 `data/` (about 16 GB: 14 GB raw downloads plus processed tables, the assembled graph and caches) and `web/public/data/` (605 MB) are gitignored. A fresh clone has code, tests, reports and predictions only.
 
-- `make test` works on a fresh clone (108 tests, a few seconds).
+- `make test` works on a fresh clone (109 tests, a few seconds).
 - `make bench`, every `dig.v3.*` analysis, `make web`, `npm run e2e` and `npm run perf` need the data.
 - A full rebuild is `make setup && make backbone && make data && make graph && make analyze && make fetch-v2 && make analyze-v2 && make fetch-v3`, then the v3 modules. It takes hours, needs outbound access to many hosts, and three sources need a manual browser download (FooDB, HMDB, the 2025 predicted-PPI set on Dryad).
 
@@ -84,19 +84,24 @@ Finished and reported:
 
 Deviations from the plan worth knowing: OmniPath is still `candidate` and SIGNOR is used for signed paths instead. The 2025 predicted-PPI set is `manual` and not ingested. TxGNN predictions are `rejected` because no bulk file is published, so Phase 5c reduces to the zero-shot protocol, which the harness already follows. BioLORD was rejected because it needs UMLS and SNOMED licences.
 
-Written but not yet run on the full benchmark:
+Benchmarked on 2026-12-03 (`reports/v3/benchmark.md`, `reports/v3/hypotheses.md`):
 
-- **5b** `dig/v3/pathnet.py`: an NBFNet/BioPathNet re-implementation in plain PyTorch, with path extraction for the PathExplainer.
-- **5d** `dig/v3/ensemble.py`: wrapped Phase 2 to 4 signals, a Borda ensemble, a monotone logistic stacker with popularity and literature as covariates, isotonic calibration and split-conformal sets. The stacker is cross-fitted over disease groups, not strictly prospective. That deviation is documented in the module docstring and must stay visible in the report.
-- **5e** `dig/v3/hypotheses.py`: calibrated score, counter-evidence and robustness for each of the 7,315 hypotheses.
+- **5b** `dig/v3/pathnet.py`: an NBFNet/BioPathNet re-implementation in plain PyTorch. It beats popularity on the gene time split (median AUROC 0.791 vs 0.745), the first single method to do so. A leakage audit found no held-out pair in its graph. On the indications time split it is below the `shared_target` baseline.
+- **5d** `dig/v3/ensemble.py`: Borda and a monotone logistic stacker with isotonic calibration and split-conformal sets. The stacker is the top scorer on every split, but it is cross-fitted over disease groups, not strictly prospective, so its row is optimistic. It ranks efficacy-failed trials above future successes on the indications split (AUROC 0.359). The 90% conformal sets contain 44% to 67% of all candidates and are not useful yet.
+- **5e** `dig/v3/hypotheses.py`: calibrated score, counter-evidence and robustness for each of the 7,315 hypotheses, in `predictions/drug_repurposing_hypotheses_v3_ensemble.parquet`.
 
-A leakage audit on 2026-12-03 fixed one time leak in `pathnet.py` (the drug-task graph on a time split now uses `split.genes_all`, the training-release genes, not current ones) and keyed the model cache on a fingerprint of the graph, labels and hyper-parameters. Any new scorer that builds its own graph must take disease genes and labels from the `Split` object, never from the current graph, on a time split.
+Lessons from that audit, which apply to all future scorers:
 
-The committed `reports/v3/benchmark.*` predates these scorers. `reports/v3/hypotheses.*` and `predictions/drug_repurposing_hypotheses_v3_ensemble.parquet` do not exist yet.
+- On a time split, take disease genes and labels from the `Split` object (`split.seeds`, `split.genes_all`, `split.fold_train`), never from the current graph. The path model's drug graph broke this rule and was fixed.
+- On the indications time split, popularity is too weak a bar. Compare against `shared_target` (0.849) and `earlier_trial` as well.
+- Model caches are keyed on a fingerprint of the graph, labels and hyper-parameters (`pathnet.cache_tag`). Keep it that way.
+- The Apple GPU runs out of memory on some graphs on the 8 GB laptop; `pathnet.train` falls back to the CPU.
+
+Open problems worth working on: a strictly prospective stacker (a pre-2021 pseudo-split with every component recomputed); measuring how much post-2021 features (STRING 12.5, Reactome 98, current ChEMBL mechanisms) help each scorer; making the stacker separate future successes from failed trials; conformal sets that actually narrow the candidates.
 
 Next steps, in order:
 
-1. Run `make bench` with the Phase 5 scorers, then `make v3-hypotheses`. Regenerate the markdown. State plainly in `benchmark.md` and the README whether the path model or the ensemble beats popularity on each split.
+1. Done: `make bench` and `make v3-hypotheses` with the Phase 5 scorers.
 2. Export the Phase 5e fields to the web bundle (`dig/web_v3.py`) and build hypothesis card v2 (Phase 8c).
 3. Phase 6: age-layered comorbidity network, multilayer communities, structural reducibility of the six disease–disease layers.
 4. Phase 7: parquet + DuckDB store and `dig query`, the DuckDB-WASM query page, the read-only MCP server (`dig/mcp_server.py`), data card, `kgx validate`.

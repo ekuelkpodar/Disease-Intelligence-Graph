@@ -8,7 +8,7 @@ import scipy.sparse as sp
 
 from dig.eval import metrics as M
 from dig.eval import negatives as N
-from dig.eval.baselines import EarlierTrial, Popularity, adamic_adar_matrix, rwr_matrix
+from dig.eval.baselines import EarlierTrial, Popularity, SharedTarget, adamic_adar_matrix, rwr_matrix
 from dig.eval.splits import Split, lineage_holdout
 
 
@@ -107,6 +107,16 @@ def test_popularity_and_earlier_trial_use_the_fold():
     E = EarlierTrial().score(sp_)
     assert E[0].tolist() == [0, 0, 0]    # D1 has no labels in its own fold (held out)
     assert E[1].tolist() == [0, 0, 1]    # D2 had z in training
+
+
+def test_shared_target_counts_own_training_drugs_with_a_common_target():
+    sp_ = _toy_split()
+    sp_.targets = [np.array([0]), np.array([0, 1]), np.array([2])]   # x and y share target 0; z is alone
+    sp_.fold_train["f2"]["D2"] = {0, 2}                              # D2 already has x and z
+    S = SharedTarget().score(sp_)
+    assert np.floor(S[1]).tolist() == [1, 1, 1]    # x: itself; y: shares target 0 with x; z: itself
+    assert np.floor(S[0]).tolist() == [0, 0, 0]    # D1 has no drugs in its own fold: popularity only
+    assert S[0].argsort().tolist() == [2, 1, 0]    # ... so the order is popularity's (x in 2 diseases, y in 1)
 
 
 def test_split_bins_by_covariate():

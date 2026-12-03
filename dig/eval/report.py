@@ -135,6 +135,11 @@ def benchmark_md() -> None:
 - **Ensembles** combine only non-leaky components. The stacker's weights for a disease are learned from other
   diseases' held-out labels (cross-fitting), so its row is optimistic by however much "which method works" transfers
   between diseases; Borda learns nothing from labels.
+- **shared_target and earlier_trial** are the simple rules a drug scorer has to beat on the indications time split,
+  beyond popularity: "the drug shares a target with a drug this disease already had" and "the pair already had an
+  earlier-phase trial". Both are legitimate 2021 knowledge. A scorer that beats popularity there but not
+  shared_target has mostly rediscovered the drug class. Drug targets are current ChEMBL mechanisms, so shared_target
+  and every target-based scorer may see mechanisms annotated after 2021.
 - **Partial coverage** (scorers on HuRI / BioPlex / consensus): only candidates the network covers are ranked, and
   the Δ vs popularity compares against popularity on exactly those candidates.
 - Gene tasks rank all interactome genes; drug tasks rank drugs with at least one interactome target, and score a

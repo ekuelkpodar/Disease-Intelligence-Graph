@@ -172,11 +172,29 @@ class NBFNet(nn.Module):
         return self.mlp(torch.cat([x, q[:, None].expand(-1, kg.n, -1)], -1)).squeeze(-1)  # B x N
 
 
-def train(kg: KG, train_pairs: list[tuple[int, int]], steps: int = STEPS, seed: int = SEED, log: bool = False) -> NBFNet:
-    """train_pairs: (disease node, candidate node) labels of the target relation (also edges in kg)."""
+def free_gpu() -> None:
+    import gc
+    gc.collect()
+    if DEVICE == "mps":
+        torch.mps.empty_cache()
+
+
+def train(kg: KG, train_pairs: list[tuple[int, int]], steps: int = STEPS, seed: int = SEED, log: bool = False,
+          device: str | None = None) -> NBFNet:
+    """train_pairs: (disease node, candidate node) labels of the target relation (also edges in kg).
+    The Apple GPU runs out of memory on some graphs on an 8 GB machine: the run then restarts from step 0 on the CPU."""
+    if device is None and DEVICE != "cpu":
+        try:
+            return train(kg, train_pairs, steps, seed, log, DEVICE)
+        except RuntimeError as e:  # torch.OutOfMemoryError is a RuntimeError
+            if "memory" not in str(e).lower():
+                raise
+            print(f"  {DEVICE} out of memory; retraining this model on the CPU", flush=True)
+            free_gpu()
+            return train(kg, train_pairs, steps, seed, log, "cpu")
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    dev = DEVICE
+    dev = device or DEVICE
     m = NBFNet(len(kg.relations)).to(dev)
     kgd = on(kg, dev)
     opt = torch.optim.Adam(m.parameters(), lr=LR)
@@ -327,6 +345,7 @@ class PathNet(Scorer):
                 pairs = [(kg.index[d], int(kg.cand_nodes[j])) for d, s in sorted(tr.items()) if d in kg.index for j in sorted(s)]
                 m = train(kg, pairs, self.steps, log=True)
                 torch.save(m.state_dict(), f)
+                free_gpu()
             if fs.exists():
                 out[rows] = np.load(fs)
             else:
