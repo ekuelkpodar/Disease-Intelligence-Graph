@@ -811,7 +811,7 @@ igv_reference_tracks:
     column, so a track view would also need an exporter change. To revisit, confirm the licence first.
 
 # ------------------------------------------------------------------ roadmap R2 candidates (licence gate, 2026-12-03)
-# Proposed, NOT downloaded; waiting for Ekue's approval. Terms and sizes were read from the providers' pages and
+# Decisions by Ekue on 2026-12-03 are recorded per entry. Nothing here has been downloaded yet. Terms and sizes were read from the providers' pages and
 # HTTP headers on 2026-12-03.
 
 gnomad_constraint:
@@ -824,7 +824,8 @@ gnomad_constraint:
   redistribute: true
   bundle: per-gene constraint scores on gene pages
   bytes: 95.5 MB
-  status: candidate
+  status: ok
+  approved: 2026-12-03, shippable; not yet downloaded or ingested
   note: The CC0 text names "primary data from the gnomAD exomes and genomes"; no separate statement for the constraint table was found.
 
 finngen:
@@ -837,7 +838,8 @@ finngen:
   redistribute: unknown
   bundle: nothing (local evaluation and report statistics only)
   bytes: manifests under 1 MB each; credible sets per endpoint, total not measured; LoF burden file 360 MB (R12)
-  status: candidate
+  status: ok
+  approved: 2026-12-03, manifests, credible sets and endpoint definitions only; local analysis only, never exported or bundled; not yet downloaded
   note: Full per-endpoint summary statistics are NOT proposed (far over the 2 GB limit). Credible-set and LoF paths were found by probing, not from a documented page.
 
 eqtlgen:
@@ -851,6 +853,7 @@ eqtlgen:
   bundle: nothing
   bytes: 323 MB (cis) + 1.8 MB (trans)
   status: candidate
+  decision: 2026-12-03 held until the Mendelian randomisation design is settled; not downloaded
 
 ukbb_genetic_correlation:
   name: UK Biobank genetic correlation results (Neale lab, ukbb-rg)
@@ -863,6 +866,7 @@ ukbb_genetic_correlation:
   bundle: nothing until terms are confirmed
   bytes: not verified (the download folder did not load)
   status: candidate
+  decision: 2026-12-03 held (terms and files not verified); not downloaded
 
 tcrd_tdl:
   name: Pharos / TCRD target development levels
@@ -874,7 +878,8 @@ tcrd_tdl:
   redistribute: true (attribution, share-alike)
   bundle: development level per gene, with attribution
   bytes: 44.6 MB
-  status: candidate
+  status: ok
+  approved: 2026-12-03, current table only, shippable with attribution and share-alike; not yet downloaded or ingested
   note: A 2021 snapshot for the time split exists only as full SQL dumps of 3.6 to 7.4 GB, over the 2 GB ask-first limit; not proposed.
 
 rejected_r2:
