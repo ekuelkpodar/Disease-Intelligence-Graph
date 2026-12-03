@@ -85,6 +85,10 @@ These views were added after the screenshots below were taken. They are tested o
 
 The screenshots in this section were taken from the app running on the repository's **synthetic test fixtures**, not on the real graph. The disease, gene and drug names, the counts, the scores and the protein structure shown are made up for testing ("test disease beta", `LGENE1`, accession `X9TEST`). They show how the views look and behave, not real findings.
 
+![Home page: search and the four question cards](docs/screenshots/v3/home.png)
+
+The home page: search, then four questions to start from. This shot shows the top of the page only; it contains no data.
+
 | Layer stack on a disease page | A layer opened (one wedge per evidence type) |
 |---|---|
 | ![Layer stack](docs/screenshots/v3/layer-stack.png) | ![Open layer](docs/screenshots/v3/layer-open.png) |
