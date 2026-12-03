@@ -70,6 +70,8 @@ export interface DiseaseEv { total: number; cap: number; rows: [string, string, 
 
 export interface Gene {
   id: string; symbol: string; name: string | null; biotype: string | null; hgnc: string | null; tau: number | null;
+  /** reviewed UniProt accession when the gene maps to exactly one (bundles built before the structure view have none) */
+  uniprot?: string | null;
   maxTissue: string | null; diseases: Row[]; diseaseTotals: Partial<Record<Evidence, number>>; drugs: Row[];
   interactors: Row[]; nInteractors: number; inInteractome: boolean; pathways: Row[];
   modules: [string, string, number | null, number | null][]; diamond: [string, string, number, number][];

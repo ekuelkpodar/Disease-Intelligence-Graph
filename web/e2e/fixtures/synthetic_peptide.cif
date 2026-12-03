@@ -1,0 +1,119 @@
+data_SYNTHETIC
+#
+_entry.id SYNTHETIC
+#
+_cell.length_a 1.0
+_cell.length_b 1.0
+_cell.length_c 1.0
+_cell.angle_alpha 90.0
+_cell.angle_beta 90.0
+_cell.angle_gamma 90.0
+#
+_symmetry.space_group_name_H-M 'P 1'
+#
+loop_
+_entity.id
+_entity.type
+_entity.pdbx_description
+1 polymer 'synthetic test peptide (not a real protein)'
+#
+loop_
+_entity_poly_seq.entity_id
+_entity_poly_seq.num
+_entity_poly_seq.mon_id
+1 1 ALA
+1 2 ALA
+1 3 ALA
+1 4 ALA
+1 5 ALA
+1 6 ALA
+1 7 ALA
+1 8 ALA
+1 9 ALA
+1 10 ALA
+1 11 ALA
+1 12 ALA
+#
+loop_
+_atom_site.group_PDB
+_atom_site.id
+_atom_site.type_symbol
+_atom_site.label_atom_id
+_atom_site.label_alt_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.label_entity_id
+_atom_site.label_seq_id
+_atom_site.pdbx_PDB_ins_code
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.occupancy
+_atom_site.B_iso_or_equiv
+_atom_site.pdbx_formal_charge
+_atom_site.auth_seq_id
+_atom_site.auth_comp_id
+_atom_site.auth_asym_id
+_atom_site.auth_atom_id
+_atom_site.pdbx_PDB_model_num
+ATOM 1 N N . ALA A 1 1 ? 1.404 -0.767 -0.600 1.00 80.00 ? 1 ALA A N 1
+ATOM 2 C CA . ALA A 1 1 ? 2.300 0.000 0.000 1.00 80.00 ? 1 ALA A CA 1
+ATOM 3 C C . ALA A 1 1 ? 1.492 0.815 0.600 1.00 80.00 ? 1 ALA A C 1
+ATOM 4 O O . ALA A 1 1 ? 1.243 1.567 1.400 1.00 80.00 ? 1 ALA A O 1
+ATOM 5 C CB . ALA A 1 1 ? 3.300 0.000 -0.300 1.00 80.00 ? 1 ALA A CB 1
+ATOM 6 N N . ALA A 1 2 ? 0.512 1.516 0.900 1.00 80.00 ? 2 ALA A N 1
+ATOM 7 C CA . ALA A 1 2 ? -0.399 2.265 1.500 1.00 80.00 ? 2 ALA A CA 1
+ATOM 8 C C . ALA A 1 2 ? -1.062 1.328 2.100 1.00 80.00 ? 2 ALA A C 1
+ATOM 9 O O . ALA A 1 2 ? -1.759 0.952 2.900 1.00 80.00 ? 2 ALA A O 1
+ATOM 10 C CB . ALA A 1 2 ? -0.573 3.250 1.200 1.00 80.00 ? 2 ALA A CB 1
+ATOM 11 N N . ALA A 1 3 ? -1.582 0.241 2.400 1.00 80.00 ? 3 ALA A N 1
+ATOM 12 C CA . ALA A 1 3 ? -2.161 -0.787 3.000 1.00 80.00 ? 3 ALA A CA 1
+ATOM 13 C C . ALA A 1 3 ? -1.123 -1.276 3.600 1.00 80.00 ? 3 ALA A C 1
+ATOM 14 O O . ALA A 1 3 ? -0.632 -1.897 4.400 1.00 80.00 ? 3 ALA A O 1
+ATOM 15 C CB . ALA A 1 3 ? -3.101 -1.129 2.700 1.00 80.00 ? 3 ALA A CB 1
+ATOM 16 N N . ALA A 1 4 ? 0.038 -1.600 3.900 1.00 80.00 ? 4 ALA A N 1
+ATOM 17 C CA . ALA A 1 4 ? 1.150 -1.992 4.500 1.00 80.00 ? 4 ALA A CA 1
+ATOM 18 C C . ALA A 1 4 ? 1.452 -0.885 5.100 1.00 80.00 ? 4 ALA A C 1
+ATOM 19 O O . ALA A 1 4 ? 1.978 -0.293 5.900 1.00 80.00 ? 4 ALA A O 1
+ATOM 20 C CB . ALA A 1 4 ? 1.650 -2.858 4.200 1.00 80.00 ? 4 ALA A CB 1
+ATOM 21 N N . ALA A 1 5 ? 1.569 0.315 5.400 1.00 80.00 ? 5 ALA A N 1
+ATOM 22 C CA . ALA A 1 5 ? 1.762 1.478 6.000 1.00 80.00 ? 5 ALA A CA 1
+ATOM 23 C C . ALA A 1 5 ? 0.619 1.583 6.600 1.00 80.00 ? 5 ALA A C 1
+ATOM 24 O O . ALA A 1 5 ? -0.055 1.999 7.400 1.00 80.00 ? 5 ALA A O 1
+ATOM 25 C CB . ALA A 1 5 ? 2.528 2.121 5.700 1.00 80.00 ? 5 ALA A CB 1
+ATOM 26 N N . ALA A 1 6 ? -0.583 1.490 6.900 1.00 80.00 ? 6 ALA A N 1
+ATOM 27 C CA . ALA A 1 6 ? -1.762 1.478 7.500 1.00 80.00 ? 6 ALA A CA 1
+ATOM 28 C C . ALA A 1 6 ? -1.667 0.335 8.100 1.00 80.00 ? 6 ALA A C 1
+ATOM 29 O O . ALA A 1 6 ? -1.959 -0.401 8.900 1.00 80.00 ? 6 ALA A O 1
+ATOM 30 C CB . ALA A 1 6 ? -2.528 2.121 7.200 1.00 80.00 ? 6 ALA A CB 1
+ATOM 31 N N . ALA A 1 7 ? -1.366 -0.832 8.400 1.00 80.00 ? 7 ALA A N 1
+ATOM 32 C CA . ALA A 1 7 ? -1.150 -1.992 9.000 1.00 80.00 ? 7 ALA A CA 1
+ATOM 33 C C . ALA A 1 7 ? -0.040 -1.700 9.600 1.00 80.00 ? 7 ALA A C 1
+ATOM 34 O O . ALA A 1 7 ? 0.735 -1.860 10.400 1.00 80.00 ? 7 ALA A O 1
+ATOM 35 C CB . ALA A 1 7 ? -1.650 -2.858 8.700 1.00 80.00 ? 7 ALA A CB 1
+ATOM 36 N N . ALA A 1 8 ? 1.057 -1.201 9.900 1.00 80.00 ? 8 ALA A N 1
+ATOM 37 C CA . ALA A 1 8 ? 2.161 -0.787 10.500 1.00 80.00 ? 8 ALA A CA 1
+ATOM 38 C C . ALA A 1 8 ? 1.681 0.256 11.100 1.00 80.00 ? 8 ALA A C 1
+ATOM 39 O O . ALA A 1 8 ? 1.704 1.047 11.900 1.00 80.00 ? 8 ALA A O 1
+ATOM 40 C CB . ALA A 1 8 ? 3.101 -1.129 10.200 1.00 80.00 ? 8 ALA A CB 1
+ATOM 41 N N . ALA A 1 9 ? 0.999 1.250 11.400 1.00 80.00 ? 9 ALA A N 1
+ATOM 42 C CA . ALA A 1 9 ? 0.399 2.265 12.000 1.00 80.00 ? 9 ALA A CA 1
+ATOM 43 C C . ALA A 1 9 ? -0.544 1.611 12.600 1.00 80.00 ? 9 ALA A C 1
+ATOM 44 O O . ALA A 1 9 ? -1.327 1.496 13.400 1.00 80.00 ? 9 ALA A O 1
+ATOM 45 C CB . ALA A 1 9 ? 0.573 3.250 11.700 1.00 80.00 ? 9 ALA A CB 1
+ATOM 46 N N . ALA A 1 10 ? -1.404 0.767 12.900 1.00 80.00 ? 10 ALA A N 1
+ATOM 47 C CA . ALA A 1 10 ? -2.300 0.000 13.500 1.00 80.00 ? 10 ALA A CA 1
+ATOM 48 C C . ALA A 1 10 ? -1.492 -0.815 14.100 1.00 80.00 ? 10 ALA A C 1
+ATOM 49 O O . ALA A 1 10 ? -1.243 -1.567 14.900 1.00 80.00 ? 10 ALA A O 1
+ATOM 50 C CB . ALA A 1 10 ? -3.300 0.000 13.200 1.00 80.00 ? 10 ALA A CB 1
+ATOM 51 N N . ALA A 1 11 ? -0.512 -1.516 14.400 1.00 80.00 ? 11 ALA A N 1
+ATOM 52 C CA . ALA A 1 11 ? 0.399 -2.265 15.000 1.00 80.00 ? 11 ALA A CA 1
+ATOM 53 C C . ALA A 1 11 ? 1.062 -1.328 15.600 1.00 80.00 ? 11 ALA A C 1
+ATOM 54 O O . ALA A 1 11 ? 1.759 -0.952 16.400 1.00 80.00 ? 11 ALA A O 1
+ATOM 55 C CB . ALA A 1 11 ? 0.573 -3.250 14.700 1.00 80.00 ? 11 ALA A CB 1
+ATOM 56 N N . ALA A 1 12 ? 1.582 -0.241 15.900 1.00 80.00 ? 12 ALA A N 1
+ATOM 57 C CA . ALA A 1 12 ? 2.161 0.787 16.500 1.00 80.00 ? 12 ALA A CA 1
+ATOM 58 C C . ALA A 1 12 ? 1.123 1.276 17.100 1.00 80.00 ? 12 ALA A C 1
+ATOM 59 O O . ALA A 1 12 ? 0.632 1.897 17.900 1.00 80.00 ? 12 ALA A O 1
+ATOM 60 C CB . ALA A 1 12 ? 3.101 1.129 16.200 1.00 80.00 ? 12 ALA A CB 1
+#
