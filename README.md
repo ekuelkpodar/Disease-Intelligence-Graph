@@ -22,7 +22,7 @@ The goal is a disease graph whose predictions can be trusted because they are te
 | v2 | Question-first app, comorbidity, endophenotypes, safety lens, time-split holdout, the fused disease Map | done, on `main` |
 | v3 | Evaluation harness, more interactomes, signed hypotheses, regulatory and cell-context layers, new omics layers, learning layer | in progress, on the `v3` branch |
 
-v3 follows [`docs/v3_plan.md`](docs/v3_plan.md). Phases 0 to 4, 5a (text embeddings) and 5f (clinical-trial labels) are finished and reported. The code for 5b (path model), 5d (ensemble, calibration, conformal sets) and 5e (counter-evidence per hypothesis) is written and unit-tested, but the full benchmark has not been re-run with those scorers, so they have no reported numbers yet. Phases 5c, 6, 7 and 8 have not started.
+v3 follows [`docs/v3_plan.md`](docs/v3_plan.md). Phases 0 to 4, 5a (text embeddings) and 5f (clinical-trial labels) are finished and reported. Phase 6 (life-course comorbidity, redundant layers) is reported for the parts that run from committed tables. The code for 5b (path model), 5d (ensemble, calibration, conformal sets), 5e (counter-evidence per hypothesis), 7 (DuckDB store, `dig query`, MCP server, data card) and most of 8 (hypothesis card v2, evidence ladder, question-first home, benchmark table) is written and tested on synthetic data, but has not been run on the full graph, so it has no reported numbers yet. See [`CHANGELOG.md`](CHANGELOG.md) and "What still has to run on the data machine" below.
 
 ## At a glance
 
@@ -67,6 +67,7 @@ Each row has a report in [`reports/v3/`](reports/v3/) with its method and caveat
 | 4d | MOFA+ integration | 15 factors over 330 diseases. 12 follow MONDO categories and 3 small ones cut across them |
 | 5a | PubMedBERT text embeddings in the Map | 10 nearest neighbours in the same MONDO category rise from 0.594 to 0.723 against TF-IDF |
 | 5f | Clinical-trial labels (ClinicalTrials.gov, local only) | 1,735 drug–disease pairs whose phase ≥ 2 trial stopped for efficacy, used as hard negatives |
+| 6 | Life-course comorbidity; redundant disease layers | 29 comorbidity communities span at least 3 consecutive age groups (seed agreement is moderate, ARI 0.74; these are not patient trajectories). The 6 disease–disease layers reduce to 3: gwas, drugs, genes + symptoms + pathways + diagnostics. Sex-specific networks and the genetic share need the raw data |
 
 ## The web app
 
@@ -157,7 +158,7 @@ make graph      # Phase 3: assemble, validate (fails on hard errors), export KGX
 make analyze    # Phase 4: network-science analyses -> reports/netsci, reports/figures, predictions/
 make web        # Phase 5: export the static data bundle and build the app -> web/dist
 make web-dev    # dev server with hot reload at http://localhost:5173
-make test       # pytest (108 tests; runs without any downloaded data)
+make test       # pytest (runs without any downloaded data; install the learn and agent extras to run every test)
 
 # v2 and v3
 make fetch-v2 && make analyze-v2   # v2 sources and analyses -> reports/v2
@@ -166,7 +167,42 @@ make bench                         # every scorer on every split -> reports/v3/b
 make v3-networks                   # modules and proximity on every interactome
 make v3-signed                     # gene and drug direction, signed proximity
 make v3-hypotheses                 # calibrated score and counter-evidence per hypothesis (after make bench)
+make v3-trajectories               # life-course comorbidity communities, redundant disease layers (no data needed)
+make store                         # partitioned parquet + DuckDB under data/store
+make data-card                     # reports/v3/data_card.md (no data needed)
 ```
+
+### Query the graph with SQL
+
+`make store` writes the graph as partitioned parquet and one DuckDB file. `dig query` opens it read-only.
+
+```bash
+dig tables
+dig query "SELECT predicate, evidence_type, edges FROM evidence_counts"
+dig query "SELECT n.name, e.source, e.evidence_type FROM edges e JOIN nodes n ON n.id = e.object \
+           WHERE e.subject = 'MONDO:0004979' AND e.predicate = 'CAUSED_BY_GENE'" --format csv
+dig release dig-v3.tar.gz          # shippable graph + SHA-256 checksums + data card
+```
+
+The view `edges_shippable` leaves out every edge from a local-only source. The release tarball and the MCP server read that view.
+
+### Agent access (MCP)
+
+`dig mcp` starts a read-only [Model Context Protocol](https://modelcontextprotocol.io) server on stdio (`uv pip install -e ".[agent]"`, then `make store`). Tools: `search_entity`, `get_disease_profile`, `get_module`, `get_hypotheses`, `explain_path`, `compare_diseases`, `cite_sources`. Every row carries its evidence type, source and version, every response carries the label "hypothesis, not medical advice", no tool accepts SQL, and local-only sources are never returned.
+
+```json
+{"mcpServers": {"dig": {"command": "dig", "args": ["mcp"]}}}
+```
+
+### What still has to run on the data machine
+
+These need `data/` (not in the repository) and were not run:
+
+1. `make bench` with the Phase 5 scorers, then `make v3-hypotheses`. This regenerates `reports/v3/benchmark.*`, the README table above and `reports/v3/hypotheses.*`. Cached path models from before this change are ignored (the cache files are tagged).
+2. `make v3-trajectories` again, to add the sex-specific networks and the genetic share to `reports/v3/trajectories.md`.
+3. `make store`, then `make kgx-validate`.
+4. `make web`, then in `web/`: `npm run e2e` and `npm run perf` (the existing specs and the perf budget were not run for the new views).
+5. `python -m dig.v3.index` to regenerate `reports/v3/README.md`.
 
 Optional extras: `uv pip install -e ".[learn]"` (torch and sentence-transformers for the text and path models), `".[singlecell]"` (CELLxGENE Census) and `".[mofa]"` (MOFA+).
 
@@ -177,7 +213,8 @@ Raw downloads, the assembled graph and the web data bundle (`web/public/data/`) 
 ## Repository layout
 
 ```
-dig/            Python package: backbone, ingest/, graph/, netsci/, v2/, v3/, eval/ (benchmark harness), web_export
+dig/            Python package: backbone, ingest/, graph/, netsci/, v2/, v3/, eval/ (benchmark harness), web_export,
+                store (parquet + DuckDB), cli (`dig`), mcp_server
 scripts/        fetch_all.py, fetch_v2.py, fetch_v3.py, run_nfcore_dmd.sh
 tests/          known-answer tests on small synthetic graphs for every algorithm
 reports/        stats, validation, ingest summaries; netsci/, v2/ and v3/ reports and figures

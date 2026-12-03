@@ -47,6 +47,7 @@ dig/v2/                             comorbidity, endophenotypes, safety, time sp
 dig/v3/                             one module per v3 task; index.py generates the markdown
 dig/eval/                           benchmark harness: splits, negatives, metrics, baselines, registry, bench, report
 dig/web_export.py, web_v2.py, web_v3.py   build the static data bundle
+dig/store.py, cli.py, mcp_server.py       parquet + DuckDB store, the `dig` command, read-only MCP server
 web/                                the app (src/pages, src/components, src/lib, e2e/)
 reports/netsci, reports/v2, reports/v3    findings; start with each README.md and v3/benchmark.md
 predictions/                        hypothesis tables
@@ -62,13 +63,13 @@ Adding a scorer: subclass `Scorer` from `dig/eval/baselines.py` (`name`, `tasks`
 
 `data/` (about 16 GB: 14 GB raw downloads plus processed tables, the assembled graph and caches) and `web/public/data/` (605 MB) are gitignored. A fresh clone has code, tests, reports and predictions only.
 
-- `make test` works on a fresh clone (108 tests, a few seconds).
+- `make test` works on a fresh clone (about 110 tests; the path-model and MCP tests are skipped without the `learn` and `agent` extras).
 - `make bench`, every `dig.v3.*` analysis, `make web`, `npm run e2e` and `npm run perf` need the data.
 - A full rebuild is `make setup && make backbone && make data && make graph && make analyze && make fetch-v2 && make analyze-v2 && make fetch-v3`, then the v3 modules. It takes hours, needs outbound access to many hosts, and three sources need a manual browser download (FooDB, HMDB, the 2025 predicted-PPI set on Dryad).
 
 Before starting work, check whether `data/processed` and `data/graph` exist. If they don't, do not start a multi-gigabyte download on your own. Either work on tasks that need no data, or ask Ekue how to get the data into the environment. Never invent or estimate a number that needs data you don't have. Write the code and the tests, and state clearly which commands still have to be run on a machine with the data.
 
-## State of v3 (as of 2026-12-03)
+## State of v3 (as of 2026-12-03, after the Phase 5 to 8 code pass)
 
 Finished and reported:
 
@@ -84,22 +85,27 @@ Finished and reported:
 
 Deviations from the plan worth knowing: OmniPath is still `candidate` and SIGNOR is used for signed paths instead. The 2025 predicted-PPI set is `manual` and not ingested. TxGNN predictions are `rejected` because no bulk file is published, so Phase 5c reduces to the zero-shot protocol, which the harness already follows. BioLORD was rejected because it needs UMLS and SNOMED licences.
 
-Written but not yet run on the full benchmark:
+Written and tested on synthetic data, but not yet run on the full graph (no `data/` where they were written):
 
-- **5b** `dig/v3/pathnet.py`: an NBFNet/BioPathNet re-implementation in plain PyTorch, with path extraction for the PathExplainer.
-- **5d** `dig/v3/ensemble.py`: wrapped Phase 2 to 4 signals, a Borda ensemble, a monotone logistic stacker with popularity and literature as covariates, isotonic calibration and split-conformal sets. The stacker is cross-fitted over disease groups, not strictly prospective. That deviation is documented in the module docstring and must stay visible in the report.
-- **5e** `dig/v3/hypotheses.py`: calibrated score, counter-evidence and robustness for each of the 7,315 hypotheses.
+- **5b** `dig/v3/pathnet.py`: an NBFNet/BioPathNet re-implementation in plain PyTorch, with path extraction. On the zero-shot split it trains zero-shot style (each training query hides the indications of the query disease's MONDO lineage). Cached models are tagged (`CACHE_TAG`); bump the tag when training changes.
+- **5d** `dig/v3/ensemble.py`: wrapped Phase 2 to 4 signals, a Borda ensemble, a monotone logistic stacker with popularity and literature as covariates, isotonic calibration and split-conformal sets. The stacker is cross-fitted over disease groups, not strictly prospective, and on gene tasks its literature covariate is leaky (2026 paper counts). Both deviations are in the module docstring and must stay visible in the report.
+- **5e** `dig/v3/hypotheses.py`: calibrated score, counter-evidence and robustness for each of the 7,315 hypotheses; `dig/web_v3.py` exports the fields through an allow-list (`ENSEMBLE_COLS`), so trial-derived columns cannot ship.
+- **7** `dig/store.py` (partitioned parquet + DuckDB, `edges_shippable` view, release tarball), `dig/cli.py` (`dig store | query | tables | release | mcp`), `dig/mcp_server.py` (seven read-only tools, shippable edges only), `dig/v3/datacard.py` (run; `reports/v3/data_card.md`).
+- **8** Hypothesis card v2, evidence ladder, question-first home, Methods benchmark table, glossary entries. `web/e2e/v3_fixtures.spec.ts` runs on in-repo fixtures without the bundle (`PW_CHROMIUM_PATH` selects an installed Chromium).
 
-The committed `reports/v3/benchmark.*` predates these scorers. `reports/v3/hypotheses.*` and `predictions/drug_repurposing_hypotheses_v3_ensemble.parquet` do not exist yet.
+Run and reported from committed tables: **6** `dig/v3/trajectories.py` (`reports/v3/trajectories.md`). Its sex-specific networks and genetic share are skipped, and reported as skipped, without the raw data and the graph.
+
+The committed `reports/v3/benchmark.json` predates the Phase 5 scorers; `benchmark.md` and the README table say "not run" for them. `reports/v3/hypotheses.*` and `predictions/drug_repurposing_hypotheses_v3_ensemble.parquet` do not exist yet.
+
+A new source that may not be redistributed must be added to `RESTRICTED` in `dig/store.py` (a test fails otherwise).
 
 Next steps, in order:
 
-1. Run `make bench` with the Phase 5 scorers, then `make v3-hypotheses`. Regenerate the markdown. State plainly in `benchmark.md` and the README whether the path model or the ensemble beats popularity on each split.
-2. Export the Phase 5e fields to the web bundle (`dig/web_v3.py`) and build hypothesis card v2 (Phase 8c).
-3. Phase 6: age-layered comorbidity network, multilayer communities, structural reducibility of the six disease–disease layers.
-4. Phase 7: parquet + DuckDB store and `dig query`, the DuckDB-WASM query page, the read-only MCP server (`dig/mcp_server.py`), data card, `kgx validate`.
-5. Phase 8: question-first home, evidence ladder, disease-page summary, glossary tooltips, methods page with benchmark rows, Playwright and axe tests for each new flow.
-6. Close out: `reports/v3/README.md` generated from JSON, a `CHANGELOG.md` entry, README updates, then a pull request from `v3` to `main`.
+1. On the machine with the data: `make bench`, `make v3-hypotheses`, `make v3-trajectories`, `make store`, `make kgx-validate`, `make web`, then `npm run e2e` and `npm run perf` in `web/`, then `python -m dig.v3.index`. State plainly in the README whether the path model or the ensemble beats popularity on each split (the table is generated).
+2. Phase 6 app view: "Life-course" (age layers as columns) from `reports/v3/trajectory_communities.parquet`.
+3. Phase 7b: DuckDB-WASM query page over a published parquet subset. This adds an npm dependency, a new route and bundle size, so ask Ekue first.
+4. Phase 8d (5-second disease summary) and perf budgets for the new views.
+5. Close out: update the findings table, then a pull request to `main`.
 
 ## How Ekue likes the work done
 
