@@ -5,6 +5,13 @@
                             genes with the biosample of their strongest link (ENCODE-rE2G, Phase 3a); MOFA+ factor
                             membership (Phase 4d): the disease's strongest factors, standardised per factor
   v3/factors.json           MOFA+ factor summaries: variance per layer, category eta2, leading features and diseases
+  v3/hypotheses_ensemble.json.gz   Phase 5e, one row per repurposing hypothesis: calibrated ensemble probability, rank,
+                            conformal-set flags, components agreeing, contraindication in the lineage, target safety
+                            events, supporting paths of the path model; plus the stacker's calibration and whether it
+                            beat popularity on the zero-shot split (read from benchmark.json). Columns are an explicit
+                            allow-list (ENSEMBLE_COLS): nothing derived from ClinicalTrials.gov can be exported.
+  v3/benchmark.json.gz      Phase 8f, one row per scorer per split from reports/v3/benchmark.json (median AUROC with CI,
+                            difference to popularity with CI, share of diseases won, leaky flag, coverage, description)
 Only derived statistics ship (Tabula Sapiens and Census CC BY 4.0, OT CC0). Run on its own with `python -m dig.web_v3`.
 """
 from __future__ import annotations
@@ -14,7 +21,7 @@ import time
 
 import polars as pl
 
-from .config import PROCESSED, RAW, REPORTS
+from .config import PREDICTIONS, PROCESSED, RAW, REPORTS
 from .netsci import common as nc
 from .v3 import celltype_genetic as CG
 from .v3 import multiomics as MO
@@ -37,6 +44,104 @@ def gene_links() -> pl.DataFrame:
                 best[(a, g)] = (s, b)
     return pl.DataFrame([(d, g, s, b) for (d, g), (s, b) in best.items()],
                         schema={"disease": pl.String, "gene": pl.String, "support": pl.Float64, "biosample": pl.String}, orient="row")
+
+
+# Phase 5e columns that may ship (source parquet column -> app column). Anything else is ignored, so a
+# trial-derived column added to the parquet by mistake still cannot reach the bundle.
+ENSEMBLE_COLS = {"drug": "drug", "disease": "disease", "ensemble_probability": "p", "ensemble_rank": "rank",
+                 "in_conformal_80": "in80", "in_conformal_90": "in90", "n_components_top10": "nAgree",
+                 "components_top10": "agree", "contraindicated_in_lineage": "contra", "contraindications": "contraNames",
+                 "target_safety_events": "safetyEvents", "target_safety_examples": "safetyExamples", "paths_json": "paths"}
+ENSEMBLE_SRC = PREDICTIONS / "drug_repurposing_hypotheses_v3_ensemble.parquet"
+ENSEMBLE_SPLIT = "zero_shot_disease"   # the split whose stacker artifacts score the hypotheses
+
+
+def ensemble_meta(bench: dict | None, hyp: dict | None) -> dict:
+    """What the app needs to label the calibrated score honestly: calibration error, conformal coverage, and whether
+    the stacker beat popularity on the split its weights come from (None = not benchmarked)."""
+    meta: dict = {"split": ENSEMBLE_SPLIT, "validated": None}
+    s = ((bench or {}).get("splits") or {}).get(ENSEMBLE_SPLIT)
+    if s:
+        row = next((r for r in s["leaderboard"] if r["scorer"] == "ensemble_stacker"), None)
+        if row and row.get("delta_vs_popularity_ci"):
+            meta["validated"] = bool(row["delta_vs_popularity_ci"][0] > 0)
+            meta["deltaVsPopularity"] = [_r(row["delta_vs_popularity_mean"], 3), *(_r(x, 3) for x in row["delta_vs_popularity_ci"])]
+        st = (s.get("phase5") or {}).get("stacker")
+        if st:
+            meta["ece"] = _r(st["ece"], 4)
+            meta["baseRate"] = _r(st["base_rate"], 5)
+            meta["coverage"] = {k: [_r(c["target_coverage"], 2), _r(c["coverage"], 3), _r(c["median_set_share"], 3)]
+                                for k, c in st["conformal"].items()}
+    if hyp:
+        meta["components"] = hyp["components"]
+        meta["thresholds"] = {k: _r(v, 5) for k, v in hyp["conformal_thresholds"].items()}
+    return meta
+
+
+def ensemble_payload(df: pl.DataFrame, names: dict[str, str], bench: dict | None = None, hyp: dict | None = None) -> dict:
+    """Compact table of the Phase 5e fields. Path nodes become [id, name] pairs so the card needs no lookups."""
+    src = [c for c in ENSEMBLE_COLS if c in df.columns]
+    rows = []
+    for r in df.select(src).iter_rows(named=True):
+        out = []
+        for c in src:
+            v = r[c]
+            if c == "ensemble_probability":
+                v = _r(v, 5)
+            elif c == "paths_json":
+                v = [{"score": _r(x["score"], 4), "nodes": [[n, names.get(n, n)] for n in x["nodes"]], "relations": x["relations"]}
+                     for x in json.loads(v or "[]")]
+            elif c in ("contraindications",):
+                v = [[x, names.get(x, x)] for x in (v or [])]
+            elif isinstance(v, pl.Series):
+                v = v.to_list()
+            out.append(v)
+        rows.append(out)
+    n_comp = int(df["n_components"][0]) if "n_components" in df.columns and df.height else None
+    return {"cols": [ENSEMBLE_COLS[c] for c in src], "rows": rows, "nComponents": n_comp, "meta": ensemble_meta(bench, hyp)}
+
+
+def hypotheses_ensemble() -> int:
+    """Write v3/hypotheses_ensemble.json.gz; 0 if Phase 5e has not been run."""
+    if not ENSEMBLE_SRC.exists():
+        return 0
+    names = nc.name_of()
+    load = lambda n: json.loads((REPORTS / "v3" / n).read_text()) if (REPORTS / "v3" / n).exists() else None
+    return _w(V3OUT / "hypotheses_ensemble.json.gz",
+              ensemble_payload(pl.read_parquet(ENSEMBLE_SRC), names, load("benchmark.json"), load("hypotheses.json")))
+
+
+def benchmark_payload(bench: dict, describe: dict[str, str] | None = None) -> dict:
+    """Leaderboards for the Methods page. `verdict` per row: beats | worse | same | baseline (paired 95% CI)."""
+    from .eval.report import SHORT
+    describe = describe or {}
+    splits = []
+    for k, s in bench["splits"].items():
+        rows = []
+        for r in s["leaderboard"]:
+            ci = r.get("delta_vs_popularity_ci")
+            verdict = "baseline" if ci is None else "beats" if ci[0] > 0 else "worse" if ci[1] < 0 else "same"
+            rows.append({"scorer": r["scorer"], "kind": r["kind"], "leaky": r["leaky"], "median": _r(r["median_auroc"], 3),
+                         "ci": [_r(x, 3) for x in r["median_auroc_ci"]],
+                         "delta": _r(r.get("delta_vs_popularity_mean"), 3), "dci": [_r(x, 3) for x in ci] if ci else None,
+                         "share": _r(r.get("beats_popularity_share"), 2), "coverage": _r(r.get("mean_coverage", 1), 2),
+                         "auprc": _r(r["mean_auprc"], 3), "hits": _r(r["mean_hits_k"], 3), "verdict": verdict,
+                         "about": describe.get(r["scorer"].split("@")[0])})
+        splits.append({"key": k, "title": SHORT.get(k, k), "task": s["task"], "k": s["k"], "diseases": s["diseases"],
+                       "candidates": s["candidates"], "positives": s["positives"], "rows": rows})
+    return {"splits": splits}
+
+
+def benchmark() -> int:
+    p = REPORTS / "v3" / "benchmark.json"
+    if not p.exists():
+        return 0
+    try:
+        from .eval.registry import REGISTRY
+        describe = {k: v.description for k, v in REGISTRY.items()}
+    except ImportError:  # registry import needs optional extras; descriptions are optional
+        describe = {}
+    return _w(V3OUT / "benchmark.json.gz", benchmark_payload(json.loads(p.read_text()), describe))
 
 
 def run() -> dict:
@@ -81,7 +186,9 @@ def run() -> dict:
         size += _w(V3OUT / "factors.json.gz", {"diseases": s["diseases"], "factors": fac})
     for d, r in rec.items():
         size += _w(V3OUT / "disease" / f"{fname(d)}.json.gz", r)
-    out = {"v3_disease_files": len(rec), "v3_disease_bytes": size, "seconds": round(time.time() - t0, 1)}
+    out = {"v3_disease_files": len(rec), "v3_disease_bytes": size, "v3_hypotheses_ensemble_bytes": hypotheses_ensemble(),
+           "v3_benchmark_bytes": benchmark(),
+           "seconds": round(time.time() - t0, 1)}
     print(json.dumps(out))
     return out
 
