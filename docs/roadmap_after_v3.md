@@ -183,8 +183,8 @@ Status (2026-12-04): licence gate decided. Human-GEM, ChEBI, Rhea and three more
 shippable (CC BY 4.0 or CC0); MetaNetX and the 2025 metabolome-phenome atlas are held; MarkerDB, PathBank,
 BiGG/Recon3D, VMH, KEGG and two paper data sets are not proposed. Items 1 and 3 have an ingest
 (`dig/ingest/metabolites_r4.py`, `make fetch-r4`, `make r4-ingest`) that writes metabolite-gene, metabolite-metabolite
-and metabolite-pathway tables with ChEBI ids, and the first two also as graph edges under two new predicates
-(`ACTS_ON_METABOLITE`, `METABOLITE_REACTION`); nothing is in the graph or the web bundle yet, because the graph's
+and metabolite-pathway tables with ChEBI ids, and also as graph edges under three new predicates
+(`ACTS_ON_METABOLITE`, `METABOLITE_REACTION`, `METABOLITE_IN_PATHWAY`); nothing is in the graph or the web bundle yet, because the graph's
 metabolite nodes are still HMDB ids. Known limit: about 46%
 of the metabolites Human-GEM uses have no ChEBI id and are left out. Item 2 has no new open table: the metabolite
 GWAS already in DIG (GWAS Catalog through Open Targets) is the only shippable metabolite-to-disease evidence found,

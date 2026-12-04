@@ -63,8 +63,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   and metabolite-pathway tables with ChEBI ids (`make fetch-r4`, `make r4-ingest`). Tables only: no edge, predicate
   or export. About 46% of the metabolites Human-GEM uses have no ChEBI id and are left out. No open
   metabolite-to-disease source was found.
-- **Schema: two predicates for the open metabolite layer.** `ACTS_ON_METABOLITE` (gene to metabolite) and
-  `METABOLITE_REACTION` (metabolite to metabolite), both curated only. The R4 ingest writes them in the graph's edge
+- **Schema: three predicates for the open metabolite layer.** `ACTS_ON_METABOLITE` (gene to metabolite),
+  `METABOLITE_REACTION` (metabolite to metabolite) and `METABOLITE_IN_PATHWAY` (metabolite to Reactome pathway; ATP,
+  water and other currency metabolites are not removed from it), all curated only. The R4 ingest writes them in the graph's edge
   schema, outside the folder `make graph` reads, so no edge is in the graph until metabolite nodes move to ChEBI ids.
 - **Store: the shippable view is checked after it is built.** `make store` and `dig release` read `edges_shippable`
   back with the Python rule (`is_local_only`) and stop if a local-only source name or qualifier key is left, or if

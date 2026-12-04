@@ -81,6 +81,8 @@ PREDICATES: dict[str, tuple[set[str], set[str], str, set[str]]] = {
     "ACTS_ON_METABOLITE":    ({"gene"}, {"metabolite"}, "biolink:has_substrate", {"curated"}),
     # the two metabolites are on opposite sides of a reaction; undirected, subject < object
     "METABOLITE_REACTION":   ({"metabolite"}, {"metabolite"}, "biolink:related_to_at_instance_level", {"curated"}),
+    # the metabolite is annotated to the Reactome pathway (TAS); currency metabolites are not removed here
+    "METABOLITE_IN_PATHWAY": ({"metabolite"}, {"pathway"}, "biolink:participates_in", {"curated"}),
 }
 
 # Which omics/evidence layer each predicate belongs to (coverage heatmap, multiplex analysis, web hub)

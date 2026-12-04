@@ -18,8 +18,14 @@ Graph form (predicates approved 2026-12-04, in dig/schema.py). The same folder a
 edge and node schema, ready for `collapse`:
   edges_acts_on_metabolite.parquet    gene -> metabolite, ACTS_ON_METABOLITE, from Human-GEM and Rhea only
   edges_metabolite_reaction.parquet   metabolite -> metabolite, METABOLITE_REACTION (subject < object)
+  edges_metabolite_in_pathway.parquet metabolite -> pathway, METABOLITE_IN_PATHWAY, from Reactome (TAS rows only)
   nodes_metabolite_chebi.parquet      the ChEBI metabolites those edges use
-Currency metabolites make no edge. Reactome makes no ACTS_ON_METABOLITE edge, because "same reaction" does not
+METABOLITE_IN_PATHWAY objects are "REACT:" + the Reactome stable id, the pathway node id the graph already uses.
+Reactome's file names the lowest pathway a molecule is annotated to; whether each one is a pathway node in the graph
+can only be counted where the graph is. Currency metabolites are not removed from this table, because the currency
+rule is defined on reactions per source and Reactome's pathway file has none; water or ATP in a pathway is a true
+but uninformative row, so anything that walks these edges should weight by degree.
+Currency metabolites make no edge of the other two kinds. Reactome makes no ACTS_ON_METABOLITE edge, because "same reaction" does not
 mean the gene's product acts on the metabolite. The files are NOT in data/processed itself, where `make graph` looks
 for edges_*.parquet, so nothing enters the graph or the web bundle: the graph's metabolite nodes are HMDB ids today,
 and adding ChEBI nodes beside them would count the same compound twice. Moving them is Ekue's decision.
@@ -311,10 +317,11 @@ def reaction_pairs(reactions: list[Reaction], src: str, version: str, cur: set[s
     return pl.DataFrame([(a, b, src, version, "curated", c) for (a, b), c in sorted(n.items())], schema=PAIR_COLS, orient="row")
 
 
-def graph_edges(genes: pl.DataFrame, pairs: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """The two tables in the graph's edge schema (one row per source; `collapse` merges sources later).
+def graph_edges(genes: pl.DataFrame, pairs: pl.DataFrame, pathways: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """The three tables in the graph's edge schema (one row per source; `collapse` merges sources later).
     ACTS_ON_METABOLITE: gene -> metabolite, without currency metabolites and without Reactome rows.
-    METABOLITE_REACTION: metabolite_a -> metabolite_b. The number of supporting reactions goes to `qualifiers`."""
+    METABOLITE_REACTION: metabolite_a -> metabolite_b. The number of supporting reactions goes to `qualifiers`.
+    METABOLITE_IN_PATHWAY: metabolite -> "REACT:<pathway id>", one row per pair (Reactome only)."""
     def quals(*cols: str) -> pl.Expr:
         return pl.struct(cols).struct.json_encode().alias("qualifiers")
     acts = genes.filter(~pl.col("currency") & (pl.col("source") != "Reactome")).select(
@@ -323,7 +330,11 @@ def graph_edges(genes: pl.DataFrame, pairs: pl.DataFrame) -> tuple[pl.DataFrame,
     react = pairs.select(
         pl.col("metabolite_a").alias("subject"), pl.lit("METABOLITE_REACTION").alias("predicate"),
         pl.col("metabolite_b").alias("object"), "source", "source_version", "evidence_type", quals("n_reactions"))
-    return conform(acts), conform(react)
+    inpw = pathways.select(
+        pl.col("metabolite").alias("subject"), pl.lit("METABOLITE_IN_PATHWAY").alias("predicate"),
+        ("REACT:" + pl.col("pathway")).alias("object"), "source", "source_version", "evidence_type").unique(
+        ["subject", "object", "source", "evidence_type"], maintain_order=True)
+    return conform(acts), conform(react), conform(inpw)
 
 
 def graph_nodes(chebi: pl.DataFrame, edges: list[pl.DataFrame]) -> pl.DataFrame:
@@ -399,9 +410,10 @@ def build(raw: Path, out: Path) -> dict:
     genes.write_parquet(out / "metabolite_gene.parquet")
     pairs.write_parquet(out / "metabolite_reaction.parquet")
     pathways.write_parquet(out / "metabolite_pathway.parquet")
-    acts, react = graph_edges(genes, pairs)
-    nodes = graph_nodes(chebi, [acts, react])
-    assert acts.columns == list(EDGE_SCHEMA) and react.columns == list(EDGE_SCHEMA)
+    acts, react, inpw = graph_edges(genes, pairs, pathways)
+    nodes = graph_nodes(chebi, [acts, react, inpw])
+    assert all(e.columns == list(EDGE_SCHEMA) for e in (acts, react, inpw))
+    inpw.write_parquet(out / "edges_metabolite_in_pathway.parquet")
     acts.write_parquet(out / "edges_acts_on_metabolite.parquet")
     react.write_parquet(out / "edges_metabolite_reaction.parquet")
     nodes.write_parquet(out / "nodes_metabolite_chebi.parquet")
@@ -410,7 +422,10 @@ def build(raw: Path, out: Path) -> dict:
         "ACTS_ON_METABOLITE": {"rows": acts.height, "distinct_edges": acts.select("subject", "object").n_unique(),
                                "by_source": dict(sorted(acts.group_by("source").len().iter_rows()))},
         "METABOLITE_REACTION": {"rows": react.height, "distinct_edges": react.select("subject", "object").n_unique(),
-                                "by_source": dict(sorted(react.group_by("source").len().iter_rows()))}}
+                                "by_source": dict(sorted(react.group_by("source").len().iter_rows()))},
+        "METABOLITE_IN_PATHWAY": {"rows": inpw.height, "distinct_edges": inpw.select("subject", "object").n_unique(),
+                                  "metabolites": inpw["subject"].n_unique(), "pathways": inpw["object"].n_unique(),
+                                  "by_source": dict(sorted(inpw.group_by("source").len().iter_rows()))}}
     return stats
 
 

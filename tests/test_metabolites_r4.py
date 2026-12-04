@@ -182,25 +182,34 @@ def test_graph_edges_follow_the_schema_and_collapse_across_sources():
                       ("CHEBI:2", G3, "Human-GEM", "2", "curated", 2, True, False)], schema=m.GENE_COLS, orient="row")
     p = pl.DataFrame([("CHEBI:10", "CHEBI:2", "Human-GEM", "2", "curated", 2), ("CHEBI:10", "CHEBI:2", "Rhea", "143", "curated", 1)],
                      schema=m.PAIR_COLS, orient="row")
-    acts, react = m.graph_edges(g, p)
-    assert acts.columns == react.columns == list(EDGE_SCHEMA)
+    w = pl.DataFrame([("CHEBI:10", "R-HSA-1", "Pathway one", "Reactome", "x", "curated"), ("CHEBI:10", "R-HSA-2", "Pathway two", "Reactome", "x", "curated"),
+                      ("CHEBI:2", "R-HSA-1", "Pathway one", "Reactome", "x", "curated"), ("CHEBI:2", "R-HSA-1", "Renamed", "Reactome", "x", "curated")],
+                     schema=["metabolite", "pathway", "pathway_name", "source", "source_version", "evidence_type"], orient="row")
+    acts, react, inpw = m.graph_edges(g, p, w)
+    assert acts.columns == react.columns == inpw.columns == list(EDGE_SCHEMA)
+    # one edge per metabolite and pathway (a second name for the same pathway adds nothing), object = the graph's pathway id
+    assert inpw.select("subject", "predicate", "object", "source", "evidence_type").rows() == [
+        ("CHEBI:10", "METABOLITE_IN_PATHWAY", "REACT:R-HSA-1", "Reactome", "curated"),
+        ("CHEBI:10", "METABOLITE_IN_PATHWAY", "REACT:R-HSA-2", "Reactome", "curated"),
+        ("CHEBI:2", "METABOLITE_IN_PATHWAY", "REACT:R-HSA-1", "Reactome", "curated")]
     assert sorted(acts.select("subject", "object", "source").rows()) == [(G1, "CHEBI:10", "Human-GEM"), (G1, "CHEBI:10", "Rhea"),
                                                                          (G3, "CHEBI:2", "Human-GEM")]
-    for e in (acts, react):
+    for e in (acts, react, inpw):
         (pred,) = set(e["predicate"])
         dom, rng, biolink, evs = PREDICATES[pred]
         assert {node_type(x) for x in e["subject"]} <= dom and {node_type(x) for x in e["object"]} <= rng
         assert set(e["evidence_type"]) <= evs and biolink.startswith("biolink:")
     assert json.loads(acts.filter(pl.col("subject") == G3)["qualifiers"][0]) == {"n_reactions": 2, "transport_only": True}
-    c = collapse(pl.concat([acts, react]))
+    c = collapse(pl.concat([acts, react, inpw]))
     one = c.filter((pl.col("subject") == G1) & (pl.col("object") == "CHEBI:10")).row(0, named=True)
     assert (one["predicate"], one["sources"], one["n_sources"]) == ("ACTS_ON_METABOLITE", ["Human-GEM", "Rhea"], 2)
     assert json.loads(one["qualifiers"]) == {"Human-GEM": {"n_reactions": 3, "transport_only": False},
                                              "Rhea": {"n_reactions": 1, "transport_only": False}}
     mr = c.filter(pl.col("predicate") == "METABOLITE_REACTION").row(0, named=True)
-    assert (mr["subject"], mr["object"], mr["sources"]) == ("CHEBI:10", "CHEBI:2", ["Human-GEM", "Rhea"]) and c.height == 3
+    assert (mr["subject"], mr["object"], mr["sources"]) == ("CHEBI:10", "CHEBI:2", ["Human-GEM", "Rhea"]) and c.height == 6
+    assert c.filter(pl.col("predicate") == "METABOLITE_IN_PATHWAY").select("n_sources").to_series().to_list() == [1, 1, 1]
     chebi = pl.DataFrame({"id": ["CHEBI:10"], "name": ["A(1-)"]})
-    n = m.graph_nodes(chebi, [acts, react])
+    n = m.graph_nodes(chebi, [acts, react, inpw])                                       # pathway ids are not metabolite nodes
     assert n.select("id", "name", "category", "source").rows() == [("CHEBI:10", "A(1-)", "biolink:SmallMolecule", "ChEBI"),
                                                                    ("CHEBI:2", "CHEBI:2", "biolink:SmallMolecule", "ChEBI")]
 
@@ -236,5 +245,8 @@ def test_build_end_to_end(tmp_path, monkeypatch):
     assert pl.read_parquet(tmp_path / "out" / "metabolite_pathway.parquet").height == 1
     assert st["graph_form"]["in_graph"] is False and st["graph_form"]["ACTS_ON_METABOLITE"]["rows"] == 0   # all currency here
     assert pl.read_parquet(tmp_path / "out" / "edges_acts_on_metabolite.parquet").columns == list(EDGE_SCHEMA)
+    pw, mp = pl.read_parquet(tmp_path / "out" / "edges_metabolite_in_pathway.parquet"), pl.read_parquet(tmp_path / "out" / "metabolite_pathway.parquet")
+    assert pw.select("subject", "predicate", "object").rows() == [(mp["metabolite"][0], "METABOLITE_IN_PATHWAY", "REACT:" + mp["pathway"][0])]
+    assert st["graph_form"]["METABOLITE_IN_PATHWAY"] == {"rows": 1, "distinct_edges": 1, "metabolites": 1, "pathways": 1, "by_source": {"Reactome": 1}}
     assert not list((tmp_path / "out").parent.glob("edges_*.parquet"))                  # nothing where `make graph` looks
     json.dumps(st)                                                                      # the counts must be serialisable
