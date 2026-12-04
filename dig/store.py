@@ -56,6 +56,7 @@ RESTRICTED = {"hmdb": "HMDB", "ctd_chem_disease": "CTD", "foodb": "FooDB", "disg
               "clinicaltrials_gov": "ClinicalTrials", "nightingale_nmr_atlas": "Nightingale", "omnipath": "OmniPath",
               "finngen": "FinnGen", "eqtlgen": "eQTLGen", "ukbb_genetic_correlation": "UKBB-rg",
               "collectri": "CollecTRI", "clinpgx": "ClinPGx", "repurposing_hub": "RepurposingHub", "grand": "GRAND",
+              "metabolome_phenome_atlas": None,                     # R4 candidate, held: nothing downloaded
               "igv_reference_tracks": None}                         # candidate, app view only: never a graph edge
 _NOT_SHIPPABLE = re.compile(r"^\s*(false|no\b|unknown|none|treat as local-only|only edges)", re.IGNORECASE)
 

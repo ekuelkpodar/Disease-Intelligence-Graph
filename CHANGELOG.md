@@ -58,6 +58,19 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   sources are local-only and strips local-only sources (versions, scores, qualifiers, `n_sources`, `score`) from
   mixed links; `source_counts` counts per source. Tests build their graph through `collapse()`. Not yet run on the
   real graph. Needs DuckDB 1.3 or later.
+- **Roadmap R4: open metabolite tables.** Human-GEM, Rhea, three Reactome small-molecule files and ChEBI (CC BY 4.0
+  or CC0, approved 2026-12-04) are read by `dig/ingest/metabolites_r4.py` into metabolite-gene, metabolite-metabolite
+  and metabolite-pathway tables with ChEBI ids (`make fetch-r4`, `make r4-ingest`). Tables only: no edge, predicate
+  or export. About 46% of the metabolites Human-GEM uses have no ChEBI id and are left out. No open
+  metabolite-to-disease source was found.
+- **Schema: three predicates for the open metabolite layer.** `ACTS_ON_METABOLITE` (gene to metabolite),
+  `METABOLITE_REACTION` (metabolite to metabolite) and `METABOLITE_IN_PATHWAY` (metabolite to Reactome pathway; ATP,
+  water and other currency metabolites are not removed from it), all curated only. The R4 ingest writes them in the graph's edge
+  schema, outside the folder `make graph` reads, so no edge is in the graph until metabolite nodes move to ChEBI ids.
+- **Metabolite nodes move from HMDB ids to ChEBI ids.** The HMDB ingest writes a ChEBI id (pH 7.3 form) when HMDB
+  gives a current one, named by ChEBI; other records keep their HMDB id. HMDB links stay local-only. `make r4-graph`
+  (opt-in, never run) puts the open metabolite edges where `make graph` reads them. Needs `make fetch-r4` before
+  `make data` when the HMDB file is present.
 - **Store: the shippable view is checked after it is built.** `make store` and `dig release` read `edges_shippable`
   back with the Python rule (`is_local_only`) and stop if a local-only source name or qualifier key is left, or if
   an edge's per-source lists are not parallel. `store.json` gains `local_only_filter` (edges in, dropped, stripped,
