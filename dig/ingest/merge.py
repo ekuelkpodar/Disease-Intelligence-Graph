@@ -5,7 +5,8 @@ summary and the coverage heatmap.
   concentrations (when HMDB is present).
 * ION_ASSOCIATED        = HPO ion-level phenotypes (-> ChEBI ions) + HMDB inorganic compounds.
 * nodes_gene            = every ENSG referenced by any edge; names from OT target, then HGNC, then GTEx.
-* nodes_metabolite      = ChEBI ions + HMDB metabolites.
+* nodes_metabolite      = ChEBI ions + the open metabolite layer's ChEBI nodes (only after `make r4-graph`) + HMDB
+  metabolites (ChEBI ids where HMDB gives a current one). One node per id; the first table that has it names it.
 * reports/ingest_summary.json and reports/figures/coverage_heatmap.png (+ .csv table view).
 """
 from __future__ import annotations
@@ -64,11 +65,12 @@ def merge_layers() -> dict:
     for rel in ("metabolite_associated", "lipid_associated"):  # empty layer files when HMDB is absent
         if not (PROCESSED / f"edges_{rel}.parquet").exists():
             write_edges(pl.DataFrame(schema=EDGE_SCHEMA), rel)
-    mets = [pl.read_parquet(p) for p in (PROCESSED / "_nodes_ion_hpo.parquet",
+    mets = [pl.read_parquet(p) for p in (PROCESSED / "_nodes_ion_hpo.parquet", PROCESSED / "_nodes_metabolite_r4.parquet",
                                           PROCESSED / "_nodes_metabolite_hmdb.parquet") if p.exists()]
     cols = ["id", "name", "category", "source", "source_version"]
-    write_nodes(pl.concat([m.select(cols) for m in mets]), "metabolite")
-    return {"HAS_DIAGNOSTIC_SIGNAL": {"edges": diag.height, "diseases": diag["subject"].n_unique(),
+    met_nodes = write_nodes(pl.concat([m.select(cols) for m in mets]).unique("id", keep="first", maintain_order=True), "metabolite")
+    return {"nodes_metabolite": {"nodes": met_nodes.height, "by_source": dict(met_nodes.group_by("source").len().sort("source").iter_rows())},
+            "HAS_DIAGNOSTIC_SIGNAL": {"edges": diag.height, "diseases": diag["subject"].n_unique(),
                                       "by_source": dict(diag.group_by("source").len().sort("source").iter_rows())},
             "ION_ASSOCIATED": {"edges": ions.height, "diseases": ions["subject"].n_unique(),
                                "by_source": dict(ions.group_by("source").len().sort("source").iter_rows())}}

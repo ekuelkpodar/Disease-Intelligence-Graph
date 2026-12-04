@@ -250,3 +250,22 @@ def test_build_end_to_end(tmp_path, monkeypatch):
     assert st["graph_form"]["METABOLITE_IN_PATHWAY"] == {"rows": 1, "distinct_edges": 1, "metabolites": 1, "pathways": 1, "by_source": {"Reactome": 1}}
     assert not list((tmp_path / "out").parent.glob("edges_*.parquet"))                  # nothing where `make graph` looks
     json.dumps(st)                                                                      # the counts must be serialisable
+
+
+def test_into_graph_is_a_separate_step_and_needs_a_pathway_node(tmp_path, monkeypatch):
+    (tmp_path / "raw").mkdir()
+    monkeypatch.setattr(m, "DATA", tmp_path / "no_data")
+    out, processed = tmp_path / "processed" / "metabolites_r4", tmp_path / "processed"
+    m.build(_raw(tmp_path / "raw"), out)
+    assert not list(processed.glob("edges_*.parquet"))
+    pw = pl.read_parquet(out / "edges_metabolite_in_pathway.parquet")
+    pl.DataFrame({"id": ["REACT:R-HSA-0"]}).write_parquet(processed / "nodes_pathway.parquet")     # the pathway is not a node
+    st = m.into_graph(out, processed)
+    assert st["METABOLITE_IN_PATHWAY"] == {"rows_in": 1, "rows_written": 0, "dropped_no_pathway_node": 1}
+    pl.DataFrame({"id": pw["object"].to_list()}).write_parquet(processed / "nodes_pathway.parquet")
+    st = m.into_graph(out, processed)
+    assert st["METABOLITE_IN_PATHWAY"]["rows_written"] == 1 and st["in_graph"] is True
+    assert sorted(p.name for p in processed.glob("edges_*.parquet")) == [
+        "edges_acts_on_metabolite.parquet", "edges_metabolite_in_pathway.parquet", "edges_metabolite_reaction.parquet"]
+    nodes = pl.read_parquet(processed / "_nodes_metabolite_r4.parquet")
+    assert nodes["id"].to_list() == pw["subject"].to_list() and st["nodes_metabolite_chebi"] == 1

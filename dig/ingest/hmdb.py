@@ -12,6 +12,18 @@ Disease names map to MONDO by OMIM id when HMDB gives one, else exact label/syno
 Edges are curated (HMDB literature curation). Abnormal concentrations whose subject_condition
 maps to a disease become HAS_DIAGNOSTIC_SIGNAL (signal_class 'metabolite_concentration').
 
+Identifiers (decided by Ekue, 2026-12-04). A metabolite node is a ChEBI id when HMDB gives one that is a current
+ChEBI term: the id is mapped to its major microspecies at pH 7.3 with Rhea's table, the same rule as the open
+metabolite layer (dig/ingest/metabolites_r4.py), so both layers meet on one node. Its name then comes from ChEBI,
+never from HMDB. An HMDB record with no ChEBI id, or one ChEBI has retired, keeps its `HMDB:` id and HMDB name.
+Several HMDB records can share one ChEBI node (an acid and its salt); their disease links are merged. The layer
+(lipid, ion, metabolite) is still decided per HMDB record, so one ChEBI node can carry two layers' predicates.
+This needs two files from `make fetch-r4` (ChEBI lite, Rhea's pH table); `run` stops if they are missing.
+The edges keep source "HMDB" and stay local-only whatever the node id is. The HMDB-to-node table is written to
+data/processed/_hmdb_chebi.parquet and is local-only too.
+Not reconciled: HPO's ion nodes are hand-picked charged forms (CHEBI:29103, potassium(1+)); HMDB may cite the atom,
+so an ion can still be two nodes.
+
 Licence: free for non-commercial use with citation (Wishart et al., NAR 2022). HMDB-derived
 files are never part of a redistributed bundle.
 """
@@ -50,6 +62,7 @@ def parse_xml(stream) -> tuple[list[dict], list[dict], list[dict]]:
         kingdom = (_find(tax, "kingdom").text or "").strip() if _find(tax, "kingdom") is not None else ""
         superc = (_find(tax, "super_class").text or "").strip() if _find(tax, "super_class") is not None else ""
         mets.append({"id": f"HMDB:{acc}", "name": (_find(el, "name").text or acc).strip(),
+                     "chebi": (el.findtext(NS + "chebi_id") or "").strip() or None,
                      "formula": (_find(el, "chemical_formula").text or "").strip()
                      if _find(el, "chemical_formula") is not None else None,
                      "kingdom": kingdom, "super_class": superc})
@@ -72,6 +85,39 @@ def parse_xml(stream) -> tuple[list[dict], list[dict], list[dict]]:
                              "units": c.findtext(NS + "concentration_units")})
         el.clear()
     return mets, dis, conc
+
+
+def node_ids(mets: list[dict], ph: dict[str, str], names: dict[str, str]) -> tuple[dict[str, str], dict]:
+    """HMDB id -> node id. ChEBI id at pH 7.3 when HMDB gives a ChEBI id that is a current term, else the HMDB id."""
+    from .metabolites_r4 import canon
+    ids, retired = {}, 0
+    for m in mets:
+        c = canon(m["chebi"], ph) if m.get("chebi") else None
+        if c is not None and c not in names:
+            c, retired = None, retired + 1
+        ids[m["id"]] = c or m["id"]
+    on_chebi = [v for v in ids.values() if v.startswith("CHEBI:")]
+    return ids, {"records": len(mets), "on_chebi": len(on_chebi), "chebi_nodes": len(set(on_chebi)),
+                 "records_sharing_a_chebi_node": len(on_chebi) - len(set(on_chebi)),
+                 "no_chebi_id": sum(1 for m in mets if not m.get("chebi")), "chebi_id_not_current": retired}
+
+
+def metabolite_nodes(M: pl.DataFrame, used: set[str], names: dict[str, str], v_hmdb: str, v_chebi: str) -> pl.DataFrame:
+    """One node per id in `used`. ChEBI nodes take ChEBI's name and source; an HMDB name never sits on a ChEBI id."""
+    rows = []
+    for nid, name in M.filter(pl.col("node").is_in(sorted(used))).unique("node", maintain_order=True).select("node", "name").iter_rows():
+        chebi = nid.startswith("CHEBI:")
+        rows.append((nid, names[nid] if chebi else name, "biolink:SmallMolecule", "ChEBI" if chebi else "HMDB", v_chebi if chebi else v_hmdb))
+    return pl.DataFrame(rows, schema=["id", "name", "category", "source", "source_version"], orient="row")
+
+
+def chebi_tables(raw: Path = RAW) -> tuple[dict[str, str], dict[str, str]]:
+    from .metabolites_r4 import read_chebi, read_ph_map
+    ph, obo = raw / "rhea" / "chebi_pH7_3_mapping.tsv", raw / "chebi" / "chebi_lite.obo.gz"
+    missing = [str(p) for p in (ph, obo) if not p.exists()]
+    if missing:
+        raise FileNotFoundError(f"HMDB metabolites are written with ChEBI ids, which needs {', '.join(missing)}: run `make fetch-r4` first")
+    return read_ph_map(ph), dict(read_chebi(obo).select("id", "name").iter_rows())
 
 
 def _label_map() -> dict[str, str]:
@@ -97,6 +143,10 @@ def run(zip_path: Path = ZIP) -> dict:
     layer = (pl.when(pl.col("super_class") == LIPID).then(pl.lit("lipid"))
              .when(pl.col("kingdom") == INORGANIC).then(pl.lit("ion")).otherwise(pl.lit("metabolite")))
     M = M.with_columns(layer.alias("layer"))
+    ph, names = chebi_tables()
+    ids, id_stats = node_ids(mets, ph, names)
+    M = M.with_columns(pl.col("id").replace_strict(ids).alias("node"))
+    M.select(pl.col("id").alias("hmdb"), "chebi", "node").write_parquet(PROCESSED / "_hmdb_chebi.parquet")   # local only
     lab = _label_map()
     D = pl.DataFrame(dis, infer_schema_length=None, schema_overrides={"pmids": pl.List(pl.Utf8)})
     D, ms = to_mondo(D, "omim", out="m_omim")
@@ -108,6 +158,7 @@ def run(zip_path: Path = ZIP) -> dict:
     unmapped = D.filter(pl.col("mondo_id").is_null()).group_by("disease_name").len().sort("len", descending=True)
     unmapped.write_csv("reports/ingest/hmdb_unmapped_diseases.tsv", separator="\t")
     D = D.filter(pl.col("mondo_id").is_not_null()).join(M.select(pl.col("id").alias("met"), "layer"), on="met")
+    D = D.with_columns(pl.col("met").replace_strict(ids))                               # after the layer, which is per HMDB record
     agg = D.group_by("mondo_id", "met", "layer").agg(pl.col("pmids").flatten().unique().sort(),
                                                       pl.col("how").first())
     pred = {"lipid": "LIPID_ASSOCIATED", "ion": "ION_ASSOCIATED", "metabolite": "METABOLITE_ASSOCIATED"}
@@ -128,7 +179,7 @@ def run(zip_path: Path = ZIP) -> dict:
 
     C = pl.DataFrame(conc, infer_schema_length=None)
     C = C.with_columns(pl.col("condition").str.to_lowercase().replace_strict(lab, default=None).alias("mondo_id"))
-    C = C.filter(pl.col("mondo_id").is_not_null())
+    C = C.filter(pl.col("mondo_id").is_not_null()).with_columns(pl.col("met").replace_strict(ids))
     cagg = C.group_by("mondo_id", "met").agg(pl.col("biospecimen").unique().sort(), pl.len().alias("n"))
     diag = cagg.select(
         pl.col("mondo_id").alias("subject"), pl.lit("HAS_DIAGNOSTIC_SIGNAL").alias("predicate"),
@@ -141,11 +192,11 @@ def run(zip_path: Path = ZIP) -> dict:
             return_dtype=pl.Utf8).alias("qualifiers"))
     diag.write_parquet(PROCESSED / "_diag_hmdb.parquet")
     used = set(E["object"]) | set(diag["object"])
-    M.filter(pl.col("id").is_in(list(used))).with_columns(
-        pl.lit("biolink:SmallMolecule").alias("category"), pl.lit("HMDB").alias("source"),
-        pl.lit(v).alias("source_version")).write_parquet(PROCESSED / "_nodes_metabolite_hmdb.parquet")
+    nodes = metabolite_nodes(M, used, names, v, source("chebi")["version"])
+    nodes.write_parquet(PROCESSED / "_nodes_metabolite_hmdb.parquet")
     stats = {"status": "ok", "source_version": v, "metabolites": M.height,
              "metabolites_by_layer": dict(M.group_by("layer").len().iter_rows()),
+             "node_ids": id_stats | {"nodes_used": nodes.height, "nodes_used_on_chebi": int((nodes["source"] == "ChEBI").sum())},
              "disease_links": len(dis), "disease_links_mapped": D.height, "omim_mapping": ms,
              "unmapped_disease_names": unmapped.height, **out,
              "HAS_DIAGNOSTIC_SIGNAL_hmdb": {"edges": diag.height, "diseases": diag["subject"].n_unique()}}

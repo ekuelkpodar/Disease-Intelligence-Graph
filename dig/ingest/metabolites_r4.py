@@ -27,8 +27,15 @@ rule is defined on reactions per source and Reactome's pathway file has none; wa
 but uninformative row, so anything that walks these edges should weight by degree.
 Currency metabolites make no edge of the other two kinds. Reactome makes no ACTS_ON_METABOLITE edge, because "same reaction" does not
 mean the gene's product acts on the metabolite. The files are NOT in data/processed itself, where `make graph` looks
-for edges_*.parquet, so nothing enters the graph or the web bundle: the graph's metabolite nodes are HMDB ids today,
-and adding ChEBI nodes beside them would count the same compound twice. Moving them is Ekue's decision.
+for edges_*.parquet, so `make r4-ingest` alone puts nothing in the graph or the web bundle.
+
+Into the graph (`make r4-graph` = `python -m dig.ingest.metabolites_r4 --into-graph`, a separate step on purpose).
+Since 2026-12-04 the HMDB ingest writes its metabolite nodes with the same ChEBI ids (dig/ingest/hmdb.py), so the
+two layers meet on one node. `into_graph` copies the three edge tables to data/processed/edges_*.parquet and the
+nodes to _nodes_metabolite_r4.parquet, which dig/ingest/merge.py adds to nodes_metabolite. It drops, and counts,
+METABOLITE_IN_PATHWAY edges whose pathway is not a pathway node. Afterwards run `python -m dig.ingest.merge` and
+`make graph`. It is not part of `make data`, because new edges change every analysis that walks the graph: run it
+when the benchmark is to be re-run with them, and say in the report that the graph changed.
 
 What a row means, and what it does not:
   * metabolite_gene: the gene's product catalyses or transports a reaction the metabolite takes part in (Human-GEM
@@ -429,9 +436,39 @@ def build(raw: Path, out: Path) -> dict:
     return stats
 
 
+GRAPH_FILES = {"ACTS_ON_METABOLITE": "acts_on_metabolite", "METABOLITE_REACTION": "metabolite_reaction",
+               "METABOLITE_IN_PATHWAY": "metabolite_in_pathway"}
+
+
+def into_graph(out: Path, processed: Path) -> dict:
+    """Copy the graph-form tables to where `make graph` reads. Pathway edges need an existing pathway node."""
+    pathways = set(pl.read_parquet(processed / "nodes_pathway.parquet", columns=["id"])["id"])
+    stats, kept = {}, []
+    for pred, rel in GRAPH_FILES.items():
+        e = pl.read_parquet(out / f"edges_{rel}.parquet")
+        n_in = e.height
+        if pred == "METABOLITE_IN_PATHWAY":
+            e = e.filter(pl.col("object").is_in(sorted(pathways)))
+        e.write_parquet(processed / f"edges_{rel}.parquet")
+        kept.append(e)
+        stats[pred] = {"rows_in": n_in, "rows_written": e.height, "dropped_no_pathway_node": n_in - e.height}
+    used = {x for e in kept for c in ("subject", "object") for x in e[c].to_list()}
+    nodes = pl.read_parquet(out / "nodes_metabolite_chebi.parquet").filter(pl.col("id").is_in(sorted(used)))
+    nodes.write_parquet(processed / "_nodes_metabolite_r4.parquet")
+    return stats | {"in_graph": True, "nodes_metabolite_chebi": nodes.height}
+
+
 def main() -> None:
+    import sys
+    report = PROCESSED / "metabolites_r4.json"
+    if "--into-graph" in sys.argv[1:]:
+        stats = json.loads(report.read_text())
+        stats["into_graph"] = into_graph(OUT, PROCESSED)
+        report.write_text(json.dumps(stats, indent=1))
+        print(json.dumps(stats["into_graph"], indent=1))
+        return
     stats = build(RAW, OUT)
-    (PROCESSED / "metabolites_r4.json").write_text(json.dumps(stats, indent=1))
+    report.write_text(json.dumps(stats, indent=1))
     print(json.dumps({k: v for k, v in stats.items() if k != "sources"}, indent=1))
 
 

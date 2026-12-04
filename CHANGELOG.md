@@ -67,6 +67,10 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   `METABOLITE_REACTION` (metabolite to metabolite) and `METABOLITE_IN_PATHWAY` (metabolite to Reactome pathway; ATP,
   water and other currency metabolites are not removed from it), all curated only. The R4 ingest writes them in the graph's edge
   schema, outside the folder `make graph` reads, so no edge is in the graph until metabolite nodes move to ChEBI ids.
+- **Metabolite nodes move from HMDB ids to ChEBI ids.** The HMDB ingest writes a ChEBI id (pH 7.3 form) when HMDB
+  gives a current one, named by ChEBI; other records keep their HMDB id. HMDB links stay local-only. `make r4-graph`
+  (opt-in, never run) puts the open metabolite edges where `make graph` reads them. Needs `make fetch-r4` before
+  `make data` when the HMDB file is present.
 - **Store: the shippable view is checked after it is built.** `make store` and `dig release` read `edges_shippable`
   back with the Python rule (`is_local_only`) and stop if a local-only source name or qualifier key is left, or if
   an edge's per-source lists are not parallel. `store.json` gains `local_only_filter` (edges in, dropped, stripped,
