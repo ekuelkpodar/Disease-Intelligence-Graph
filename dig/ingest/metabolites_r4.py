@@ -12,8 +12,17 @@ Outputs (data/processed/metabolites_r4/, counts in data/processed/metabolites_r4
   metabolite_reaction.parquet   metabolite_a, metabolite_b, source, source_version, evidence_type, n_reactions
   metabolite_pathway.parquet    metabolite, pathway, pathway_name, source, source_version, evidence_type
 
-Nothing here adds a graph edge, a predicate or a node, and nothing is exported to the web bundle. Rows are kept per
-source (not merged), so a link found in two sources is two rows; the JSON reports the overlap.
+Rows are kept per source (not merged), so a link found in two sources is two rows; the JSON reports the overlap.
+
+Graph form (predicates approved 2026-12-04, in dig/schema.py). The same folder also gets the tables in the graph's
+edge and node schema, ready for `collapse`:
+  edges_acts_on_metabolite.parquet    gene -> metabolite, ACTS_ON_METABOLITE, from Human-GEM and Rhea only
+  edges_metabolite_reaction.parquet   metabolite -> metabolite, METABOLITE_REACTION (subject < object)
+  nodes_metabolite_chebi.parquet      the ChEBI metabolites those edges use
+Currency metabolites make no edge. Reactome makes no ACTS_ON_METABOLITE edge, because "same reaction" does not
+mean the gene's product acts on the metabolite. The files are NOT in data/processed itself, where `make graph` looks
+for edges_*.parquet, so nothing enters the graph or the web bundle: the graph's metabolite nodes are HMDB ids today,
+and adding ChEBI nodes beside them would count the same compound twice. Moving them is Ekue's decision.
 
 What a row means, and what it does not:
   * metabolite_gene: the gene's product catalyses or transports a reaction the metabolite takes part in (Human-GEM
@@ -56,6 +65,7 @@ import polars as pl
 import yaml
 
 from ..config import DATA, PROCESSED, RAW, source
+from ..schema import EDGE_SCHEMA, NODE_COLUMNS, NODE_TYPES, conform
 
 OUT = PROCESSED / "metabolites_r4"
 CURRENCY_SHARE = 0.02
@@ -301,6 +311,29 @@ def reaction_pairs(reactions: list[Reaction], src: str, version: str, cur: set[s
     return pl.DataFrame([(a, b, src, version, "curated", c) for (a, b), c in sorted(n.items())], schema=PAIR_COLS, orient="row")
 
 
+def graph_edges(genes: pl.DataFrame, pairs: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """The two tables in the graph's edge schema (one row per source; `collapse` merges sources later).
+    ACTS_ON_METABOLITE: gene -> metabolite, without currency metabolites and without Reactome rows.
+    METABOLITE_REACTION: metabolite_a -> metabolite_b. The number of supporting reactions goes to `qualifiers`."""
+    def quals(*cols: str) -> pl.Expr:
+        return pl.struct(cols).struct.json_encode().alias("qualifiers")
+    acts = genes.filter(~pl.col("currency") & (pl.col("source") != "Reactome")).select(
+        pl.col("gene").alias("subject"), pl.lit("ACTS_ON_METABOLITE").alias("predicate"), pl.col("metabolite").alias("object"),
+        "source", "source_version", "evidence_type", quals("n_reactions", "transport_only"))
+    react = pairs.select(
+        pl.col("metabolite_a").alias("subject"), pl.lit("METABOLITE_REACTION").alias("predicate"),
+        pl.col("metabolite_b").alias("object"), "source", "source_version", "evidence_type", quals("n_reactions"))
+    return conform(acts), conform(react)
+
+
+def graph_nodes(chebi: pl.DataFrame, edges: list[pl.DataFrame]) -> pl.DataFrame:
+    """Metabolite nodes for the ChEBI ids the edges use. An id that ChEBI does not list (retired) keeps its id as name."""
+    ids = sorted({x for e in edges for c in ("subject", "object") for x in e[c].to_list() if x.startswith("CHEBI:")})
+    names = dict(chebi.select("id", "name").iter_rows())
+    v = source("chebi")["version"]
+    return pl.DataFrame([(i, names.get(i) or i, NODE_TYPES["metabolite"], "ChEBI", v) for i in ids], schema=NODE_COLUMNS, orient="row")
+
+
 def overlap(frame: pl.DataFrame, keys: list[str]) -> dict:
     """How many distinct links are found in one, two or three sources, and for each pair of sources."""
     per = frame.group_by(keys).agg(pl.col("source").unique().sort().alias("s"))
@@ -366,6 +399,18 @@ def build(raw: Path, out: Path) -> dict:
     genes.write_parquet(out / "metabolite_gene.parquet")
     pairs.write_parquet(out / "metabolite_reaction.parquet")
     pathways.write_parquet(out / "metabolite_pathway.parquet")
+    acts, react = graph_edges(genes, pairs)
+    nodes = graph_nodes(chebi, [acts, react])
+    assert acts.columns == list(EDGE_SCHEMA) and react.columns == list(EDGE_SCHEMA)
+    acts.write_parquet(out / "edges_acts_on_metabolite.parquet")
+    react.write_parquet(out / "edges_metabolite_reaction.parquet")
+    nodes.write_parquet(out / "nodes_metabolite_chebi.parquet")
+    stats["graph_form"] = {
+        "in_graph": False, "nodes_metabolite_chebi": nodes.height,
+        "ACTS_ON_METABOLITE": {"rows": acts.height, "distinct_edges": acts.select("subject", "object").n_unique(),
+                               "by_source": dict(sorted(acts.group_by("source").len().iter_rows()))},
+        "METABOLITE_REACTION": {"rows": react.height, "distinct_edges": react.select("subject", "object").n_unique(),
+                                "by_source": dict(sorted(react.group_by("source").len().iter_rows()))}}
     return stats
 
 

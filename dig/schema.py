@@ -76,6 +76,11 @@ PREDICATES: dict[str, tuple[set[str], set[str], str, set[str]]] = {
     "PHENOTYPE_IS_A":        ({"phenotype"}, {"phenotype"}, "biolink:subclass_of", {"curated"}),
     # v3 Phase 4a: plasma protein level and disease share a causal variant (cis-pQTL x GWAS colocalisation)
     "PROTEIN_BIOMARKER_OF":  ({"gene"}, {"disease"}, "biolink:biomarker_for", {"statistical"}),
+    # roadmap R4 (approved 2026-12-04; dig/ingest/metabolites_r4.py). No edge file reaches the graph yet.
+    # the gene's product catalyses or transports a reaction the metabolite takes part in, as substrate or product
+    "ACTS_ON_METABOLITE":    ({"gene"}, {"metabolite"}, "biolink:has_substrate", {"curated"}),
+    # the two metabolites are on opposite sides of a reaction; undirected, subject < object
+    "METABOLITE_REACTION":   ({"metabolite"}, {"metabolite"}, "biolink:related_to_at_instance_level", {"curated"}),
 }
 
 # Which omics/evidence layer each predicate belongs to (coverage heatmap, multiplex analysis, web hub)

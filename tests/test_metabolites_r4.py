@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 
 from dig.ingest import metabolites_r4 as m
+from dig.schema import EDGE_SCHEMA
 
 G1, G2, G3, G4 = (f"ENSG0000000000{i}" for i in range(1, 5))
 PH = {"CHEBI:1": "CHEBI:10", "CHEBI:2": "CHEBI:2"}          # CHEBI:1 is the neutral form of CHEBI:10
@@ -171,6 +172,39 @@ def test_currency_gene_links_and_pairs_known_answer():
     assert m.reaction_pairs([rx[2]], "S", "v1", set()).height == 0                      # a transport step links nothing
 
 
+def test_graph_edges_follow_the_schema_and_collapse_across_sources():
+    """Two sources assert the same enzyme link: after `collapse` it is one edge with two sources. Currency
+    metabolites and Reactome rows make no ACTS_ON_METABOLITE edge."""
+    from dig.graph.assemble import collapse
+    from dig.schema import EDGE_SCHEMA, PREDICATES, node_type
+    g = pl.DataFrame([("CHEBI:10", G1, "Human-GEM", "2", "curated", 3, False, False), ("CHEBI:10", G1, "Rhea", "143", "curated", 1, False, False),
+                      ("CHEBI:10", G2, "Reactome", "x", "curated", 1, False, False), ("CHEBI:99", G1, "Rhea", "143", "curated", 9, False, True),
+                      ("CHEBI:2", G3, "Human-GEM", "2", "curated", 2, True, False)], schema=m.GENE_COLS, orient="row")
+    p = pl.DataFrame([("CHEBI:10", "CHEBI:2", "Human-GEM", "2", "curated", 2), ("CHEBI:10", "CHEBI:2", "Rhea", "143", "curated", 1)],
+                     schema=m.PAIR_COLS, orient="row")
+    acts, react = m.graph_edges(g, p)
+    assert acts.columns == react.columns == list(EDGE_SCHEMA)
+    assert sorted(acts.select("subject", "object", "source").rows()) == [(G1, "CHEBI:10", "Human-GEM"), (G1, "CHEBI:10", "Rhea"),
+                                                                         (G3, "CHEBI:2", "Human-GEM")]
+    for e in (acts, react):
+        (pred,) = set(e["predicate"])
+        dom, rng, biolink, evs = PREDICATES[pred]
+        assert {node_type(x) for x in e["subject"]} <= dom and {node_type(x) for x in e["object"]} <= rng
+        assert set(e["evidence_type"]) <= evs and biolink.startswith("biolink:")
+    assert json.loads(acts.filter(pl.col("subject") == G3)["qualifiers"][0]) == {"n_reactions": 2, "transport_only": True}
+    c = collapse(pl.concat([acts, react]))
+    one = c.filter((pl.col("subject") == G1) & (pl.col("object") == "CHEBI:10")).row(0, named=True)
+    assert (one["predicate"], one["sources"], one["n_sources"]) == ("ACTS_ON_METABOLITE", ["Human-GEM", "Rhea"], 2)
+    assert json.loads(one["qualifiers"]) == {"Human-GEM": {"n_reactions": 3, "transport_only": False},
+                                             "Rhea": {"n_reactions": 1, "transport_only": False}}
+    mr = c.filter(pl.col("predicate") == "METABOLITE_REACTION").row(0, named=True)
+    assert (mr["subject"], mr["object"], mr["sources"]) == ("CHEBI:10", "CHEBI:2", ["Human-GEM", "Rhea"]) and c.height == 3
+    chebi = pl.DataFrame({"id": ["CHEBI:10"], "name": ["A(1-)"]})
+    n = m.graph_nodes(chebi, [acts, react])
+    assert n.select("id", "name", "category", "source").rows() == [("CHEBI:10", "A(1-)", "biolink:SmallMolecule", "ChEBI"),
+                                                                   ("CHEBI:2", "CHEBI:2", "biolink:SmallMolecule", "ChEBI")]
+
+
 def test_overlap_counts_sources_per_link():
     f = pl.DataFrame({"metabolite": ["A", "A", "B", "C", "C", "C"], "gene": ["g"] * 6,
                       "source": ["X", "Y", "X", "X", "Y", "Z"]})
@@ -200,4 +234,7 @@ def test_build_end_to_end(tmp_path, monkeypatch):
     assert st["sources"]["Reactome"]["metabolite_reaction_pairs"] == 0
     assert pl.read_parquet(tmp_path / "out" / "chebi.parquet")["id"].to_list() == ["CHEBI:10", "CHEBI:2", "CHEBI:99"]
     assert pl.read_parquet(tmp_path / "out" / "metabolite_pathway.parquet").height == 1
+    assert st["graph_form"]["in_graph"] is False and st["graph_form"]["ACTS_ON_METABOLITE"]["rows"] == 0   # all currency here
+    assert pl.read_parquet(tmp_path / "out" / "edges_acts_on_metabolite.parquet").columns == list(EDGE_SCHEMA)
+    assert not list((tmp_path / "out").parent.glob("edges_*.parquet"))                  # nothing where `make graph` looks
     json.dumps(st)                                                                      # the counts must be serialisable
