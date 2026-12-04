@@ -67,6 +67,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   `METABOLITE_REACTION` (metabolite to metabolite) and `METABOLITE_IN_PATHWAY` (metabolite to Reactome pathway; ATP,
   water and other currency metabolites are not removed from it), all curated only. The R4 ingest writes them in the graph's edge
   schema, outside the folder `make graph` reads, so no edge is in the graph until metabolite nodes move to ChEBI ids.
+- **MCP server: `query_path` and `explain_hypothesis` (roadmap R8.2).** Follow a chain of up to three predicates from
+  an entity, and collect everything the graph holds for and against one drug-disease hypothesis. Shippable edges only,
+  predicates checked against the schema, no SQL accepted. Tested on synthetic stores; not run on the real store.
 - **"How novel is this?" on every hypothesis card (roadmap R9.3).** `make v3-novelty` describes each repurposing
   hypothesis by the paper percentile of its mechanism targets and of its disease; the card shows it, with a sort by
   least-studied target. It is a description, not a score. Development levels appear once `gene_tdl.parquet` exists.

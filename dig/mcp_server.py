@@ -1,6 +1,8 @@
 """v3 Phase 7c: read-only MCP server for AI agents (Python MCP SDK).
 
-Tools: search_entity, get_disease_profile, get_module, get_hypotheses, explain_path, compare_diseases, cite_sources.
+Tools: search_entity, get_disease_profile, get_module, get_hypotheses, explain_path, compare_diseases, cite_sources,
+and from roadmap R8.2: query_path (follow a chain of up to three predicates from one entity and rank where it ends)
+and explain_hypothesis (everything the graph holds for and against one drug-disease hypothesis, in one response).
 
 Rules the server enforces:
   * Read-only. The DuckDB store is opened read-only and no tool accepts SQL.
@@ -26,6 +28,7 @@ import duckdb
 
 from . import store
 from .config import REPORTS, sources
+from .schema import PREDICATES
 
 LABEL = "hypothesis, not medical advice"
 USE = "Research tool. Not for clinical decisions. Predictions are computational hypotheses, never curated facts."
@@ -37,6 +40,12 @@ HYP_COLS = ["disease", "disease_name", "drug", "drug_name", "z", "d_c", "n_targe
             "n_networks_supporting", "n_networks_tested", "direction_label", "signed_consistency",
             "ensemble_probability", "ensemble_rank", "in_conformal_80", "in_conformal_90", "n_components_top10",
             "contraindicated_in_lineage", "target_safety_events"]
+# columns of reports/v3/hypothesis_novelty.parquet an agent may see (dig/v3/novelty.py; a description, not a score)
+NOVELTY_COLS = ["n_targets", "n_targets_with_papers", "target_papers_median", "target_pct_median", "least_studied_target",
+                "least_studied_papers", "least_studied_pct", "n_targets_understudied", "disease_papers", "disease_pct", "tdl_counts"]
+MAX_STEPS = 3
+HIERARCHIES = ("IS_A", "PHENOTYPE_IS_A", "SUBPATHWAY_OF")      # a plain step follows these child -> parent only
+KNOWN_PAIR = {"TREATED_BY": "disease", "INVESTIGATED_FOR": "drug", "OFF_LABEL": "drug", "CONTRAINDICATED_FOR": "drug"}   # predicate -> subject end
 HYP_TABLES = ["pred_drug_repurposing_hypotheses_v3_ensemble", "pred_drug_repurposing_hypotheses_v3_signed",
               "pred_drug_repurposing_hypotheses"]
 
@@ -46,13 +55,16 @@ def _clamp(limit: int) -> int:
 
 
 class Backend:
-    def __init__(self, db: Path | None = None, modules: Path | None = None):
+    def __init__(self, db: Path | None = None, modules: Path | None = None, novelty: Path | None = None, benchmark: Path | None = None):
         self.con = store.connect(db)
         self.modules = modules if modules is not None else REPORTS / "v3" / "modules_by_network.parquet"
+        self.novelty = novelty if novelty is not None else REPORTS / "v3" / "hypothesis_novelty.parquet"
+        self.benchmark = benchmark if benchmark is not None else REPORTS / "v3" / "benchmark.json"
         tables = {r[0] for r in self.con.execute("SELECT table_name FROM information_schema.tables").fetchall()}
         self.hyp = next((t for t in HYP_TABLES if t in tables), None)
-        self.hyp_cols = ([c for c in HYP_COLS if c in {r[0] for r in self.con.execute(f"DESCRIBE {self.hyp}").fetchall()}]
-                         if self.hyp else [])
+        self.hyp_tables = {t: [c for c in HYP_COLS if c in {r[0] for r in self.con.execute(f"DESCRIBE {t}").fetchall()}]
+                           for t in HYP_TABLES if t in tables}
+        self.hyp_cols = self.hyp_tables[self.hyp] if self.hyp else []
 
     # ------------------------------------------------------------ helpers
     def _rows(self, sql: str, params: list | None = None) -> list[dict]:
@@ -162,7 +174,7 @@ class Backend:
         if not a or not b:
             return self._missing(from_id if not a else to_id)
         n = _clamp(limit)
-        tiers = "('curated', 'statistical', 'text_mined')" if include_text_mined else "('curated', 'statistical')"
+        tiers = self._tiers(include_text_mined)
         self.con.execute(f"CREATE OR REPLACE TEMP VIEW e_ AS SELECT {EDGE_COLS} FROM edges_shippable WHERE evidence_type IN {tiers}")
         und = "(SELECT subject AS u, object AS v, * FROM e_ UNION ALL SELECT object AS u, subject AS v, * FROM e_)"
 
@@ -223,6 +235,137 @@ class Backend:
                           note="Direct annotations only (no inheritance from descendant diseases). evidence_type of a shared "
                                "item is the weaker of its two tiers. Sharing depends on how well studied both diseases are.")
 
+    def _tiers(self, include_text_mined: bool) -> str:
+        return "('curated', 'statistical', 'text_mined')" if include_text_mined else "('curated', 'statistical')"
+
+    def _best_edge(self, u: str, v: str, predicate: str, tiers: str) -> dict | None:
+        r = self._rows(f"SELECT subject, predicate, object, evidence_type, source, source_version FROM edges_shippable "
+                       f"WHERE predicate = ? AND evidence_type IN {tiers} AND ((subject = ? AND object = ?) OR (subject = ? AND object = ?)) "
+                       f"ORDER BY {EVIDENCE_ORDER}, (subject = ?) DESC LIMIT 1", [predicate, u, v, v, u, u])
+        return r[0] if r else None
+
+    def query_path(self, start_id: str, predicates: list[str], end_type: str | None = None, limit: int = 20,
+                   include_text_mined: bool = False, examples: int = 2) -> dict:
+        """Follow a chain of 1 to 3 predicates from one entity and rank the entities it ends at by number of routes.
+        Example: start = a disease, predicates = ["CAUSED_BY_GENE", "PARTICIPATES_IN"] gives the pathways of its causal
+        genes. A step is followed in whichever direction the edge is stored; add "^-1" to follow it backwards only
+        (e.g. "IS_A^-1" for child diseases; plain "IS_A" goes to parents). Curated and statistical edges only."""
+        start = self._node(start_id)
+        if not start:
+            return self._missing(start_id)
+        steps = [(p.removesuffix("^-1"), p.endswith("^-1")) for p in (predicates or [])]
+        unknown = sorted({name for name, _ in steps if name not in PREDICATES})
+        if not 1 <= len(steps) <= MAX_STEPS or unknown:
+            return self._wrap(error=(f"unknown predicate(s) {unknown}" if unknown else f"give 1 to {MAX_STEPS} predicates"),
+                              predicates={k: {"from": sorted(v[0]), "to": sorted(v[1])} for k, v in PREDICATES.items()})
+        tiers, n, k = self._tiers(include_text_mined), _clamp(limit), len(steps)
+        # one temporary table per step (distinct (u, v), whatever the evidence tiers) and per frontier, so each step
+        # scans the edge view once however many example routes are read afterwards
+        for i, (name, reverse) in enumerate(steps, 1):
+            fwd = f"SELECT subject AS u, object AS v FROM edges_shippable WHERE predicate = ? AND evidence_type IN {tiers}"
+            back = f"SELECT object AS u, subject AS v FROM edges_shippable WHERE predicate = ? AND evidence_type IN {tiers}"
+            parts = [back] if reverse else [fwd] if name in HIERARCHIES else [fwd, back]
+            self.con.execute(f"CREATE OR REPLACE TEMP TABLE qp_s{i} AS {' UNION '.join(parts)}", [name] * len(parts))
+            prev, first = ("(SELECT ? AS node, 1::BIGINT AS n)", [start_id]) if i == 1 else (f"qp_f{i - 1}", [])
+            self.con.execute(f"CREATE OR REPLACE TEMP TABLE qp_f{i} AS SELECT s.v AS node, sum(f.n)::BIGINT AS n "
+                             f"FROM {prev} f JOIN qp_s{i} s ON s.u = f.node WHERE s.v <> ? GROUP BY s.v", [*first, start_id])
+        where, wp = ("WHERE n.node_type = ?", [end_type]) if end_type else ("", [])
+        rows = self._rows(
+            f"SELECT f.node AS id, n.name, n.node_type, f.n AS routes, (SELECT count(*) FROM qp_s{k} s WHERE s.v = f.node) AS end_degree "
+            f"FROM qp_f{k} f LEFT JOIN nodes n ON n.id = f.node {where} ORDER BY f.n DESC, f.node LIMIT ?", [*wp, n])
+        total = self._rows(f"SELECT count(*) AS ends, coalesce(sum(f.n), 0) AS routes FROM qp_f{k} f LEFT JOIN nodes n ON n.id = f.node {where}", wp)[0]
+        # example routes for the first ends: one join over the step tables with both ends fixed
+        mids = [f"qp_s{i}.v" for i in range(1, k)]
+        joins = " ".join(f"JOIN qp_s{i} ON qp_s{i}.u = qp_s{i - 1}.v" for i in range(2, k + 1))
+        sel = ", ".join(f"{m} AS m{j}" for j, m in enumerate(mids, 1)) or "1 AS one"
+        shown = rows[:10] if examples > 0 else []
+        for r in rows:
+            r["examples"] = []
+        for r in shown:
+            found = self._rows(f"SELECT DISTINCT {sel} FROM qp_s1 {joins} WHERE qp_s1.u = ? AND qp_s{k}.v = ?"
+                               + "".join(f" AND {m} <> ?" for m in mids) + " ORDER BY ALL LIMIT ?",
+                               [start_id, r["id"], *([start_id] * len(mids)), min(int(examples), 5)])
+            r["examples"] = [{"nodes": [start_id, *(f[f"m{j}"] for j in range(1, k)), r["id"]]} for f in found]
+        ids = sorted({x for r in shown for e in r["examples"] for x in e["nodes"]})
+        names = dict(self.con.execute(f"SELECT id, name FROM nodes WHERE id IN ({', '.join('?' for _ in ids)})", ids).fetchall()) if ids else {}
+        for r in shown:
+            for e in r["examples"]:
+                e["names"] = [names.get(x, x) for x in e["nodes"]]
+                e["edges"] = [self._best_edge(u, v, steps[j][0], tiers) for j, (u, v) in enumerate(zip(e["nodes"], e["nodes"][1:], strict=False))]
+        return self._wrap(start=start, predicates=[p + ("^-1" if rev else "") for p, rev in steps], ends=rows,
+                          total_ends=total["ends"], total_routes=int(total["routes"]),
+                          note="routes = number of walks from the start to that entity along the chain (a walk may pass "
+                               "through the same middle entity twice; it never returns to the start). More routes mostly "
+                               "means a better-connected entity, not a stronger link: end_degree is how many last-step "
+                               "edges the entity has in the whole graph, so compare routes with it before reading anything "
+                               "into a rank. Predicted edges are never followed. Examples are given for the first 10 ends.")
+
+    def _ancestors(self, disease_id: str) -> list[str]:
+        return [r["id"] for r in self._rows(
+            "WITH RECURSIVE up(id, depth) AS (SELECT object, 1 FROM edges_shippable WHERE predicate = 'IS_A' AND subject = ? "
+            "UNION SELECT e.object, up.depth + 1 FROM up JOIN edges_shippable e ON e.predicate = 'IS_A' AND e.subject = up.id WHERE up.depth < 20) "
+            "SELECT id, min(depth) AS d FROM up GROUP BY id ORDER BY d, id", [disease_id])]
+
+    def explain_hypothesis(self, drug_id: str, disease_id: str, limit: int = 10) -> dict:
+        """Everything the graph holds for and against one drug-disease hypothesis: the prediction rows, what is already
+        known about the pair (approved, in trials, contraindicated, also for parent diseases), the drug's targets and
+        the disease's genes, connecting paths, and how well studied the targets and the disease already are."""
+        drug, disease = self._node(drug_id), self._node(disease_id)
+        if not drug or drug["node_type"] != "drug":
+            return self._missing(drug_id)
+        if not disease or disease["node_type"] != "disease":
+            return self._missing(disease_id)
+        n = _clamp(limit)
+        hyps = []
+        for t, cols in self.hyp_tables.items():
+            if "drug" in cols and "disease" in cols:
+                for r in self._rows(f"SELECT {', '.join(cols)} FROM {t} WHERE drug = ? AND disease = ?", [drug_id, disease_id]):
+                    hyps.append(r | {"table": t, "evidence_type": "predicted", "source": f"DIG {t.removeprefix('pred_')}", "label": LABEL})
+        lineage = [disease_id, *self._ancestors(disease_id)]
+        marks = ", ".join("?" for _ in lineage)
+        known = self._rows(
+            f"SELECT e.predicate, CASE WHEN e.subject = ? THEN e.object ELSE e.subject END AS disease, n.name AS disease_name, "
+            f"e.evidence_type, e.source, e.source_version FROM edges_shippable e "
+            f"LEFT JOIN nodes n ON n.id = CASE WHEN e.subject = ? THEN e.object ELSE e.subject END "
+            f"WHERE e.predicate IN ({', '.join('?' for _ in KNOWN_PAIR)}) AND ((e.subject = ? AND e.object IN ({marks})) OR (e.object = ? AND e.subject IN ({marks}))) "
+            f"ORDER BY e.predicate, {EVIDENCE_ORDER}, disease", [drug_id, drug_id, *KNOWN_PAIR, drug_id, *lineage, drug_id, *lineage])
+        for r in known:
+            r["on"] = "this disease" if r["disease"] == disease_id else "a parent disease"
+        targets = self._neighbours(drug_id, ["DRUG_TARGETS"], MAX_LIMIT)
+        genes = {g["id"]: g for g in self._neighbours(disease_id, ["CAUSED_BY_GENE", "GWAS_LOCUS"], MAX_LIMIT)}
+        shared = [{"id": t["id"], "name": t["name"], "target_edge": {k: t[k] for k in ("predicate", "evidence_type", "source", "source_version")},
+                   "disease_edge": {k: genes[t["id"]][k] for k in ("predicate", "evidence_type", "source", "source_version")}}
+                  for t in targets if t["id"] in genes]
+        novelty = None
+        if self.novelty.exists():
+            cur = duckdb.execute("SELECT * FROM read_parquet(?) WHERE drug = ? AND disease = ?", [str(self.novelty), drug_id, disease_id])
+            cols = [d[0] for d in cur.description]
+            row = cur.fetchone()
+            if row:
+                novelty = {c: v for c, v in zip(cols, row, strict=True) if c in NOVELTY_COLS}
+        ensemble = None
+        if self.benchmark.exists():
+            from .web_v3 import ensemble_meta
+            m = ensemble_meta(json.loads(self.benchmark.read_text()), None)
+            ensemble = {"beat_popularity_on_zero_shot_split": m["validated"], "delta_vs_popularity": m.get("deltaVsPopularity")}
+        against = [r for r in known if r["predicate"] == "CONTRAINDICATED_FOR"]
+        return self._wrap(
+            drug=drug, disease=disease, is_a_dig_hypothesis=bool(hyps), hypothesis_rows=hyps,
+            already_known=[r for r in known if r["predicate"] != "CONTRAINDICATED_FOR"], counter_evidence=against,
+            targets=targets[:n], n_targets=len(targets), disease_genes=list(genes.values())[:n], n_disease_genes=len(genes),
+            targets_that_are_disease_genes=shared, paths=self.explain_path(drug_id, disease_id, limit=n)["paths"],
+            novelty=novelty, ensemble_benchmark=ensemble,
+            not_checked=["failed or stopped clinical trials (ClinicalTrials.gov is local-only, so no trial outcome is in this output)",
+                         "whether the drug-disease pair itself has been studied in the literature (no open pair-level table)",
+                         "dose, exposure and tissue: a network path says nothing about them"],
+            note="This collects what the graph holds; it does not weigh it. already_known lists approvals, off-label use and "
+                 "trials for the disease or a parent disease: a hypothesis that is already approved for a parent is not new. "
+                 "counter_evidence lists contraindications only. An empty list means nothing of that kind is recorded, not "
+                 "that the drug is safe or untested. hypothesis_rows are predictions: z is network proximity, not efficacy, "
+                 "and on prospective benchmarks no DIG scorer beats ranking by popularity (reports/v3/benchmark.md). novelty "
+                 "describes paper counts of the targets and the disease (percentile near 1 = very well studied); it is not a "
+                 "score. Paths show that the entities are connected, not that the drug acts through them.")
+
     def cite_sources(self, only_used: bool = True) -> dict:
         """Every data source with version, licence and whether it may be redistributed."""
         rows = []
@@ -236,7 +379,8 @@ class Backend:
                                              "no tool of this server returns their rows.")
 
 
-TOOLS = ["search_entity", "get_disease_profile", "get_module", "get_hypotheses", "explain_path", "compare_diseases", "cite_sources"]
+TOOLS = ["search_entity", "get_disease_profile", "get_module", "get_hypotheses", "explain_path", "compare_diseases", "cite_sources",
+         "query_path", "explain_hypothesis"]
 
 
 def build_server(backend: Backend | None = None):
@@ -281,6 +425,16 @@ def build_server(backend: Backend | None = None):
     @srv.tool(description=Backend.compare_diseases.__doc__)
     def compare_diseases(disease_a: str, disease_b: str, limit: int = 20) -> str:
         return text(be.compare_diseases)(disease_a=disease_a, disease_b=disease_b, limit=limit)
+
+    @srv.tool(description=Backend.query_path.__doc__)
+    def query_path(start_id: str, predicates: list[str], end_type: str | None = None, limit: int = 20,
+                   include_text_mined: bool = False, examples: int = 2) -> str:
+        return text(be.query_path)(start_id=start_id, predicates=predicates, end_type=end_type, limit=limit,
+                                   include_text_mined=include_text_mined, examples=examples)
+
+    @srv.tool(description=Backend.explain_hypothesis.__doc__)
+    def explain_hypothesis(drug_id: str, disease_id: str, limit: int = 10) -> str:
+        return text(be.explain_hypothesis)(drug_id=drug_id, disease_id=disease_id, limit=limit)
 
     @srv.tool(description=Backend.cite_sources.__doc__)
     def cite_sources(only_used: bool = True) -> str:

@@ -205,7 +205,10 @@ def test_release_ships_only_shippable_edges(built, tmp_path):
 def be(built):
     from dig.mcp_server import Backend
     out, _ = built
-    return Backend(out / "dig.duckdb", modules=out / "no_modules.parquet")
+    nov = out / "novelty.parquet"
+    pl.DataFrame({"drug": ["CHEMBL1"], "disease": ["MONDO:2"], "n_targets": [1], "target_pct_median": [0.9], "least_studied_target": ["ENSG4"],
+                  "disease_pct": [0.8], "trial_failed": [True]}).write_parquet(nov)
+    return Backend(out / "dig.duckdb", modules=out / "no_modules.parquet", novelty=nov, benchmark=out / "no_benchmark.json")
 
 
 def _edge_rows(obj):
@@ -236,6 +239,8 @@ def test_search_and_profile(be):
 
 def test_local_only_sources_never_appear(be):
     blob = json.dumps([be.get_disease_profile("MONDO:1"), be.explain_path("ENSG1", "ENSG3", include_text_mined=True),
+                       be.query_path("MONDO:1", ["CAUSED_BY_GENE", "INTERACTS_WITH"], include_text_mined=True),
+                       be.query_path("MONDO:1", ["METABOLITE_ASSOCIATED"]), be.explain_hypothesis("CHEMBL1", "MONDO:2"),
                        be.compare_diseases("MONDO:1", "MONDO:2"), be.get_hypotheses(), be.get_module("MONDO:1")], default=str)
     assert "HMDB" not in blob and "HuRI" not in blob and "NCT0" not in blob and "trial_ids" not in blob
     assert "DisGeNET" not in blob
@@ -287,7 +292,91 @@ def test_cite_sources_flags_local_only(be):
     assert s["ctd_chem_disease"]["local_only"] is True
 
 
-def test_mcp_server_registers_seven_read_only_tools(be):
+def test_query_path_known_answers(be):
+    # one step: asthma's causal gene (the DisGeNET copy of the edge is local-only, the GenCC one is reported)
+    r = be.query_path("MONDO:1", ["CAUSED_BY_GENE"])
+    assert [(e["id"], e["routes"], e["end_degree"]) for e in r["ends"]] == [("ENSG1", 1, 1)]
+    assert r["ends"][0]["examples"][0]["edges"][0] == {"subject": "MONDO:1", "predicate": "CAUSED_BY_GENE", "object": "ENSG1",
+                                                       "evidence_type": "curated", "source": "GenCC", "source_version": "v2"}
+    # children of the parent class, then their GWAS genes: IL13 is reached through asthma and through eczema
+    r = be.query_path("MONDO:3", ["IS_A^-1", "GWAS_LOCUS"])
+    assert [(e["id"], e["name"], e["routes"], e["end_degree"]) for e in r["ends"]] == [("ENSG2", "IL13", 2, 2)]
+    assert (r["total_ends"], r["total_routes"]) == (1, 2)
+    assert [e["nodes"] for e in r["ends"][0]["examples"]] == [["MONDO:3", "MONDO:1", "ENSG2"], ["MONDO:3", "MONDO:2", "ENSG2"]]
+    assert be.query_path("MONDO:3", ["IS_A", "GWAS_LOCUS"])["ends"] == []      # plain IS_A goes to parents; the class has none
+    # three steps, the mechanistic route: drug -> target -> interactor -> disease. The reverse step is found without "^-1"
+    r = be.query_path("CHEMBL1", ["DRUG_TARGETS", "INTERACTS_WITH", "CAUSED_BY_GENE"])
+    assert [(e["id"], e["routes"]) for e in r["ends"]] == [("MONDO:2", 1)]
+    ex = r["ends"][0]["examples"][0]
+    assert ex["names"] == ["DUPILUMAB", "STAT6", "FLG", "eczema"] and [e["source"] for e in ex["edges"]] == ["ChEMBL", "STRING", "GenCC"]
+    # the walk never returns to the start, and end_type filters the ends
+    r = be.query_path("MONDO:1", ["GWAS_LOCUS", "GWAS_LOCUS"])
+    assert [(e["id"], e["routes"]) for e in r["ends"]] == [("MONDO:2", 1)]
+    assert be.query_path("MONDO:1", ["GWAS_LOCUS", "GWAS_LOCUS"], end_type="gene")["ends"] == []
+    assert be.query_path("MONDO:1", ["CAUSED_BY_GENE"], examples=0)["ends"][0]["examples"] == []
+
+
+def test_query_path_never_follows_predicted_or_local_only_edges_and_rejects_unknown_predicates(be):
+    # asthma - FLG exists only as a predicted edge; IL4 - FLG only in HuRI (local-only)
+    assert be.query_path("MONDO:1", ["ASSOCIATED_WITH_GENE"], include_text_mined=True)["ends"] == []
+    assert be.query_path("ENSG1", ["INTERACTS_WITH"])["ends"] == []
+    assert be.query_path("MONDO:1", ["METABOLITE_ASSOCIATED"])["ends"] == []
+    bad = be.query_path("MONDO:1", ["CAUSED_BY_GENE'; DROP TABLE nodes; --"])
+    assert "unknown predicate" in bad["error"] and "CAUSED_BY_GENE" in bad["predicates"]
+    assert "error" in be.query_path("MONDO:1", []) and "error" in be.query_path("MONDO:1", ["IS_A"] * 4)
+    assert "error" in be.query_path("MONDO:999", ["IS_A"])
+    assert be.search_entity("asthma")["results"]                               # the store is untouched
+
+
+def test_explain_hypothesis_collects_for_and_against(be):
+    r = be.explain_hypothesis("CHEMBL1", "MONDO:2")
+    assert r["is_a_dig_hypothesis"] is True and [h["table"] for h in r["hypothesis_rows"]] == ["pred_drug_repurposing_hypotheses_v3_signed"]
+    h = r["hypothesis_rows"][0]
+    assert (h["z"], h["evidence_type"], h["label"]) == (-3.1, "predicted", "hypothesis, not medical advice") and "trial_ids" not in h
+    assert (r["n_targets"], r["n_disease_genes"]) == (1, 2) and r["targets"][0]["name"] == "STAT6"
+    assert r["targets_that_are_disease_genes"] == [] and r["already_known"] == [] and r["counter_evidence"] == []
+    assert ["CHEMBL1", "ENSG4", "ENSG3", "MONDO:2"] in [p["nodes"] for p in r["paths"]]
+    assert r["novelty"] == {"n_targets": 1, "target_pct_median": 0.9, "least_studied_target": "ENSG4", "disease_pct": 0.8}   # allow-list
+    assert r["ensemble_benchmark"] is None and len(r["not_checked"]) == 3
+    blob = json.dumps(r, default=str)
+    assert "NCT0" not in blob and "trial_failed" not in blob and "HuRI" not in blob and "DisGeNET" not in blob
+    # a pair that is already an approved treatment: reported as known, and it is not a DIG hypothesis
+    k = be.explain_hypothesis("CHEMBL1", "MONDO:1")
+    assert k["is_a_dig_hypothesis"] is False and k["novelty"] is None
+    assert [(x["predicate"], x["disease"], x["on"], x["source"]) for x in k["already_known"]] == [("TREATED_BY", "MONDO:1", "this disease", "ChEMBL")]
+    assert "error" in be.explain_hypothesis("MONDO:1", "MONDO:2") and "error" in be.explain_hypothesis("CHEMBL1", "ENSG1")
+
+
+def test_explain_hypothesis_reads_parent_diseases(tmp_path):
+    """Known answer: the drug is approved for the parent class and contraindicated for the grandparent; both are found
+    for the child disease and marked as coming from a parent."""
+    from dig.mcp_server import Backend
+    nodes = pl.DataFrame([{"id": i, "name": n, "category": "c", "node_type": t, "source": "t", "source_version": "1", "attributes": "{}"}
+                          for i, n, t in [("MONDO:1", "child", "disease"), ("MONDO:2", "parent", "disease"), ("MONDO:3", "grandparent", "disease"),
+                                          ("CHEMBL1", "DRUG", "drug"), ("ENSG1", "G", "gene")]])
+    rows = [("MONDO:1", "IS_A", "MONDO:2", "MONDO", "v1", "curated", None), ("MONDO:2", "IS_A", "MONDO:3", "MONDO", "v1", "curated", None),
+            ("MONDO:2", "TREATED_BY", "CHEMBL1", "ChEMBL", "37", "curated", None),
+            ("CHEMBL1", "CONTRAINDICATED_FOR", "MONDO:3", "MeDIC", "1", "text_mined", None),
+            ("CHEMBL1", "DRUG_TARGETS", "ENSG1", "ChEMBL", "37", "curated", None), ("MONDO:1", "CAUSED_BY_GENE", "ENSG1", "GenCC", "v2", "curated", 1.0)]
+    edges = collapse(pl.DataFrame([dict(zip(["subject", "predicate", "object", "source", "source_version", "evidence_type", "score"], r, strict=True))
+                                   | {"qualifiers": None} for r in rows], schema=EDGE_SCHEMA))
+    nodes.write_parquet(tmp_path / "nodes.parquet")
+    edges.write_parquet(tmp_path / "edges.parquet")
+    (tmp_path / "pred").mkdir()
+    store.build(tmp_path / "nodes.parquet", tmp_path / "edges.parquet", tmp_path / "store", tmp_path / "pred")
+    bench = tmp_path / "benchmark.json"
+    bench.write_text(json.dumps({"splits": {"zero_shot_disease": {"leaderboard": [
+        {"scorer": "ensemble_stacker", "delta_vs_popularity_mean": 0.01, "delta_vs_popularity_ci": [-0.02, 0.04]}]}}}))
+    r = Backend(tmp_path / "store" / "dig.duckdb", modules=tmp_path / "x", novelty=tmp_path / "x", benchmark=bench).explain_hypothesis("CHEMBL1", "MONDO:1")
+    assert r["is_a_dig_hypothesis"] is False and r["hypothesis_rows"] == []
+    assert [(x["predicate"], x["disease_name"], x["on"]) for x in r["already_known"]] == [("TREATED_BY", "parent", "a parent disease")]
+    assert [(x["predicate"], x["disease"], x["evidence_type"], x["on"]) for x in r["counter_evidence"]] == [
+        ("CONTRAINDICATED_FOR", "MONDO:3", "text_mined", "a parent disease")]
+    assert [(s["id"], s["target_edge"]["source"], s["disease_edge"]["source"]) for s in r["targets_that_are_disease_genes"]] == [("ENSG1", "ChEMBL", "GenCC")]
+    assert r["ensemble_benchmark"] == {"beat_popularity_on_zero_shot_split": False, "delta_vs_popularity": [0.01, -0.02, 0.04]}
+
+
+def test_mcp_server_registers_its_read_only_tools(be):
     pytest.importorskip("mcp")
     import asyncio
 
@@ -298,3 +387,6 @@ def test_mcp_server_registers_seven_read_only_tools(be):
     res = asyncio.run(srv.call_tool("search_entity", {"query": "eczema"}))
     text = json.dumps(res, default=lambda o: getattr(o, "model_dump", lambda: str(o))())
     assert "MONDO:2" in text and "hypothesis, not medical advice" in text
+    assert len(M.TOOLS) == 9
+    res = asyncio.run(srv.call_tool("query_path", {"start_id": "MONDO:3", "predicates": ["IS_A^-1", "GWAS_LOCUS"]}))
+    assert "IL13" in json.dumps(res, default=lambda o: getattr(o, "model_dump", lambda: str(o))())

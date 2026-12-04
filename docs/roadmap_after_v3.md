@@ -240,6 +240,9 @@ Schneider, Ostaszewski and Balling (Disease Maps), Jensen (DISEASES), Pico (Wiki
 1. Publish cross-reference mappings as SSSOM files and validate prefixes against Bioregistry.
 2. Add query-by-path and "explain this hypothesis" tools to the MCP server, and consider a Translator-style
    (TRAPI) endpoint so other agents can query DIG. Shippable edges only, as now.
+   Status, 2026-12-04: `query_path` and `explain_hypothesis` are in `dig/mcp_server.py`, tested on synthetic stores and
+   not run on the real store. The TRAPI endpoint is not started: it would be a new public interface, so it waits for
+   a decision.
 3. Export modules to NDEx; link disease pages to curated Disease Maps where one exists.
 4. A design note comparing DIG with SPOKE, RTX-KG2, PrimeKG and the Clinical Knowledge Graph: what each has that DIG
    lacks, and the reverse.
