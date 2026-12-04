@@ -289,3 +289,14 @@ def random_edge() -> Split:
 
 SPLITS = {"time_split_genes": time_split_genes, "time_split_indications": time_split_indications,
           "zero_shot_disease": zero_shot_disease, "random_edge": random_edge}
+
+
+def _finngen() -> Split:
+    from .finngen_split import time_split_finngen
+    return time_split_finngen()
+
+
+# Splits that need tables which may not be on the machine (local-only sources); `available` is checked by bench.run.
+OPTIONAL_SPLITS = {"time_split_finngen": _finngen}
+LOCAL_ONLY_SPLITS = {"time_split_finngen"}       # per-disease results stay under data/, aggregates may be reported
+

@@ -22,6 +22,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
   `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
   and `npm run perf` still have to be run on the data machine.
+- **Roadmap R2, FinnGen prospective split** (`dig/eval/finngen_split.py`, split `time_split_finngen`): genes with a
+  new credible set between FinnGen R12 and R13 on strictly mapped endpoints. Optional and local-only in `make bench`
+  (per-disease rows stay under `data/`). Not yet run through the benchmark; a first count suggests it is small.
 - **Roadmap R2, FinnGen endpoint to MONDO mapping** (`dig/ingest/finngen_map.py`): ICD-10 patterns from the endpoint
   definitions joined to MONDO's ICD-10 cross-references, with the match quality on every row and a strict subset for
   benchmark labels. Local-only output.
