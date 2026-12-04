@@ -449,8 +449,9 @@ omnipath:
   redistribute: only edges whose every upstream resource permits it (OmniPath reports this per edge)
   bundle: commercial-licence subset only; academic-only edges local
   bytes: ~30-60 MB (TSV)
-  status: candidate
+  status: ok
   decision: 2026-12-02 not approved; not downloaded
+  approved: 2026-12-04, local analysis only; nothing ships until the per-edge licence filter's counts have been shown to Ekue
   deviation: CollecTRI under license=commercial returned no rows in the decoupler docs, so signed TF edges are likely local-only.
   recheck: 2026-12-04 the service's license filter is not applied (commercial, academic and ignore return identical rows, including HPRD and PhosphoSite). The `omnipath` dataset is 7.3 MB, 86,189 rows, 72,272 signed and directed. Any use needs a local per-edge filter from the /resources licence records; dated snapshots exist at archive.omnipathdb.org.
 
@@ -895,7 +896,7 @@ rejected_r2:
   - {name: GWAS Atlas, reason: "site did not answer on 2026-12-03; terms not verified"}
 
 # ------------------------------------------------------------------ roadmap R3 candidates (licence gate, 2026-12-04)
-# Proposed, NOT downloaded; waiting for Ekue's approval. Terms and sizes were read from the providers' pages and
+# Decisions by Ekue on 2026-12-04 are recorded per entry. Terms and sizes were read from the providers' pages and
 # HTTP headers on 2026-12-04. OmniPath (above) is part of this gate.
 
 collectri:
@@ -908,7 +909,8 @@ collectri:
   redistribute: only edges whose every upstream resource permits it, decided from OmniPath's per-resource licence records
   bundle: nothing until the per-edge filter has been run and read
   bytes: 8.2 MB (TSV, 64,516 rows)
-  status: candidate
+  status: ok
+  approved: 2026-12-04, local analysis only; nothing ships until the per-edge licence filter's counts have been shown to Ekue; not yet downloaded
   note: The service's own license=commercial filter returned the same rows as license=academic on 2026-12-04, so it cannot be relied on; the filter has to be applied locally.
 
 depmap:
@@ -921,7 +923,8 @@ depmap:
   redistribute: true (attribution)
   bundle: per-gene summaries only (share of lines dependent, common-essential flag)
   bytes: 429 MB (gene effect matrix) + two lists under 25 kB
-  status: candidate
+  status: ok
+  approved: 2026-12-04, shippable as per-gene summaries with attribution; not yet downloaded or ingested
   note: The portal's terms page could not be read (human-verification page); 24Q4 is the newest full release found on figshare.
 
 synlethdb:
@@ -934,7 +937,8 @@ synlethdb:
   redistribute: true (attribution)
   bundle: pairs with their evidence type and source
   bytes: 3.7 MB
-  status: candidate
+  status: ok
+  approved: 2026-12-04, curated pairs file only, shippable with attribution; not yet downloaded or ingested
   note: The record also holds model-predicted pairs (275 MB) and knowledge-graph edges (304 MB); neither is proposed. Evidence types in the file must be mapped to curated / statistical / text_mined / predicted before any use.
 
 clinpgx:
@@ -948,6 +952,7 @@ clinpgx:
   bundle: nothing
   bytes: 5.7 MB (two zips)
   status: candidate
+  decision: 2026-12-04 held; not downloaded
 
 repurposing_hub:
   name: Broad Drug Repurposing Hub drug annotations (clinical phase, mechanism, target, indication)
@@ -959,7 +964,8 @@ repurposing_hub:
   redistribute: unknown
   bundle: nothing
   bytes: 0.5 MB
-  status: candidate
+  status: ok
+  approved: 2026-12-04, local analysis only (non-commercial); never exported or bundled; not yet downloaded
 
 grand:
   name: GRAND aggregate tissue gene regulatory networks (PANDA)
@@ -972,6 +978,7 @@ grand:
   bundle: nothing
   bytes: not verified (cancer aggregate networks are listed at 335 MB each)
   status: candidate
+  decision: 2026-12-04 held (no written terms, files not reachable); not downloaded
   note: No sex-specific aggregate networks were found; single-sample networks (369 MB each) and the 142 GB edge file are not proposed.
 
 rejected_r3:
