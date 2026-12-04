@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed v3-hypotheses web web-dev web-audit deploy test lint
+.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest v3-hypotheses web web-dev web-audit deploy test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -54,6 +54,12 @@ r3-ingest:           ## roadmap R3: OmniPath and CollecTRI signed edges (local o
 
 r3-signed:           ## roadmap R3: the Phase 2 direction test on every signed graph, shortest paths and walk counts -> reports/v3/signed_r3.*
 	$(PY) -m dig.v3.signed_r3
+
+fetch-r4:            ## roadmap R4 sources approved 2026-12-04 (Human-GEM, ChEBI, Rhea, Reactome small molecules; about 570 MB)
+	$(PY) -m scripts.fetch_r4
+
+r4-ingest:           ## roadmap R4: open metabolite tables (metabolite-gene, metabolite-metabolite, metabolite-pathway) -> data/processed/metabolites_r4
+	$(PY) -m dig.ingest.metabolites_r4
 
 v3-hypotheses:       ## v3 Phase 5e: calibrated score, counter-evidence, robustness per hypothesis (run `make bench` first)
 	$(PY) -m dig.v3.hypotheses

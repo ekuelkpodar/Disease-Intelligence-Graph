@@ -58,6 +58,11 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   sources are local-only and strips local-only sources (versions, scores, qualifiers, `n_sources`, `score`) from
   mixed links; `source_counts` counts per source. Tests build their graph through `collapse()`. Not yet run on the
   real graph. Needs DuckDB 1.3 or later.
+- **Roadmap R4: open metabolite tables.** Human-GEM, Rhea, three Reactome small-molecule files and ChEBI (CC BY 4.0
+  or CC0, approved 2026-12-04) are read by `dig/ingest/metabolites_r4.py` into metabolite-gene, metabolite-metabolite
+  and metabolite-pathway tables with ChEBI ids (`make fetch-r4`, `make r4-ingest`). Tables only: no edge, predicate
+  or export. About 46% of the metabolites Human-GEM uses have no ChEBI id and are left out. No open
+  metabolite-to-disease source was found.
 - **Store: the shippable view is checked after it is built.** `make store` and `dig release` read `edges_shippable`
   back with the Python rule (`is_local_only`) and stop if a local-only source name or qualifier key is left, or if
   an edge's per-source lists are not parallel. `store.json` gains `local_only_filter` (edges in, dropped, stripped,

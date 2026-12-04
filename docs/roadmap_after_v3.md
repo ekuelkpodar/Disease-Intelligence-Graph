@@ -179,11 +179,14 @@ sources that can ship:
 2. Metabolite to disease links from metabolite GWAS and published metabolite-disease atlases, as `statistical`.
 3. A metabolite-metabolite reaction network, so a disease's metabolites can be read as a pathway and not a list.
 
-Status (2026-12-04): licence gate opened. Candidates are in `sources.yaml` under "roadmap R4": Human-GEM, ChEBI,
-Rhea and three more Reactome files look shippable (CC BY 4.0 or CC0); MetaNetX and the 2025 metabolome-phenome
-atlas are held; MarkerDB, PathBank, BiGG/Recon3D, VMH, KEGG and two paper data sets are not proposed. Item 2 has no
-new open table yet: the metabolite GWAS already in DIG (GWAS Catalog through Open Targets) is the only shippable
-metabolite-to-disease evidence found. Nothing is approved, downloaded or written.
+Status (2026-12-04): licence gate decided. Human-GEM, ChEBI, Rhea and three more Reactome files are approved as
+shippable (CC BY 4.0 or CC0); MetaNetX and the 2025 metabolome-phenome atlas are held; MarkerDB, PathBank,
+BiGG/Recon3D, VMH, KEGG and two paper data sets are not proposed. Items 1 and 3 have an ingest
+(`dig/ingest/metabolites_r4.py`, `make fetch-r4`, `make r4-ingest`) that writes metabolite-gene, metabolite-metabolite
+and metabolite-pathway tables with ChEBI ids; nothing is in the graph or the web bundle yet. Known limit: about 46%
+of the metabolites Human-GEM uses have no ChEBI id and are left out. Item 2 has no new open table: the metabolite
+GWAS already in DIG (GWAS Catalog through Open Targets) is the only shippable metabolite-to-disease evidence found,
+so the "done when" below cannot be met in full yet.
 
 Done when: the metabolite layer on the public site is built only from shippable sources, `make web-audit` is clean,
 and the Phase 4 metabolomics evaluation is re-run on the new layer.

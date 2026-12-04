@@ -991,22 +991,24 @@ rejected_r3:
   - {name: SignaLink 3, reason: "no licence on the site and the download needs a form with email and institution"}
 
 # ------------------------------------------------------------------ roadmap R4 candidates (licence gate, 2026-12-04)
-# An open metabolite layer to replace HMDB on the public site. Nothing below is approved or downloaded. Terms and
+# An open metabolite layer to replace HMDB on the public site. Decisions by Ekue on 2026-12-04 are recorded per
+# entry: Human-GEM, ChEBI, Rhea and the Reactome files are approved; the other two are held. Terms and
 # sizes were read from the providers' pages, licence files and HTTP headers on 2026-12-04. One exception to "nothing
 # downloaded": Human-GEM's metabolites.tsv (2.5 MB) was streamed once to count identifier coverage and not stored.
 
 human_gem:
   name: Human-GEM (Human1) genome-scale metabolic model, SysBioChalmers
   layer: metabolite to enzyme gene, and a metabolite-metabolite reaction network (roadmap R4 items 1 and 3)
-  version: 2.1.1 per version.txt on the main branch (pin a release tag at ingest)
+  version: 2.1.1
   url: https://github.com/SysBioChalmers/Human-GEM
   license: CC BY 4.0 (LICENSE.md in the repository)
   commercial: true
   redistribute: true (attribution)
   bundle: metabolite-gene links, reaction edges between metabolites, metabolite names and identifiers
   bytes: about 12 MB (model/Human-GEM.yml 7.5 MB, metabolites.tsv 2.5 MB, genes.tsv 1.1 MB, reactions.tsv 1.0 MB)
-  status: candidate
-  recommendation: approve as shippable; the main source for R4 items 1 and 3
+  status: ok
+  approved: 2026-12-04, shippable with attribution
+  ingest: dig/ingest/metabolites_r4.py -> data/processed/metabolites_r4/ (not in the graph or the web bundle)
   note: >-
     Genes are Ensembl ids. metabolites.tsv has 8,374 compartment-specific rows; 5,015 carry a ChEBI id and 4,130 an
     HMDB id (HMDB ids are identifiers only; nothing is taken from HMDB). Metabolites without a ChEBI id would need
@@ -1016,44 +1018,47 @@ human_gem:
 chebi:
   name: ChEBI ontology (Chemical Entities of Biological Interest), EMBL-EBI
   layer: metabolite node names, synonyms, classes and cross-references for the open metabolite layer (R4)
-  version: monthly release, files dated 2026-11-05
+  version: 257 (2026-11-05)
   url: https://ftp.ebi.ac.uk/pub/databases/chebi/ontology/chebi_lite.obo.gz
   license: CC BY 4.0 (ChEBI About page), under EMBL-EBI terms of use
   commercial: true
   redistribute: true (attribution)
   bundle: metabolite names and ChEBI class per metabolite node
   bytes: 7.9 MB (chebi_lite.obo.gz); the full chebi.obo.gz with cross-references is 47.7 MB
-  status: candidate
-  recommendation: approve as shippable; needed for names and classes whichever reaction source is chosen
+  status: ok
+  approved: 2026-12-04, shippable with attribution
+  ingest: dig/ingest/metabolites_r4.py -> data/processed/metabolites_r4/ (not in the graph or the web bundle)
   note: Metabolite nodes are HMDB-prefixed today; moving them to ChEBI changes node ids the web app reads, so ask before that step.
 
 rhea:
   name: Rhea expert-curated biochemical reactions (SIB), with the UniProt enzyme mapping
   layer: reaction participants as ChEBI ids, reaction to human enzyme; a second reaction source beside Human-GEM (R4)
-  version: release 143 (2026-11-04)
+  version: 143 (2026-11-04)
   url: https://ftp.expasy.org/databases/rhea/
   license: CC BY 4.0 (Rhea licence page; states that commercial use is allowed with credit)
   commercial: true
   redistribute: true (attribution)
   bundle: reaction edges between metabolites and metabolite-enzyme links, where used
-  bytes: about 30 MB (rhea.rdf.gz 8.9 MB, rhea2uniprot_sprot.tsv 8.9 MB, rhea-reaction-smiles.tsv 11.6 MB, rhea-directions.tsv 0.5 MB)
-  status: candidate
-  recommendation: approve as shippable, as a cross-check of Human-GEM (an edge in both sources is stronger than an edge in one)
+  bytes: about 21 MB (rhea.rdf.gz 8.9 MB, rhea2uniprot_sprot.tsv 8.9 MB, chebi_pH7_3_mapping.tsv 3.1 MB)
+  status: ok
+  approved: 2026-12-04, shippable with attribution
+  ingest: dig/ingest/metabolites_r4.py -> data/processed/metabolites_r4/ (not in the graph or the web bundle)
   note: Covers all species; human enzymes are selected through UniProt accessions, which DIG already maps. Not human-specific, so no compartment or tissue context.
 
 reactome_small_molecules:
   name: Reactome small-molecule mappings (ChEBI2Reactome, ChEBI2ReactomeReactions, Ensembl2ReactomeReactions)
   layer: metabolite to pathway and metabolite to gene through a shared reaction (R4); Reactome is already a DIG source
-  version: files dated 2026-10-18 (current release)
+  version: current release, files dated 2026-10-18
   url: https://reactome.org/download/current/ChEBI2Reactome.txt
   license: CC0 for data and files derived from it (Reactome licence agreement, section 1c)
   commercial: true
   redistribute: true
   bundle: metabolite-pathway links
-  bytes: not reported by the server for these three files (the gene file of the same kind, already used, is 191 MB)
-  status: candidate
-  recommendation: approve as shippable; three more files from a source already approved
-  note: Read the sizes with a ranged request before downloading; expect a few hundred MB in total, under the 2 GB limit.
+  bytes: 527 MB (ChEBI2Reactome 14 MB, ChEBI2ReactomeReactions 31 MB, Ensembl2ReactomeReactions 481 MB, all species)
+  status: ok
+  approved: 2026-12-04, shippable
+  ingest: dig/ingest/metabolites_r4.py -> data/processed/metabolites_r4/ (not in the graph or the web bundle)
+  note: Only rows for Homo sapiens with evidence code TAS are used; IEA rows are counted and dropped.
 
 metanetx:
   name: MetaNetX MNXref cross-reference table (chem_xref)
@@ -1066,7 +1071,8 @@ metanetx:
   bundle: nothing (used only to join identifiers at build time)
   bytes: not reported by the server
   status: candidate
-  recommendation: hold; Human-GEM already carries ChEBI ids, so add this only if the join leaves too many metabolites unmapped
+  decision: 2026-12-04 held; not downloaded
+  recommendation: add only if the ChEBI join leaves too many metabolites unmapped
 
 metabolome_phenome_atlas:
   name: Metabolome-phenome atlas (UK Biobank NMR, 274,241 adults; metabolite-disease associations, colocalisation)
@@ -1079,7 +1085,8 @@ metabolome_phenome_atlas:
   bundle: nothing
   bytes: not verified
   status: candidate
-  recommendation: hold until the portal's licence text and a bulk download are confirmed; do not scrape the web tool
+  decision: 2026-12-04 held; not downloaded
+  recommendation: revisit when the portal's licence text and a bulk download are confirmed; do not scrape the web tool
 
 rejected_r4:
   - {name: MarkerDB, reason: "CC BY-NC 4.0 (About page): non-commercial, same position as HMDB"}
