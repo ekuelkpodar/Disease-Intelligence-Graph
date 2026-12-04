@@ -39,7 +39,8 @@ import polars as pl
 
 from ..config import PROCESSED, RAW
 
-DEFINITIONS = {"R12": "FINNGEN_ENDPOINTS_DF12_Final_2023-05-17_public.xlsx",
+DEFINITIONS = {"R6": "FINNGEN_ENDPOINTS_DF6_2020-06-08_public.xlsx",
+               "R12": "FINNGEN_ENDPOINTS_DF12_Final_2023-05-17_public.xlsx",
                "R13": "FINNGEN_ENDPOINTS_DF13_Final_2025-08-14_public.xlsx"}
 DEF_DIR = RAW / "finngen" / "definitions"
 OUT = PROCESSED / "finngen"
@@ -241,15 +242,15 @@ def changed_definitions(old: dict[str, dict], new: dict[str, dict]) -> set[str]:
     return {n for n in set(old) & set(new) if own_patterns(n, old)[0] != own_patterns(n, new)[0]}
 
 
-def strict(mapping: pl.DataFrame) -> pl.DataFrame:
+def strict(mapping: pl.DataFrame, since: str | None = None) -> pl.DataFrame:
     """The subset fit for labels: one endpoint to one MONDO class, exact code, a WHO-compatible cross-reference,
-    its own codes, every alternative mapped, no exclusions or conditions, and a definition that did not change between the two freezes."""
-    cols = mapping.columns
+    its own codes, every alternative mapped, no exclusions or conditions and, with `since`, an ICD-10 definition
+    that is the same as in that older release (column `changed_since_<release>`)."""
     ok = ((pl.col("match") == "exact") & (pl.col("scheme") == "who") & (pl.col("via") == "own") & (pl.col("n_mondo") == 1)
           & ~pl.col("conditional") & ~pl.col("has_exclusion") & ~pl.col("dropped_broad_alternative")
           & (pl.col("unmapped_alternatives") == 0))
-    if "definition_changed" in cols:
-        ok = ok & ~pl.col("definition_changed")
+    if since is not None:
+        ok = ok & ~pl.col(f"changed_since_{since}")
     return mapping.filter(ok)
 
 
@@ -266,18 +267,25 @@ def run() -> dict:
     if not defs:
         raise FileNotFoundError("no FinnGen definition spreadsheet; run `make fetch-r2`")
     ep = pl.read_parquet(OUT / "endpoints.parquet")
-    changed = changed_definitions(defs["R12"], defs["R13"]) if len(defs) == 2 else set()
+    rels = list(defs)
+    latest = rels[-1]
+    changed = {r: changed_definitions(defs[r], defs[latest]) for r in rels[:-1]}
+    in_old = {r: set(defs[r]) for r in rels[:-1]}
     parts, summary = [], {"local_only": True, "icd10_codes_in_mondo": {"who": len(who), "cm": len(cm)},
-                          "definitions_changed_R12_to_R13": len(changed)}
+                          "definitions_changed": {f"{r}_to_{latest}": len(c) for r, c in changed.items()}}
     for rel, d in defs.items():
         names = sorted(ep.filter(pl.col("release") == rel)["phenocode"].to_list())
         m, why = map_endpoints(d, who, cm, anc, names)
-        m = m.with_columns(pl.lit(rel).alias("release"), pl.col("phenocode").is_in(sorted(changed)).alias("definition_changed"))
+        # an endpoint that did not exist in the older definitions counts as changed
+        m = m.with_columns(pl.lit(rel).alias("release"),
+                           *[(pl.col("phenocode").is_in(sorted(c)) | ~pl.col("phenocode").is_in(sorted(in_old[r])))
+                             .alias(f"changed_since_{r}") for r, c in changed.items()])
         parts.append(m)
-        s = strict(m)
         summary[rel] = {"endpoints_in_manifest": len(names), "outcome": why,
                         "endpoint_mondo_rows": m.height, "mondo_classes": m["mondo"].n_unique(),
-                        "strict_endpoints": s["phenocode"].n_unique(), "strict_mondo_classes": s["mondo"].n_unique()}
+                        "strict_endpoints": strict(m)["phenocode"].n_unique()}
+        if rel == latest:
+            summary[rel]["strict_endpoints_unchanged_since"] = {r: strict(m, r)["phenocode"].n_unique() for r in changed}
     out = pl.concat(parts)
     out.write_parquet(OUT / "endpoint_mondo.parquet")
     (PROCESSED / "finngen_map.json").write_text(json.dumps(summary, indent=2))

@@ -830,21 +830,22 @@ gnomad_constraint:
   note: The CC0 text names "primary data from the gnomAD exomes and genomes"; no separate statement for the constraint table was found.
 
 finngen:
-  name: FinnGen public summary results (R12 and R13 manifests, credible sets, endpoint definitions)
+  name: FinnGen public summary results (R6, R12 and R13 manifests, credible sets, endpoint definitions)
   layer: dated GWAS releases for a second prospective split
-  version: R12 (2024-11-04), R13 (2026-06-02)
+  version: R6 (early 2022), R12 (2024-11-04), R13 (2026-06-02)
   url: https://storage.googleapis.com/finngen-public-data-r13/summary_stats/finngen_R13_manifest.tsv
   license: no named licence; "freely used by the scientific community"; "not intended to serve as a basis for product development"
   commercial: unclear
   redistribute: unknown
   bundle: nothing (local evaluation and report statistics only)
-  bytes: about 25 MB on disk (two manifests, 2,790 credible-set summary files of 13.4 MB in total, two burden hit lists)
+  bytes: about 45 MB on disk (three manifests, 5,587 credible-set summary files of 21.2 MB in total, two burden hit lists, three definition spreadsheets)
   status: ok
   approved: 2026-12-03, manifests, credible sets and endpoint definitions only; local analysis only, never exported or bundled
+  approved_2: 2026-12-04, R6 added as the baseline of the prospective split (same file kinds; R5 was checked and has no gene column)
   ingest: dig/ingest/genetics_r2.py -> data/processed/finngen/ (local only)
   note: Full per-endpoint summary statistics, the annotation files and the full burden results are NOT fetched. Credible-set and burden paths come from the public bucket listing, not from a documented page.
   fetch: scripts/fetch_r2.py (files *.SUSIE.cred.summary.tsv under finemap/summary/, lof/data/finngen_<release>_sig.txt)
-  definitions: https://www.finngen.fi/en/researchers/clinical-endpoints (DF12 and DF13 endpoint spreadsheets; mapped to MONDO by dig/ingest/finngen_map.py, output local only)
+  definitions: https://www.finngen.fi/en/researchers/clinical-endpoints (DF6, DF12 and DF13 endpoint spreadsheets; mapped to MONDO by dig/ingest/finngen_map.py, output local only)
 
 eqtlgen:
   name: eQTLGen phase I significant cis- and trans-eQTLs (blood)

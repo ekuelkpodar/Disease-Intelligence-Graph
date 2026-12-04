@@ -2,8 +2,9 @@
 
   gnomad_constraint   gnomAD v4.1 constraint metrics TSV (CC0), 95.5 MB
   tcrd_tdl            Pharos canonical development-level table (CC BY-SA 4.0), 44.6 MB
-  finngen             R12 and R13: manifest, SuSiE credible-set summaries (one small file per endpoint, about 7 MB per
-                      release), the LoF burden hit list and the DF12 and DF13 endpoint definition spreadsheets. No named licence: LOCAL ONLY.
+  finngen             R6, R12 and R13: manifest, SuSiE credible-set summaries (one small file per endpoint, about 7 MB per
+                      release), the LoF burden hit list and the DF6, DF12 and DF13 endpoint definition spreadsheets. R6 (early 2022) is the baseline of the
+                      prospective split: R5 (2021) was checked and its small files carry no gene or lead variant. No named licence: LOCAL ONLY.
 The FinnGen per-endpoint summary statistics, annotation files and full fine-mapping output are NOT fetched.
 eQTLGen and the UK Biobank genetic-correlation set are held, and are not fetched.
 """
@@ -22,7 +23,10 @@ LIST = GCS + "storage/v1/b/{bucket}/o"
 SUFFIX = ".SUSIE.cred.summary.tsv"
 WORKERS = 8
 DEFS = "https://www.finngen.fi/sites/default/files/inline-files/"
-MANIFEST = {"R12": "summary_stats/finngen_R12_manifest.tsv", "R13": "summary_stats/finngen_R13_manifest.tsv"}
+# per release: manifest path, credible-set folder, burden hit list (None where the release has none)
+LAYOUT = {"R6": ("summary_stats/R6_manifest.tsv", "finemapping/summaries/", None),
+          "R12": ("summary_stats/finngen_R12_manifest.tsv", "finemap/summary/", "lof/data/finngen_R12_sig.txt"),
+          "R13": ("summary_stats/finngen_R13_manifest.tsv", "finemap/summary/", "lof/data/finngen_R13_sig.txt")}
 
 
 def listing(bucket: str, prefix: str) -> list[tuple[str, int]]:
@@ -43,13 +47,15 @@ def listing(bucket: str, prefix: str) -> list[tuple[str, int]]:
 def finngen(release: str) -> None:
     bucket = f"finngen-public-data-{release.lower()}"
     d = RAW / "finngen" / release
-    fetch(GCS + f"{bucket}/{MANIFEST[release]}", d / f"finngen_{release}_manifest.tsv")
-    fetch(GCS + f"{bucket}/lof/data/finngen_{release}_sig.txt", d / f"finngen_{release}_sig.txt")
+    manifest, folder, burden = LAYOUT[release]
+    fetch(GCS + f"{bucket}/{manifest}", d / f"finngen_{release}_manifest.tsv")
+    if burden:
+        fetch(GCS + f"{bucket}/{burden}", d / f"finngen_{release}_sig.txt")
     cred = d / "cred"
     cred.mkdir(parents=True, exist_ok=True)
     if (cred / "_COMPLETE").exists():
         return
-    files = [(n, z) for n, z in listing(bucket, "finemap/summary/") if n.endswith(SUFFIX)]
+    files = [(n, z) for n, z in listing(bucket, folder) if n.endswith(SUFFIX)]
 
     def one(name: str) -> None:
         out = cred / name.rsplit("/", 1)[1]
@@ -78,7 +84,7 @@ def main(which: list[str]) -> None:
         from dig.ingest.finngen_map import DEF_DIR, DEFINITIONS
         for name in DEFINITIONS.values():                   # endpoint definitions (ICD-10 patterns), under 1 MB each
             fetch(DEFS + name, DEF_DIR / name)
-        for release in ("R12", "R13"):
+        for release in LAYOUT:
             finngen(release)
 
 

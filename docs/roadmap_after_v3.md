@@ -119,7 +119,7 @@ FinnGen manifests and credible sets are approved for local analysis only, eQTLGe
 are held, and OpenGWAS, EpiGraphDB and GWAS Atlas are rejected. The ingest for the three approved sources is written
 (`dig/ingest/genetics_r2.py`). FinnGen endpoints are mapped to MONDO through
 ICD-10 (`dig/ingest/finngen_map.py`). The FinnGen prospective split is written
-(`dig/eval/finngen_split.py`) but looks too small with R12 as the baseline; widening it is an open decision.
+(`dig/eval/finngen_split.py`) with R6 (early 2022) as the baseline, because R12 to R13 gave too few diseases. It is still small.
 Still to do:
 use constraint and development level as features, and show them on gene pages.
 

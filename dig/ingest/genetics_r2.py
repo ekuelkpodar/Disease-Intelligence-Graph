@@ -3,7 +3,7 @@
   gnomad_constraint   gnomAD v4.1 gene constraint (CC0, shippable)          -> data/processed/gene_constraint.parquet
   tcrd_tdl            Pharos/TCRD target development level (CC BY-SA 4.0,   -> data/processed/gene_tdl.parquet
                       shippable with attribution and share-alike)
-  finngen             FinnGen R12 and R13 manifests, SuSiE credible-set     -> data/processed/finngen/*.parquet
+  finngen             FinnGen R6, R12 and R13 manifests, SuSiE credible-set     -> data/processed/finngen/*.parquet
                       summaries and LoF burden hits (no named licence:         (LOCAL ONLY: never exported, bundled
                       local analysis only)                                      or committed)
 
@@ -33,11 +33,13 @@ CONSTRAINT_FILE = RAW / "gnomad_constraint" / "gnomad.v4.1.constraint_metrics.ts
 TDL_FILE = RAW / "tcrd_tdl" / "pharos400_tdls_canonicals.csv"
 FINNGEN_RAW = RAW / "finngen"
 FINNGEN_OUT = PROCESSED / "finngen"
-RELEASES = ("R12", "R13")
+RELEASES = ("R6", "R12", "R13")            # R6 (early 2022) is the oldest release whose small files name a gene
+LATEST = "R13"
 TDL_ORDER = ("Tdark", "Tbio", "Tchem", "Tclin")           # least to most developed
 CONSTRAINT_COLS = {"gene": "symbol", "gene_id": "gene", "transcript": "transcript", "lof.oe_ci.upper": "loeuf",
                    "lof.pLI": "pli", "lof.oe": "lof_oe", "mis.z_score": "mis_z", "syn.z_score": "syn_z",
                    "constraint_flags": "flags"}
+MANIFEST_ALIASES = {"name": "phenotype", "n_cases": "num_cases", "n_controls": "num_controls"}   # R6 column names
 CS_COLS = ("trait", "region", "cs_id", "cs_log10bf", "cs_size", "good_cs", "low_purity", "v", "p", "beta", "prob",
            "most_severe", "gene_most_severe")
 
@@ -110,12 +112,16 @@ def endpoints(manifests: dict[str, pl.DataFrame]) -> pl.DataFrame:
     releases read here, so an endpoint first seen in the newer release can be told apart."""
     parts = []
     for rel, m in manifests.items():
+        m = m.rename({k: v for k, v in MANIFEST_ALIASES.items() if k in m.columns and v not in m.columns})
         _need(m, ["phenocode", "phenotype", "category", "num_cases", "num_controls"], f"FinnGen {rel} manifest")
         parts.append(m.select(pl.lit(rel).alias("release"), "phenocode", pl.col("phenotype").alias("name"), "category",
                               pl.col("num_cases").cast(pl.Int64), pl.col("num_controls").cast(pl.Int64)))
     df = pl.concat(parts)
-    first = df.group_by("phenocode").agg(pl.col("release").min().alias("first_release"))
-    return df.join(first, on="phenocode").sort("release", "phenocode")
+    order = {r: i for i, r in enumerate(manifests)}                 # the order given, oldest first ("R6" > "R12" as text)
+    first = (df.with_columns(pl.col("release").replace_strict(order).alias("_o")).sort("_o")
+             .group_by("phenocode", maintain_order=True).agg(pl.col("release").first().alias("first_release")))
+    return (df.join(first, on="phenocode").with_columns(pl.col("release").replace_strict(order).alias("_o"))
+            .sort("_o", "phenocode").drop("_o"))
 
 
 def credible_sets(raw: pl.DataFrame, release: str, symbols: dict[str, str]) -> pl.DataFrame:
@@ -144,7 +150,7 @@ def burden_hits(raw: pl.DataFrame, release: str, symbols: dict[str, str]) -> pl.
             .sort("phenocode", "symbol"))
 
 
-def new_pairs(cs: pl.DataFrame, old: str = "R12", new: str = "R13") -> pl.DataFrame:
+def new_pairs(cs: pl.DataFrame, old: str, new: str = LATEST) -> pl.DataFrame:
     """(endpoint, gene) pairs with a good credible set in `new` and none at all in `old`, restricted to endpoints
     that have credible sets in both releases, so a pair is not "new" only because its endpoint was added."""
     ok = cs.filter(pl.col("gene").is_not_null())
@@ -163,13 +169,17 @@ def read_credible_sets(release: str) -> pl.DataFrame:
     files = sorted((FINNGEN_RAW / release / "cred").glob("*.SUSIE.cred.summary.tsv"))
     if not files:
         raise FileNotFoundError(f"no FinnGen {release} credible-set files; run `make fetch-r2`")
-    return pl.concat([_read_tsv(f) for f in files], how="diagonal")
+    return pl.concat([_read_tsv(f).select(CS_COLS) for f in files])           # R6 repeats the `cs` header; unused
 
 
-def read_burden(release: str) -> pl.DataFrame:
-    """The header's last field holds commas and the rows have a ragged tail, so only the leading columns are kept."""
+def read_burden(release: str) -> pl.DataFrame | None:
+    """The header's last field holds commas and the rows have a ragged tail, so only the leading columns are kept.
+    None when the release has no burden hit list (R6)."""
+    path = FINNGEN_RAW / release / f"finngen_{release}_sig.txt"
+    if not path.exists():
+        return None
     rows = []
-    with open(FINNGEN_RAW / release / f"finngen_{release}_sig.txt", encoding="utf-8") as fh:
+    with open(path, encoding="utf-8") as fh:
         head = fh.readline().rstrip("\n").split("\t")[:6]
         rows.extend(line.rstrip("\n").split("\t")[:6] for line in fh if line.strip())
     return pl.DataFrame(rows, schema=head, orient="row")
@@ -198,7 +208,8 @@ def run() -> dict:
         FINNGEN_OUT.mkdir(parents=True, exist_ok=True)
         ep = endpoints({r: _read_tsv(FINNGEN_RAW / r / f"finngen_{r}_manifest.tsv") for r in have})
         cs = pl.concat([credible_sets(read_credible_sets(r), r, sym) for r in have])
-        bh = pl.concat([burden_hits(read_burden(r), r, sym) for r in have])
+        raw_bh = {r: read_burden(r) for r in have}
+        bh = pl.concat([burden_hits(b, r, sym) for r, b in raw_bh.items() if b is not None])
         ep.write_parquet(FINNGEN_OUT / "endpoints.parquet")
         cs.write_parquet(FINNGEN_OUT / "credible_sets.parquet")
         bh.write_parquet(FINNGEN_OUT / "burden_hits.parquet")
@@ -206,11 +217,14 @@ def run() -> dict:
                           "endpoints": {r: int((ep["release"] == r).sum()) for r in have},
                           "credible_sets": {r: int((cs["release"] == r).sum()) for r in have},
                           "credible_sets_with_gene": int(cs["gene"].is_not_null().sum()),
-                          "burden_hits": {r: int((bh["release"] == r).sum()) for r in have}}
-        if set(RELEASES) <= set(have):
-            npairs = new_pairs(cs)
-            npairs.write_parquet(FINNGEN_OUT / "new_pairs_R13.parquet")
-            out["finngen"]["new_endpoint_gene_pairs_R13"] = npairs.height
+                          "burden_hits": {r: int((bh["release"] == r).sum()) for r in have if raw_bh[r] is not None}}
+        if LATEST in have:
+            out["finngen"]["new_endpoint_gene_pairs"] = {}
+            for old in have:
+                if old != LATEST:
+                    npairs = new_pairs(cs, old)
+                    npairs.write_parquet(FINNGEN_OUT / f"new_pairs_{old}_{LATEST}.parquet")
+                    out["finngen"]["new_endpoint_gene_pairs"][f"{old}_to_{LATEST}"] = npairs.height
     else:
         out["finngen"] = "skipped: raw files missing"
     (PROCESSED / "genetics_r2.json").write_text(json.dumps(out, indent=2))

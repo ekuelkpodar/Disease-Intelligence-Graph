@@ -60,6 +60,8 @@ def test_mapping_known_answer():
                    "no_mondo_class": 1, "not_in_definitions": 1}
     assert got[("MI", "M:mi")]["unmapped_alternatives"] == 1                  # I22 has no class: MI is broader than M:mi
     assert F.strict(m)["phenocode"].to_list() == ["ASTHMA"]
+    m2 = m.with_columns((pl.col("phenocode") == "ASTHMA").alias("changed_since_R6"))
+    assert F.strict(m2).height == 1 and F.strict(m2, "R6").height == 0           # definition changed since R6
 
 
 def test_changed_definitions_are_found():

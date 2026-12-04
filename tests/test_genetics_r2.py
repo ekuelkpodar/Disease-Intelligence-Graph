@@ -55,10 +55,14 @@ def _manifest(rows):
 
 
 def test_endpoints_record_the_first_release():
-    ep = G.endpoints({"R12": _manifest([("E1", "one", "I", "10", "100")]),
+    r6 = pl.DataFrame([("E1", "one", "I", "8", "80")], schema=["phenocode", "name", "category", "n_cases", "n_controls"],
+                      orient="row")                                    # R6 uses other column names
+    ep = G.endpoints({"R6": r6, "R12": _manifest([("E1", "one", "I", "10", "100"), ("E3", "three", "I", "4", "50")]),
                       "R13": _manifest([("E1", "one", "I", "12", "110"), ("E2", "two", "II", "5", "90")])})
+    # releases are ordered as given, oldest first: "R6" sorts after "R12" as text and must not be treated as newer
     assert ep.select("release", "phenocode", "num_cases", "first_release").rows() == [
-        ("R12", "E1", 10, "R12"), ("R13", "E1", 12, "R12"), ("R13", "E2", 5, "R13")]
+        ("R6", "E1", 8, "R6"), ("R12", "E1", 10, "R6"), ("R12", "E3", 4, "R12"),
+        ("R13", "E1", 12, "R6"), ("R13", "E2", 5, "R13")]
 
 
 def _cs(rows):
@@ -79,7 +83,7 @@ def test_new_pairs_are_good_sets_absent_from_the_older_release():
     assert new.filter(pl.col("symbol") == "NOPE")["gene"].to_list() == [None]
     assert new.filter(pl.col("cs_id") == "f").select("symbol", "gene").rows() == [(None, None)]
     assert new["good_cs"].sum() == 6 and new["p"].to_list()[0] == pytest.approx(1e-9)
-    assert G.new_pairs(pl.concat([old, new])).rows() == [("E1", "ENSG00000000003")]
+    assert G.new_pairs(pl.concat([old, new]), "R12").rows() == [("E1", "ENSG00000000003")]
 
 
 def test_burden_file_with_a_ragged_tail_is_read(tmp_path, monkeypatch):
@@ -93,3 +97,4 @@ def test_burden_file_with_a_ragged_tail_is_read(tmp_path, monkeypatch):
     out = G.burden_hits(G.read_burden("R13"), "R13", SYM)
     assert out.select("phenocode", "gene", "beta", "mlogp").rows() == [("E1", "ENSG00000000001", 4.5, 98.5),
                                                                        ("E2", None, 0.5, 3.2)]
+    assert G.read_burden("R6") is None                                           # a release without a hit list
