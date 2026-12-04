@@ -4,32 +4,24 @@ read-only SQL entry point (`dig query "<SQL>"`).
 Layout (data/store/, gitignored like the rest of data/):
   nodes/node_type=<type>/*.parquet     hive-partitioned copy of data/graph/nodes.parquet
   edges/predicate=<PRED>/*.parquet     hive-partitioned copy of data/graph/edges.parquet
-  dig.duckdb                           tables: nodes, edges, edges_shippable, sources, and one table per
-                                       predictions/*.parquet (prefixed pred_, every row labelled a hypothesis)
-                                       views: evidence_counts, source_counts, edge_sources_shippable
+  dig.duckdb                           tables: nodes, edges, sources, and one table per predictions/*.parquet
+                                       (prefixed pred_, every row labelled a hypothesis)
+                                       views: edges_shippable, evidence_counts, source_counts
 Everything is written by DuckDB itself (COPY ... PARTITION_BY, CREATE TABLE AS SELECT FROM read_parquet), which
 streams, so the 7.2 M-edge graph never has to fit in memory (memory_limit is set for the 8 GB build machine).
 The KGX and Neo4j exports are unchanged.
 
-Edge schema. data/graph/edges.parquet is the collapsed graph (dig/graph/assemble.py `collapse`): one row per
-(subject, predicate, object, evidence_type) with the parallel lists `sources`, `source_versions`, `source_scores`
-(one entry per source), `n_sources`, `score` (the best source score) and `qualifiers` (a JSON object keyed by source
-name). There is no scalar `source` column. `edges` is a plain copy; build() refuses a file without these columns.
-
-Local-only data. `edges_shippable` applies the same rule as the web exporter (`shippable_edges` in
-dig/web_entities.py) to sources that are local-only (LOCAL_ONLY_EDGE_SOURCES: non-commercial, no-redistribution or
-unconfirmed licences):
-  * an edge whose every source is local-only is dropped;
-  * an edge with both kinds is kept with its shippable sources only: the local-only entries leave `sources`,
-    `source_versions`, `source_scores` and the keys of `qualifiers`, `n_sources` is recounted and `score` becomes the
-    best score among the sources that remain;
-  * where that cannot be done safely the store fails closed: a list that is not parallel to `sources` and
-    qualifiers that are not a JSON object become NULL on a stripped edge, a missing source name counts as
-    local-only, and an edge with no source list is dropped.
-It is a table, written once at build time, so the rule is not re-evaluated per query and build() can check the
-result: it reads back every source name and qualifier key in `edges_shippable` and raises if `is_local_only` matches
-one. The MCP server and the release tarball read that table (and `edge_sources_shippable`, one row per edge and
-source), never `edges`. `edges` and data/store/edges/ keep everything and stay on the machine.
+Local-only data. `edges` is the assembled graph as it is: one row per (subject, predicate, object, evidence_type) with
+list columns `sources`, `source_versions`, `source_scores`, a per-source `qualifiers` JSON object and `score` = the
+maximum over sources (dig/graph/assemble.py collapse). `edges_shippable` has the same rows and columns with every
+local-only source (LOCAL_ONLY_EDGE_SOURCES: non-commercial, no-redistribution or unconfirmed licences) removed:
+an edge whose every source is local-only is dropped; an edge with mixed sources keeps its shippable sources, and its
+versions, scores, qualifiers, `n_sources` and `score` are recomputed from those alone (the same rule as
+dig/web_entities.py shippable_edges). It adds `source` and `source_version`, the kept values joined by '; '.
+The MCP server and the release tarball read that view, never `edges`. An uncollapsed edge table (scalar `source`
+column) is filtered row by row. build() and release() read the view back (`check_shippable`) and raise if
+`is_local_only` matches any source name or qualifier key in it, or if its per-source lists are not parallel, so a
+mistake in the view's SQL or a malformed edge stops the build instead of shipping.
 A test checks that every sources.yaml entry that may not be redistributed is either matched by a pattern here or
 listed in NO_GRAPH_EDGES (sources that never produce a graph edge).
 """
@@ -53,14 +45,17 @@ GRAPH = DATA / "graph"
 MEMORY_LIMIT = "2GB"
 HYPOTHESIS_LABEL = "computational hypothesis, not a finding; not medical advice"
 
-# Edge source names (entries of `sources`; case-insensitive prefix match) that must never leave the machine.
+# Edge `source` values (case-insensitive prefix match) that must never leave the machine.
 LOCAL_ONLY_EDGE_SOURCES = ("HMDB", "CTD", "FooDB", "DisGeNET", "LOINC", "HuRI", "BioPlex", "Deng", "ClinicalTrials",
-                           "Nightingale", "OmniPath")
+                           "Nightingale", "OmniPath", "FinnGen", "eQTLGen", "UKBB-rg", "CollecTRI", "ClinPGx",
+                           "RepurposingHub", "GRAND")
 # sources.yaml keys with a restrictive or unconfirmed licence -> the pattern above that covers their edges, or None
 # when the source never produces a graph edge (used for validation, features or report statistics only).
 RESTRICTED = {"hmdb": "HMDB", "ctd_chem_disease": "CTD", "foodb": "FooDB", "disgenet": "DisGeNET", "loinc": "LOINC",
               "huri": "HuRI", "bioplex": "BioPlex", "deng_plasma_proteome_atlas": "Deng",
               "clinicaltrials_gov": "ClinicalTrials", "nightingale_nmr_atlas": "Nightingale", "omnipath": "OmniPath",
+              "finngen": "FinnGen", "eqtlgen": "eQTLGen", "ukbb_genetic_correlation": "UKBB-rg",
+              "collectri": "CollecTRI", "clinpgx": "ClinPGx", "repurposing_hub": "RepurposingHub", "grand": "GRAND",
               "igv_reference_tracks": None}                         # candidate, app view only: never a graph edge
 _NOT_SHIPPABLE = re.compile(r"^\s*(false|no\b|unknown|none|treat as local-only|only edges)", re.IGNORECASE)
 
@@ -81,58 +76,69 @@ def is_local_only(source: str) -> bool:
 
 
 def shippable_sql(col: str = "source") -> str:
-    """SQL predicate that is true for ONE source name that may be redistributed (`col` is a scalar expression, e.g.
-    an element of `sources`). The SQL form of `not is_local_only(...)`; NULL for a NULL name."""
+    """SQL predicate that is true for edges that may be redistributed."""
     return " AND ".join(f"NOT starts_with(lower({col}), '{p.lower()}')" for p in LOCAL_ONLY_EDGE_SOURCES)
 
 
-# columns of the collapsed graph that the shippable filter reads or rewrites
-EDGE_COLUMNS = ("subject", "predicate", "object", "evidence_type", "score", "sources", "source_versions",
-                "source_scores", "qualifiers", "n_sources")
+def _shippable_view(cols: set[str]) -> str:
+    """SELECT for `edges_shippable`, for the collapsed edge table (list column `sources`) or an uncollapsed one."""
+    if "sources" not in cols:
+        return f"SELECT * FROM edges WHERE {shippable_sql()}"
+    ok = shippable_sql("sources[i]")                       # i is the 1-based position in the parallel lists
+    gone = f"list_filter(sources, lambda x: NOT ({shippable_sql('x')}))"
+    patch = f"'{{' || array_to_string(list_transform({gone}, lambda x: to_json(x) || ': null'), ', ') || '}}'"
+    out = {"sources": f"list_filter(sources, lambda x, i: {ok})"}
+    for c in ("source_versions", "source_scores"):
+        if c in cols:
+            out[c] = f"list_filter({c}, lambda x, i: {ok})"
+    if "source_scores" in cols:
+        out["score"] = f"list_max(list_filter(source_scores, lambda x, i: {ok}))"
+    if "qualifiers" in cols:                               # merge-patching a key with null removes it (RFC 7396)
+        out["qualifiers"] = (f"CASE WHEN qualifiers IS NULL OR NOT json_valid(qualifiers) THEN NULL "
+                             f"ELSE CAST(json_merge_patch(qualifiers, {patch}) AS VARCHAR) END")
+    if "n_sources" in cols:
+        out["n_sources"] = f"len(list_filter(sources, lambda x, i: {ok}))"
+    replace = ", ".join(f"{expr} AS {c}" for c, expr in out.items())
+    extra = "array_to_string(sources, '; ') AS source"
+    if "source_versions" in cols:
+        extra += ", array_to_string(source_versions, '; ') AS source_version"
+    return (f"SELECT *, {extra} FROM (SELECT * REPLACE ({replace}) FROM edges "
+            f"WHERE len(list_filter(sources, lambda x: {shippable_sql('x')})) > 0)")
 
 
-def _keep_sql() -> str:
-    """1-based positions in `sources` of the sources that may ship (a missing name does not ship)."""
-    return f"[i for i in range(1, len(sources) + 1) if sources[i] IS NOT NULL AND {shippable_sql('sources[i]')}]"
-
-
-def shippable_edges_sql(table: str = "edges") -> str:
-    """SELECT that returns the shippable form of a collapsed edge table (the rule is in the module docstring; it is
-    the SQL counterpart of `shippable_edges` in dig/web_entities.py, and a test compares the two). `_keep` holds the
-    1-based positions of the sources that may ship. List comprehensions are used instead of lambdas because the
-    lambda syntax differs between DuckDB 1.x releases."""
-    keep = _keep_sql()
-    whole = "len(_keep) = len(sources)"                               # nothing to remove: the row is copied as it is
-
-    def trimmed(col: str) -> str:
-        return f"CASE WHEN {whole} THEN {col} WHEN len({col}) = len(sources) THEN list_select({col}, _keep) END"
-    quals = ("CASE WHEN json_valid(qualifiers) AND json_type(qualifiers) = 'OBJECT' THEN CAST(to_json(map_from_entries("
-             "[en for en in map_entries(json_transform(qualifiers, '\"MAP(VARCHAR, JSON)\"')) "
-             f"if {shippable_sql('en.key')}])) AS VARCHAR) END")
-    return (f"SELECT * EXCLUDE (_keep) REPLACE ("
-            f"CASE WHEN {whole} THEN score WHEN len(source_scores) = len(sources) "
-            f"THEN list_max(list_select(source_scores, _keep)) END AS score, "
-            f"CASE WHEN {whole} THEN sources ELSE list_select(sources, _keep) END AS sources, "
-            f"{trimmed('source_versions')} AS source_versions, {trimmed('source_scores')} AS source_scores, "
-            f"CASE WHEN {whole} THEN qualifiers ELSE {quals} END AS qualifiers, "
-            f"CAST(len(_keep) AS UINTEGER) AS n_sources) "
-            f"FROM (SELECT *, {keep} AS _keep FROM {table}) WHERE len(_keep) > 0")
-
-
-def _check_shippable(con: duckdb.DuckDBPyConnection) -> None:
+def check_shippable(con: duckdb.DuckDBPyConnection) -> None:
     """Read `edges_shippable` back and raise if anything local-only is left. Uses the Python rule (`is_local_only`),
-    not the SQL that built the table, so a mistake in the SQL cannot hide itself."""
-    names = [r[0] for r in con.execute("SELECT DISTINCT unnest(sources) FROM edges_shippable").fetchall()]
-    keys = [r[0] for r in con.execute(
-        "SELECT DISTINCT unnest(json_keys(qualifiers)) FROM edges_shippable "
-        "WHERE json_valid(qualifiers) AND json_type(qualifiers) = 'OBJECT'").fetchall()]
+    not the SQL that defines the view, so a mistake in that SQL cannot hide itself. Also raises when the lists of a
+    row are not parallel to `sources`: the view trims them by position, so it cannot be shown whose entries stayed."""
+    cols = {r[0] for r in con.execute("DESCRIBE edges_shippable").fetchall()}
+    if "sources" not in cols:                                        # uncollapsed table: one source per row
+        names, keys, ragged = [r[0] for r in con.execute("SELECT DISTINCT source FROM edges_shippable").fetchall()], [], 0
+    else:
+        names = [r[0] for r in con.execute("SELECT DISTINCT unnest(sources) FROM edges_shippable").fetchall()]
+        keys = [r[0] for r in con.execute(
+            "SELECT DISTINCT unnest(json_keys(qualifiers)) FROM edges_shippable "
+            "WHERE json_valid(qualifiers) AND json_type(qualifiers) = 'OBJECT'").fetchall()] if "qualifiers" in cols else []
+        par = [f"len({c}) <> len(sources)" for c in ("source_versions", "source_scores") if c in cols]
+        # counted on `edges` too: the view trims by position, which makes a ragged input row look parallel afterwards
+        ragged = sum(con.execute(f"SELECT count(*) FROM {t} WHERE {' OR '.join(['len(sources) = 0', *par])}").fetchone()[0]
+                     for t in ("edges", "edges_shippable"))
     bad = sorted({str(x) for x in names + keys if x is None or is_local_only(x)})
-    ragged = con.execute(
-        "SELECT count(*) FROM edges_shippable WHERE n_sources <> len(sources) OR len(sources) = 0 "
-        "OR len(source_versions) <> len(sources) OR len(source_scores) <> len(sources)").fetchone()[0]
     if bad or ragged:
-        raise RuntimeError(f"edges_shippable is not clean: local-only names {bad}, {ragged} rows with lists that are "
-                           "not parallel. Nothing may be released from this store; fix dig/store.py.")
+        raise RuntimeError(f"edges_shippable is not clean: local-only or missing source names {bad}, {ragged} rows whose "
+                           "per-source lists are not parallel. Nothing may be released from this store.")
+
+
+def _filter_report(con: duckdb.DuckDBPyConnection, cols: set[str]) -> dict:
+    """What the shippable filter removed, with the keys of the exporter's report (`local_only_filter` in
+    reports/web_export.json), so the two can be compared on the real graph."""
+    n_in, n_out = (con.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("edges", "edges_shippable"))
+    stripped = 0
+    if "sources" in cols:
+        stripped = con.execute(f"SELECT count(*) FROM (SELECT len(list_filter(sources, lambda x: {shippable_sql('x')})) AS k, "
+                               "len(sources) AS n FROM edges) WHERE k > 0 AND k < n").fetchone()[0]
+    by = dict(con.execute("SELECT source, CAST(sum(edges) AS BIGINT) FROM source_counts WHERE NOT shippable GROUP BY source "
+                          "ORDER BY source").fetchall())
+    return {"edges_in": n_in, "edges_dropped": n_in - n_out, "edges_stripped": stripped, "by_source": by}
 
 
 def _q(p: Path) -> str:
@@ -148,10 +154,6 @@ def build(nodes: Path | None = None, edges: Path | None = None, out: Path | None
     for p in (nodes, edges):
         if not p.exists():
             raise FileNotFoundError(f"{p} not found: run `make graph` first")
-    have = set(duckdb.execute(f"SELECT * FROM read_parquet('{_q(edges)}') LIMIT 0").fetchnumpy())
-    if missing := [c for c in EDGE_COLUMNS if c not in have]:
-        raise ValueError(f"{edges} lacks {missing}: the store needs the collapsed graph that `make graph` writes "
-                         "(dig/graph/assemble.py collapse), not a raw per-source edge table")
     out.mkdir(parents=True, exist_ok=True)
     db = out / "dig.duckdb"
     for stale in (out / "nodes", out / "edges"):
@@ -167,16 +169,14 @@ def build(nodes: Path | None = None, edges: Path | None = None, out: Path | None
     con.executemany("INSERT INTO sources VALUES (?, ?, ?, ?, ?, ?)",
                     [(k, str(v.get("name")), str(v.get("version", "")), str(v.get("license")),
                       str(v.get("redistribute", "")), str(v.get("status"))) for k, v in sources().items() if isinstance(v, dict)])
-    con.execute(f"CREATE TABLE edges_shippable AS {shippable_edges_sql('edges')}")
-    _check_shippable(con)
+    cols = {r[0] for r in con.execute("DESCRIBE edges").fetchall()}
+    con.execute(f"CREATE VIEW edges_shippable AS {_shippable_view(cols)}")
+    check_shippable(con)
     con.execute("CREATE VIEW evidence_counts AS SELECT predicate, evidence_type, count(*) AS edges FROM edges GROUP BY ALL ORDER BY ALL")
-    # one row per (edge, source): an edge with three sources is counted three times, once under each
+    per_source = ("(SELECT unnest(sources) AS source, unnest(source_versions) AS source_version, evidence_type FROM edges)"
+                  if "sources" in cols else "edges")
     con.execute(f"CREATE VIEW source_counts AS SELECT source, source_version, evidence_type, count(*) AS edges, "
-                f"coalesce({shippable_sql()}, false) AS shippable FROM (SELECT unnest(sources) AS source, "
-                f"unnest(source_versions) AS source_version, evidence_type FROM edges) GROUP BY ALL ORDER BY edges DESC, source, source_version, evidence_type")
-    con.execute("CREATE VIEW edge_sources_shippable AS SELECT subject, predicate, object, evidence_type, "
-                "unnest(sources) AS source, unnest(source_versions) AS source_version, unnest(source_scores) AS source_score "
-                "FROM edges_shippable")
+                f"({shippable_sql()}) AS shippable FROM {per_source} GROUP BY ALL ORDER BY edges DESC")
     pred = []
     for f in sorted(predictions.glob("*.parquet")) if predictions.exists() else []:
         name = "pred_" + re.sub(r"\W+", "_", f.stem)
@@ -186,14 +186,7 @@ def build(nodes: Path | None = None, edges: Path | None = None, out: Path | None
     stats = {"nodes": con.execute("SELECT count(*) FROM nodes").fetchone()[0],
              "edges": con.execute("SELECT count(*) FROM edges").fetchone()[0],
              "edges_shippable": con.execute("SELECT count(*) FROM edges_shippable").fetchone()[0],
-             "prediction_tables": pred}
-    # same keys as the exporter's report (`local_only_filter` in reports/web_export.json), so the two can be compared
-    stripped = con.execute(f"SELECT count(*) FROM (SELECT len({_keep_sql()}) AS k, len(sources) AS n FROM edges) "
-                           "WHERE k > 0 AND k < n").fetchone()[0]
-    stats["local_only_filter"] = {
-        "edges_in": stats["edges"], "edges_dropped": stats["edges"] - stats["edges_shippable"], "edges_stripped": stripped,
-        "by_source": dict(con.execute("SELECT source, sum(edges)::BIGINT FROM source_counts WHERE NOT shippable AND source IS NOT NULL "
-                                      "GROUP BY source ORDER BY source").fetchall())}
+             "prediction_tables": pred, "local_only_filter": _filter_report(con, cols)}
     con.close()
     stats |= {"duckdb_bytes": db.stat().st_size,
               "parquet_bytes": sum(p.stat().st_size for p in out.rglob("*.parquet")),
@@ -231,13 +224,12 @@ def _sha256(p: Path) -> str:
 
 
 def release(out: Path, store: Path | None = None, extra: list[Path] | None = None) -> dict:
-    """Versioned release tarball of the SHIPPABLE graph only: nodes, edges_shippable (partitioned parquet, collapsed
-    schema with local-only sources removed), sources, any extra files (e.g. the data card), and SHA256SUMS. The
-    table is checked again before anything is written. Returns the manifest."""
+    """Versioned release tarball of the SHIPPABLE graph only: nodes, edges_shippable (partitioned parquet), sources,
+    any extra files (e.g. the data card), and SHA256SUMS. Returns the manifest."""
     store = store or STORE
     con = connect(store / "dig.duckdb")
     try:
-        _check_shippable(con)
+        check_shippable(con)                    # again, on the store as it is now, before anything is written
     except Exception:
         con.close()
         raise

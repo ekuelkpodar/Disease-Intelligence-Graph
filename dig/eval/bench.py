@@ -19,6 +19,7 @@ import numpy as np
 import polars as pl
 
 from ..config import FIGURES
+from ..netsci import common as nc
 from ..netsci.plotstyle import CATEGORICAL, TEXT, TEXT2, finish, new_fig
 from ..v2 import common as v2
 from . import metrics as M
@@ -26,7 +27,7 @@ from . import negatives as neg
 from .baselines import gene_papers, popularity_vector
 from .common import SEED, V3, write_json
 from .registry import applicable, cached_score
-from .splits import SPLITS, Split
+from .splits import LOCAL_ONLY_SPLITS, OPTIONAL_SPLITS, SPLITS, Split
 
 K = {"gene": 100, "drug": 25}
 # v2 time-split scorer names -> v3 registry names, for the reproduction check
@@ -195,16 +196,36 @@ def phase5_extras(split: Split) -> dict:
 def run(split_names: list[str] | None = None, scorer_names: list[str] | None = None) -> dict:
     t0 = time.time()
     res, pers = {}, []
-    for k, f in SPLITS.items():
+    from .finngen_split import available as finngen_available
+    skipped = {}
+    for k, f in {**SPLITS, **OPTIONAL_SPLITS}.items():
         if split_names and k not in split_names:
+            continue
+        if k in OPTIONAL_SPLITS and not finngen_available():
+            skipped[k] = "tables missing: run `make fetch-r2` and `make r2-ingest`"
+            print(f"{k}: skipped ({skipped[k]})", flush=True)
             continue
         sp = f()
         print(f"{k}: {len(sp.diseases)} diseases x {len(sp.candidates)} candidates", flush=True)
         res[k], per = evaluate(sp, scorer_names)
         res[k]["phase5"] = phase5_extras(sp)
-        pers.append(per)
-    pl.concat(pers).write_parquet(V3 / "benchmark_per_disease.parquet")
-    out = {"splits": res, "reproduction": reproduction(res), "seconds": round(time.time() - t0, 1)}
+        from .r1 import connected_share, novelty_strata
+        from .r2 import R2_SCORERS
+        from .registry import _SCORES
+        ev = {x.name: x.meta[k] for x in R2_SCORERS if k in x.meta}
+        if ev:
+            res[k]["evidence_2021"] = ev
+        res[k]["novelty"] = novelty_strata(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
+        res[k]["connectivity"] = connected_share(nc.interactome().A, [sp.seeds[d] for d in sp.diseases])
+        if k in LOCAL_ONLY_SPLITS:                   # labels from a local-only source: per-disease rows are not committed
+            from ..config import PROCESSED
+            per.write_parquet(PROCESSED / "finngen" / "benchmark_per_disease.parquet")
+        else:
+            pers.append(per)
+    if pers:
+        pl.concat(pers).write_parquet(V3 / "benchmark_per_disease.parquet")
+    out = {"splits": res, "skipped_splits": skipped, "reproduction": reproduction(res),
+           "seconds": round(time.time() - t0, 1)}
     write_json("benchmark", out)
     figure(res)
     from .report import benchmark_md
@@ -214,4 +235,4 @@ def run(split_names: list[str] | None = None, scorer_names: list[str] | None = N
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    run([x for x in a if x in SPLITS] or None)
+    run([x for x in a if x in SPLITS or x in OPTIONAL_SPLITS] or None)

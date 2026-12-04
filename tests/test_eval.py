@@ -3,6 +3,7 @@ Adamic-Adar, and label-based scorers on a synthetic Split. No project data neede
 import math
 
 import numpy as np
+import polars as pl
 import pytest
 import scipy.sparse as sp
 
@@ -147,3 +148,161 @@ def test_partial_coverage_compares_with_popularity_on_the_same_candidates():
     assert lb["partial"]["mean_coverage"] == pytest.approx(4 / 6)
     assert lb["partial"]["popularity_median_auroc_same"] == 0.0   # popularity re-scored on the 4 covered candidates
     assert lb["partial"]["delta_vs_popularity_mean"] == pytest.approx(1.0)
+
+
+# ---------------------------------------------------------------- roadmap R1
+def test_l3_path_graph_analytic():
+    from dig.eval.r1 import l3_matrix
+    # path 0-1-2-3, degrees 1, 2, 2, 1; seed {3}. Length-3 walks ending at 3:
+    # 0-1-2-3 -> 1/sqrt(k1 k2) = 1/2;  2-1-2-3 -> 1/2 and 2-3-2-3 -> 1/sqrt(k3 k2) = 1/sqrt(2);  none from 1 or 3
+    A = sp.csr_matrix(np.array([[0, 1, 0, 0], [1, 0, 1, 0], [0, 1, 0, 1], [0, 0, 1, 0]], float))
+    s = l3_matrix(A, np.array([[0.0], [0.0], [0.0], [1.0]]))[0]
+    assert s == pytest.approx([0.5, 0.0, 0.5 + 1 / math.sqrt(2), 0.0])
+
+
+def test_heat_two_nodes_analytic():
+    from dig.eval.r1 import heat_matrix
+    # L = [[1, -1], [-1, 1]]: eigenvalues 0 and 2, so exp(-tL) e0 = ((1 + e^-2t)/2, (1 - e^-2t)/2); heat is conserved
+    A = sp.csr_matrix(np.array([[0, 1], [1, 0]], float))
+    h = heat_matrix(A, np.array([[1.0], [0.0]]), t=0.7)[0]
+    assert h == pytest.approx([(1 + math.exp(-1.4)) / 2, (1 - math.exp(-1.4)) / 2]) and h.sum() == pytest.approx(1)
+
+
+def test_novelty_strata_popularity_is_chance_on_new_candidates():
+    from dig.eval.r1 import novelty_strata
+    # 12 candidates; 0-5 have a training label somewhere in the fold ("known"), 6-11 have none ("new").
+    # Positives: 0 (known) and 6 (new). "oracle" ranks both first; "pop" is the training degree.
+    train = {"other": set(range(6)), "other2": {0, 1}}
+    spl = Split(name="toy", task="drug", candidates=list("abcdefghijkl"), diseases=["D"], seeds={"D": np.array([0])},
+                test={"D": {0, 6}}, exclude={"D": set()}, folds={"D": "f"}, fold_train={"f": train})
+    pop = np.zeros(12)
+    for v in train.values():
+        pop[list(v)] += 1
+    oracle = np.zeros(12)
+    oracle[[0, 6]] = 1.0
+    r = novelty_strata(spl, {"pop": pop[None, :], "oracle": oracle[None, :]})
+    assert r["pop"]["new"]["median_auroc"] == pytest.approx(0.5) and r["pop"]["above_chance_on_new"] is False
+    assert r["oracle"]["new"] == {"diseases": 1, "median_auroc": 1.0, "ci": [1.0, 1.0]}
+    assert r["oracle"]["above_chance_on_new"] is True
+    assert r["pop"]["known"]["median_auroc"] == pytest.approx(0.9)      # candidate 0 ties with 1 above four others
+    # a stratum without both a positive and a negative is skipped, not scored
+    spl.test = {"D": {0}}
+    assert novelty_strata(spl, {"oracle": oracle[None, :]})["oracle"]["new"] == {"diseases": 0}
+
+
+def test_connected_share_known_answer():
+    from dig.eval.r1 import connected_share
+    # path 0-1-2 and a separate edge 3-4, node 5 isolated
+    A = sp.csr_matrix((np.ones(6), ([0, 1, 1, 2, 3, 4], [1, 0, 2, 1, 4, 3])), shape=(6, 6))
+    r = connected_share(A, [np.array([0, 1, 2]), np.array([0, 2]), np.array([0, 1, 3, 5]), np.array([5])])
+    # {0,1,2} connected; {0,2} not adjacent (LCC 1 of 2 = half); {0,1,3,5} LCC 2 of 4 = half; {5} too small
+    assert r == {"sets": 3, "mostly_connected": 3, "fully_connected": 1,
+                 "share_mostly_connected": 1.0, "share_fully_connected": pytest.approx(1 / 3)}
+
+
+def test_novelty_report_section_is_generated_from_the_numbers():
+    from dig.eval.report import novelty
+    s = {"task": "drug", "novelty": {"m": {"new": {"diseases": 4, "median_auroc": 0.61, "ci": [0.55, 0.7]},
+                                           "known": {"diseases": 0}, "above_chance_on_new": True}},
+         "connectivity": {"sets": 10, "mostly_connected": 7, "fully_connected": 2,
+                          "share_mostly_connected": 0.7, "share_fully_connected": 0.2}}
+    md = novelty(s)
+    assert "| m | 4 | 0.610" in md and "| yes | 0 | – |" in md and "7 (70%)" in md and "2 (20%)" in md
+
+
+def test_multiplex_rwr_two_identical_layers_analytic():
+    from dig.eval.r1 import multiplex_rwr
+    # two nodes joined by an edge, in two identical layers, seed = node 0. By symmetry each layer holds half of the
+    # mass; per layer b = (1-r)[(1-d) a + d b] and a + b = 1  =>  b = (1-r)(1-d) / (1 + (1-r)(1-2d))
+    A = sp.csr_matrix(np.array([[0, 1], [1, 0]], float))
+    r, d = 0.5, 0.3
+    P = multiplex_rwr([A, A], np.array([[1.0], [0.0]]), restart=r, delta=d, iters=300)[0]
+    b = (1 - r) * (1 - d) / (1 + (1 - r) * (1 - 2 * d))
+    assert P == pytest.approx([(1 - b) / 2, b / 2]) and P.sum() == pytest.approx(0.5)   # mean over layers of half each
+    # one layer = plain random walk with restart
+    from dig.eval.baselines import rwr_matrix
+    X = np.array([[1.0], [0.0]])
+    assert multiplex_rwr([A], X, iters=200) == pytest.approx(rwr_matrix(A, X, iters=200))
+
+
+def test_multiplex_rwr_reaches_a_gene_linked_only_in_the_second_layer():
+    from dig.eval.r1 import multiplex_rwr
+    # layer 1: edge 0-1 (node 2 isolated); layer 2: edge 1-2 (node 0 isolated). Seed 0 reaches 2 only by a layer jump.
+    A1 = sp.csr_matrix(np.array([[0, 1, 0], [1, 0, 0], [0, 0, 0]], float))
+    A2 = sp.csr_matrix(np.array([[0, 0, 0], [0, 0, 1], [0, 1, 0]], float))
+    X = np.array([[1.0], [0.0], [0.0]])
+    P = multiplex_rwr([A1, A2], X, iters=300)[0]
+    assert P[2] > 0 and P[0] > P[1] > P[2] and P.sum() == pytest.approx(0.5)
+    assert multiplex_rwr([A1, A2], X, delta=0.0, iters=300)[0][2] == pytest.approx(0.0)   # no jumps: unreachable
+
+
+def test_dwpc_known_answer():
+    from dig.eval.r1 import dwpc
+    # drug x gene: drug0 -> g0, g1; drug1 -> g1.   gene x disease: g0 -> D0; g1 -> D0
+    T = sp.csr_matrix(np.array([[1, 1], [0, 1]], float))
+    G = sp.csr_matrix(np.array([[1], [1]], float))
+    w = 0.4
+    # step degrees: T rows (2, 1), T cols (1, 2); G rows (1, 1), G col (2)
+    p00 = (2 * 1) ** -w * (1 * 2) ** -w + (2 * 2) ** -w * (1 * 2) ** -w        # drug0 via g0 and via g1
+    p10 = (1 * 2) ** -w * (1 * 2) ** -w                                        # drug1 via g1
+    assert dwpc([T, G], w).ravel() == pytest.approx([p00, p10])
+    assert dwpc([T, G], 0.0).ravel() == pytest.approx([2.0, 1.0])              # no damping = plain path count
+
+
+def test_gene_classifier_prefers_the_seed_clique():
+    from dig.eval.r1 import MIN_POS, classifier_scores
+    # two cliques of 8 genes joined by one edge. Disease A's training genes are 5 genes of clique 1; disease B's
+    # are 5 genes of clique 2 (they are A's negatives). The 3 unlabelled genes of clique 1 must outrank clique 2's.
+    n = 16
+    M_ = np.zeros((n, n))
+    M_[:8, :8] = 1
+    M_[8:, 8:] = 1
+    np.fill_diagonal(M_, 0)
+    M_[7, 8] = M_[8, 7] = 1
+    S = classifier_scores(sp.csr_matrix(M_), [np.arange(5), np.arange(8, 13), np.arange(MIN_POS - 1)])
+    assert S[0, 5:7].min() > S[0, 13:].max() and S[1, 13:].min() > S[1, 5:7].max()
+    assert np.isnan(S[2]).all()                                                # too few training genes: not scored
+
+
+# ---------------------------------------------------------------- roadmap R2
+def test_evidence_matrix_takes_the_maximum_and_ignores_unknown_genes():
+    from dig.eval.r2 import evidence_matrix
+    pairs = pl.DataFrame({"mondo": ["D1", "D1", "D1", "D2", "D9"], "gene": ["g0", "g0", "gX", "g2", "g1"],
+                          "score": [0.2, 0.7, 0.9, 0.4, 1.0]})
+    E = evidence_matrix(pairs, ["D1", "D2", "D3"], {"g0": 0, "g1": 1, "g2": 2})
+    assert np.allclose(E, [[0.7, 0, 0], [0, 0, 0.4], [0, 0, 0]])      # gX is not a candidate; D3 has nothing
+
+
+def test_relatives_evidence_excludes_the_disease_itself():
+    from dig.eval.r2 import evidence_matrix, lineage
+    # MONDO: child -> parent -> root; "other" is unrelated
+    anc = {"child": {"parent", "root"}, "parent": {"root"}, "other": {"root"}}
+    rel = lineage(["parent", "child"], anc)
+    assert rel == {"parent": {"root", "child"}, "child": {"parent", "root"}}
+    pairs = pl.DataFrame({"mondo": ["parent", "child", "other", "root"], "gene": ["g0", "g1", "g2", "g0"],
+                          "score": [0.9, 0.6, 1.0, 0.3]})
+    E = evidence_matrix(pairs, ["parent", "child"], {"g0": 0, "g1": 1, "g2": 2}, rel)
+    # parent: its own g0 (0.9) is not used, root's g0 (0.3) and child's g1 (0.6) are; "other" is a sibling, not lineage
+    assert np.allclose(E, [[0.3, 0.6, 0.0], [0.9, 0.0, 0.0]])
+
+
+def test_load_2021_refuses_an_unknown_datasource(tmp_path, monkeypatch):
+    from dig.eval import r2
+    f = tmp_path / "part.parquet"
+    pl.DataFrame({"diseaseId": ["MONDO_0000001", "MONDO_0000001"], "targetId": ["ENSG1", "ENSG1"],
+                  "datasourceId": ["europepmc", "chembl"], "score": [0.4, 0.9]}).write_parquet(f)
+    monkeypatch.setattr(r2, "FILE_2109", f)
+    monkeypatch.setattr("dig.eval.splits.to_mondo", dict)                        # the identifier map needs data/; MONDO ids pass through
+    df, found = r2.load_2021({"europepmc"})
+    assert found == ["europepmc"] and df.rows() == [("MONDO:0000001", "ENSG1", 0.4)]
+    df, found = r2.load_2021(None, exclude={"chembl"})                           # "every other source" drops the drug labels
+    assert found == ["europepmc"] and df["score"].to_list() == [0.4]
+    with pytest.raises(ValueError, match="check the identifiers"):
+        r2.load_2021({"no_such_source"})
+
+
+def test_evidence_2021_report_section_lists_what_was_read():
+    from dig.eval.report import evidence_2021
+    md = evidence_2021({"evidence_2021": {"ot2021_literature": {"datasources": ["europepmc"], "pairs": 1234,
+                                                                "diseases_with_evidence": 7}}})
+    assert "| ot2021_literature | europepmc | 1,234 | 7 |" in md

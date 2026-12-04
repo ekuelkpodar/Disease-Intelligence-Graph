@@ -22,6 +22,48 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
   `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
   and `npm run perf` still have to be run on the data machine.
+- **Roadmap R3, DepMap, SynLethDB and Repurposing Hub ingests** (`dig/ingest/mechanism_r3.py`, second step of
+  `make r3-ingest`): per-gene dependency summary from DepMap 24Q4; SynLethDB pairs with each evidence kind mapped to a
+  DIG evidence type and predicted-only pairs kept in a separate file; Repurposing Hub drug table (local only). Tables
+  only: no graph edge, predicate, scorer or web export yet.
+- **Roadmap R3, OmniPath and CollecTRI** (`dig/ingest/omnipath.py`, `scripts/fetch_r3.py`, `make fetch-r3`,
+  `make r3-ingest`): signed, directed edges with a licence tier computed per edge from OmniPath's resource records,
+  because the service's own licence filter does not work. Local-only output, used by `make r3-signed`.
+- **Roadmap R3, direction re-test** (`dig/v3/signed_r3.py`, `make r3-signed`): the Phase 2 direction test on every
+  signed graph, with shortest-path and walk counting, a coverage table and a pass rule fixed in advance. Not run on
+  real data; no new signed source is approved yet.
+- **Roadmap R2, FinnGen prospective split** (`dig/eval/finngen_split.py`, split `time_split_finngen`): genes with a
+  new credible set between FinnGen R6 (early 2022) and R13 (2026) on strictly mapped endpoints. Optional and local-only in `make bench`
+  (per-disease rows stay under `data/`). Not yet run through the benchmark; expect a few dozen diseases.
+- **Roadmap R2, FinnGen endpoint to MONDO mapping** (`dig/ingest/finngen_map.py`): ICD-10 patterns from the endpoint
+  definitions joined to MONDO's ICD-10 cross-references, with the match quality on every row and a strict subset for
+  benchmark labels. Local-only output.
+- **Roadmap R2 ingest** (`dig/ingest/genetics_r2.py`, `scripts/fetch_r2.py`, `make fetch-r2`, `make r2-ingest`): gnomAD
+  v4.1 gene constraint and Pharos/TCRD development levels as gene tables, and FinnGen R12/R13 endpoints, credible
+  sets and burden hits as local-only tables. Not yet joined to the graph, the app or a benchmark split.
+- **Roadmap R2, first step** (`dig/eval/r2.py`): four scorers frozen at the split date, built only from the Open
+  Targets 21.09 release (`ot2021_animal_models`, `ot2021_literature`, `ot2021_other_evidence`,
+  `ot2021_relatives_genetics`). The benchmark records the datasources each one read. Not run on real data.
+- **Roadmap after v3** (`docs/roadmap_after_v3.md`) and the first R1 batch (`dig/eval/r1.py`): scorers `l3`,
+  `heat`, `multiplex_rwr`, `dwpc_direct`, `dwpc_ppi` and `gene_classifier`, a new-versus-known-candidates section in the benchmark, and the share of connected disease gene sets.
+  Tested on synthetic graphs; no numbers until `make bench` runs on the data machine.
+- **App: five-second disease summary** (Phase 8d). Five cells at the top of the disease Overview: top genes by
+  evidence tier, cell types, tissues, comorbidities with peak age, drug hypotheses (ranked by proximity, labelled
+  as hypotheses). Tested on synthetic fixtures.
+- **App: life-course comorbidity view** (`#/lifecourse`, Phase 6). Age layers as columns, communities as rows,
+  code moves between communities, one code's path, CSV export. `dig/web_v3.py` writes `v3/lifecourse.json.gz` from
+  the committed trajectory tables. Tested on a synthetic fixture; not yet run against the real bundle.
+- **Store: the shippable filter follows the real edge table.** `edges_shippable` assumed a scalar `source` column,
+  but the assembled graph has one row per link with the list column `sources`. The view now drops links whose only
+  sources are local-only and strips local-only sources (versions, scores, qualifiers, `n_sources`, `score`) from
+  mixed links; `source_counts` counts per source. Tests build their graph through `collapse()`. Not yet run on the
+  real graph. Needs DuckDB 1.3 or later.
+- **Store: the shippable view is checked after it is built.** `make store` and `dig release` read `edges_shippable`
+  back with the Python rule (`is_local_only`) and stop if a local-only source name or qualifier key is left, or if
+  an edge's per-source lists are not parallel. `store.json` gains `local_only_filter` (edges in, dropped, stripped,
+  by source), the same keys as the web export's report. A test compares the view with the exporter's
+  `shippable_edges` row by row on synthetic edges; to make them agree, the exporter now recounts `n_sources` on a
+  stripped link instead of keeping the original count. Not yet run on the real graph.
 - **App: linked selection, pins and per-view provenance.** `web/src/lib/selection.ts` holds two stores keyed by
   stable identifiers: pinned entities (versioned JSON in the browser, ringed wherever the same identifier is drawn,
   exportable as CSV or JSON from a tray) and the layer being pointed at (the evidence fingerprint and the layer stack

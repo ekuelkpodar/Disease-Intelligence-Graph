@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { EvidenceLadder } from "../components/EvidenceLadder";
 import { DataTable } from "../components/DataTable";
+import { DiseaseGlance } from "../components/DiseaseGlance";
 import { FactorPanel } from "../components/Factors";
 import { Fingerprint } from "../components/Fingerprint";
 import { GeneticsActs } from "../components/GeneticsActs";
@@ -108,6 +109,7 @@ function Overview({ d, v }: { d: Disease; v: Vocab }) {
   }
   return (
     <div className="space-y-4">
+    <DiseaseGlance d={d} v={v} />
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <section aria-labelledby="summary-h" className="card p-4">
         <h2 id="summary-h" className="text-base font-semibold">What the graph says</h2>

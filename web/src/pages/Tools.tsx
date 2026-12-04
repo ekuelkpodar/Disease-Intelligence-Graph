@@ -10,6 +10,8 @@ const TOOLS: { page: Page; title: string; what: string; how: string }[] = [
     how: "ChEMBL targets · network proximity · CTD check (aggregate only)" },
   { page: "attention", title: "Research attention", what: "Papers per disease against the genetic evidence for it: which diseases get far more or far fewer papers than their genetics would predict.",
     how: "PubTator3 · MeSH/OMIM mapping" },
+  { page: "lifecourse", title: "Life-course comorbidity", what: "Which diagnoses stay comorbid as a population ages: comorbidity communities across eight ten-year age layers, and where each ICD-10 code sits at each age.",
+    how: "Austrian hospital data (CC BY 4.0) · population pattern, not patient trajectories" },
   { page: "compare", title: "Compare diseases", what: "Two to four diseases side by side: shared genes, module overlap, symptoms and drugs.", how: "" },
   { page: "map", title: "Disease map", what: "Every disease as a network or an embedding, coloured by category or community.", how: "" },
 ];

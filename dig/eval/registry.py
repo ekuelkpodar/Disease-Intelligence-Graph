@@ -12,6 +12,8 @@ import polars as pl
 
 from .baselines import BASELINES, Scorer
 from .methods import METHODS
+from .r1 import R1_SCORERS
+from .r2 import R2_SCORERS
 from .splits import Split
 
 REGISTRY: dict[str, Scorer] = {}
@@ -24,7 +26,7 @@ def register(s: Scorer) -> Scorer:
     return s
 
 
-for _s in BASELINES + METHODS:
+for _s in BASELINES + METHODS + R1_SCORERS + R2_SCORERS:
     register(_s)
 
 # v3 Phase 5: wrapped Phase 2-4 signals, text and path scorers, then the ensembles (which read the others' cached

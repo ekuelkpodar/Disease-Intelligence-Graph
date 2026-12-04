@@ -112,3 +112,35 @@ def test_shippable_edges_drops_and_strips_local_only_sources():
     # nothing to do: same frame back
     same, st = shippable_edges(out)
     assert same.equals(out) and st["edges_dropped"] == 0 and st["edges_stripped"] == 0 and st["by_source"] == {}
+
+
+def _lifecourse_inputs():
+    """Four age layers, synthetic codes. Community 1: X01, X02, X03 (ages 0-9 to 20-29; X03 joins at 10-19 and
+    moves to community 2 at 20-29). Community 2: Y01, Y02 always, plus X03 at 20-29 and 30-39. Community 9: Z01
+    alone at 30-39 (below min_codes). Y02 is absent from the 10-19 layer."""
+    rows = [("X01", "0-9", 1), ("X02", "0-9", 1), ("X01", "10-19", 1), ("X02", "10-19", 1), ("X03", "10-19", 1),
+            ("X01", "20-29", 1), ("X02", "20-29", 1), ("X03", "20-29", 2), ("X03", "30-39", 2),
+            ("Y01", "0-9", 2), ("Y02", "0-9", 2), ("Y01", "10-19", 2), ("Y01", "20-29", 2), ("Y02", "20-29", 2),
+            ("Y01", "30-39", 2), ("Y02", "30-39", 2), ("Z01", "30-39", 9)]
+    comm = pl.DataFrame(rows, schema=["icd", "age", "community"], orient="row")
+    stats = {"source": "synthetic", "ages": ["0-9", "10-19", "20-29", "30-39"], "omega": 1.0, "min_span": 3, "min_codes": 3,
+             "seeds": 5, "sex_specific": {"run": False, "reason": "no raw tables"}, "genetic": {"run": True},
+             "multilayer": {"codes": 6, "state_nodes": 17, "communities": 3, "communities_reported": 2, "trajectories": 2,
+                            "codes_in_more_than_one_community": 0.2, "seed_ari_mean": 0.9, "seed_ari_min": 0.8,
+                            "intra_edges_per_age": [2, 3, 4, 2]}}
+    return comm, stats
+
+
+def test_lifecourse_payload_known_answer():
+    comm, stats = _lifecourse_inputs()
+    p = W.lifecourse_payload(comm, stats, {"X01": "synthetic disease one"}, {"X01": "MONDO:9990001"})
+    assert p["ages"] == stats["ages"] and p["not_run"] == {"sex_specific": "no raw tables"}
+    assert p["codes"][0] == ["X01", "synthetic disease one", "MONDO:9990001", [1, 1, 1, -1]]
+    by = {c[0]: c[3] for c in p["codes"]}
+    assert by["X03"] == [-1, 1, 2, 2] and by["Y02"] == [2, -1, 2, 2] and by["Z01"] == [-1, -1, -1, 9]
+    assert p["codes"][2][1] == "X03" and p["codes"][2][2] is None                   # no label: the code itself
+    # communities with >= 3 distinct codes, largest first (tie broken by id); community 9 has one code
+    assert p["communities"] == [{"id": 1, "codes": 3, "per_age": [2, 3, 2, 0], "run": 3, "trajectory": True},
+                                {"id": 2, "codes": 3, "per_age": [2, 1, 3, 3], "run": 4, "trajectory": True}]
+    assert p["stats"]["trajectories"] == 2 and p["stats"]["pairs_per_age"] == [2, 3, 4, 2]   # copied, not recomputed
+    assert W._longest_run([True, False, True, True, False]) == 2

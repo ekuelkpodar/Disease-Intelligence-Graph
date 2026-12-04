@@ -97,6 +97,14 @@ The home page: search, then four questions to start from. This shot shows the to
 |---|---|---|
 | ![Gene layer view](docs/screenshots/v3/gene-layers.png) | ![Structure notice](docs/screenshots/v3/structure-notice.png) | ![Structure viewer](docs/screenshots/v3/structure.png) |
 
+**Life-course comorbidity** (`#/lifecourse`, under Tools). Age groups as columns and comorbidity communities as rows; selecting a community draws the ICD-10 codes that move between communities from one age group to the next, and selecting a code draws its path. These are population patterns, not patient trajectories, and the page says so. The screenshot is drawn from the committed report tables (`reports/v3/trajectory_communities.parquet`, Austrian hospital data, CC BY 4.0), so its numbers are real; most codes show without a name because the ICD labels come from a cache that is only on the data machine.
+
+![Life-course comorbidity](docs/screenshots/v3/lifecourse.png)
+
+**Five-second disease summary** (synthetic fixture). The disease Overview now opens with five cells: top genes with their evidence type, cell types, tissues, strongest comorbidities with the age group where each peaks, and the top drug hypotheses. Each cell links to the tab with the full list and says so when there is nothing to show. The hypotheses are ranked by network proximity, not by the direction labels, because those labels did not predict held-out outcomes (Phase 2).
+
+![At a glance](docs/screenshots/v3/glance.png)
+
 **Hypotheses page** (synthetic fixtures). Each card is labelled a hypothesis and shows its score, direction, robustness across networks, counter-evidence and supporting path. Every value in this shot is a test value, including the calibration figures and the comparison against popularity in the yellow banner: the ensemble has not been run on the real graph yet, so there is no real number to show.
 
 ![Hypotheses page](docs/screenshots/v3/hypotheses.png)
@@ -241,16 +249,16 @@ make data-card                     # reports/v3/data_card.md (no data needed)
 ```bash
 dig tables
 dig query "SELECT predicate, evidence_type, edges FROM evidence_counts"
-dig query "SELECT n.name, e.sources, e.evidence_type FROM edges_shippable e JOIN nodes n ON n.id = e.object \
+dig query "SELECT n.name, e.source, e.evidence_type FROM edges_shippable e JOIN nodes n ON n.id = e.object \
            WHERE e.subject = 'MONDO:0004979' AND e.predicate = 'CAUSED_BY_GENE'" --format csv
 dig release dig-v3.tar.gz          # shippable graph + SHA-256 checksums + data card
 ```
 
-An edge is one row per subject, predicate, object and evidence type, with its sources in the list columns `sources`, `source_versions` and `source_scores` (there is no single `source` column; `edge_sources_shippable` and `source_counts` give one row per edge and source). The table `edges_shippable` applies the same rule as the web export: an edge known only from local-only sources is left out, and an edge that also has a shippable source is kept with the local-only names, versions, scores and qualifiers removed. `dig store` reads the table back and fails if a local-only name is left. The release tarball and the MCP server read that table, never `edges`.
+`edges` has one row per link, with the list column `sources`. The view `edges_shippable` removes every local-only source: a link with no other source is dropped, and a link with mixed sources keeps the shippable ones, with its score recomputed from them. The view adds `source`, the kept sources joined by `; `. The release tarball and the MCP server read that view.
 
 ### Agent access (MCP)
 
-`dig mcp` starts a read-only [Model Context Protocol](https://modelcontextprotocol.io) server on stdio (`uv pip install -e ".[agent]"`, then `make store`). Tools: `search_entity`, `get_disease_profile`, `get_module`, `get_hypotheses`, `explain_path`, `compare_diseases`, `cite_sources`. Every edge row carries its evidence type, sources and their versions, every response carries the label "hypothesis, not medical advice", no tool accepts SQL, and local-only sources are never returned.
+`dig mcp` starts a read-only [Model Context Protocol](https://modelcontextprotocol.io) server on stdio (`uv pip install -e ".[agent]"`, then `make store`). Tools: `search_entity`, `get_disease_profile`, `get_module`, `get_hypotheses`, `explain_path`, `compare_diseases`, `cite_sources`. Every row carries its evidence type, source and version, every response carries the label "hypothesis, not medical advice", no tool accepts SQL, and local-only sources are never returned.
 
 ```json
 {"mcpServers": {"dig": {"command": "dig", "args": ["mcp"]}}}
@@ -258,13 +266,48 @@ An edge is one row per subject, predicate, object and evidence type, with its so
 
 ### What still has to run on the data machine
 
-These need `data/` (not in the repository) and were not run:
+These need `data/` (not in the repository) and were not run. Run them in this order and stop at the first failure. [`docs/deploy.md`](docs/deploy.md) has the same list with the Cloudflare setup.
 
-1. `make bench` with the Phase 5 scorers, then `make v3-hypotheses`. This regenerates `reports/v3/benchmark.*`, the README table above and `reports/v3/hypotheses.*`. Cached path models from before this change are ignored (the cache is keyed on a fingerprint of the graph, labels, hyper-parameters and training mode).
-2. `make v3-trajectories` again, to add the sex-specific networks and the genetic share to `reports/v3/trajectories.md`.
-3. `make store`, then `make kgx-validate`.
-4. `make web`, then in `web/`: `npm run e2e` and `npm run perf` (the existing specs and the perf budget were not run for the new views). The gene page's structure tab appears only after this `make web`, because it needs the UniProt accession the exporter now writes. After that, open one gene's Structure tab in a browser and confirm that both AlphaFold DB and RCSB PDB load.
-5. `python -m dig.v3.index` to regenerate `reports/v3/README.md`.
+1. **Get the code and check it.**
+   ```bash
+   git checkout main && git pull
+   make setup          # picks up the DuckDB >= 1.3 requirement
+   make test
+   ```
+2. **Run the science.** The web bundle exports the hypothesis fields, so this comes before `make web`.
+   ```bash
+   make bench              # with the Phase 5 scorers
+   make v3-hypotheses
+   make v3-trajectories    # adds the sex-specific networks and the genetic share
+   python -m dig.v3.index
+   ```
+   This regenerates `reports/v3/benchmark.*`, the README table above, `reports/v3/hypotheses.*`, `reports/v3/trajectories.md` and `reports/v3/README.md`. Cached path models from before the leakage fix are ignored (the cache is keyed on a fingerprint of the graph, labels, hyper-parameters and training mode).
+3. **Build the store.**
+   ```bash
+   make store
+   make kgx-validate
+   ```
+   Compare `edges` with `edges_shippable` in `data/store/store.json`; the second should be smaller. In the `source_counts` view every local-only source should have `shippable = false`.
+4. **Rebuild and audit the web bundle.**
+   ```bash
+   make web
+   make web-audit
+   ```
+   A bundle built before 2026-12-03 was not filtered for local-only sources and is expected to fail the audit, so `make web` must be re-run. Read `local_only_filter` in `reports/web_export.json`; expect the metabolite and diagnostic-signal layers to shrink. If the audit reports anything, do not deploy.
+5. **Test the app against the real bundle.**
+   ```bash
+   cd web && npm run e2e && npm run perf && cd ..
+   ```
+   The existing specs and the perf budget were not run for the new views. The gene page's structure tab appears only after this `make web`, because it needs the UniProt accession the exporter now writes. Open one gene's Structure tab in a browser and confirm that both AlphaFold DB and RCSB PDB load.
+6. **Deploy** to Cloudflare Pages and R2, after the one-time setup in [`docs/deploy.md`](docs/deploy.md) (credentials go in shell environment variables, never in a file in the repository).
+   ```bash
+   bash scripts/deploy_cloudflare.sh check
+   make deploy
+   ```
+7. **Attach the domain** `diseaseintelligencegraph.com` to the Pages project in the Cloudflare dashboard, then load the site and check one disease, one gene, the Map and Compare.
+8. **Commit the regenerated reports.** Steps 2 to 5 rewrite files under `reports/` and `predictions/` (including `reports/web_performance.json`) and the generated README table. Never commit anything under `data/` or `web/public/data/`.
+
+To get the site live sooner, steps 1, 4, 6 and 7 are enough. The hypothesis cards then lack the Phase 5 fields until step 2 has run and the bundle has been rebuilt and uploaded again.
 
 Optional extras: `uv pip install -e ".[learn]"` (torch and sentence-transformers for the text and path models), `".[singlecell]"` (CELLxGENE Census) and `".[mofa]"` (MOFA+).
 

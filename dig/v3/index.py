@@ -822,7 +822,8 @@ V3_REPORTS = [("benchmark", "0 and 5", "Benchmark: every scorer on every split")
               ("perturbation", "4c", "Perturbation signatures"), ("omics_integration", "4d", "Multi-omics factors"),
               ("text", "5a", "Text embeddings"), ("trials", "5f", "Clinical-trial labels (local only)"),
               ("hypotheses", "5e", "Hypotheses with uncertainty and counter-evidence"),
-              ("trajectories", "6", "Life-course comorbidity and redundant layers"), ("data_card", "7d", "Data card")]
+              ("trajectories", "6", "Life-course comorbidity and redundant layers"), ("data_card", "7d", "Data card"),
+              ("signed_r3", "R3", "Direction labels re-tested on a larger signed graph")]
 
 
 def _first_finding(md: str) -> str:
@@ -850,6 +851,72 @@ def readme_md() -> None:
              "report, which is itself generated from `reports/v3/<name>.json`. Nothing here is typed by hand.\n\n"
              "## Does anything beat popularity?\n\n" + readme_table() + "\n\n" + "\n\n".join(rows)
              + ("\n\n## Not generated yet\n\n" + "\n".join(f"- {m}: needs a run on a machine with the data." for m in missing) if missing else ""))
+
+
+def signed_r3_md(s: dict | None = None) -> None:
+    """Roadmap R3: the Phase 2 direction test on every signed graph and counting rule (reports/v3/signed_r3.md)."""
+    s = s or load_json("signed_r3")
+    p, st = s["params"], s["settings"]
+    names = {"time_split_indication": "new late-phase indications", "contraindication": "contraindications"}
+
+    def cell(v: dict, k: str) -> str:
+        r = v["validation"].get(k)
+        return "not available" if r is None else f"{_or(r)}, {r['pairs_a']:,} / {r['pairs_b']:,} pairs"
+    rows = "\n".join(
+        f"| {v['graph']} | {v['variant']} | {v['edges']:,} | {v['coverage']['pairs_scored']:,} "
+        f"({100 * v['coverage']['share_of_pairs_scored']:.1f}%) | {v['labels']['likely_therapeutic']:,} / "
+        f"{v['labels']['likely_harmful']:,} | {cell(v, 'time_split_indication')} | {cell(v, 'contraindication')} | "
+        f"{'**yes**' if v['passes'] else 'no'} |" for v in st.values())
+    crow = "\n".join(
+        f"| {v['graph']} | {v['variant']} | {100 * c['share_of_directed_risk_genes_in_graph']:.1f}% of {c['directed_risk_genes']:,} | "
+        f"{c['signed_drug_targets_in_graph']:,} of {c['signed_drug_targets']:,} | {c['median_informative_genes_when_scored']:.0f} | "
+        f"{c['pairs_reaching_half_of_the_disease_genes']:,} | {c['diseases_with_any_scored_pair']:,} of {c['diseases']:,} |"
+        for v in st.values() for c in [v["coverage"]])
+    ok = s["settings_passing"]
+    if ok:
+        finding = (f"{len(ok)} of {s['settings_tried']} settings pass the rule fixed in advance ({', '.join(ok)}). With "
+                   f"{s['settings_tried']} settings tried, treat a single pass as a lead to re-test, not as validation.")
+    else:
+        finding = (f"None of the {s['settings_tried']} settings passes the rule fixed in advance. Direction labels stay "
+                   "exploratory.")
+    extra = s["extra_signed_sources"]
+    graph_note = (f"Signed sources beside SIGNOR: {', '.join(extra)}. Merged graph: {s['merged']['edges']:,} edges, "
+                  f"{s['merged']['conflicting_pairs_dropped']:,} pairs dropped because sources disagree on the sign, "
+                  f"{s['merged']['edges_in_more_than_one_source']:,} edges in more than one source."
+                  if extra else
+                  "No signed source beside SIGNOR has been approved and ingested, so this run cannot test whether a "
+                  "larger graph helps. It tests only whether counting every route instead of shortest paths helps, and "
+                  "it measures how much of the question SIGNOR can address.")
+    write_md("signed_r3", f"""
+# Direction labels re-tested: larger signed graph and path counting
+
+**Finding.** {finding}
+
+**What was run.** {graph_note}
+
+Method: the Phase 2 test (`reports/v3/signed.md`), unchanged in labels, thresholds and outcomes. `shortest` is Phase 2's
+rule (shortest paths up to {p['max_depth_shortest']} edges). `walks` counts every directed walk up to {p['max_len_walks']}
+edges; a gene's sign is (up - down) / (up + down). A setting passes only if the 95% interval of the odds ratio is above 1
+for both {' and '.join(names[k] for k in p['pass_on'])}. The rule and all parameters were fixed before any run.
+
+| Graph | Counting | Signed edges | Pairs scored (share of all pairs) | Labelled therapeutic / harmful | Odds ratio, {names['time_split_indication']} | Odds ratio, {names['contraindication']} | Passes |
+|---|---|---|---|---|---|---|---|
+{rows}
+
+## Coverage: can the graph address the question at all?
+
+| Graph | Counting | Directed risk genes in the graph | Signed drug targets in the graph | Median informative genes per scored pair | Pairs reaching half of the disease's directed genes | Diseases with any scored pair |
+|---|---|---|---|---|---|---|
+{crow}
+
+## Caveats
+
+- Walks are not simple paths: a route through a feedback loop is counted more than once.
+- The disease side is unchanged: a risk direction exists only for genes with a genetic direction-of-effect estimate.
+  If few risk genes are in the signed graph, no counting rule can fix that.
+- Adverse-event outcomes are left out of the pass rule because Phase 2 found them confounded by indication.
+- Odds ratios compare labelled pairs only; most pairs are `direction_unknown`.
+""")
 
 
 if __name__ == "__main__":

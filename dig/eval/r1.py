@@ -1,0 +1,259 @@
+"""Roadmap R1 (docs/roadmap_after_v3.md): stronger baselines and a harder benchmark. No new data.
+
+Scorers (registered in registry.py):
+  l3            Kovacs et al. 2019: degree-normalised count of length-3 walks between a candidate and the disease
+                genes, sum over seeds s of sum over u, v of a_gu a_uv a_vs / sqrt(k_u k_v). Proteins interact with
+                the partners of proteins similar to them, so length 3 fits PPI data better than common neighbours.
+  heat          heat-kernel diffusion from the disease genes, exp(-t L) with L = I - A D^-1 (HotNet-style). Unlike
+                RWR it has no restart, so t alone sets how far the signal spreads. t is fixed, not tuned.
+  multiplex_rwr random walk with restart on the stack of interactomes (STRING, HuRI, BioPlex), after Valdeolivas et
+                al. 2019 and MultiXrank: at each step the walker moves inside its layer with probability 1 - delta or
+                jumps to the same gene in another layer with probability delta; a gene with no edge in a layer always
+                jumps. The score is the mean visiting probability over layers. delta and the restart are fixed.
+  dwpc_direct   degree-weighted path count (Himmelstein et al. 2017, damping 0.4) for the metapath
+                drug - target gene - disease. Drug task only.
+  dwpc_ppi      the same for drug - target - interacting gene - disease, or gene - interacting gene - disease on
+                gene tasks. Damping divides each step by degree^0.4, so paths through hubs count less.
+  gene_classifier   GenePlexus-style (Liu et al. 2020): for each disease an L2 logistic regression on the genes'
+                interactome adjacency rows; positives are the disease's training genes, negatives are sampled from
+                the training genes of other diseases, so "is a known disease gene at all" cannot separate them.
+                Diseases with fewer than MIN_POS training genes are not scored (NaN).
+Benchmark additions:
+  novelty_strata      each scorer's AUROC among candidates with no training label in the disease's fold ("new") and
+                      among those with at least one ("known"). Popularity is constant among the new candidates, so
+                      it scores exactly 0.5 there: a method that is above 0.5 on "new" ranks candidates that
+                      popularity cannot tell apart. This is the test of whether a method does more than rediscover.
+  connected_share     share of gene sets whose largest connected component covers at least half of the set.
+
+Not done here, and why:
+  diffusion state distance   needs a dense N x N matrix (about 2.6 GB at 18,000 genes): too large for the 8 GB laptop.
+  similarity-adjusted proximity (SAveRUNNER)   it re-weights proximity by clusters of the predicted drug-disease
+                             network, so it needs significance for every drug-disease pair first; left until the
+                             proximity permutations have been run for all pairs on the data machine.
+  edge-prior permutation     within one disease the degree-preserving edge prior is a monotone function of the
+                             candidate's degree, so as a scorer it ranks exactly like popularity. It belongs in a
+                             pair-level (not per-disease) evaluation, which the harness does not have yet.
+"""
+from __future__ import annotations
+
+import numpy as np
+import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
+from scipy.sparse.linalg import expm_multiply
+from sklearn.linear_model import LogisticRegression
+
+from ..netsci import common as nc
+from . import metrics as M
+from .baselines import RESTART, RWR_ITERS, Scorer, popularity_vector, seed_matrix, target_matrix, to_task
+from .common import SEED
+from .splits import Split
+
+HEAT_T = 1.0          # diffusion time, fixed in advance; not tuned against any split
+DELTA = 0.5           # multiplex walk: probability of changing layer at a step (Valdeolivas et al. default)
+LAYERS = ("string", "huri", "bioplex")
+DAMPING = 0.4         # Hetionet's degree damping exponent
+MIN_POS, NEG_PER_POS, CHUNK = 5, 10, 400
+MIN_STRATUM = 5       # a stratum needs this many candidates and at least one positive and one negative
+
+
+def l3_matrix(A: sp.csr_matrix, X: np.ndarray) -> np.ndarray:
+    """D x N L3 scores for seed indicator columns X (N x D)."""
+    deg = np.asarray(A.sum(1)).ravel()
+    Dh = sp.diags(1 / np.sqrt(np.maximum(deg, 1)))
+    return np.asarray(A @ (Dh @ (A @ (Dh @ (A @ X))))).T
+
+
+def heat_matrix(A: sp.csr_matrix, X: np.ndarray, t: float = HEAT_T) -> np.ndarray:
+    """D x N heat after time t from each column of X (normalised to sum 1). expm_multiply never forms exp(-tL)."""
+    deg = np.asarray(A.sum(0)).ravel()
+    L = sp.identity(A.shape[0], format="csr") - A @ sp.diags(1 / np.maximum(deg, 1))
+    P0 = X / np.maximum(X.sum(0, keepdims=True), 1e-12)
+    return np.asarray(expm_multiply(-t * L.tocsc(), P0)).T
+
+
+class L3(Scorer):
+    name = "l3"
+    kind = "network"
+    description = "degree-normalised length-3 walks between the candidate (or its targets) and the disease genes"
+
+    def score(self, split):
+        A = nc.interactome().A.astype(np.float64)
+        return to_task(split, l3_matrix(A, seed_matrix(split).toarray()))
+
+
+class Heat(Scorer):
+    name = "heat"
+    kind = "network"
+    description = f"heat-kernel diffusion (t = {HEAT_T}, fixed) from the disease genes on the interactome"
+
+    def score(self, split):
+        A = nc.interactome().A.astype(np.float64)
+        return to_task(split, heat_matrix(A, seed_matrix(split).toarray()))
+
+
+def multiplex_rwr(layers: list[sp.csr_matrix], X: np.ndarray, restart: float = RESTART, delta: float = DELTA,
+                  iters: int = RWR_ITERS) -> np.ndarray:
+    """D x N mean visiting probability over layers. All layers share the node order; a node without edges in a
+    layer is allowed (it only passes probability on to the other layers)."""
+    n_l = len(layers)
+    if n_l == 1:
+        delta = 0.0
+    W, stay = [], []
+    for A in layers:
+        deg = np.asarray(A.sum(0)).ravel()
+        W.append(sp.csr_matrix(A @ sp.diags(1 / np.maximum(deg, 1))))
+        stay.append(np.where(deg > 0, 1 - delta, 0.0)[:, None])        # isolated in this layer: always jump
+    P0 = (X / np.maximum(X.sum(0, keepdims=True), 1e-12)) / n_l         # restart spread equally over layers
+    P = [P0.copy() for _ in layers]
+    for _ in range(iters):
+        jump = [(1 - stay[k]) * P[k] for k in range(n_l)]
+        tot = sum(jump)
+        P = [(1 - restart) * (W[k] @ (stay[k] * P[k]) + ((tot - jump[k]) / (n_l - 1) if n_l > 1 else 0.0))
+             + restart * P0 for k in range(n_l)]
+    return (sum(P) / n_l).T
+
+
+def damped(Mx: sp.spmatrix, w: float = DAMPING) -> sp.csr_matrix:
+    """Divide every entry by (row degree x column degree)^w, the degree-weighting of a path step."""
+    Mx = sp.csr_matrix(Mx, dtype=np.float64)
+    B = Mx.copy()
+    B.data[:] = 1.0
+    r, c = np.asarray(B.sum(1)).ravel(), np.asarray(B.sum(0)).ravel()
+    return sp.diags(np.where(r > 0, r, 1.0) ** -w) @ Mx @ sp.diags(np.where(c > 0, c, 1.0) ** -w)
+
+
+def dwpc(steps: list[sp.spmatrix], w: float = DAMPING) -> np.ndarray:
+    """Degree-weighted path count along a chain of incidence matrices (start x ... x end), dense result."""
+    out = damped(steps[0], w)
+    for m in steps[1:]:
+        out = out @ damped(m, w)
+    return np.asarray(out.todense())
+
+
+def classifier_scores(A: sp.csr_matrix, seeds: list[np.ndarray], seed: int = SEED) -> np.ndarray:
+    """D x N decision values; rows of diseases with fewer than MIN_POS seeds are NaN."""
+    A = sp.csr_matrix(A, dtype=np.float64)
+    rng = np.random.default_rng(seed)
+    pool = np.unique(np.concatenate([s for s in seeds if len(s)])) if any(len(s) for s in seeds) else np.array([], int)
+    out = np.full((len(seeds), A.shape[0]), np.nan, dtype=np.float32)
+    for i, s in enumerate(seeds):
+        neg = np.setdiff1d(pool, s)
+        if len(s) < MIN_POS or len(neg) < MIN_POS:
+            continue
+        neg = rng.choice(neg, size=min(len(neg), NEG_PER_POS * len(s)), replace=False)
+        rows = np.r_[s, neg]
+        clf = LogisticRegression(C=1.0, solver="liblinear", class_weight="balanced")
+        clf.fit(A[rows], np.r_[np.ones(len(s)), np.zeros(len(neg))])
+        out[i] = A @ clf.coef_.ravel() + clf.intercept_[0]
+    return out
+
+
+def stacked_layers() -> list[sp.csr_matrix]:
+    """Each interactome re-indexed to the default interactome's genes (genes it lacks get no edges)."""
+    base = nc.interactome()
+    n, out = len(base.names), []
+    for net in LAYERS:
+        with nc.use_network(net) as I:
+            pos = np.array([base.index.get(g, -1) for g in I.names])
+            C = sp.coo_matrix(I.A)
+            keep = (pos[C.row] >= 0) & (pos[C.col] >= 0)
+            out.append(sp.csr_matrix((np.ones(keep.sum()), (pos[C.row[keep]], pos[C.col[keep]])), shape=(n, n)))
+    return out
+
+
+class MultiplexRWR(Scorer):
+    name = "multiplex_rwr"
+    kind = "network"
+    description = (f"random walk with restart {RESTART} over the stacked {', '.join(LAYERS)} interactomes, "
+                   f"layer-jump probability {DELTA} (both fixed)")
+
+    def score(self, split):
+        layers, X = stacked_layers(), seed_matrix(split).tocsc()
+        parts = [multiplex_rwr(layers, X[:, j:j + CHUNK].toarray()).astype(np.float32)      # chunks bound the memory
+                 for j in range(0, X.shape[1], CHUNK)]
+        return to_task(split, np.vstack(parts))
+
+
+class DWPC(Scorer):
+    kind = "network"
+
+    def __init__(self, via_ppi: bool):
+        self.via_ppi = via_ppi
+        self.name = "dwpc_ppi" if via_ppi else "dwpc_direct"
+        self.tasks = ("gene", "drug") if via_ppi else ("drug",)
+        self.description = ("degree-weighted path count, damping 0.4: "
+                            + ("candidate (or drug target) - interacting gene - disease gene" if via_ppi
+                               else "drug - target gene that is a disease gene"))
+
+    def score(self, split):
+        G = seed_matrix(split)                                         # N x D
+        steps = [nc.interactome().A.astype(np.float64), G] if self.via_ppi else [G]
+        if split.task == "drug":
+            T = target_matrix(split)
+            T.data[:] = 1.0                                            # incidence, not the row-normalised mean
+            steps = [T, *steps]
+        return dwpc(steps).T
+
+
+class GeneClassifier(Scorer):
+    name = "gene_classifier"
+    kind = "learned"
+    description = (f"per-disease L2 logistic regression on interactome adjacency rows; negatives sampled from other "
+                   f"diseases' training genes; diseases with fewer than {MIN_POS} training genes are not scored")
+
+    def score(self, split):
+        A = nc.interactome().A.astype(np.float64)
+        return to_task(split, classifier_scores(A, [split.seeds[d] for d in split.diseases]))
+
+
+R1_SCORERS = [L3(), Heat(), MultiplexRWR(), DWPC(False), DWPC(True), GeneClassifier()]
+
+
+def novelty_strata(split: Split, scores: dict[str, np.ndarray]) -> dict:
+    """scores: scorer name -> D x C matrix. Per scorer and stratum: diseases evaluated, median AUROC with a
+    bootstrap CI, and whether the CI excludes 0.5 on the "new" stratum."""
+    pops = {f: popularity_vector(split, f) for f in split.by_fold()}
+    per: dict[str, dict[str, list[float]]] = {n: {"new": [], "known": []} for n in scores}
+    for i, d in enumerate(split.diseases):
+        mask = np.ones(len(split.candidates), dtype=bool)
+        if split.exclude[d]:
+            mask[list(split.exclude[d])] = False
+        y = np.zeros(len(split.candidates), dtype=bool)
+        y[list(split.test[d])] = True
+        pop = pops[split.folds[d]]
+        for stratum, sel in (("new", mask & (pop == 0)), ("known", mask & (pop > 0))):
+            for name, S in scores.items():
+                s = np.asarray(S[i], dtype=float)
+                ok = sel & np.isfinite(s)
+                if ok.sum() < MIN_STRATUM or not y[ok].any() or y[ok].all():
+                    continue
+                per[name][stratum].append(M.auroc(s[ok], y[ok]))
+    out = {}
+    for name, st in per.items():
+        out[name] = {}
+        for stratum, v in st.items():
+            if not v:
+                out[name][stratum] = {"diseases": 0}
+                continue
+            lo, hi = M.bootstrap_ci(np.array(v))
+            out[name][stratum] = {"diseases": len(v), "median_auroc": float(np.median(v)), "ci": [lo, hi]}
+        new = out[name]["new"]
+        out[name]["above_chance_on_new"] = bool(new.get("diseases") and new["ci"][0] > 0.5)
+    return out
+
+
+def connected_share(A: sp.csr_matrix, sets: list[np.ndarray], min_genes: int = 2, min_fraction: float = 0.5) -> dict:
+    """Of the gene sets with at least `min_genes` genes: the share whose largest connected component (in the
+    subgraph the set induces) holds at least `min_fraction` of the set, and the share that is fully connected."""
+    A = sp.csr_matrix(A)
+    n = half = full = 0
+    for s in sets:
+        if len(s) < min_genes:
+            continue
+        _, lab = connected_components(A[s][:, s], directed=False)
+        lcc = np.bincount(lab).max()
+        n += 1
+        half += lcc >= min_fraction * len(s)
+        full += lcc == len(s)
+    return {"sets": n, "mostly_connected": int(half), "fully_connected": int(full),
+            "share_mostly_connected": half / n if n else None, "share_fully_connected": full / n if n else None}

@@ -1,0 +1,126 @@
+{
+ "source": "synthetic",
+ "ages": [
+  "0-9",
+  "10-19",
+  "20-29",
+  "30-39"
+ ],
+ "omega": 1.0,
+ "min_codes": 3,
+ "min_span": 3,
+ "stats": {
+  "codes": 6,
+  "state_nodes": 17,
+  "communities": 3,
+  "reported": 2,
+  "trajectories": 2,
+  "changing": 0.2,
+  "seed_ari": 0.9,
+  "seed_ari_min": 0.8,
+  "seeds": 5,
+  "pairs_per_age": [
+   2,
+   3,
+   4,
+   2
+  ]
+ },
+ "not_run": {
+  "sex_specific": "no raw tables"
+ },
+ "communities": [
+  {
+   "id": 1,
+   "codes": 3,
+   "per_age": [
+    2,
+    3,
+    2,
+    0
+   ],
+   "run": 3,
+   "trajectory": true
+  },
+  {
+   "id": 2,
+   "codes": 3,
+   "per_age": [
+    2,
+    1,
+    3,
+    3
+   ],
+   "run": 4,
+   "trajectory": true
+  }
+ ],
+ "codes": [
+  [
+   "X01",
+   "synthetic disease one",
+   "MONDO:9990001",
+   [
+    1,
+    1,
+    1,
+    -1
+   ]
+  ],
+  [
+   "X02",
+   "synthetic disease two",
+   null,
+   [
+    1,
+    1,
+    1,
+    -1
+   ]
+  ],
+  [
+   "X03",
+   "X03",
+   null,
+   [
+    -1,
+    1,
+    2,
+    2
+   ]
+  ],
+  [
+   "Y01",
+   "synthetic disease three",
+   null,
+   [
+    2,
+    2,
+    2,
+    2
+   ]
+  ],
+  [
+   "Y02",
+   "Y02",
+   null,
+   [
+    2,
+    -1,
+    2,
+    2
+   ]
+  ],
+  [
+   "Z01",
+   "Z01",
+   null,
+   [
+    -1,
+    -1,
+    -1,
+    9
+   ]
+  ]
+ ]
+}

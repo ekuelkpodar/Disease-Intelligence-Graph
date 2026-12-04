@@ -447,11 +447,15 @@ omnipath:
   url: https://omnipathdb.org/interactions
   license: per upstream resource; queried with license=commercial where possible, academic subset recorded separately
   redistribute: only edges whose every upstream resource permits it (OmniPath reports this per edge)
-  bundle: commercial-licence subset only; academic-only edges local
+  bundle: nothing
   bytes: ~30-60 MB (TSV)
-  status: candidate
+  status: ok
   decision: 2026-12-02 not approved; not downloaded
+  approved: 2026-12-04, local analysis only
+  decision_2: 2026-12-04 after the per-edge licence counts were shown, stays local-only; complexes are dropped
+  ingest: dig/ingest/omnipath.py -> data/processed/networks/omnipath_signed.parquet (local only)
   deviation: CollecTRI under license=commercial returned no rows in the decoupler docs, so signed TF edges are likely local-only.
+  recheck: 2026-12-04 the service's license filter is not applied (commercial, academic and ignore return identical rows, including HPRD and PhosphoSite). The `omnipath` dataset is 7.3 MB, 86,189 rows, 72,272 signed and directed. Any use needs a local per-edge filter from the /resources licence records; dated snapshots exist at archive.omnipathdb.org.
 
 ppi_predicted_2025:
   name: Predicted high-confidence human PPIs (Zhang, Cong, Baker et al., Science 2025)
@@ -809,3 +813,179 @@ igv_reference_tracks:
     Dropped on 2026-12-03: the licence of the hosted reference files is not stated, and the GWAS loci files in the
     bundle carry a variant id, lead p, the L2G gene and the nearest gene but no chromosome, position or assembly
     column, so a track view would also need an exporter change. To revisit, confirm the licence first.
+
+# ------------------------------------------------------------------ roadmap R2 candidates (licence gate, 2026-12-03)
+# Decisions by Ekue on 2026-12-03 are recorded per entry. Terms and sizes were read from the providers' pages and
+# HTTP headers on 2026-12-03.
+
+gnomad_constraint:
+  name: gnomAD v4.1 gene constraint metrics
+  layer: gene node attribute (loss-of-function intolerance)
+  version: v4.1 (file dated 2024-04-18)
+  url: https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/constraint/gnomad.v4.1.constraint_metrics.tsv
+  license: CC0 1.0 (gnomAD terms; attribution requested, no re-identification)
+  commercial: true
+  redistribute: true
+  bundle: per-gene constraint scores on gene pages
+  bytes: 95.5 MB
+  status: ok
+  approved: 2026-12-03, shippable
+  ingest: dig/ingest/genetics_r2.py -> data/processed/gene_constraint.parquet (not yet in the graph or the web bundle)
+  note: The CC0 text names "primary data from the gnomAD exomes and genomes"; no separate statement for the constraint table was found.
+
+finngen:
+  name: FinnGen public summary results (R6, R12 and R13 manifests, credible sets, endpoint definitions)
+  layer: dated GWAS releases for a second prospective split
+  version: R6 (early 2022), R12 (2024-11-04), R13 (2026-06-02)
+  url: https://storage.googleapis.com/finngen-public-data-r13/summary_stats/finngen_R13_manifest.tsv
+  license: no named licence; "freely used by the scientific community"; "not intended to serve as a basis for product development"
+  commercial: unclear
+  redistribute: unknown
+  bundle: nothing (local evaluation and report statistics only)
+  bytes: about 45 MB on disk (three manifests, 5,587 credible-set summary files of 21.2 MB in total, two burden hit lists, three definition spreadsheets)
+  status: ok
+  approved: 2026-12-03, manifests, credible sets and endpoint definitions only; local analysis only, never exported or bundled
+  approved_2: 2026-12-04, R6 added as the baseline of the prospective split (same file kinds; R5 was checked and has no gene column)
+  ingest: dig/ingest/genetics_r2.py -> data/processed/finngen/ (local only)
+  note: Full per-endpoint summary statistics, the annotation files and the full burden results are NOT fetched. Credible-set and burden paths come from the public bucket listing, not from a documented page.
+  fetch: scripts/fetch_r2.py (files *.SUSIE.cred.summary.tsv under finemap/summary/, lof/data/finngen_<release>_sig.txt)
+  definitions: https://www.finngen.fi/en/researchers/clinical-endpoints (DF6, DF12 and DF13 endpoint spreadsheets; mapped to MONDO by dig/ingest/finngen_map.py, output local only)
+
+eqtlgen:
+  name: eQTLGen phase I significant cis- and trans-eQTLs (blood)
+  layer: variant-to-gene evidence for Mendelian randomisation
+  version: cis 2019-12-11, trans 2018-09-04
+  url: https://download.gcc.rug.nl/downloads/eqtlgen/cis-eqtl/2019-12-11-cis-eQTLsFDR0.05-ProbeLevel-CohortInfoRemoved-BonferroniAdded.txt.gz
+  license: none stated (copyright notice and citation request only)
+  commercial: unclear
+  redistribute: unknown
+  bundle: nothing
+  bytes: 323 MB (cis) + 1.8 MB (trans)
+  status: candidate
+  decision: 2026-12-03 held until the Mendelian randomisation design is settled; not downloaded
+
+ukbb_genetic_correlation:
+  name: UK Biobank genetic correlation results (Neale lab, ukbb-rg)
+  layer: disease-disease genetic correlation
+  version: not verified
+  url: https://ukbb-rg.hail.is
+  license: none stated for the data (the code and results repository is MIT)
+  commercial: unclear
+  redistribute: unknown
+  bundle: nothing until terms are confirmed
+  bytes: not verified (the download folder did not load)
+  status: candidate
+  decision: 2026-12-03 held (terms and files not verified); not downloaded
+
+tcrd_tdl:
+  name: Pharos / TCRD target development levels
+  layer: gene node attribute (how well studied a target is); roadmap R1
+  version: pharos400 canonical TDL table
+  url: https://opendata.ncats.nih.gov/public/pharos/pharos400_tdls_canonicals.csv
+  license: CC BY-SA 4.0 per the TCRD README (which links the CC BY 4.0 deed); source licences still apply
+  commercial: true
+  redistribute: true (attribution, share-alike)
+  bundle: development level per gene, with attribution
+  bytes: 44.6 MB
+  status: ok
+  approved: 2026-12-03, current table only, shippable with attribution and share-alike
+  ingest: dig/ingest/genetics_r2.py -> data/processed/gene_tdl.parquet (not yet in the graph or the web bundle)
+  note: A 2021 snapshot for the time split exists only as full SQL dumps of 3.6 to 7.4 GB, over the 2 GB ask-first limit; not proposed.
+
+rejected_r2:
+  - {name: OpenGWAS, reason: "EULA limits use to non-commercial research, needs a token and forbids bulk download through the API"}
+  - {name: EpiGraphDB (MR-EvE), reason: "no licence or bulk download found; API only"}
+  - {name: GWAS Atlas, reason: "site did not answer on 2026-12-03; terms not verified"}
+
+# ------------------------------------------------------------------ roadmap R3 candidates (licence gate, 2026-12-04)
+# Decisions by Ekue on 2026-12-04 are recorded per entry. Terms and sizes were read from the providers' pages and
+# HTTP headers on 2026-12-04. OmniPath (above) is part of this gate.
+
+collectri:
+  name: CollecTRI transcription factor to target interactions (signed), through the OmniPath web service
+  layer: signed regulatory edges for the direction re-test (roadmap R3)
+  version: OmniPath web service snapshot at download (pinned by date)
+  url: https://omnipathdb.org/interactions?datasets=collectri
+  license: composite; each constituent keeps its own (ExTRI CC BY 4.0, TRRUST CC BY-SA 4.0, HTRI LGPLv3, GEREDB academic)
+  commercial: per constituent
+  redistribute: only edges whose every upstream resource permits it, decided from OmniPath's per-resource licence records
+  bundle: nothing
+  bytes: 8.2 MB (TSV, 64,516 rows)
+  status: ok
+  approved: 2026-12-04, local analysis only
+  decision: 2026-12-04 after the per-edge licence counts were shown, stays local-only; complexes are dropped
+  ingest: dig/ingest/omnipath.py -> data/processed/networks/collectri_signed.parquet (local only)
+  note: The service's own license=commercial filter returned the same rows as license=academic on 2026-12-04, so it cannot be relied on; the filter has to be applied locally.
+
+depmap:
+  name: DepMap Public 24Q4 CRISPR gene effect (Chronos) and common-essential gene lists
+  layer: gene node attribute (dependency across cancer cell lines), gene pages
+  version: 24Q4 (figshare)
+  url: https://ndownloader.figshare.com/files/51064667
+  license: CC BY 4.0 (figshare record); DepMap notes that data from other projects may differ
+  commercial: true
+  redistribute: true (attribution)
+  bundle: per-gene summaries only (share of lines dependent, common-essential flag)
+  bytes: 429 MB (gene effect matrix) + two lists under 25 kB
+  status: ok
+  approved: 2026-12-04, shippable as per-gene summaries with attribution; not yet downloaded or ingested
+  note: The portal's terms page could not be read (human-verification page); 24Q4 is the newest full release found on figshare.
+
+synlethdb:
+  name: SynLethDB 3.0 human synthetic-lethal gene pairs (curated file only)
+  layer: gene-gene synthetic lethality, as labelled hypotheses for cancers
+  version: 3.0 (Zenodo record 22843223, 2026-09-19)
+  url: https://zenodo.org/records/22843223/files/Human.SL.detailed.tsv
+  license: CC BY 4.0 (Zenodo record)
+  commercial: true
+  redistribute: true (attribution)
+  bundle: pairs with their evidence type and source
+  bytes: 3.7 MB
+  status: ok
+  approved: 2026-12-04, curated pairs file only, shippable with attribution; not yet downloaded or ingested
+  note: The record also holds model-predicted pairs (275 MB) and knowledge-graph edges (304 MB); neither is proposed. Evidence types in the file must be mapped to curated / statistical / text_mined / predicted before any use.
+
+clinpgx:
+  name: ClinPGx (formerly PharmGKB) clinical annotations and relationships
+  layer: gene-drug response
+  version: files created 2026-11-05
+  url: https://api.clinpgx.org/v1/download/file/data/relationships.zip
+  license: CC BY-SA 4.0 with added terms (data may not be sold; every recipient must first agree to the licence, with proof available to ClinPGx)
+  commercial: unclear
+  redistribute: unknown (the recipient-agreement term cannot be met by a public static site)
+  bundle: nothing
+  bytes: 5.7 MB (two zips)
+  status: candidate
+  decision: 2026-12-04 held; not downloaded
+
+repurposing_hub:
+  name: Broad Drug Repurposing Hub drug annotations (clinical phase, mechanism, target, indication)
+  layer: drug annotations for local checks
+  version: 2020-03-24
+  url: https://s3.amazonaws.com/data.clue.io/repurposing/downloads/repurposing_drugs_20200324.txt
+  license: non-commercial use only, per the header of the file itself
+  commercial: false
+  redistribute: unknown
+  bundle: nothing
+  bytes: 0.5 MB
+  status: ok
+  approved: 2026-12-04, local analysis only (non-commercial); never exported or bundled; not yet downloaded
+
+grand:
+  name: GRAND aggregate tissue gene regulatory networks (PANDA)
+  layer: regulatory edges (transcription factor to gene)
+  version: site v1.7.0
+  url: https://grand.networkmedicine.org/tissues/
+  license: none written; a footer icon links to CC BY-SA 4.0
+  commercial: unclear
+  redistribute: unknown (no written terms; every file request was refused on 2026-12-04)
+  bundle: nothing
+  bytes: not verified (cancer aggregate networks are listed at 335 MB each)
+  status: candidate
+  decision: 2026-12-04 held (no written terms, files not reachable); not downloaded
+  note: No sex-specific aggregate networks were found; single-sample networks (369 MB each) and the 142 GB edge file are not proposed.
+
+rejected_r3:
+  - {name: INDRA assembled statements (benchmark corpus), reason: "CC BY-NC-SA 4.0; one 2023 release; belief scores not confirmed; no other public dump found"}
+  - {name: Pathway Commons, reason: "aggregate carries each source's restrictions and includes CTD, KEGG, HumanCyc, HPRD and PhosphoSite; no per-source licence table"}
+  - {name: SignaLink 3, reason: "no licence on the site and the download needs a form with email and institution"}
