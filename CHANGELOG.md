@@ -22,6 +22,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
   `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
   and `npm run perf` still have to be run on the data machine.
+- **Roadmap R2 ingest** (`dig/ingest/genetics_r2.py`, `scripts/fetch_r2.py`, `make fetch-r2`, `make r2-ingest`): gnomAD
+  v4.1 gene constraint and Pharos/TCRD development levels as gene tables, and FinnGen R12/R13 endpoints, credible
+  sets and burden hits as local-only tables. Not yet joined to the graph, the app or a benchmark split.
 - **Roadmap R2, first step** (`dig/eval/r2.py`): four scorers frozen at the split date, built only from the Open
   Targets 21.09 release (`ot2021_animal_models`, `ot2021_literature`, `ot2021_other_evidence`,
   `ot2021_relatives_genetics`). The benchmark records the datasources each one read. Not run on real data.

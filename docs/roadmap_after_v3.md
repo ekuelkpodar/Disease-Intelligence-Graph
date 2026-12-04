@@ -113,8 +113,12 @@ the Open Targets 21.09 release, which is already approved, so they are frozen at
 evidence, Europe PMC text-mining evidence (a literature covariate that is not leaky), the strongest other
 non-genetic evidence, and genetic evidence for the disease's MONDO relatives. Tested on synthetic tables; no numbers
 until `make bench` runs on the data machine. The datasource identifiers were written without the file at hand, so
-the scorers raise if they find none and the benchmark report lists what each one read. Everything else in this item
-waits for the licence gate.
+the scorers raise if they find none and the benchmark report lists what each one read. The licence gate was decided on
+2026-12-03 (see `sources.yaml`): gnomAD constraint and Pharos/TCRD development levels are approved and shippable,
+FinnGen manifests and credible sets are approved for local analysis only, eQTLGen and the genetic-correlation set
+are held, and OpenGWAS, EpiGraphDB and GWAS Atlas are rejected. The ingest for the three approved sources is written
+(`dig/ingest/genetics_r2.py`). Still to do: map FinnGen endpoints to MONDO, build the FinnGen prospective split,
+use constraint and development level as features, and show them on gene pages.
 
 Why it could help: genetic support is the best-documented predictor of which drug targets succeed in trials, and it
 does not depend on how many papers a gene has.

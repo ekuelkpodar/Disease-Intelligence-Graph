@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 data graph analyze analyze-v2 bench v3-networks v3-signed v3-hypotheses web web-dev web-audit deploy test lint
+.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed v3-hypotheses web web-dev web-audit deploy test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -31,6 +31,12 @@ bench:               ## v3: every scorer on every split (time, zero-shot, random
 
 fetch-v3:            ## v3 sources approved 2026-12-02 (HuRI via IntAct, BioPlex, SIGNOR, OT study + gene burden)
 	$(PY) -m scripts.fetch_v3
+
+fetch-r2:            ## roadmap R2 sources approved 2026-12-03 (gnomAD constraint, TCRD levels, FinnGen credible sets; about 165 MB)
+	$(PY) -m scripts.fetch_r2
+
+r2-ingest:           ## roadmap R2: gene constraint + development level tables, FinnGen tables (local only) -> data/processed
+	$(PY) -m dig.ingest.genetics_r2
 
 v3-networks:         ## v3 Phase 1: modules + proximity on every interactome -> reports/v3/interactomes.*
 	$(PY) -m dig.v3.interactomes

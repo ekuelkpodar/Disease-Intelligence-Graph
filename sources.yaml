@@ -811,7 +811,7 @@ igv_reference_tracks:
     column, so a track view would also need an exporter change. To revisit, confirm the licence first.
 
 # ------------------------------------------------------------------ roadmap R2 candidates (licence gate, 2026-12-03)
-# Decisions by Ekue on 2026-12-03 are recorded per entry. Nothing here has been downloaded yet. Terms and sizes were read from the providers' pages and
+# Decisions by Ekue on 2026-12-03 are recorded per entry. Terms and sizes were read from the providers' pages and
 # HTTP headers on 2026-12-03.
 
 gnomad_constraint:
@@ -825,7 +825,8 @@ gnomad_constraint:
   bundle: per-gene constraint scores on gene pages
   bytes: 95.5 MB
   status: ok
-  approved: 2026-12-03, shippable; not yet downloaded or ingested
+  approved: 2026-12-03, shippable
+  ingest: dig/ingest/genetics_r2.py -> data/processed/gene_constraint.parquet (not yet in the graph or the web bundle)
   note: The CC0 text names "primary data from the gnomAD exomes and genomes"; no separate statement for the constraint table was found.
 
 finngen:
@@ -837,10 +838,12 @@ finngen:
   commercial: unclear
   redistribute: unknown
   bundle: nothing (local evaluation and report statistics only)
-  bytes: manifests under 1 MB each; credible sets per endpoint, total not measured; LoF burden file 360 MB (R12)
+  bytes: about 25 MB on disk (two manifests, 2,790 credible-set summary files of 13.4 MB in total, two burden hit lists)
   status: ok
-  approved: 2026-12-03, manifests, credible sets and endpoint definitions only; local analysis only, never exported or bundled; not yet downloaded
-  note: Full per-endpoint summary statistics are NOT proposed (far over the 2 GB limit). Credible-set and LoF paths were found by probing, not from a documented page.
+  approved: 2026-12-03, manifests, credible sets and endpoint definitions only; local analysis only, never exported or bundled
+  ingest: dig/ingest/genetics_r2.py -> data/processed/finngen/ (local only)
+  note: Full per-endpoint summary statistics, the annotation files and the full burden results are NOT fetched. Credible-set and burden paths come from the public bucket listing, not from a documented page.
+  fetch: scripts/fetch_r2.py (files *.SUSIE.cred.summary.tsv under finemap/summary/, lof/data/finngen_<release>_sig.txt)
 
 eqtlgen:
   name: eQTLGen phase I significant cis- and trans-eQTLs (blood)
@@ -879,7 +882,8 @@ tcrd_tdl:
   bundle: development level per gene, with attribution
   bytes: 44.6 MB
   status: ok
-  approved: 2026-12-03, current table only, shippable with attribution and share-alike; not yet downloaded or ingested
+  approved: 2026-12-03, current table only, shippable with attribution and share-alike
+  ingest: dig/ingest/genetics_r2.py -> data/processed/gene_tdl.parquet (not yet in the graph or the web bundle)
   note: A 2021 snapshot for the time split exists only as full SQL dumps of 3.6 to 7.4 GB, over the 2 GB ask-first limit; not proposed.
 
 rejected_r2:
