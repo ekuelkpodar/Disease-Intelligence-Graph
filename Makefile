@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph v3-hypotheses v3-novelty web web-dev web-audit deploy test lint
+.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -73,6 +73,9 @@ sssom:               ## roadmap R8.1: cross-reference mappings as SSSOM files ->
 r4-graph:            ## roadmap R4: put the open metabolite edges where `make graph` reads them (opt-in; changes the graph), then re-merge
 	$(PY) -m dig.ingest.metabolites_r4 --into-graph
 	$(PY) -m dig.ingest.merge
+
+r4-links:            ## roadmap R4 step 1: specificity filter on metabolite-GWAS colocalisation -> reports/v3/metabolite_links.*
+	$(PY) -m dig.v3.metabolite_links
 
 v3-hypotheses:       ## v3 Phase 5e: calibrated score, counter-evidence, robustness per hypothesis (run `make bench` first)
 	$(PY) -m dig.v3.hypotheses
