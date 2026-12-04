@@ -844,6 +844,7 @@ finngen:
   ingest: dig/ingest/genetics_r2.py -> data/processed/finngen/ (local only)
   note: Full per-endpoint summary statistics, the annotation files and the full burden results are NOT fetched. Credible-set and burden paths come from the public bucket listing, not from a documented page.
   fetch: scripts/fetch_r2.py (files *.SUSIE.cred.summary.tsv under finemap/summary/, lof/data/finngen_<release>_sig.txt)
+  definitions: https://www.finngen.fi/en/researchers/clinical-endpoints (DF12 and DF13 endpoint spreadsheets; mapped to MONDO by dig/ingest/finngen_map.py, output local only)
 
 eqtlgen:
   name: eQTLGen phase I significant cis- and trans-eQTLs (blood)

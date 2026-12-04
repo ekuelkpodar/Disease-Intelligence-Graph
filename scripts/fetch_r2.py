@@ -3,7 +3,7 @@
   gnomad_constraint   gnomAD v4.1 constraint metrics TSV (CC0), 95.5 MB
   tcrd_tdl            Pharos canonical development-level table (CC BY-SA 4.0), 44.6 MB
   finngen             R12 and R13: manifest, SuSiE credible-set summaries (one small file per endpoint, about 7 MB per
-                      release) and the LoF burden hit list. No named licence: LOCAL ONLY.
+                      release), the LoF burden hit list and the DF12 and DF13 endpoint definition spreadsheets. No named licence: LOCAL ONLY.
 The FinnGen per-endpoint summary statistics, annotation files and full fine-mapping output are NOT fetched.
 eQTLGen and the UK Biobank genetic-correlation set are held, and are not fetched.
 """
@@ -21,6 +21,7 @@ GCS = "https://storage.googleapis.com/"
 LIST = GCS + "storage/v1/b/{bucket}/o"
 SUFFIX = ".SUSIE.cred.summary.tsv"
 WORKERS = 8
+DEFS = "https://www.finngen.fi/sites/default/files/inline-files/"
 MANIFEST = {"R12": "summary_stats/finngen_R12_manifest.tsv", "R13": "summary_stats/finngen_R13_manifest.tsv"}
 
 
@@ -74,6 +75,9 @@ def main(which: list[str]) -> None:
             url = source(key)["url"]
             fetch(url, RAW / key / url.rsplit("/", 1)[1])
     if "finngen" in todo:
+        from dig.ingest.finngen_map import DEF_DIR, DEFINITIONS
+        for name in DEFINITIONS.values():                   # endpoint definitions (ICD-10 patterns), under 1 MB each
+            fetch(DEFS + name, DEF_DIR / name)
         for release in ("R12", "R13"):
             finngen(release)
 

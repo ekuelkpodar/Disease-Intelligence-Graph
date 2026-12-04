@@ -37,6 +37,7 @@ fetch-r2:            ## roadmap R2 sources approved 2026-12-03 (gnomAD constrain
 
 r2-ingest:           ## roadmap R2: gene constraint + development level tables, FinnGen tables (local only) -> data/processed
 	$(PY) -m dig.ingest.genetics_r2
+	$(PY) -m dig.ingest.finngen_map
 
 v3-networks:         ## v3 Phase 1: modules + proximity on every interactome -> reports/v3/interactomes.*
 	$(PY) -m dig.v3.interactomes
