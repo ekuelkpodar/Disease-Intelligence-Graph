@@ -989,3 +989,114 @@ rejected_r3:
   - {name: INDRA assembled statements (benchmark corpus), reason: "CC BY-NC-SA 4.0; one 2023 release; belief scores not confirmed; no other public dump found"}
   - {name: Pathway Commons, reason: "aggregate carries each source's restrictions and includes CTD, KEGG, HumanCyc, HPRD and PhosphoSite; no per-source licence table"}
   - {name: SignaLink 3, reason: "no licence on the site and the download needs a form with email and institution"}
+
+# ---------------------------------------------------------------- roadmap R4 (open metabolite layer)
+# Licence gate opened 2026-12-04. Licence pages read that day; nothing below has been downloaded.
+chebi:
+  name: ChEBI (names, ontology, cross-reference table)
+  layer: metabolite node names and classes; metabolite-trait name -> ChEBI map; id bridge (replaces HMDB ids)
+  version: release 257 (2026-11-05)
+  url: https://ftp.ebi.ac.uk/pub/databases/chebi/
+  license: CC BY 4.0; the attribution must give the ChEBI URL and the release number, visible on the site and in the documentation
+  commercial: true
+  redistribute: true (attribution with release number)
+  bundle: ChEBI ids, names and parent classes of the metabolites that have links
+  bytes: 22 MB (chebi_lite.obo.gz 7.9 MB, names.tsv.gz 9.8 MB, database_accession.tsv.gz 4.4 MB)
+  status: candidate
+  recommendation: approve as shippable
+  note: The cross-reference table lists HMDB and KEGG accessions under ChEBI's licence; they would be used for joins only, not shipped.
+
+human_gem:
+  name: Human-GEM (SysBioChalmers genome-scale metabolic model)
+  layer: metabolite -> enzyme gene links; metabolite-metabolite reaction network
+  version: 2.1.1 (model date 2026-10-07)
+  url: https://github.com/SysBioChalmers/Human-GEM
+  license: CC BY 4.0 (LICENSE.md, no non-commercial or share-alike terms)
+  commercial: true
+  redistribute: true (attribution)
+  bundle: reactions as metabolite-gene and metabolite-metabolite links, ChEBI and Ensembl ids, subsystem names
+  bytes: 12 MB (Human-GEM.yml 7.5 MB, metabolites.tsv 2.5 MB, reactions.tsv 1 MB, genes.tsv 1.1 MB)
+  status: candidate
+  recommendation: approve as shippable; do not read or ship its HMDB, KEGG, BiGG or Recon3D id columns
+  note: >-
+    The README does not say whether content inherited from Recon3D (non-commercial at BiGG) or the HMDB/KEGG id columns
+    carry other terms; the repository applies CC BY 4.0 to everything. A model is curated, but a reaction in it is a
+    capability of the human network, not an observation in a disease.
+
+reactome_chebi:
+  name: Reactome ChEBI participants (ChEBI2ReactomeReactions.txt, ChEBI2Reactome.txt)
+  layer: metabolite -> pathway links onto the Reactome pathway nodes already in the graph
+  version: 98 (files dated 2026-10-18)
+  url: https://reactome.org/download/current/ChEBI2ReactomeReactions.txt
+  license: CC0 for data (reactome.org/license)
+  commercial: true
+  redistribute: true
+  bundle: metabolite -> pathway links (human rows only)
+  bytes: 46 MB (all species; 31.2 MB + 14.4 MB), streamed and filtered to Homo sapiens
+  status: candidate
+  recommendation: approve as shippable
+  note: The files do not say whether a compound is an input, an output or a catalyst of the reaction.
+
+rhea:
+  name: Rhea reactions with ChEBI participants and UniProt enzymes
+  layer: second source of metabolite -> enzyme links
+  version: release 143 (2026-11-04)
+  url: https://ftp.expasy.org/databases/rhea/
+  license: CC BY 4.0
+  commercial: true
+  redistribute: true (copyright statement with each copy)
+  bundle: none proposed
+  bytes: 20 MB (rhea2uniprot_sprot.tsv 8.9 MB, rhea-reactions.txt.gz 1.6 MB, rhea.rdf.gz 8.9 MB)
+  status: candidate
+  recommendation: hold; it overlaps Human-GEM, which already carries Ensembl genes and human scope
+  note: All species, no taxon column; reaction participants only in a legacy text format or RDF.
+
+you_2025_metabolome_tables:
+  name: You et al. 2025 Nat Metab supplementary tables (plasma metabolome and disease, UK Biobank NMR)
+  layer: observational metabolite -> disease associations, as an outside check of the colocalisation links
+  version: 10.1038/s42255-025-01371-1, Supplementary Tables 1-39
+  url: https://www.nature.com/articles/s42255-025-01371-1
+  license: article CC BY 4.0; the full results portal (metabolome-phenome-atlas.com) is CC BY-NC-ND and is not proposed
+  commercial: true (tables, on the usual reading that supplementary files follow the article licence; not stated for the files)
+  redistribute: unconfirmed for row-level content until the tables have been read
+  bundle: none
+  bytes: 17 MB
+  status: candidate
+  recommendation: approve for local analysis only; decide on shipping after the tables' contents are known
+  note: Which associations the tables hold was not verified. Current data, so leaky on a time split.
+
+krumsiek_2012_ggm:
+  name: Krumsiek et al. 2012 PLoS Genet Dataset S1 (Gaussian graphical model of serum metabolites, KORA)
+  layer: data-driven metabolite-metabolite network
+  url: https://doi.org/10.1371/journal.pgen.1003005.s001
+  license: CC BY (article)
+  commercial: true
+  redistribute: true (attribution)
+  bundle: none proposed
+  bytes: not verified
+  status: candidate
+  recommendation: hold; one 2012 cohort and platform names instead of ChEBI ids; the reaction network comes first
+
+metabolite_gwas_tables:
+  name: Karjalainen et al. 2024 Nature and Yin et al. 2022 Nat Commun supplementary tables (metabolite GWAS)
+  layer: metabolite GWAS loci and gene assignments
+  license: articles CC BY 4.0; Karjalainen summary statistics CC0 in the GWAS Catalog (one accession checked)
+  commercial: true
+  redistribute: true (attribution)
+  bundle: none proposed
+  bytes: 25 MB and about 3 MB of tables; the summary statistics are about 1.6 GB per trait and are not proposed
+  status: candidate
+  recommendation: hold; these are variant-metabolite results, which the Open Targets credible sets already carry
+
+rejected_r4:
+  - {name: Recon3D / BiGG Models, reason: "UC Regents licence: non-commercial use only; data not updated since 2019"}
+  - {name: Virtual Metabolic Human, reason: "'curated content' CC BY 4.0 but 'academic and research use' and a contact for commercial licensing; no per-table licence or bulk file found"}
+  - {name: MetaNetX chem_xref, reason: "rows carry the HMDB, KEGG and BiGG restrictions of their sources; ChEBI's own cross-reference table covers the bridge"}
+  - {name: omicscience.org atlases (Pietzner 2021, Surendran 2022, Lotta 2021), reason: "'open access for academic use'; site terms could not be read"}
+  - {name: Chen et al. 2023 Nat Genet tables and summary statistics, reason: "closed article, no licence on the tables; GWAS Catalog records under EBI terms with owner restrictions, not CC0; far over 2 GB"}
+  - {name: Nightingale UK Biobank biomarker atlas CSV, reason: "bulk file now exists (542 MB) but CC BY-NC-ND 4.0"}
+  - {name: Metabolome-Phenome Atlas portal, reason: "CC BY-NC-ND 4.0"}
+  - {name: Halama et al. 2024 (The Molecular Human / COmics), reason: "article CC BY-NC-ND; Zenodo copy says CC BY 4.0, which conflicts; the figshare deposit holds individual-level data"}
+  - {name: MarkerDB 2.0, reason: "CC BY-NC 4.0"}
+  - {name: RefMet / Metabolomics Workbench, reason: "no data licence on RefMet; site terms say personal, non-commercial use"}
+  - {name: Metabolomics GWAS server (Shin 2014, Suhre 2011), reason: "no licence or terms stated; variant-metabolite data only"}
