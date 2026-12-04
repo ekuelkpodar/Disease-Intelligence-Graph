@@ -10,6 +10,11 @@
                             events, supporting paths of the path model; plus the stacker's calibration and whether it
                             beat popularity on the zero-shot split (read from benchmark.json). Columns are an explicit
                             allow-list (ENSEMBLE_COLS): nothing derived from ClinicalTrials.gov can be exported.
+  v3/hypotheses_novelty.json.gz    Roadmap R9.3, one row per repurposing hypothesis: paper percentiles of the drug's
+                            mechanism targets and of the disease, the least-studied target, and target development
+                            levels when the table exists (reports/v3/hypothesis_novelty.parquet; PubTator3 counts,
+                            public domain; Pharos/TCRD levels, CC BY-SA 4.0). A description, not a score. Columns
+                            are an allow-list (NOVELTY_COLS)
   v3/benchmark.json.gz      Phase 8f, one row per scorer per split from reports/v3/benchmark.json (median AUROC with CI,
                             difference to popularity with CI, share of diseases won, leaky flag, coverage, description)
   v3/lifecourse.json.gz     Phase 6, the age-layered comorbidity communities: for each ICD-10 code its community in
@@ -113,6 +118,49 @@ def hypotheses_ensemble() -> int:
     load = lambda n: json.loads((REPORTS / "v3" / n).read_text()) if (REPORTS / "v3" / n).exists() else None
     return _w(V3OUT / "hypotheses_ensemble.json.gz",
               ensemble_payload(pl.read_parquet(ENSEMBLE_SRC), names, load("benchmark.json"), load("hypotheses.json")))
+
+
+# Roadmap R9.3 columns that may ship (source parquet column -> app column).
+NOVELTY_COLS = {"drug": "drug", "disease": "disease", "n_targets_with_papers": "nT", "target_papers_median": "medPapers",
+                "target_pct_median": "medPct", "least_studied_target": "least", "least_studied_papers": "leastPapers",
+                "least_studied_pct": "leastPct", "n_targets_understudied": "nUnder", "disease_papers": "disPapers",
+                "disease_pct": "disPct", "tdl_counts": "tdl"}
+NOVELTY_SRC = REPORTS / "v3" / "hypothesis_novelty.parquet"
+
+
+def novelty_payload(df: pl.DataFrame, names: dict[str, str], stats: dict | None = None) -> dict:
+    """Compact table of the novelty description. The least-studied target becomes an [id, name] pair. `tdl` is
+    [Tdark, Tbio, Tchem, Tclin] counts, and the column is left out when no row has development levels."""
+    src = [c for c in NOVELTY_COLS if c in df.columns and not (c == "tdl_counts" and df[c].null_count() == df.height)]
+    rows = []
+    for r in df.select(src).iter_rows(named=True):
+        out = []
+        for c in src:
+            v = r[c]
+            if c.endswith("_pct") or c == "target_pct_median":
+                v = _r(v, 3)
+            elif c == "least_studied_target":
+                v = [v, names.get(v, v)] if v else None
+            elif c == "target_papers_median":
+                v = _r(v, 1)
+            out.append(v)
+        rows.append(out)
+    meta = {"hasTdl": "tdl_counts" in src}
+    if stats:
+        meta |= {"hypotheses": stats["hypotheses"], "medPct": _r(stats["target_pct_median"]["median"], 3) if stats.get("target_pct_median") else None,
+                 "allAboveMedian": stats["all_targets_above_median_gene"], "withTargetPapers": stats["hypotheses_with_target_papers"]}
+    return {"cols": [NOVELTY_COLS[c] for c in src], "rows": rows, "meta": meta}
+
+
+def hypotheses_novelty() -> int:
+    """Write v3/hypotheses_novelty.json.gz; 0 if `python -m dig.v3.novelty` has not been run."""
+    if not NOVELTY_SRC.exists():
+        return 0
+    from .v2.common import V2
+    names = dict(pl.read_parquet(V2 / "gene_attention.parquet", columns=["id", "name"]).drop_nulls().iter_rows())
+    sp = REPORTS / "v3" / "novelty.json"
+    return _w(V3OUT / "hypotheses_novelty.json.gz",
+              novelty_payload(pl.read_parquet(NOVELTY_SRC), names, json.loads(sp.read_text()) if sp.exists() else None))
 
 
 def benchmark_payload(bench: dict, describe: dict[str, str] | None = None) -> dict:
@@ -258,6 +306,7 @@ def run() -> dict:
         size += _w(V3OUT / "disease" / f"{fname(d)}.json.gz", r)
     out = {"v3_disease_files": len(rec), "v3_disease_bytes": size, "v3_hypotheses_ensemble_bytes": hypotheses_ensemble(),
            "v3_benchmark_bytes": benchmark(), "v3_lifecourse_bytes": lifecourse(),
+           "v3_hypotheses_novelty_bytes": hypotheses_novelty(),
            "seconds": round(time.time() - t0, 1)}
     print(json.dumps(out))
     return out

@@ -300,6 +300,29 @@ export function ensembleIndex(e: Ensemble): Map<string, EnsembleRow> {
   return out;
 }
 
+// Roadmap R9.3 (dig/v3/novelty.py): how well studied a hypothesis's targets and disease already are. Optional file.
+/** null = no paper count (a mapping gap, not "unstudied"). Percentiles: share of genes or diseases with fewer papers. */
+export interface NoveltyRow {
+  nT: number; medPapers: number | null; medPct: number | null; least: [string, string] | null; leastPapers: number | null;
+  leastPct: number | null; nUnder: number; disPapers: number | null; disPct: number | null;
+  tdl: [number, number, number, number] | null;             // targets at Tdark, Tbio, Tchem, Tclin
+}
+export interface Novelty extends Table<string> { meta: { hasTdl: boolean; hypotheses?: number; medPct?: number | null; allAboveMedian?: number; withTargetPapers?: number } }
+export const v3Novelty = () => optional<Novelty>("v3/hypotheses_novelty.json.gz");
+export function noveltyIndex(n: Novelty): Map<string, NoveltyRow> {
+  const at = (k: string) => n.cols.indexOf(k);
+  const ix = { drug: at("drug"), disease: at("disease"), nT: at("nT"), medPapers: at("medPapers"), medPct: at("medPct"), least: at("least"),
+    leastPapers: at("leastPapers"), leastPct: at("leastPct"), nUnder: at("nUnder"), disPapers: at("disPapers"), disPct: at("disPct"), tdl: at("tdl") };
+  const out = new Map<string, NoveltyRow>();
+  for (const r of n.rows) {
+    const v = <T,>(i: number) => (i < 0 || r[i] == null ? null : (r[i] as T));
+    out.set(`${r[ix.drug]}|${r[ix.disease]}`, { nT: v<number>(ix.nT) ?? 0, medPapers: v<number>(ix.medPapers), medPct: v<number>(ix.medPct),
+      least: v<[string, string]>(ix.least), leastPapers: v<number>(ix.leastPapers), leastPct: v<number>(ix.leastPct), nUnder: v<number>(ix.nUnder) ?? 0,
+      disPapers: v<number>(ix.disPapers), disPct: v<number>(ix.disPct), tdl: v<[number, number, number, number]>(ix.tdl) });
+  }
+  return out;
+}
+
 export type Verdict = "beats" | "worse" | "same" | "baseline";
 export interface BenchRow {
   scorer: string; kind: string; leaky: boolean; median: number; ci: [number, number]; delta: number | null;

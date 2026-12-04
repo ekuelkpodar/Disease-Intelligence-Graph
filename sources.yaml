@@ -278,7 +278,7 @@ pubtator3_disease:
     - {name: gene2pubtator3.gz, url: https://ftp.ncbi.nlm.nih.gov/pub/lu/PubTator3/gene2pubtator3.gz, bytes: 758802311, note: "Phase 3: papers per gene for the understudied-gene overlay (same source and licence as approved)"}
   status: ok
   approved: 2026-12-01
-  bundle: per-disease paper counts only
+  bundle: per-disease paper counts; per-hypothesis paper percentiles of target genes and of the disease (roadmap R9.3, dig/v3/novelty.py)
   note: Streamed once and reduced to PMIDs-per-MeSH-ID; the raw file is not kept. Maps to MONDO through MeSH xrefs.
 
 hpa_single_cell:
@@ -889,7 +889,7 @@ tcrd_tdl:
   bytes: 44.6 MB
   status: ok
   approved: 2026-12-03, current table only, shippable with attribution and share-alike
-  ingest: dig/ingest/genetics_r2.py -> data/processed/gene_tdl.parquet (not yet in the graph or the web bundle)
+  ingest: dig/ingest/genetics_r2.py -> data/processed/gene_tdl.parquet (not in the graph; read by dig/v3/novelty.py, which ships counts of targets per level on the hypothesis cards once the table exists)
   note: A 2021 snapshot for the time split exists only as full SQL dumps of 3.6 to 7.4 GB, over the 2 GB ask-first limit; not proposed.
 
 rejected_r2:

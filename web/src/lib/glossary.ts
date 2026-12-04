@@ -160,6 +160,12 @@ export const GLOSSARY: Record<string, Term> = {
     formula: "ECE = Σ_b (n_b / n) · |mean predicted p in bin b − observed positive rate in bin b|, 10 equal-width probability bins",
     ref: "Naeini MP, Cooper GF, Hauskrecht M, AAAI 2015; Guo C et al., ICML 2017", higherIs: "weaker",
   },
+  novelty: {
+    term: "How novel is this? (paper percentile)",
+    plain: (v) => `${v === undefined ? "The" : `${Math.round(100 * v)}%: the`} share of protein-coding genes (or of diseases) that have fewer papers than this one. Near 100% means very well studied, so the hypothesis is close to what is already known; a low value means it rests on a little-studied gene or disease. Drug targets are well studied almost by definition. This describes the hypothesis: it is not a score, not evidence for or against it, and it says nothing about whether the drug–disease pair itself has been studied.`,
+    formula: "percentile = share of genes (diseases) with a paper count that have strictly fewer PubTator3 papers; targets = the drug's mechanism targets, summarised by their median and by the least-studied one; a count of 0 is a mapping gap and is left out",
+    ref: "Wei C-H et al., Nucleic Acids Res 2024 (PubTator3); Pharos/TCRD development levels (CC BY-SA 4.0); reports/v3/novelty.md",
+  },
   robustness: {
     term: "Robustness (networks and components agreeing)",
     plain: (v) => `${v === undefined ? "How" : `${f(v, 0)}: how`} many independent views support the hypothesis: interactomes (of 4) on which the drug is proximal to the disease (z ≤ −2), plus ensemble components that rank the drug in the disease's top 10%. Agreement means the result does not depend on one network or one method; it is not validation.`,

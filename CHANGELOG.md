@@ -67,6 +67,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   `METABOLITE_REACTION` (metabolite to metabolite) and `METABOLITE_IN_PATHWAY` (metabolite to Reactome pathway; ATP,
   water and other currency metabolites are not removed from it), all curated only. The R4 ingest writes them in the graph's edge
   schema, outside the folder `make graph` reads, so no edge is in the graph until metabolite nodes move to ChEBI ids.
+- **"How novel is this?" on every hypothesis card (roadmap R9.3).** `make v3-novelty` describes each repurposing
+  hypothesis by the paper percentile of its mechanism targets and of its disease; the card shows it, with a sort by
+  least-studied target. It is a description, not a score. Development levels appear once `gene_tdl.parquet` exists.
 - **Metabolite nodes move from HMDB ids to ChEBI ids.** The HMDB ingest writes a ChEBI id (pH 7.3 form) when HMDB
   gives a current one, named by ChEBI; other records keep their HMDB id. HMDB links stay local-only. `make r4-graph`
   (opt-in, never run) puts the open metabolite edges where `make graph` reads them. Needs `make fetch-r4` before

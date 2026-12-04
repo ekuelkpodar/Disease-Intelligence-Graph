@@ -7,7 +7,7 @@ import { DirectionBadge } from "../components/Direction";
 import { Metric } from "../components/Metric";
 import { PageTabs } from "../components/rows";
 import { Empty, ErrorBox, Loading, Pill, Stat, useAsync } from "../components/ui";
-import { ensembleIndex, hypotheses, hypothesesFull, v2Summary, v3Ensemble, type Direction, type Ensemble, type EnsembleMeta, type EnsemblePath, type EnsembleRow, type HypFull } from "../lib/data";
+import { ensembleIndex, hypotheses, hypothesesFull, noveltyIndex, v2Summary, v3Ensemble, v3Novelty, type Direction, type Ensemble, type EnsembleMeta, type EnsemblePath, type EnsembleRow, type HypFull, type NoveltyRow } from "../lib/data";
 import { entityHref, setParams, useRoute } from "../lib/router";
 import { fmt, pct, predLabel } from "../lib/style";
 
@@ -126,7 +126,7 @@ const NETWORKS = 4;
 
 /** direction label, signed consistency, networks (of 4) on which the drug is proximal */
 type DirOf = Map<string, readonly [Direction | undefined, number | null, number | null]>;
-type Sort = "p" | "robust" | "z";
+type Sort = "p" | "robust" | "z" | "novel";
 type FullRow = HypFull["rows"][number];
 
 const keyOf = (r: FullRow) => `${r[0]}|${r[2]}`;
@@ -138,6 +138,17 @@ const topPath = (e?: EnsembleRow): EnsemblePath | undefined => e?.paths.reduce<E
 /** "^-1" marks an edge stored in the other direction: the arrow points back. */
 const relText = (rel: string | undefined) => (!rel ? "→" : rel.endsWith("^-1") ? `←[${predLabel(rel.slice(0, -3))}]—` : `—[${predLabel(rel)}]→`);
 const pathText = (p: EnsemblePath) => p.nodes.map(([, n], i) => (i ? `${relText(p.relations[i - 1])} ${n}` : n)).join(" ");
+const TDL = ["Tdark", "Tbio", "Tchem", "Tclin"];
+const above = (p: number) => `above ${Math.round(100 * p)}%`;
+/** One-line reading of the novelty description; every number comes from the file. */
+function noveltyText(nv: NoveltyRow): string {
+  const t = nv.medPct == null ? "targets: no paper count (not mapped)"
+    : `targets studied ${above(nv.medPct)} of genes (median of ${nv.nT})${nv.least && nv.leastPct != null && nv.nT > 1 ? `; least studied ${nv.least[1]}, ${above(nv.leastPct)}` : ""}`;
+  const u = nv.nUnder > 0 ? `; ${nv.nUnder} understudied target${nv.nUnder === 1 ? "" : "s"}` : "";
+  const l = nv.tdl ? `; development level ${nv.tdl.map((k, i) => (k ? `${k} ${TDL[i]}` : null)).filter(Boolean).join(", ") || "unknown"}` : "";
+  const d = nv.disPct == null ? "disease: no paper count (not mapped)" : `disease studied ${above(nv.disPct)} of diseases`;
+  return `${t}${u}${l}; ${d}`;
+}
 const TRIALS_NOTE = "Failed or stopped trials are not shown: ClinicalTrials.gov data is used locally only (licence), so nothing here says whether a trial failed.";
 
 /** How far the calibrated score can be trusted, from the benchmark row of the stacker (meta.validated). */
@@ -168,7 +179,7 @@ function EnsembleNote({ ens }: { ens: Ensemble }) {
 
 function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExploratory: boolean }) {
   // the ensemble file is optional (Phase 5e may not have been run): without it the cards are the v2 cards
-  const { data, error, retry } = useAsync(() => Promise.all([hypothesesFull(), v2Summary(), v3Ensemble().catch(() => null)]), []);
+  const { data, error, retry } = useAsync(() => Promise.all([hypothesesFull(), v2Summary(), v3Ensemble().catch(() => null), v3Novelty().catch(() => null)]), []);
   const [text, setText] = useState(q);
   const [few, setFew] = useState(false);
   const [trials, setTrials] = useState(false);
@@ -178,6 +189,8 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
   const [n, setN] = useState(24);
   const ens = data?.[2] ?? null;
   const E = useMemo(() => (ens ? ensembleIndex(ens) : null), [ens]);
+  const nov = data?.[3] ?? null;
+  const NV = useMemo(() => (nov ? noveltyIndex(nov) : null), [nov]);
   const sort: Sort = sortBy ?? (ens ? "p" : "z");
   const rows = useMemo(() => {
     if (!data) return [];
@@ -190,9 +203,10 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
     // Array.sort is stable: ties keep the file order (z with off-targets, most proximal first)
     if (sort === "p") out.sort((a, b) => p(b) - p(a));
     else if (sort === "robust") out.sort((a, b) => robust(b) - robust(a) || p(b) - p(a));
+    else if (sort === "novel") { const lp = (r: FullRow) => NV?.get(keyOf(r))?.leastPct ?? 2; out.sort((a, b) => lp(a) - lp(b)); }
     else out.sort((a, b) => a[5] - b[5]);
     return out;
-  }, [data, text, few, trials, dir, clean, sort, dirOf, E]);
+  }, [data, text, few, trials, dir, clean, sort, dirOf, E, NV]);
   if (error) return <ErrorBox error={error} retry={retry} what="the repurposing cards" />;
   if (!data) return <Loading what="repurposing cards" />;
   const t = data[1].targets as Record<string, number> | undefined;
@@ -206,6 +220,11 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
         <Stat label="Median targets per drug" value={`${t.median_targets_moa} → ${t.median_targets_full}`} sub="mechanism → + measured off-targets" />
       </div>}
       {ens && <EnsembleNote ens={ens} />}
+      {nov?.meta.allAboveMedian != null && !!nov.meta.withTargetPapers && <p data-testid="novelty-note" className="rounded-md bg-panel px-3 py-2 text-sm ring-1 ring-line">
+        <b>How novel are these?</b> In {fmt(nov.meta.allAboveMedian)} of {fmt(nov.meta.withTargetPapers)} hypotheses ({pct(nov.meta.allAboveMedian / nov.meta.withTargetPapers)}) every
+        mechanism target is more studied than the median gene. Drug targets are well studied almost by definition, so a high share is
+        expected. Each card shows where its targets and disease sit; it is a description, not a score. <a className="link" href="#/methods#v3-benchmark">Why popularity matters →</a>
+      </p>}
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Filter by drug or disease" aria-label="Filter cards"
           className="rounded-md border border-line px-2 py-1" />
@@ -222,24 +241,25 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
           <select value={sort} onChange={(e) => setSortBy(e.target.value as Sort)} className={sel}>
             {ens && <option value="p">calibrated score</option>}
             <option value="robust">robustness</option><option value="z">proximity z</option>
+            {nov && <option value="novel">least-studied target first</option>}
           </select></label>
         <span className="text-ink2">{fmt(rows.length)} hypotheses</span>
       </div>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {rows.slice(0, n).map((r) => <Card key={r[0] + r[2]} r={r} dir={dirOf.get(keyOf(r))} ens={ens} e={E?.get(keyOf(r))} dirExploratory={dirExploratory} />)}
+        {rows.slice(0, n).map((r) => <Card key={r[0] + r[2]} r={r} dir={dirOf.get(keyOf(r))} ens={ens} e={E?.get(keyOf(r))} nv={NV?.get(keyOf(r))} dirExploratory={dirExploratory} />)}
       </ul>
       {rows.length > n && <button type="button" className="rounded border border-line px-3 py-1 text-sm hover:border-accent" onClick={() => setN(n + 24)}>Show more</button>}
     </div>
   );
 }
 
-interface CardProps { r: FullRow; dir?: DirOf extends Map<string, infer V> ? V : never; ens: Ensemble | null; e?: EnsembleRow; dirExploratory: boolean }
+interface CardProps { r: FullRow; dir?: DirOf extends Map<string, infer V> ? V : never; ens: Ensemble | null; e?: EnsembleRow; nv?: NoveltyRow; dirExploratory: boolean }
 
 const safetyText = (sf: FullRow[9]) => (sf.some(Boolean)
   ? sf.map((k, i) => (k ? `${fmt(k)} ${SAFETY[i]}` : null)).filter(Boolean).join(" · ") : "none recorded (absence of records is not evidence of safety)");
 
 /** Citation-style summary of one card. Only fields shown on the card, every number from the data files. */
-function cardMarkdown({ r, dir, ens, e, dirExploratory }: CardProps): string {
+function cardMarkdown({ r, dir, ens, e, nv, dirExploratory }: CardProps): string {
   const [drug, dn, dis, disn, zm, zf, nm, nf, inTrials, sf] = r;
   const d = dir?.[0] ?? "direction_unknown", path = topPath(e);
   const L = [`### ${dn} → ${disn}`, "", "Computational hypothesis, not medical advice.", "",
@@ -260,6 +280,7 @@ function cardMarkdown({ r, dir, ens, e, dirExploratory }: CardProps): string {
     e?.contra ? `contraindicated for the disease or its lineage (text-mined, MeDIC)${e.contraNames.length ? `: ${e.contraNames.map(([id, n]) => `${n} (${id})`).join(", ")}` : ""}` : null,
     e?.safetyEvents ? `${fmt(e.safetyEvents)} target safety liabilities${e.safetyExamples.length ? ` (e.g. ${e.safetyExamples.join(", ")})` : ""}` : null].filter(Boolean);
   L.push(`- Counter-evidence: ${against.length ? against.join("; ") : e ? "none of the checked kinds recorded (not evidence of safety or benefit)" : "direction only was checked; no harmful direction"}`);
+  if (nv) L.push(`- How novel (paper counts; a description, not a score): ${noveltyText(nv)}`);
   L.push(`- Trial failures: ${TRIALS_NOTE}`);
   L.push(`- Safety record: ${safetyText(sf)}`);
   if (path) L.push(`- Top supporting path (path model${path.score != null ? `, score ${path.score.toFixed(2)}` : ""}; a model explanation, not a mechanism): ${pathText(path)}`);
@@ -306,7 +327,7 @@ function PathChain({ p }: { p: EnsemblePath }) {
 const Tag = ({ title, children }: { title: string; children: React.ReactNode }) => <span title={title}><Pill>{children}</Pill><span className="sr-only"> ({title})</span></span>;
 
 function Card(props: CardProps) {
-  const { r, dir, ens, e } = props;
+  const { r, dir, ens, e, nv } = props;
   const [drug, dn, dis, disn, zm, zf, nm, nf, inTrials, sf] = r;
   const exploratory = ens?.meta.validated !== true;
   const set = e ? setLabel(e) : null, path = topPath(e), nNet = dir?.[2];
@@ -330,6 +351,8 @@ function Card(props: CardProps) {
             {e?.nAgree != null && <Tag title={`${e.nAgree}${ens?.nComponents != null ? ` of ${ens.nComponents}` : ""} ensemble components rank the drug in the disease's top 10%${e.agree.length ? `: ${e.agree.join(", ")}` : ""}`}>
               {e.nAgree}{ens?.nComponents != null && `/${ens.nComponents}`} components agree</Tag>}
           </dd></>}
+        {nv && <><dt className="text-ink2"><Metric k="novelty" value={nv.medPct ?? undefined}>How novel?</Metric></dt>
+          <dd data-testid="novelty">{noveltyText(nv)}{nv.least && nv.nT > 1 && <> <a className="link" href={entityHref(nv.least[0])} aria-label={`Open ${nv.least[1]}`}>→</a></>}</dd></>}
         <dt className="text-ink2">Status</dt><dd>{inTrials ? <Pill tone="good">in clinical trials</Pill> : <Pill tone="warn">untested</Pill>}</dd>
       </dl>
       {ens && <div className="mt-2 text-xs" data-testid="counter-evidence">
