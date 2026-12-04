@@ -255,6 +255,11 @@ Baumbach (NeDRex), Silverman and Weiss (COPD and asthma as worked examples), Sch
    reader can see at once whether a hypothesis is a rediscovery.
 4. Perf budgets for the views added in v3 (still open from the v3 next steps).
 
+Status, 2026-12-04: item 3 is built (`dig/v3/novelty.py`, `make v3-novelty`, `reports/v3/novelty.md`, the "How novel?"
+row on the hypothesis card) and run on the committed tables for paper counts. Development levels are not in the
+committed run: they need `gene_tdl.parquet` from the data machine. It describes targets and diseases, not the
+drug-disease pair, for which the project has no open literature table.
+
 ## Suggested order and stop points
 
 1. **First, finish v3 on the data machine** (`make bench` with the Phase 5 scorers, `make web`, deploy). Nothing here

@@ -1,0 +1,88 @@
+{
+  "inputs": {
+    "hypotheses": "drug_repurposing_hypotheses_fulltargets.parquet",
+    "target_set": "mechanism targets (reports/v2/drug_targets_full.parquet)",
+    "genes_with_papers": 19030,
+    "genes_without_papers": 654,
+    "diseases_with_papers": 8790,
+    "diseases_without_papers": 14100,
+    "development_levels": null
+  },
+  "hypotheses": 9445,
+  "drugs": 1066,
+  "diseases": 444,
+  "hypotheses_with_target_papers": 9445,
+  "hypotheses_with_disease_papers": 5393,
+  "target_pct_median": {
+    "n": 9445,
+    "q25": 0.8638728323699422,
+    "median": 0.931713084603258,
+    "q75": 0.9790856542301629
+  },
+  "least_studied_pct": {
+    "n": 9445,
+    "q25": 0.7445612191276931,
+    "median": 0.9065685759327378,
+    "q75": 0.9651602732527588
+  },
+  "disease_pct": {
+    "n": 5393,
+    "q25": 0.9172923777019341,
+    "median": 0.9650739476678043,
+    "q75": 0.986575654152446
+  },
+  "per_drug": {
+    "target_pct_median": {
+      "n": 1066,
+      "q25": 0.87154492905938,
+      "median": 0.9430898581187599,
+      "q75": 0.9804256437204414
+    },
+    "least_studied_pct": {
+      "n": 1066,
+      "q25": 0.8022595901208618,
+      "median": 0.9204939569101419,
+      "q75": 0.9770362585391487
+    },
+    "with_an_understudied_target": 28
+  },
+  "all_targets_above_median_gene": 8466,
+  "any_target_below_median_gene": 979,
+  "with_an_understudied_target": 389,
+  "disease_below_median_disease": 35,
+  "least_target_and_disease_below_median": 0,
+  "tdl": null,
+  "by_trial_status": {
+    "in_trials": {
+      "hypotheses": 38,
+      "target_pct_median": {
+        "n": 38,
+        "q25": 0.8270625328428797,
+        "median": 0.9025748817656332,
+        "q75": 0.9610352075669994
+      },
+      "disease_pct": {
+        "n": 28,
+        "q25": 0.9650739476678043,
+        "median": 0.9785551763367463,
+        "q75": 0.9912400455062571
+      }
+    },
+    "untested": {
+      "hypotheses": 9407,
+      "target_pct_median": {
+        "n": 9407,
+        "q25": 0.8638728323699422,
+        "median": 0.9317919075144508,
+        "q75": 0.9790856542301629
+      },
+      "disease_pct": {
+        "n": 5365,
+        "q25": 0.9162684869169511,
+        "median": 0.9650739476678043,
+        "q75": 0.985551763367463
+      }
+    }
+  },
+  "figure": "reports/figures/v3_novelty.png"
+}

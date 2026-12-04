@@ -144,3 +144,19 @@ def test_lifecourse_payload_known_answer():
                                 {"id": 2, "codes": 3, "per_age": [2, 1, 3, 3], "run": 4, "trajectory": True}]
     assert p["stats"]["trajectories"] == 2 and p["stats"]["pairs_per_age"] == [2, 3, 4, 2]   # copied, not recomputed
     assert W._longest_run([True, False, True, True, False]) == 2
+
+
+def test_novelty_payload_is_an_allow_list_and_drops_an_empty_level_column():
+    df = pl.DataFrame({"drug": ["CHEMBL1", "CHEMBL2"], "disease": ["MONDO:1", "MONDO:2"], "n_targets": [2, 1], "n_targets_with_papers": [2, 0],
+                       "target_papers_median": [30.0, None], "target_pct_median": [0.41234, None], "least_studied_target": ["ENSG1", None],
+                       "least_studied_papers": [10, None], "least_studied_pct": [0.0, None], "n_targets_understudied": [1, 0],
+                       "disease_papers": [100, None], "disease_pct": [0.98765, None], "n_targets_with_tdl": [None, None],
+                       "tdl_counts": pl.Series([None, None], dtype=pl.List(pl.Int64)), "trial_failed": [True, False]})
+    out = W.novelty_payload(df, {"ENSG1": "IL5"}, {"hypotheses": 2, "target_pct_median": {"median": 0.41234}, "all_targets_above_median_gene": 0,
+                                                   "hypotheses_with_target_papers": 1})
+    assert out["cols"] == ["drug", "disease", "nT", "medPapers", "medPct", "least", "leastPapers", "leastPct", "nUnder", "disPapers", "disPct"]
+    assert out["rows"][0] == ["CHEMBL1", "MONDO:1", 2, 30.0, 0.412, ["ENSG1", "IL5"], 10, 0.0, 1, 100, 0.988]
+    assert out["rows"][1] == ["CHEMBL2", "MONDO:2", 0, None, None, None, None, None, 0, None, None]
+    assert out["meta"] == {"hasTdl": False, "hypotheses": 2, "medPct": 0.412, "allAboveMedian": 0, "withTargetPapers": 1}
+    with_tdl = W.novelty_payload(df.with_columns(pl.Series("tdl_counts", [[0, 0, 0, 2], None], dtype=pl.List(pl.Int64))), {})
+    assert with_tdl["cols"][-1] == "tdl" and with_tdl["rows"][0][-1] == [0, 0, 0, 2] and with_tdl["meta"] == {"hasTdl": True}

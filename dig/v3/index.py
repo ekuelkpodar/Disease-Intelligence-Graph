@@ -823,7 +823,8 @@ V3_REPORTS = [("benchmark", "0 and 5", "Benchmark: every scorer on every split")
               ("text", "5a", "Text embeddings"), ("trials", "5f", "Clinical-trial labels (local only)"),
               ("hypotheses", "5e", "Hypotheses with uncertainty and counter-evidence"),
               ("trajectories", "6", "Life-course comorbidity and redundant layers"), ("data_card", "7d", "Data card"),
-              ("signed_r3", "R3", "Direction labels re-tested on a larger signed graph")]
+              ("signed_r3", "R3", "Direction labels re-tested on a larger signed graph"),
+              ("novelty", "R9", "How novel is each hypothesis?")]
 
 
 def _first_finding(md: str) -> str:
@@ -916,6 +917,71 @@ for both {' and '.join(names[k] for k in p['pass_on'])}. The rule and all parame
   If few risk genes are in the signed graph, no counting rule can fix that.
 - Adverse-event outcomes are left out of the pass rule because Phase 2 found them confounded by indication.
 - Odds ratios compare labelled pairs only; most pairs are `direction_unknown`.
+""")
+
+
+def novelty_md(s: dict | None = None) -> None:
+    s = s or load_json("novelty")
+    n, i = s["hypotheses"], s["inputs"]
+    q = lambda d: f"{d['median']:.2f} (quartiles {d['q25']:.2f} to {d['q75']:.2f})" if d else "not available"
+    share = lambda k, of=n: f"{k:,} of {of:,} ({100 * k / of:.0f}%)" if of else "none"
+    nt = s["hypotheses_with_target_papers"]
+    tdl = s.get("tdl")
+    tdl_text = (f"Of {tdl['hypotheses_with_a_level']:,} hypotheses with a development level for at least one target, "
+                f"{share(tdl['all_targets_Tclin'], tdl['hypotheses_with_a_level'])} have only Tclin targets, "
+                f"{share(tdl['any_target_Tbio_or_Tdark'], tdl['hypotheses_with_a_level'])} have a Tbio or Tdark target and "
+                f"{share(tdl['any_target_Tdark'], tdl['hypotheses_with_a_level'])} a Tdark one."
+                if tdl else "Not available in this run: `data/processed/gene_tdl.parquet` was not found (`make fetch-r2 && make r2-ingest` "
+                "on the data machine, then `python -m dig.v3.novelty`).")
+    bt = s.get("by_trial_status")
+    trial = (f"""
+**In trials against untested.** {bt['in_trials']['hypotheses']:,} hypotheses are already in clinical trials: median target percentile
+{q(bt['in_trials']['target_pct_median'])}, disease percentile {q(bt['in_trials']['disease_pct'])}. The other
+{bt['untested']['hypotheses']:,}: {q(bt['untested']['target_pct_median'])} and {q(bt['untested']['disease_pct'])}. The first group is small, so read
+the comparison as a description, not a test.
+""" if bt else "")
+    write_md("novelty", f"""
+# How novel is each hypothesis? (roadmap R9, item 3)
+
+Numbers are read from `novelty.json`; one row per hypothesis is in `hypothesis_novelty.parquet`. This report describes
+the hypotheses. It adds no score and changes no ranking.
+
+**Finding.** For the {n:,} drug-repurposing hypotheses ({s['drugs']:,} drugs, {s['diseases']:,} diseases), the median target of a
+hypothesis sits at paper percentile {q(s['target_pct_median'])}, where 0.50 is the median protein-coding gene and 1 the most
+studied; the least-studied target sits at {q(s['least_studied_pct'])}. In {share(s['all_targets_above_median_gene'], nt)} hypotheses with paper counts, every mechanism target is
+more studied than the median gene; {share(s['any_target_below_median_gene'], nt)} have at least one target below it and
+{share(s['with_an_understudied_target'])} have a target in the bottom quarter. On the disease side the percentile is
+{q(s['disease_pct'])} among diseases with a paper count, and {share(s['disease_below_median_disease'], s['hypotheses_with_disease_papers'])}
+hypotheses with a disease count concern a disease below the median. {share(s['least_target_and_disease_below_median'])} combine a
+below-median target with a below-median disease.
+
+![Paper percentiles of targets and diseases](../figures/v3_novelty.png)
+
+**Per drug.** One drug appears in many hypotheses. Over the {s['drugs']:,} distinct drugs, the median target percentile is
+{q(s['per_drug']['target_pct_median'])}, the least-studied target's percentile {q(s['per_drug']['least_studied_pct'])}, and
+{share(s['per_drug']['with_an_understudied_target'], s['drugs'])} drugs have an understudied target.
+{trial}
+**Target development level (Pharos/TCRD).** {tdl_text}
+
+**Method.** Targets are the drug's mechanism targets (`reports/v2/drug_targets_full.parquet`, source `mechanism`); measured
+off-targets are left out. Paper counts are PubTator3 mentions per gene (`reports/v2/gene_attention.parquet`) and per disease
+(`reports/v2/attention.parquet`). A percentile is the share of protein-coding genes (or diseases) with a paper count that have
+strictly fewer papers. A hypothesis's targets are summarised by the median percentile and by the least-studied target.
+
+**Caveats.**
+- Mechanism targets of a drug are drugged genes, so a high target percentile is expected by construction. It is not
+  evidence for or against a hypothesis; it says the hypothesis does not rest on a little-known gene.
+- A count of 0 is a mapping gap, not "unstudied": {i['genes_without_papers']:,} genes and {i['diseases_without_papers']:,} diseases have
+  no count and are left out of every percentile. {n - nt:,} hypotheses have no target with a count and
+  {n - s['hypotheses_with_disease_papers']:,} have no disease count. A disease without a MeSH term is more likely to be a rare or narrowly
+  defined one, so the disease percentile describes the mapped part only and probably overstates how well studied the
+  hypotheses' diseases are.
+- Nothing here measures whether the drug-disease pair itself has been studied. The project has no open pair-level
+  literature table; the "in clinical trials" flag is the only pair-level signal.
+- Paper counts and development levels are current (2026). They describe today's knowledge and are not used as
+  features; used that way on a time split they would be a leak.
+- Popular diseases have more hypotheses for the same reason they have more of everything, so the disease percentile
+  is not a statement about the method.
 """)
 
 

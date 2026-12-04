@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures/", import.meta.url));
-const ENSEMBLE = "v3/hypotheses_ensemble.json.gz", BENCHMARK = "v3/benchmark.json.gz";
+const ENSEMBLE = "v3/hypotheses_ensemble.json.gz", BENCHMARK = "v3/benchmark.json.gz", NOVELTY = "v3/hypotheses_novelty.json.gz";
 
 /** Serve data/<path> from fixtures/<path with "/" as "__", without ".gz">; `absent` paths and everything else: 404. */
 async function serve(page: Page, absent: string[] = []) {
@@ -128,8 +128,38 @@ test("hypothesis cards v2: calibrated score, robustness, counter-evidence, path,
   await axe(page);
 });
 
-test("hypothesis cards without the ensemble file render as before", async ({ page }) => {
+test("hypothesis cards: how novel is this? (paper percentiles of targets and disease; a description, not a score)", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await serve(page, [ENSEMBLE]);
+  await page.goto("./#/hypotheses");
+  await ready(page);
+  await expect(page.getByTestId("novelty-note")).toContainText("In 0 of 2 hypotheses (0%) every mechanism target is more studied than the median gene");
+  await expect(page.getByTestId("novelty-note")).toContainText("not a score");
+  const a = cards(page).filter({ hasText: "TESTDRUG-A" });
+  await expect(a.getByTestId("novelty")).toContainText("targets studied above 91% of genes (median of 3); least studied TESTGENE1, above 30%; disease studied above 97% of diseases");
+  await expect(a.getByRole("link", { name: "Open TESTGENE1" })).toHaveAttribute("href", "#/gene/ENSG99910000001");
+  // one target: the least-studied target is the only one, so it is not repeated; no development levels in this file
+  const b = cards(page).filter({ hasText: "TESTDRUG-B" });
+  await expect(b.getByTestId("novelty")).toHaveText("targets studied above 5% of genes (median of 1); 1 understudied target; disease studied above 97% of diseases");
+  await expect(b.getByTestId("novelty")).not.toContainText("development level");
+  // a mapping gap is shown as unknown, never as "unstudied"; a pair missing from the file has no row
+  await expect(cards(page).filter({ hasText: "TESTDRUG-C" }).getByTestId("novelty")).toHaveText("targets: no paper count (not mapped); disease: no paper count (not mapped)");
+  await expect(cards(page).filter({ hasText: "TESTDRUG-D" }).getByTestId("novelty")).toHaveCount(0);
+  await a.getByRole("button", { name: /What is How novel is this/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("not a score");
+  await page.keyboard.press("Escape");
+  await a.getByRole("button", { name: "Copy as markdown" }).click();
+  const md = await page.evaluate(() => navigator.clipboard.readText());
+  expect(md).toContain("- How novel (paper counts; a description, not a score): targets studied above 91% of genes (median of 3); least studied TESTGENE1, above 30%");
+  // sorting by the least-studied target puts unknowns last; it never becomes the default
+  await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("z");
+  await page.getByRole("combobox", { name: "Sort by" }).selectOption("novel");
+  await expect(cards(page).locator("h3")).toHaveText([/TESTDRUG-B/, /TESTDRUG-A/, /TESTDRUG-C/, /TESTDRUG-D/]);
+  await axe(page);
+});
+
+test("hypothesis cards without the ensemble file render as before", async ({ page }) => {
+  await serve(page, [ENSEMBLE, NOVELTY]);
   await page.goto("./#/hypotheses");
   await ready(page);
   await expect(cards(page)).toHaveCount(4);
@@ -139,6 +169,8 @@ test("hypothesis cards without the ensemble file render as before", async ({ pag
   await expect(page.getByTestId("ensemble-note")).toHaveCount(0);
   await expect(page.getByText(/Calibrated score/)).toHaveCount(0);
   await expect(page.getByTestId("counter-evidence")).toHaveCount(0);
+  await expect(page.getByTestId("novelty")).toHaveCount(0);
+  await expect(page.getByTestId("novelty-note")).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("z");
   await expect(page.getByRole("combobox", { name: "Sort by" }).getByRole("option")).toHaveText(["robustness", "proximity z"]);
   await expect(cards(page).first().getByRole("button", { name: "Copy as markdown" })).toBeVisible();
