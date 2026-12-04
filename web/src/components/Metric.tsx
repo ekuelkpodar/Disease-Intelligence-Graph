@@ -56,7 +56,7 @@ export function Metric({ k, value, children }: { k: string; value?: number; chil
       {children}
       <Popover.Root>
         <Popover.Trigger aria-label={`What is ${t.term}?`}
-          className="relative top-[1px] inline-flex h-4 w-4 items-center justify-center rounded-full border border-ink2/50 text-[10px] font-semibold text-ink2 hover:border-accent hover:text-accent">
+          className="tap relative top-[1px] inline-flex h-4 w-4 items-center justify-center rounded-full border border-ink2/50 text-[10px] font-semibold text-ink2 hover:border-accent hover:text-accent">
           i
         </Popover.Trigger>
         <Popover.Portal>

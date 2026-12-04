@@ -123,6 +123,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   measured yet.
 
 ### Fixed
+- App on phones and tablets: the header no longer overflows between 768 and 1024 px (Menu button below 1024 px); no page
+  is wider than a 320 px screen; form fields no longer make iOS zoom; small controls have finger-sized hit areas; the
+  tissue and life-course charts scroll sideways instead of shrinking their labels; a wide table says that it scrolls.
 - App: the home page, the compare page and the network sandbox no longer show a skeleton or spinner for ever when a
   data file fails to load; the missing-data message no longer blames an identifier on tool pages; the life-course
   chart can be scrolled from the keyboard. Found by `web/e2e/ux_fixtures.spec.ts`, a whole-app check that runs without

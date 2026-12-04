@@ -90,10 +90,10 @@ export default function LifeCourse() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-end gap-3">
-        <form onSubmit={(e) => { e.preventDefault(); const k = findCode(d, q); if (k >= 0) { setParams({ code: d.codes[k][0] }); setQ(""); } }} className="flex items-end gap-2">
-          <label className="text-sm">Find an ICD-10 code
+        <form onSubmit={(e) => { e.preventDefault(); const k = findCode(d, q); if (k >= 0) { setParams({ code: d.codes[k][0] }); setQ(""); } }} className="flex flex-wrap items-end gap-2">
+          <label className="min-w-0 max-w-full text-sm">Find an ICD-10 code
             <input list="lc-codes" value={q} onChange={(e) => setQ(e.target.value)} placeholder="G20 or a name"
-              className="mt-1 block w-64 rounded-md border border-line px-2 py-1.5 text-sm" />
+              className="mt-1 block w-64 max-w-full rounded-md border border-line px-2 py-1.5 text-sm" />
           </label>
           <datalist id="lc-codes">{d.codes.map((c) => <option key={c[0]} value={c[0]}>{c[1] === c[0] ? "" : c[1]}</option>)}</datalist>
           <button type="submit" className="rounded-md border border-line px-3 py-1.5 text-sm hover:border-accent">Show</button>
@@ -106,7 +106,7 @@ export default function LifeCourse() {
       <Panel className="mt-3" title="Communities by age group" name="lifecourse" svg csv={csv}
         subtitle={`Circle area = number of codes of the community in that age group. Select a row to see codes moving between communities. Source: ${d.source}`}>
         <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Communities by age group; scrolls sideways on a narrow screen">
-          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[720px]" role="img"
+          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[980px]" role="img"
             aria-label={`${rws.length} rows of comorbidity communities across ${nA} age groups from ${d.ages[0]} to ${d.ages[nA - 1]}`}>
             {d.ages.map((a, i) => (
               <g key={a}>

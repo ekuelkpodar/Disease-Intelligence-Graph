@@ -74,7 +74,7 @@ export default function App() {
         <div className="mx-auto flex h-[52px] max-w-[1600px] items-center gap-3 px-4 sm:px-5">
           <a href={href("home")} className="flex shrink-0 items-center gap-2 text-[15px] font-semibold tracking-tight">
             <Logo /><span className="hidden min-[420px]:inline">Disease Intelligence Graph</span><span className="sr-only min-[420px]:hidden">Disease Intelligence Graph</span><span aria-hidden className="min-[420px]:hidden">DIG</span></a>
-          <nav aria-label="Tools" className="ml-3 hidden items-center gap-0.5 md:flex">
+          <nav aria-label="Tools" className="ml-3 hidden items-center gap-0.5 lg:flex">
             {NAV.map((n) => {
               const on = route.page === n.page || (n.page === "tools" && TOOLS.includes(route.page));
               return (
@@ -88,12 +88,12 @@ export default function App() {
             <CommandPalette />
             <span className="hidden rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-900 ring-1 ring-amber-200 xl:inline">
               Research tool · not for clinical decision-making</span>
-            <button type="button" className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm md:hidden" aria-expanded={menu}
+            <button type="button" className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm lg:hidden" aria-expanded={menu}
               aria-controls="mobile-nav" onClick={() => setMenu(!menu)}>{menu ? <X size={15} aria-hidden /> : <Menu size={15} aria-hidden />}Menu</button>
           </div>
         </div>
         {menu && (
-          <nav id="mobile-nav" aria-label="Tools" className="grid gap-0.5 border-t border-line px-3 py-2 md:hidden">
+          <nav id="mobile-nav" aria-label="Tools" className="grid gap-0.5 border-t border-line px-3 py-2 lg:hidden">
             <a href={href("home")} className="rounded-lg px-2 py-2 text-sm hover:bg-panel">Home & search</a>
             {NAV.map((n) => <a key={n.page} href={href(n.page)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-panel"><n.icon size={15} aria-hidden />{n.label}</a>)}
             <span className="px-2 py-1 text-xs text-amber-900">Research tool · not for clinical decision-making</span>

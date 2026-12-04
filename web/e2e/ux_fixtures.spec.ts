@@ -214,3 +214,102 @@ for (const r of ["#/disease/MONDO:9990003", "#/gene/ENSG99910000001?tab=layers",
     expect(w.errors).toEqual([]);
   });
 }
+
+// ---------------------------------------------------------------------------------------------------- phones and tablets
+// Each size gets its own touch context (pointer: coarse), so the touch-only styles in index.css apply.
+const SIZES: [string, number, number][] = [["small phone", 320, 568], ["phone", 390, 844], ["phone sideways", 844, 390], ["tablet", 768, 1024], ["small laptop", 1024, 768]];
+const TOUCH_ROUTES = ["#/", "#/disease/MONDO:9990001?tab=genes", "#/disease/MONDO:9990002?layer=genes", "#/disease/MONDO:9990003", "#/disease/MONDO:9990003?tab=cells",
+  "#/gene/ENSG99910000001", "#/gene/ENSG99910000001?tab=layers", "#/compare?ids=MONDO:9990001,MONDO:9990002", "#/hypotheses", "#/hypotheses?tab=repurposing",
+  "#/methods", "#/tools", "#/builder", "#/sandbox", "#/lifecourse?code=E11", "#/map"];
+
+for (const [label, width, height] of SIZES) {
+  test(`touch layout at ${width}x${height} (${label}): nothing wider than the screen, no field that makes iOS zoom`, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    const w = watch(page);
+    await serve(page);
+    for (const r of TOUCH_ROUTES) {
+      await page.goto("http://localhost:4174/" + r);
+      await settled(page);
+      await page.waitForTimeout(400);
+      const m = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const seen = (e: Element) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== "hidden"; };
+        const scrolls = (e: Element) => { for (let p = e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === "auto" || o === "scroll") && p.scrollWidth > p.clientWidth) return true; } return false; };
+        return {
+          overflow: document.documentElement.scrollWidth - vw,
+          // an element may be wider than the screen only inside a region that scrolls sideways on purpose
+          wide: [...document.querySelectorAll("main *")].filter((e) => seen(e) && !scrolls(e) && e.getBoundingClientRect().right > vw + 1).length,
+          smallFields: [...document.querySelectorAll("input:not([type=range]):not([type=radio]):not([type=checkbox]), select, textarea")]
+            .filter((e) => seen(e) && parseFloat(getComputedStyle(e).fontSize) < 16).length,
+          header: document.querySelector("header")!.scrollWidth - vw,
+        };
+      });
+      expect(m, `${r} at ${width}px`).toEqual({ overflow: expect.any(Number), wide: 0, smallFields: 0, header: expect.any(Number) });
+      expect(m.overflow, `${r} at ${width}px`).toBeLessThanOrEqual(1);
+      expect(m.header, `header on ${r} at ${width}px`).toBeLessThanOrEqual(1);
+    }
+    expect(w.errors).toEqual([]);
+    await ctx.close();
+  });
+}
+
+test("navigation: the Menu button is used up to tablet width and the full bar from laptop width", async ({ browser }) => {
+  for (const [width, menu] of [[390, true], [768, true], [844, true], [1024, false], [1440, false]] as [number, boolean][]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await ctx.newPage();
+    await serve(page);
+    await page.goto("http://localhost:4174/#/tools");
+    await settled(page);
+    await expect(page.getByRole("button", { name: "Menu" }), `Menu at ${width}`).toBeVisible({ visible: menu });
+    await expect(page.locator("header nav").first().getByRole("link", { name: "Hypotheses" }), `bar at ${width}`).toBeVisible({ visible: !menu });
+    await ctx.close();
+  }
+});
+
+test("touch: small controls have a finger-sized hit area and a wide table says that it scrolls", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await serve(page);
+  await page.goto("http://localhost:4174/#/hypotheses?tab=repurposing");
+  await settled(page);
+  // hit area = the control's box plus its ::after overlay
+  const hit = (sel: string) => page.locator(sel).first().evaluate((e) => {
+    const b = e.getBoundingClientRect(), a = getComputedStyle(e, "::after");
+    const grow = a.content !== "none" && a.position === "absolute" ? -2 * parseFloat(a.top) : 0;
+    return { w: b.width + grow, h: b.height + grow };
+  });
+  for (const sel of ["th button.tap", "main button.tap[aria-label], main button.tap"]) {
+    const s = await hit(sel);
+    expect(Math.min(s.w, s.h), sel).toBeGreaterThanOrEqual(24);       // WCAG 2.2 target size (minimum)
+  }
+  expect((await page.getByRole("tab").first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(page.getByTestId("table-scroll-hint")).toBeVisible();
+  // the table scrolls inside its card, by touch or keyboard, and the page itself does not move sideways
+  const region = page.getByRole("group", { name: /scrolls sideways/ });
+  await region.evaluate((e) => { e.scrollLeft = 200; });
+  expect(await region.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollX)).toBe(0);
+  // a tap on a sort header sorts
+  await page.locator("th button.tap").first().tap();
+  await expect(page.locator("th[aria-sort='ascending'], th[aria-sort='descending']")).toHaveCount(1);
+  await ctx.close();
+});
+
+test("touch: charts keep readable labels and scroll sideways instead of shrinking", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await serve(page);
+  for (const [r, name] of [["#/disease/MONDO:9990003?tab=cells", /Tissue expression chart/], ["#/lifecourse", /Communities by age group/]] as [string, RegExp][]) {
+    await page.goto("http://localhost:4174/" + r);
+    await settled(page);
+    const region = page.getByRole("group", { name });
+    await expect(region).toBeVisible();
+    const m = await region.evaluate((e) => ({ scrolls: e.scrollWidth > e.clientWidth,
+      smallest: Math.min(...[...e.querySelectorAll("svg text")].map((t) => t.getBoundingClientRect().height).filter((h) => h > 0)) }));
+    expect(m.scrolls, r).toBe(true);
+    expect(m.smallest, `smallest label on ${r}`).toBeGreaterThanOrEqual(9);
+  }
+  await ctx.close();
+});

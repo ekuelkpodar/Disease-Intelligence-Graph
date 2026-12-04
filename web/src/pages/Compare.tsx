@@ -39,7 +39,7 @@ export default function Compare() {
               <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: CAT[i] }} />
               <a className="hover:underline" href={entityHref(id)}>{e?.name ?? e?.symbol ?? id}</a>
               <button type="button" aria-label={`Remove ${e?.name ?? id}`} onClick={() => remove(id)}
-                className="rounded-full px-1.5 text-ink2 hover:bg-panel hover:text-ink">×</button>
+                className="tap rounded-full px-1.5 text-ink2 hover:bg-panel hover:text-ink">×</button>
             </span>
           );
         })}

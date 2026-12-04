@@ -3,7 +3,7 @@ import {
   flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, useReactTable,
   type ColumnDef, type SortingState,
 } from "@tanstack/react-table";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { downloadCsv } from "../lib/csv";
 import { fmt } from "../lib/style";
 
@@ -26,6 +26,19 @@ export function DataTable<T>({ data, columns, csv, placeholder = "Filter rows", 
   const pg = table.getState().pagination;
   const exportCsv = useMemo(() => csv && (() => downloadCsv(csv.header, rows.map((r) => csv.row(r.original)), csv.name)),
     [csv, rows]);
+  // A wide table scrolls sideways inside its card. On a touch screen nothing shows that, so say it when it is true.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const check = () => setWide(el.scrollWidth > el.clientWidth + 2);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  }, []);
   return (
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
@@ -37,7 +50,8 @@ export function DataTable<T>({ data, columns, csv, placeholder = "Filter rows", 
         {exportCsv && <button type="button" onClick={exportCsv}
           className="rounded border border-line px-2 py-1 text-xs text-ink2 hover:border-accent hover:text-accent">CSV</button>}
       </div>
-      <div className="overflow-x-auto">
+      {wide && <p data-testid="table-scroll-hint" className="border-b border-line bg-panel px-3 py-1 text-xs text-ink2">This table is wider than the screen: scroll it sideways for more columns →</p>}
+      <div ref={scroller} className="overflow-x-auto" tabIndex={wide ? 0 : undefined} role={wide ? "group" : undefined} aria-label={wide ? `${caption}; scrolls sideways` : undefined}>
         <table className="w-full text-left text-xs">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-panel text-ink2">
@@ -49,7 +63,7 @@ export function DataTable<T>({ data, columns, csv, placeholder = "Filter rows", 
                     <th key={h.id} scope="col" className="px-3 py-1.5 font-medium"
                       aria-sort={s === "asc" ? "ascending" : s === "desc" ? "descending" : "none"}>
                       {h.column.getCanSort() ? (
-                        <button type="button" onClick={h.column.getToggleSortingHandler()} className="inline-flex items-center gap-1 hover:text-ink">
+                        <button type="button" onClick={h.column.getToggleSortingHandler()} className="tap inline-flex items-center gap-1 hover:text-ink">
                           {flexRender(h.column.columnDef.header, h.getContext())}
                           <span aria-hidden className="text-[10px]">{s === "asc" ? "▲" : s === "desc" ? "▼" : "↕"}</span>
                         </button>
