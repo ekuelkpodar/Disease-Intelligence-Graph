@@ -58,6 +58,12 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   sources are local-only and strips local-only sources (versions, scores, qualifiers, `n_sources`, `score`) from
   mixed links; `source_counts` counts per source. Tests build their graph through `collapse()`. Not yet run on the
   real graph. Needs DuckDB 1.3 or later.
+- **Store: the shippable view is checked after it is built.** `make store` and `dig release` read `edges_shippable`
+  back with the Python rule (`is_local_only`) and stop if a local-only source name or qualifier key is left, or if
+  an edge's per-source lists are not parallel. `store.json` gains `local_only_filter` (edges in, dropped, stripped,
+  by source), the same keys as the web export's report. A test compares the view with the exporter's
+  `shippable_edges` row by row on synthetic edges; to make them agree, the exporter now recounts `n_sources` on a
+  stripped link instead of keeping the original count. Not yet run on the real graph.
 - **App: linked selection, pins and per-view provenance.** `web/src/lib/selection.ts` holds two stores keyed by
   stable identifiers: pinned entities (versioned JSON in the browser, ringed wherever the same identifier is drawn,
   exportable as CSV or JSON from a tray) and the layer being pointed at (the evidence fingerprint and the layer stack

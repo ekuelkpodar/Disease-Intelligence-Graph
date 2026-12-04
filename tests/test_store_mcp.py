@@ -89,6 +89,64 @@ def test_mixed_edge_keeps_only_its_shippable_sources(built):
     assert ("DisGeNET", 1, False) in sc and ("GenCC", 2, True) in sc and ("HMDB", 1, False) in sc
 
 
+def test_store_agrees_with_the_web_exporter_filter(built):
+    """`edges_shippable` (SQL view) and `shippable_edges` (dig/web_entities.py, polars) must give the same edges and
+    the same report of what was removed."""
+    from dig.web_entities import shippable_edges
+    out, stats = built
+    cols, rows = store.query("SELECT * FROM edges", out / "dig.duckdb")
+    want, rep = shippable_edges(pl.DataFrame(rows, schema=cols, orient="row"))
+    assert rep == stats["local_only_filter"] == {"edges_in": 13, "edges_dropped": 2, "edges_stripped": 1,
+                                                 "by_source": {"DisGeNET": 1, "HMDB": 1, "HuRI": 1}}
+    _, got = store.query(f"SELECT {', '.join(cols)} FROM edges_shippable", out / "dig.duckdb")
+
+    def norm(frame_rows):
+        return sorted(({k: (json.loads(v) if k == "qualifiers" and v else v) for k, v in zip(cols, r, strict=True)}
+                       for r in frame_rows), key=lambda d: (d["subject"], d["predicate"], d["object"], d["evidence_type"]))
+    assert norm(got) == norm(want.select(cols).rows())
+
+
+def test_sql_rule_matches_is_local_only():
+    names = ["HMDB", "hmdb:5", "CTD", "ctd_chem", "ClinicalTrials.gov", "DisGeNET", "Dengue", "GenCC", "OpenTargets:l2g",
+             "STRING", "xHMDB", "Foo", "FooDB", "Human Protein Atlas", "HuRI", "Hu", "", "O'Neil"]
+    got = dict(duckdb.execute(f"SELECT s, {store.shippable_sql('s')} FROM (SELECT unnest(?) AS s)", [names]).fetchall())
+    assert got == {n: not store.is_local_only(n) for n in names}
+    assert [n for n in names if not got[n]] == ["HMDB", "hmdb:5", "CTD", "ctd_chem", "ClinicalTrials.gov", "DisGeNET",
+                                                "Dengue", "FooDB", "HuRI"]
+
+
+def _malformed(tmp, **override):
+    """One mixed edge (GenCC + HMDB) that the assembler would never write, to check that the store refuses it."""
+    e = {"subject": ["A"], "predicate": ["P"], "object": ["X"], "evidence_type": ["curated"], "score": [0.9],
+         "sources": [["GenCC", "HMDB"]], "source_versions": [["v2", "5.0"]], "source_scores": [[0.2, 0.9]],
+         "qualifiers": ['{"GenCC": 1, "HMDB": 2}'], "n_sources": [2]} | override
+    pl.DataFrame({"id": ["A"], "name": ["a"], "node_type": ["gene"]}).write_parquet(tmp / "nodes.parquet")
+    pl.DataFrame(e, schema_overrides={"n_sources": pl.UInt32}).write_parquet(tmp / "edges.parquet")
+    return tmp / "nodes.parquet", tmp / "edges.parquet", tmp / "s", tmp / "no_predictions"
+
+
+def test_build_and_release_stop_when_the_shippable_view_is_not_clean(tmp_path):
+    # well formed: builds, and the edge is stripped to GenCC
+    stats = store.build(*_malformed(tmp_path))
+    assert stats["edges_shippable"] == 1 and stats["local_only_filter"]["edges_stripped"] == 1
+    _, rows = store.query("SELECT sources, source_scores, score, qualifiers FROM edges_shippable", tmp_path / "s" / "dig.duckdb")
+    assert rows == [(["GenCC"], [0.2], 0.2, '{"GenCC":1}')]
+    # a qualifier key from a local-only source that is not in `sources`: the view cannot know to remove it
+    with pytest.raises(RuntimeError, match="not clean.*ctd:inferred"):
+        store.build(*_malformed(tmp_path, qualifiers=['{"GenCC": 1, "ctd:inferred": {"pmid": 1}}']))
+    # score list longer than `sources`: positions cannot be trusted
+    with pytest.raises(RuntimeError, match="not parallel"):
+        store.build(*_malformed(tmp_path, source_scores=[[0.2, 0.9, 0.95]]))
+    # release checks again: a store whose view was defined without the filter must not produce a tarball
+    store.build(*_malformed(tmp_path))
+    con = duckdb.connect(str(tmp_path / "s" / "dig.duckdb"))
+    con.execute("CREATE OR REPLACE VIEW edges_shippable AS SELECT * FROM edges")
+    con.close()
+    with pytest.raises(RuntimeError, match="not clean.*HMDB"):
+        store.release(tmp_path / "r.tar.gz", tmp_path / "s")
+    assert not (tmp_path / "r.tar.gz").exists() and not (tmp_path / "r.tar.gz.stage").exists()
+
+
 def test_uncollapsed_edge_table_is_filtered_row_by_row(tmp_path):
     g, pred = _graph(tmp_path)
     raw = pl.read_parquet(g / "edges.parquet").explode("sources", "source_versions", "source_scores").select(
