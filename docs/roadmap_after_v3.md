@@ -238,6 +238,9 @@ Done when: the life-course report states how many of its communities are reprodu
 Schneider, Ostaszewski and Balling (Disease Maps), Jensen (DISEASES), Pico (WikiPathways).*
 
 1. Publish cross-reference mappings as SSSOM files and validate prefixes against Bioregistry.
+   Status, 2026-12-04: `dig/sssom.py` (`make sssom`) writes `reports/mappings/`. The ICD-10 to MONDO file is written
+   from a committed table; the MONDO cross-reference file and the EFO bridge need the data machine. The Bioregistry
+   check is written but not run: Bioregistry is a `candidate` source awaiting approval.
 2. Add query-by-path and "explain this hypothesis" tools to the MCP server, and consider a Translator-style
    (TRAPI) endpoint so other agents can query DIG. Shippable edges only, as now.
    Status, 2026-12-04: `query_path` and `explain_hypothesis` are in `dig/mcp_server.py`, tested on synthetic stores and
@@ -246,6 +249,7 @@ Schneider, Ostaszewski and Balling (Disease Maps), Jensen (DISEASES), Pico (Wiki
 3. Export modules to NDEx; link disease pages to curated Disease Maps where one exists.
 4. A design note comparing DIG with SPOKE, RTX-KG2, PrimeKG and the Clinical Knowledge Graph: what each has that DIG
    lacks, and the reverse.
+   Status, 2026-12-04: `docs/comparison_knowledge_graphs.md`. Sourced from papers and project pages; nothing measured.
 
 ### R9. The app
 
@@ -257,6 +261,7 @@ Baumbach (NeDRex), Silverman and Weiss (COPD and asthma as worked examples), Sch
 3. "How novel is this?" on every hypothesis card: target development level and paper count of the targets, so a
    reader can see at once whether a hypothesis is a rediscovery.
 4. Perf budgets for the views added in v3 (still open from the v3 next steps).
+   Status, 2026-12-04: eight entries added to `web/scripts/perf.mjs`; not measured (needs the bundle).
 
 Status, 2026-12-04: item 3 is built (`dig/v3/novelty.py`, `make v3-novelty`, `reports/v3/novelty.md`, the "How novel?"
 row on the hypothesis card) and run on the committed tables for paper counts. Development levels are not in the

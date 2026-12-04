@@ -1,0 +1,29 @@
+{
+  "generated": "2026-12-04",
+  "labels_from": "reports/v2/attention.parquet",
+  "files": {
+    "icd10_mondo.sssom.tsv": {
+      "rows": 1297,
+      "subjects": 682,
+      "objects": 1296,
+      "by_predicate": {
+        "oboInOwl:hasDbXref": 331,
+        "skos:narrowMatch": 966
+      },
+      "subject_prefixes": {
+        "ICD10WHO": 1297
+      },
+      "object_prefixes": {
+        "MONDO": 1297
+      },
+      "equivalence_index_used": false
+    },
+    "mondo_xref.sssom.tsv": {
+      "skipped": "needs data/processed/xref_index.parquet (run on the data machine)"
+    },
+    "efo_mondo_ot.sssom.tsv": {
+      "skipped": "needs data/processed/xref_bridge_ot.parquet (run on the data machine)"
+    }
+  },
+  "bioregistry": null
+}

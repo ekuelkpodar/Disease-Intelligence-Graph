@@ -64,6 +64,9 @@ r4-ingest:           ## roadmap R4: open metabolite tables (metabolite-gene, met
 v3-novelty:          ## roadmap R9.3: how well studied each hypothesis's targets and disease are (runs on a fresh clone) -> reports/v3/novelty.*
 	$(PY) -m dig.v3.novelty
 
+sssom:               ## roadmap R8.1: cross-reference mappings as SSSOM files -> reports/mappings (ICD-10 file runs on a fresh clone)
+	$(PY) -m dig.sssom
+
 r4-graph:            ## roadmap R4: put the open metabolite edges where `make graph` reads them (opt-in; changes the graph), then re-merge
 	$(PY) -m dig.ingest.metabolites_r4 --into-graph
 	$(PY) -m dig.ingest.merge

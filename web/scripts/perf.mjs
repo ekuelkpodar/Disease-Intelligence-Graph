@@ -35,11 +35,24 @@ const VIEWS = [
   ["disease-cells", "#/disease/MONDO:0004975?tab=cells"],
   ["drug-safety", "#/drug/CHEMBL248702?tab=safety"],
   ["drug-targets", "#/drug/CHEMBL491473?tab=targets"],
+  // v3 views (added 2026-12-04, never measured: each needs the bundle from `make web`). The third element is a
+  // marker the view itself must show; where the page wrapper is ready before a lazy chunk has drawn,
+  // view_rendered_ms (not data_rendered_ms) is the number to hold against the budget.
+  ["disease-glance", "#/disease/MONDO:0004975", "[data-testid='glance']"],
+  ["disease-layer", "#/disease/MONDO:0004975?layer=genes", "[data-testid='layer-stack']"],
+  ["gene-layers", "#/gene/ENSG00000130203?tab=layers", "[data-testid='layer-stack']"],
+  ["drug-layers", "#/drug/CHEMBL1431?tab=layers", "[data-testid='layer-stack']"],
+  // consent notice only: the script never clicks it, so no third-party request is made
+  ["gene-structure", "#/gene/ENSG00000130203?tab=structure", "[data-testid='structure-consent']"],
+  ["lifecourse", "#/lifecourse"],
+  ["lifecourse-code", "#/lifecourse?code=E11", "[data-testid='code-detail']"],
+  ["hypotheses-novelty", "#/hypotheses?tab=repurposing", "[data-testid='novelty']"],
 ];
+const BUDGET_MS = 1000;   // docs/v3_plan.md: data rendered within 1,000 ms for every view
 
 const browser = await chromium.launch();
 const results = {};
-for (const [name, hash] of VIEWS) {
+for (const [name, hash, marker] of VIEWS) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
@@ -49,6 +62,11 @@ for (const [name, hash] of VIEWS) {
   await page.goto(BASE + hash, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("[data-ready='1']", { timeout: 60000 }).catch(() => errors.push("data-ready timeout"));
   const ready = Date.now() - t0;
+  let view = null;
+  if (marker) {
+    await page.waitForSelector(marker, { timeout: 30000 }).then(() => { view = Date.now() - t0; })
+      .catch(() => errors.push(`marker not shown: ${marker}`));
+  }
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(400);
   const full = Date.now() - t0;
@@ -60,11 +78,15 @@ for (const [name, hash] of VIEWS) {
   const dataFiles = res.filter((r) => r.name.includes("/data/")).map((r) => r.name.split("/data/")[1]);
   await page.screenshot({ path: `${OUT}/${name}.png` });
   results[name] = { url: hash, first_contentful_paint_ms: fcp && Math.round(fcp), data_rendered_ms: ready,
-    full_load_ms: full, bytes_decoded: bytes, data_files: dataFiles, errors };
+    ...(marker ? { marker, view_rendered_ms: view } : {}), full_load_ms: full, bytes_decoded: bytes, data_files: dataFiles, errors };
   console.log(name, JSON.stringify(results[name]));
   await ctx.close();
 }
 await browser.close();
+const overBudget = Object.entries(results)
+  .filter(([, r]) => Math.max(r.data_rendered_ms, r.view_rendered_ms ?? 0) > BUDGET_MS || r.errors.length).map(([n]) => n);
+console.log(overBudget.length ? `over budget or with errors: ${overBudget.join(", ")}` : `all ${VIEWS.length} views within ${BUDGET_MS} ms`);
 writeFileSync("../reports/web_performance.json", JSON.stringify({
   measured: new Date().toISOString(), base: BASE, mode: "scripts/serve.mjs (production build, gzip), cold context per page",
-  note: "data_rendered = until the view marks data-ready; full_load = network idle", views: results }, null, 2));
+  note: "data_rendered = until the view marks data-ready; full_load = network idle; view_rendered = until the view's own marker is shown",
+  budget_ms: BUDGET_MS, over_budget_or_errors: overBudget, views: results }, null, 2));
