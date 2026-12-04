@@ -20,8 +20,8 @@ before anything ships. Nothing in this module exports to the graph, the store or
 
 Sign: an edge is kept when the service's consensus says it is directed and exactly one of stimulation / inhibition.
 Proteins map to genes through the UniProt accession (dig.ingest.networks_v3._acc_map); complexes and unmapped
-accessions are dropped, as Phase 2 did for SIGNOR; this removes most rows (the count is reported), and expanding
-complexes into their members is a choice that has not been made. If two rows for the same gene pair disagree on the sign, the pair is dropped.
+accessions are dropped, as Phase 2 did for SIGNOR; this removes most rows (the count is reported). Ekue chose on
+2026-12-04 to keep dropping complexes and to keep both tables local-only. If two rows for the same gene pair disagree on the sign, the pair is dropped.
 """
 from __future__ import annotations
 

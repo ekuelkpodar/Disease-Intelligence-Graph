@@ -447,11 +447,13 @@ omnipath:
   url: https://omnipathdb.org/interactions
   license: per upstream resource; queried with license=commercial where possible, academic subset recorded separately
   redistribute: only edges whose every upstream resource permits it (OmniPath reports this per edge)
-  bundle: commercial-licence subset only; academic-only edges local
+  bundle: nothing
   bytes: ~30-60 MB (TSV)
   status: ok
   decision: 2026-12-02 not approved; not downloaded
-  approved: 2026-12-04, local analysis only; nothing ships until the per-edge licence filter's counts have been shown to Ekue
+  approved: 2026-12-04, local analysis only
+  decision_2: 2026-12-04 after the per-edge licence counts were shown, stays local-only; complexes are dropped
+  ingest: dig/ingest/omnipath.py -> data/processed/networks/omnipath_signed.parquet (local only)
   deviation: CollecTRI under license=commercial returned no rows in the decoupler docs, so signed TF edges are likely local-only.
   recheck: 2026-12-04 the service's license filter is not applied (commercial, academic and ignore return identical rows, including HPRD and PhosphoSite). The `omnipath` dataset is 7.3 MB, 86,189 rows, 72,272 signed and directed. Any use needs a local per-edge filter from the /resources licence records; dated snapshots exist at archive.omnipathdb.org.
 
@@ -907,10 +909,12 @@ collectri:
   license: composite; each constituent keeps its own (ExTRI CC BY 4.0, TRRUST CC BY-SA 4.0, HTRI LGPLv3, GEREDB academic)
   commercial: per constituent
   redistribute: only edges whose every upstream resource permits it, decided from OmniPath's per-resource licence records
-  bundle: nothing until the per-edge filter has been run and read
+  bundle: nothing
   bytes: 8.2 MB (TSV, 64,516 rows)
   status: ok
-  approved: 2026-12-04, local analysis only; nothing ships until the per-edge licence filter's counts have been shown to Ekue; not yet downloaded
+  approved: 2026-12-04, local analysis only
+  decision: 2026-12-04 after the per-edge licence counts were shown, stays local-only; complexes are dropped
+  ingest: dig/ingest/omnipath.py -> data/processed/networks/collectri_signed.parquet (local only)
   note: The service's own license=commercial filter returned the same rows as license=academic on 2026-12-04, so it cannot be relied on; the filter has to be applied locally.
 
 depmap:
