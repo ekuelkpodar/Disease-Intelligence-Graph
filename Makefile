@@ -48,8 +48,9 @@ v3-signed:           ## v3 Phase 2: gene/drug direction, signed proximity, direc
 fetch-r3:            ## roadmap R3 sources approved 2026-12-04 (OmniPath + CollecTRI, DepMap 24Q4, SynLethDB pairs, Repurposing Hub; about 450 MB)
 	$(PY) -m scripts.fetch_r3
 
-r3-ingest:           ## roadmap R3: OmniPath and CollecTRI signed edges with a per-edge licence tier (local only) -> data/processed/networks
+r3-ingest:           ## roadmap R3: OmniPath and CollecTRI signed edges (local only); DepMap dependency, SynLethDB pairs, Repurposing Hub (local only)
 	$(PY) -m dig.ingest.omnipath
+	$(PY) -m dig.ingest.mechanism_r3
 
 r3-signed:           ## roadmap R3: the Phase 2 direction test on every signed graph, shortest paths and walk counts -> reports/v3/signed_r3.*
 	$(PY) -m dig.v3.signed_r3

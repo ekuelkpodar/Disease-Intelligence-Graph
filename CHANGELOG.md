@@ -22,6 +22,10 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
   `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
   and `npm run perf` still have to be run on the data machine.
+- **Roadmap R3, DepMap, SynLethDB and Repurposing Hub ingests** (`dig/ingest/mechanism_r3.py`, second step of
+  `make r3-ingest`): per-gene dependency summary from DepMap 24Q4; SynLethDB pairs with each evidence kind mapped to a
+  DIG evidence type and predicted-only pairs kept in a separate file; Repurposing Hub drug table (local only). Tables
+  only: no graph edge, predicate, scorer or web export yet.
 - **Roadmap R3, OmniPath and CollecTRI** (`dig/ingest/omnipath.py`, `scripts/fetch_r3.py`, `make fetch-r3`,
   `make r3-ingest`): signed, directed edges with a licence tier computed per edge from OmniPath's resource records,
   because the service's own licence filter does not work. Local-only output, used by `make r3-signed`.

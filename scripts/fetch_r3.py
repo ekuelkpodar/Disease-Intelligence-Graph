@@ -15,6 +15,8 @@ from dig.config import RAW, source
 from dig.download import fetch
 
 OMNI = "https://omnipathdb.org/"
+FIGSHARE = "https://ndownloader.figshare.com/files/{}"
+DEPMAP = {"CRISPRGeneEffect.csv": 51064667, "CRISPRInferredCommonEssentials.csv": 51064916}
 FIELDS = "fields=sources,references,curation_effort,type&genesymbols=1&format=tsv"
 
 
@@ -25,11 +27,13 @@ def main(which: list[str]) -> None:
         fetch(OMNI + "resources?format=json", d / "resources.json")
         for ds in ("omnipath", "collectri"):
             fetch(OMNI + f"interactions?datasets={ds}&{FIELDS}", d / f"interactions_{ds}.tsv")
-    for key in ("depmap", "synlethdb", "repurposing_hub"):
+    if "depmap" in todo:                                     # figshare record 27993248, "DepMap 24Q4 Public", CC BY 4.0
+        for name, fid in DEPMAP.items():
+            fetch(FIGSHARE.format(fid), RAW / "depmap" / name)
+    for key in ("synlethdb", "repurposing_hub"):
         if key in todo:
             url = source(key)["url"]
-            name = {"depmap": "CRISPRGeneEffect.csv"}.get(key, url.rsplit("/", 1)[1])
-            fetch(url, RAW / key / name)
+            fetch(url, RAW / key / url.rsplit("/", 1)[1])
 
 
 if __name__ == "__main__":
