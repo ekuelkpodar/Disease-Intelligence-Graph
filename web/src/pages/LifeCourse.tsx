@@ -105,7 +105,7 @@ export default function LifeCourse() {
 
       <Panel className="mt-3" title="Communities by age group" name="lifecourse" svg csv={csv}
         subtitle={`Circle area = number of codes of the community in that age group. Select a row to see codes moving between communities. Source: ${d.source}`}>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Communities by age group; scrolls sideways on a narrow screen">
           <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[720px]" role="img"
             aria-label={`${rws.length} rows of comorbidity communities across ${nA} age groups from ${d.ages[0]} to ${d.ages[nA - 1]}`}>
             {d.ages.map((a, i) => (

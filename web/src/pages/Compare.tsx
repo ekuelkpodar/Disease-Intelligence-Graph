@@ -62,7 +62,8 @@ export default function Compare() {
 
 // ------------------------------------------------------------------ diseases
 function Diseases({ ds }: { ds: Disease[] }) {
-  const { data } = useAsync(() => Promise.all([sab(), vocab()]), []);
+  const { data, error, retry } = useAsync(() => Promise.all([sab(), vocab()]), []);
+  if (error) return <ErrorBox error={error} retry={retry} what="the separation matrix" />;
   if (!data) return <Loading what="separation matrix" />;
   const [S, v] = data;
   const sets = ds.map((d) => diseaseGeneBasis(d, v.l2gMin));
@@ -151,7 +152,7 @@ function SharedList({ title, ds, items, empty = "Nothing shared." }: { title: st
 }
 
 function OverlapGraph({ ds, sets }: { ds: Disease[]; sets: Map<string, unknown>[] }) {
-  const { data: I } = useAsync(interactome, []);
+  const { data: I, error: iError, retry: iRetry } = useAsync(interactome, []);
   const built = useMemo(() => {
     if (!I) return null;
     const member = new Map<string, number[]>();
@@ -178,6 +179,7 @@ function OverlapGraph({ ds, sets }: { ds: Disease[]; sets: Map<string, unknown>[
     if (g.order > 1) forceAtlas2.assign(g, { iterations: 200, settings: { ...forceAtlas2.inferSettings(g), gravity: 1.2, scalingRatio: 6 } });
     return { g, total: ids.length };
   }, [I, sets]);
+  if (iError) return <Panel title="Overlapping modules"><ErrorBox error={iError} retry={iRetry} what="the protein network" /></Panel>;
   if (!built) return <Panel title="Overlapping modules"><Loading what="interactome" /></Panel>;
   return (
     <Panel title="Overlapping modules" subtitle={<>{built.g.order} of {fmt(built.total)} genes (shared genes first; unconnected

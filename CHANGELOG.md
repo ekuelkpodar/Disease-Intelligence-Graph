@@ -123,6 +123,10 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   measured yet.
 
 ### Fixed
+- App: the home page, the compare page and the network sandbox no longer show a skeleton or spinner for ever when a
+  data file fails to load; the missing-data message no longer blames an identifier on tool pages; the life-course
+  chart can be scrolled from the keyboard. Found by `web/e2e/ux_fixtures.spec.ts`, a whole-app check that runs without
+  the data bundle.
 - Ensemble: production scoring re-standardised the covariates on its own distribution instead of the scale the
   weights were learned on; a covariate that was constant when fitted could move production scores.
 - Path model: on the zero-shot split it was trained with the query disease's other indications visible, which never
