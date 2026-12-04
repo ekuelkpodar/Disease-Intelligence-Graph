@@ -179,6 +179,12 @@ sources that can ship:
 2. Metabolite to disease links from metabolite GWAS and published metabolite-disease atlases, as `statistical`.
 3. A metabolite-metabolite reaction network, so a disease's metabolites can be read as a pathway and not a list.
 
+Status (2026-12-04): licence gate opened. Candidates are in `sources.yaml` under "roadmap R4": Human-GEM, ChEBI,
+Rhea and three more Reactome files look shippable (CC BY 4.0 or CC0); MetaNetX and the 2025 metabolome-phenome
+atlas are held; MarkerDB, PathBank, BiGG/Recon3D, VMH, KEGG and two paper data sets are not proposed. Item 2 has no
+new open table yet: the metabolite GWAS already in DIG (GWAS Catalog through Open Targets) is the only shippable
+metabolite-to-disease evidence found. Nothing is approved, downloaded or written.
+
 Done when: the metabolite layer on the public site is built only from shippable sources, `make web-audit` is clean,
 and the Phase 4 metabolomics evaluation is re-run on the new layer.
 
