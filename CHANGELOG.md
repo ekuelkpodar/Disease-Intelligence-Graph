@@ -67,6 +67,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   `METABOLITE_REACTION` (metabolite to metabolite) and `METABOLITE_IN_PATHWAY` (metabolite to Reactome pathway; ATP,
   water and other currency metabolites are not removed from it), all curated only. The R4 ingest writes them in the graph's edge
   schema, outside the folder `make graph` reads, so no edge is in the graph until metabolite nodes move to ChEBI ids.
+- **MCP server: `query_path` and `explain_hypothesis` (roadmap R8.2).** Follow a chain of up to three predicates from
+  an entity, and collect everything the graph holds for and against one drug-disease hypothesis. Shippable edges only,
+  predicates checked against the schema, no SQL accepted. Tested on synthetic stores; not run on the real store.
 - **"How novel is this?" on every hypothesis card (roadmap R9.3).** `make v3-novelty` describes each repurposing
   hypothesis by the paper percentile of its mechanism targets and of its disease; the card shows it, with a sort by
   least-studied target. It is a description, not a score. Development levels appear once `gene_tdl.parquet` exists.
@@ -111,8 +114,22 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   `make kgx-validate`.
 - **Phase 8** Hypothesis card v2, evidence ladder, question-first home, benchmark table on the Methods page, new
   glossary entries; Playwright tests that run on in-repo fixtures without the data bundle.
+- **Roadmap R8.1** `dig/sssom.py` (`make sssom`): cross-reference mappings as SSSOM files under `reports/mappings/`.
+  The ICD-10 to MONDO file is written; the MONDO and EFO files need the data. Prefix check against Bioregistry
+  (`make fetch-r8`, approved 2026-12-04) run: all 15 identifier prefixes found.
+- **Roadmap R8.4** `docs/comparison_knowledge_graphs.md`: DIG beside SPOKE, RTX-KG2, PrimeKG and the Clinical
+  Knowledge Graph, every outside claim with its source.
+- **Roadmap R9.4** Eight v3 views added to `web/scripts/perf.mjs`, with a per-view marker and a budget summary. Not
+  measured yet.
 
 ### Fixed
+- App on phones and tablets: the header no longer overflows between 768 and 1024 px (Menu button below 1024 px); no page
+  is wider than a 320 px screen; form fields no longer make iOS zoom; small controls have finger-sized hit areas; the
+  tissue and life-course charts scroll sideways instead of shrinking their labels; a wide table says that it scrolls.
+- App: the home page, the compare page and the network sandbox no longer show a skeleton or spinner for ever when a
+  data file fails to load; the missing-data message no longer blames an identifier on tool pages; the life-course
+  chart can be scrolled from the keyboard. Found by `web/e2e/ux_fixtures.spec.ts`, a whole-app check that runs without
+  the data bundle.
 - Ensemble: production scoring re-standardised the covariates on its own distribution instead of the scale the
   weights were learned on; a covariate that was constant when fitted could move production scores.
 - Path model: on the zero-shot split it was trained with the query disease's other indications visible, which never

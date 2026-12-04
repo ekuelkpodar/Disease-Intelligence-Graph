@@ -13,7 +13,7 @@ const STYLE: Record<Direction, { text: string; cls: string; title: string }> = {
 export function DirectionBadge({ d, score }: { d?: Direction | null; score?: number | null }) {
   const s = STYLE[d ?? "direction_unknown"] ?? STYLE.direction_unknown;
   return (
-    <span title={s.title} className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] ring-1 ${s.cls}`}>
+    <span title={s.title} className={`inline-block max-w-full rounded px-1.5 min-[400px]:whitespace-nowrap py-0.5 text-[11px] ring-1 ${s.cls}`}>
       {s.text}{score != null && d !== "direction_unknown" ? <span className="tabular"> ({score > 0 ? "+" : ""}{score.toFixed(2)})</span> : null}
     </span>
   );

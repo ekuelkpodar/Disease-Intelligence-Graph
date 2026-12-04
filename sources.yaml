@@ -1097,3 +1097,20 @@ rejected_r4:
   - {name: Plasma metabolite-disease atlas (Pietzner 2021, omicscience.org), reason: "site failed TLS verification on 2026-12-04, terms unread; paper's data need a data-sharing agreement"}
   - {name: Chen 2023 plasma metabolome GWAS (supplementary Mendelian-randomisation tables), reason: "article is not open access (author manuscript in PMC), so the tables' reuse terms are unconfirmed; its summary statistics are in the GWAS Catalog at about 360 MB per metabolite, over 1,000 files, far above the 2 GB limit"}
   - {name: Karjalainen 2024 NMR biomarker GWAS (full summary statistics), reason: "article CC BY 4.0 and statistics in the GWAS Catalog (GCST90301941 to GCST90302173), but 233 full files are far above the 2 GB limit; its lead associations already reach DIG through the GWAS Catalog and Open Targets"}
+
+# ------------------------------------------------------------------ roadmap R8 (licence gate, 2026-12-04)
+# Licence line read from the project's README on 2026-12-04. Approved by Ekue the same day.
+
+bioregistry:
+  name: Bioregistry (registry export)
+  layer: none (build-time check of identifier prefixes for the SSSOM mapping files; no graph content)
+  version: commit 5a99724eb9918e043e6d2b2ad877b2a0d8d02a52 (main on 2026-12-04)
+  url: https://raw.githubusercontent.com/biopragmatics/bioregistry/5a99724eb9918e043e6d2b2ad877b2a0d8d02a52/exports/registry/registry.json
+  license: CC0 1.0 for the manually curated portions; "aggregated data are redistributed under their original licenses" (README). Code is MIT
+  commercial: true for the curated portions
+  redistribute: true for the curated portions; aggregated records from other registries keep their own terms
+  bundle: nothing (only a prefix-check summary in reports/mappings/sssom.json)
+  bytes: 4.1 MB (4,131,589 bytes)
+  status: ok
+  approved: 2026-12-04
+  ingest: scripts/fetch_r8.py -> data/raw/bioregistry/registry.json, read by dig/sssom.py (bioregistry_check)

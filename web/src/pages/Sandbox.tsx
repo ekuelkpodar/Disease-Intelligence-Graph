@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { DataTable } from "../components/DataTable";
 import { Metric } from "../components/Metric";
-import { Empty, Loading, Panel, Pill, Stat, useAsync } from "../components/ui";
+import { Empty, ErrorBox, Loading, Panel, Pill, Stat, useAsync } from "../components/ui";
 import { interactome, netlab } from "../lib/data";
 import { sandbox, type SandboxResult } from "../lib/netlab";
 import { entityHref, href } from "../lib/router";
@@ -19,7 +19,7 @@ const EXAMPLES: [string, string][] = [
 
 export default function Sandbox() {
   useEffect(() => { document.title = "Network sandbox · Disease Intelligence Graph"; }, []);
-  const { data } = useAsync(() => Promise.all([interactome(), netlab()]), []);
+  const { data, error, retry } = useAsync(() => Promise.all([interactome(), netlab()]), []);
   const [text, setText] = useState("");
   const [res, setRes] = useState<{ input: string; r: SandboxResult } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -70,7 +70,7 @@ export default function Sandbox() {
           </div>
         </Panel>
         <div className="space-y-3">
-          {!data ? <Loading what="interactome" /> : !r ? <Empty>Paste at least two genes and press Analyse.</Empty> : (
+          {error ? <ErrorBox error={error} retry={retry} what="the protein network" /> : !data ? <Loading what="interactome" /> : !r ? <Empty>Paste at least two genes and press Analyse.</Empty> : (
             <>
               {stale && <p className="text-xs text-amber-800">The list changed since this result; press Analyse again.</p>}
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

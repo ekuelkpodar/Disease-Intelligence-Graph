@@ -11,7 +11,9 @@ export function TissueBars({ z, tissues, first = 15 }: { z: number[]; tissues: s
   const W = 520, L = 190, RH = 16, mid = L + (W - L - 40) / 2, half = (W - L - 40) / 2;
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${shown.length * RH + 24}`} className="block h-auto w-full max-w-[640px]" role="img"
+      {/* On a phone the chart keeps a readable size and scrolls sideways instead of shrinking its labels. */}
+      <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Tissue expression chart; scrolls sideways on a narrow screen">
+      <svg viewBox={`0 0 ${W} ${shown.length * RH + 24}`} className="block h-auto w-full min-w-[460px] max-w-[640px]" role="img"
         aria-label="Mean expression z-score per tissue, highest first">
         <line x1={mid} x2={mid} y1={0} y2={shown.length * RH} stroke="#d4d4d4" />
         {shown.map((r, i) => {
@@ -31,6 +33,7 @@ export function TissueBars({ z, tissues, first = 15 }: { z: number[]; tissues: s
         <text x={mid} y={shown.length * RH + 18} fontSize={10} fill={INK2} textAnchor="middle">
           ← below the genes' own average · mean z · above →</text>
       </svg>
+      </div>
       <button type="button" className="link text-xs" onClick={() => setAll(!all)}>
         {all ? "Show top and bottom only" : `Show all ${rows.length} tissues`}</button>
     </div>

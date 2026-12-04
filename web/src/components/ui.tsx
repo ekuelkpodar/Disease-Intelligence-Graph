@@ -36,9 +36,13 @@ export function Empty({ children, action }: { children: ReactNode; action?: Reac
 }
 
 export function ErrorBox({ error, retry, what = "this page" }: { error: unknown; retry?: () => void; what?: string }) {
-  if (error instanceof NotFound)
-    return <Empty action={<a href="#/" className="link">Go to search →</a>}>
-      Nothing is stored for {what}. The identifier may be obsolete or not part of this graph.</Empty>;
+  if (error instanceof NotFound) {
+    // An entity id (MONDO:..., ENSG..., CHEMBL...) can be obsolete; a tool page ("the map") can only lack its data file.
+    const isId = /^[A-Za-z][\w.]*:\S+$|^ENSG\d+$|^CHEMBL\d+$/.test(what);
+    return <div role="status" data-testid="not-found"><Empty action={<a href="#/" className="link">Go to search →</a>}>
+      {isId ? <>Nothing is stored for {what}. The identifier may be obsolete or not part of this graph.</>
+        : <>The data for {what} is not part of this build of the site, so it cannot be shown.</>}</Empty></div>;
+  }
   return (
     <div role="alert" className="m-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-900">
       Could not load {what}. {navigator.onLine ? "The data file may be missing or the server busy." : "You appear to be offline."}

@@ -230,8 +230,8 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
           className="rounded-md border border-line px-2 py-1" />
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={few} onChange={(e) => setFew(e.target.checked)} />≤ 5 targets (easier to interpret)</label>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={trials} onChange={(e) => setTrials(e.target.checked)} />already in trials</label>
-        <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={clean} onChange={(e) => setClean(e.target.checked)} />hide hypotheses with counter-evidence
-          <span className="text-ink2">({ens ? "harmful direction or contraindication" : "harmful direction"})</span></label>
+        <label className="inline-flex items-center gap-1.5"><input type="checkbox" className="shrink-0" checked={clean} onChange={(e) => setClean(e.target.checked)} />
+          <span>hide hypotheses with counter-evidence <span className="text-ink2">({ens ? "harmful direction or contraindication" : "harmful direction"})</span></span></label>
         <label className="inline-flex items-center gap-1.5">Direction
           <select value={dir} onChange={(e) => setDir(e.target.value as "" | Direction)} className={sel}>
             <option value="">any</option><option value="likely_therapeutic">likely therapeutic</option>

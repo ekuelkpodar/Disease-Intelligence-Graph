@@ -4,7 +4,7 @@ import { GraphAnatomy } from "../components/GraphAnatomy";
 import { Metric } from "../components/Metric";
 import { Examples, SearchBox } from "../components/Search";
 import { EvidenceLadder } from "../components/EvidenceLadder";
-import { useAsync } from "../components/ui";
+import { ErrorBox, useAsync } from "../components/ui";
 import { home, type Story } from "../lib/data";
 import { entityHref, href } from "../lib/router";
 import { fmt, pct } from "../lib/style";
@@ -23,7 +23,7 @@ const ENTRIES: { q: string; to: string; text: string; start: string; icon: Lucid
 ];
 
 export default function Home() {
-  const { data: h } = useAsync(home, []);
+  const { data: h, error, retry } = useAsync(home, []);
   useEffect(() => { document.title = "Disease Intelligence Graph"; }, []);
   return (
     <div data-ready={h ? "1" : undefined}>
@@ -61,11 +61,13 @@ export default function Home() {
       <section aria-labelledby="start-h">
         <h2 id="start-h" className="mb-4 text-xl font-semibold tracking-tight">Start here</h2>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {h ? h.stories.map((s) => <StoryCard key={s.key} s={s} />) : [0, 1, 2].map((i) => <div key={i} className="skeleton h-[330px] rounded-xl" />)}
+          {h ? h.stories.map((s) => <StoryCard key={s.key} s={s} />)
+            : error ? <div className="md:col-span-2 xl:col-span-3"><ErrorBox error={error} retry={retry} what="the example stories" /></div>
+            : [0, 1, 2].map((i) => <div key={i} className="skeleton h-[330px] rounded-xl" />)}
         </div>
       </section>
 
-      {!h && <div className="mt-12 h-[420px]" aria-hidden />}
+      {!h && !error && <div className="mt-12 h-[420px]" aria-hidden />}
       {h && (
         <section aria-labelledby="what-h" className="card mt-12 min-h-[420px] p-5">
           <h2 id="what-h" className="text-xl font-semibold tracking-tight">What this graph is</h2>

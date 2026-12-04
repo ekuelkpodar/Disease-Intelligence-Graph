@@ -66,3 +66,18 @@ body { color: var(--color-ink); background: #ffffff; font-family: var(--font-san
   .page-enter, .skeleton { animation: none; }
   .card-hover, .card-hover:hover { transition: none; transform: none; }
 }
+
+/* Touch screens. `pointer: coarse` is a finger, so this leaves the desktop layout alone.
+   - 16px form text: iOS Safari zooms the page when a focused field has smaller text.
+   - .tap: a small control (info "i", sort header, remove "×") keeps its look and gets a larger hit area.
+   - stand-alone links and link-buttons get vertical padding (inline padding does not move the surrounding text). */
+@media (pointer: coarse) {
+  input:not([type="range"]):not([type="radio"]):not([type="checkbox"]), select, textarea { font-size: 16px; }
+  input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; }
+  .tap { position: relative; }
+  .tap::after { content: ""; position: absolute; inset: -10px; }
+  a.link, button.link { padding-block: 6px; }
+  [role="tab"] { min-height: 44px; }
+}
+/* long identifiers and names must wrap rather than widen the page on a narrow phone */
+main h1, main h2, main p, main li, main dd { overflow-wrap: anywhere; }
