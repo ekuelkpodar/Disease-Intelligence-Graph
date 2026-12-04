@@ -12,6 +12,7 @@ MONDO labels were read from `reports/v2/attention.parquet`.
 
 The MONDO equivalence index was not available for this run, so no ICD-10 row is written as `skos:exactMatch`: rows where a MONDO class carries the code are `oboInOwl:hasDbXref`.
 
-**Prefix check against Bioregistry: not run.** The registry file is not downloaded (Bioregistry is a `candidate` source awaiting approval). The prefix table in `dig/sssom.py` was written by hand and is unverified; the files only pass the internal check that every prefix used has an entry in that table.
+Prefix check against Bioregistry: 15 of 15 identifier prefixes found.
+Not found: none. Known to Bioregistry only as a synonym of another prefix: ICD10WHO, OMIMPS, SCTID. URI prefix differs: none.
 
 Limits: `mondo_xref` holds only one-to-one equivalences, so it is a subset of MONDO's own mappings. Every row has justification `semapv:UnspecifiedMatching` and no confidence. The files were not validated with sssom-py.

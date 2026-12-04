@@ -239,8 +239,8 @@ Schneider, Ostaszewski and Balling (Disease Maps), Jensen (DISEASES), Pico (Wiki
 
 1. Publish cross-reference mappings as SSSOM files and validate prefixes against Bioregistry.
    Status, 2026-12-04: `dig/sssom.py` (`make sssom`) writes `reports/mappings/`. The ICD-10 to MONDO file is written
-   from a committed table; the MONDO cross-reference file and the EFO bridge need the data machine. The Bioregistry
-   check is written but not run: Bioregistry is a `candidate` source awaiting approval.
+   from a committed table; the MONDO cross-reference file and the EFO bridge need the data machine. Bioregistry
+   was approved and the prefix check ran: all 15 identifier prefixes found, six URI prefixes aligned to Bioregistry.
 2. Add query-by-path and "explain this hypothesis" tools to the MCP server, and consider a Translator-style
    (TRAPI) endpoint so other agents can query DIG. Shippable edges only, as now.
    Status, 2026-12-04: `query_path` and `explain_hypothesis` are in `dig/mcp_server.py`, tested on synthetic stores and

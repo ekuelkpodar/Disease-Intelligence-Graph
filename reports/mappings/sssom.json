@@ -25,5 +25,174 @@
       "skipped": "needs data/processed/xref_bridge_ot.parquet (run on the data machine)"
     }
   },
-  "bioregistry": null
+  "bioregistry": {
+    "checked": 15,
+    "found": 15,
+    "not_found": [],
+    "different_spelling": [
+      "ICD10WHO",
+      "OMIMPS",
+      "SCTID"
+    ],
+    "different_uri_prefix": [],
+    "prefixes": {
+      "DOID": {
+        "found": true,
+        "bioregistry_prefix": "doid",
+        "preferred_prefix": "DOID",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "http://purl.obolibrary.org/obo/DOID_",
+          "http://purl.obolibrary.org/obo/DOID_"
+        ]
+      },
+      "EFO": {
+        "found": true,
+        "bioregistry_prefix": "efo",
+        "preferred_prefix": "EFO",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "http://www.ebi.ac.uk/efo/EFO_",
+          "http://www.ebi.ac.uk/efo/EFO_"
+        ]
+      },
+      "GARD": {
+        "found": true,
+        "bioregistry_prefix": "gard",
+        "preferred_prefix": "gard",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "https://rarediseases.info.nih.gov/?gard_id="
+        ]
+      },
+      "ICD10CM": {
+        "found": true,
+        "bioregistry_prefix": "icd10cm",
+        "preferred_prefix": "icd10cm",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "https://www.icd10data.com/search?s="
+        ]
+      },
+      "ICD10WHO": {
+        "found": true,
+        "bioregistry_prefix": "icd10",
+        "preferred_prefix": "icd10",
+        "same_spelling": false,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "https://icd.who.int/browse10/2019/en#/"
+        ]
+      },
+      "ICD11": {
+        "found": true,
+        "bioregistry_prefix": "icd11",
+        "preferred_prefix": "icd11",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "https://icd.who.int/browse/latest-release/foundation/en#",
+          "http://id.who.int/icd/entity/"
+        ]
+      },
+      "MEDGEN": {
+        "found": true,
+        "bioregistry_prefix": "medgen",
+        "preferred_prefix": "medgen",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "https://www.ncbi.nlm.nih.gov/medgen/"
+        ]
+      },
+      "MESH": {
+        "found": true,
+        "bioregistry_prefix": "mesh",
+        "preferred_prefix": "mesh",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "https://meshb.nlm.nih.gov/record/ui?ui=",
+          "http://id.nlm.nih.gov/mesh/"
+        ]
+      },
+      "MONDO": {
+        "found": true,
+        "bioregistry_prefix": "mondo",
+        "preferred_prefix": "MONDO",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "http://purl.obolibrary.org/obo/MONDO_",
+          "http://purl.obolibrary.org/obo/MONDO_"
+        ]
+      },
+      "NCIT": {
+        "found": true,
+        "bioregistry_prefix": "ncit",
+        "preferred_prefix": "NCIT",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "http://purl.obolibrary.org/obo/NCIT_",
+          "http://purl.obolibrary.org/obo/NCIT_"
+        ]
+      },
+      "OMIM": {
+        "found": true,
+        "bioregistry_prefix": "omim",
+        "preferred_prefix": "omim",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "https://omim.org/MIM:"
+        ]
+      },
+      "OMIMPS": {
+        "found": true,
+        "bioregistry_prefix": "omim.ps",
+        "preferred_prefix": "omim.ps",
+        "same_spelling": false,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "https://omim.org/MIM:PS"
+        ]
+      },
+      "ORPHA": {
+        "found": true,
+        "bioregistry_prefix": "orpha",
+        "preferred_prefix": "ORPHA",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "http://www.orpha.net/ORDO/Orphanet_"
+        ]
+      },
+      "SCTID": {
+        "found": true,
+        "bioregistry_prefix": "snomedct",
+        "preferred_prefix": "snomedct",
+        "same_spelling": false,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "http://purl.bioontology.org/ontology/SNOMEDCT/",
+          "http://snomed.info/id/"
+        ]
+      },
+      "UMLS": {
+        "found": true,
+        "bioregistry_prefix": "umls",
+        "preferred_prefix": "umls",
+        "same_spelling": true,
+        "uri_prefix_matches": true,
+        "bioregistry_uri_prefixes": [
+          "https://uts.nlm.nih.gov/uts/umls/concept/"
+        ]
+      }
+    }
+  }
 }

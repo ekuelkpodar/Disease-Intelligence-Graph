@@ -115,8 +115,8 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
 - **Phase 8** Hypothesis card v2, evidence ladder, question-first home, benchmark table on the Methods page, new
   glossary entries; Playwright tests that run on in-repo fixtures without the data bundle.
 - **Roadmap R8.1** `dig/sssom.py` (`make sssom`): cross-reference mappings as SSSOM files under `reports/mappings/`.
-  The ICD-10 to MONDO file is written; the MONDO and EFO files need the data. Prefix check against Bioregistry written,
-  not run (Bioregistry is a candidate source).
+  The ICD-10 to MONDO file is written; the MONDO and EFO files need the data. Prefix check against Bioregistry
+  (`make fetch-r8`, approved 2026-12-04) run: all 15 identifier prefixes found.
 - **Roadmap R8.4** `docs/comparison_knowledge_graphs.md`: DIG beside SPOKE, RTX-KG2, PrimeKG and the Clinical
   Knowledge Graph, every outside claim with its source.
 - **Roadmap R9.4** Eight v3 views added to `web/scripts/perf.mjs`, with a per-view marker and a budget summary. Not

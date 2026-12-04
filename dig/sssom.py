@@ -28,12 +28,15 @@ What each predicate means here, and what it does not:
 Every row has mapping_justification semapv:UnspecifiedMatching: the mappings come from cross-references curated
 upstream, and DIG does not know how each was made. No confidence is given, because none was estimated.
 
-Prefix check. Every CURIE prefix in a file must be in PREFIX_MAP, and `check()` fails otherwise. PREFIX_MAP was written
-by hand from the MONDO and OBO conventions and has NOT been checked against Bioregistry. `bioregistry_check()` does
-that check when the registry file is present (data/raw/bioregistry/registry.json; Bioregistry is a `candidate` source
-in sources.yaml and is not downloaded before approval). Until then reports/mappings/sssom.json says the check was not
-run. The field names read from the registry (`preferred_prefix`, `synonyms`, `uri_format`, `rdf_uri_format`) were
-written without the file.
+Prefix check. Every CURIE prefix in a file must be in PREFIX_MAP, and `check()` fails otherwise. `bioregistry_check()`
+compares PREFIX_MAP with the Bioregistry registry export when it is present (data/raw/bioregistry/registry.json, from
+`make fetch-r8`, pinned to a commit); without the file reports/mappings/sssom.json says the check was not run. On
+2026-12-04 all 15 identifier prefixes were found. Six URI prefixes first written from the MONDO convention differed
+from Bioregistry's (OMIM, OMIMPS, UMLS, MEDGEN, GARD, ICD10CM) and were changed to Bioregistry's, so the check now
+reports none. Three DIG spellings are Bioregistry synonyms rather than its own prefixes (ICD10WHO for icd10, OMIMPS for
+omim.ps, SCTID for snomedct); they are kept, because every ingest uses them, and are listed in the report. Bioregistry
+gives several of these a lookup URL rather than a stable RDF identifier (ICD10CM is a search URL), so a URI built from
+this table is a link, not always a term IRI.
 
 Not covered: gene, drug, phenotype and metabolite identifier maps (they come from the sources' own id columns, not from
 a mapping table), and the FinnGen endpoint map, which is local only and must never be written here.
@@ -53,21 +56,21 @@ OUT = REPORTS / "mappings"
 REGISTRY = RAW / "bioregistry" / "registry.json"
 REPO = "https://github.com/ekuelkpodar/Disease-Intelligence-Graph"
 
-# CURIE prefix -> URI prefix. Hand-written (MONDO / OBO conventions); see the module docstring.
+# CURIE prefix -> URI prefix. Identifier prefixes agree with Bioregistry (commit pinned in scripts/fetch_r8.py).
 PREFIX_MAP = {
     "MONDO": "http://purl.obolibrary.org/obo/MONDO_",
     "DOID": "http://purl.obolibrary.org/obo/DOID_",
     "NCIT": "http://purl.obolibrary.org/obo/NCIT_",
     "EFO": "http://www.ebi.ac.uk/efo/EFO_",
-    "OMIM": "https://omim.org/entry/",
-    "OMIMPS": "https://omim.org/phenotypicSeries/PS",
+    "OMIM": "https://omim.org/MIM:",
+    "OMIMPS": "https://omim.org/MIM:PS",
     "ORPHA": "http://www.orpha.net/ORDO/Orphanet_",
     "MESH": "http://id.nlm.nih.gov/mesh/",
-    "UMLS": "http://linkedlifedata.com/resource/umls/id/",
-    "MEDGEN": "http://identifiers.org/medgen/",
+    "UMLS": "https://uts.nlm.nih.gov/uts/umls/concept/",
+    "MEDGEN": "https://www.ncbi.nlm.nih.gov/medgen/",
     "SCTID": "http://snomed.info/id/",
-    "GARD": "http://purl.obolibrary.org/obo/GARD_",
-    "ICD10CM": "http://purl.bioontology.org/ontology/ICD10CM/",
+    "GARD": "https://rarediseases.info.nih.gov/?gard_id=",
+    "ICD10CM": "https://www.icd10data.com/search?s=",
     "ICD10WHO": "https://icd.who.int/browse10/2019/en#/",
     "ICD11": "http://id.who.int/icd/entity/",
     # vocabularies used by the files themselves
@@ -178,7 +181,7 @@ def read_sssom(path: Path) -> tuple[dict, pl.DataFrame]:
 
 def bioregistry_check(registry: dict, prefix_map: dict[str, str] = PREFIX_MAP) -> dict:
     """Look each identifier prefix up in a Bioregistry registry export (prefix, preferred prefix or synonym, case
-    ignored) and compare URI prefixes. Reports; it does not rewrite PREFIX_MAP."""
+    ignored) and compare URI prefixes. `different_spelling` lists prefixes found only through a synonym. Reports; it does not rewrite PREFIX_MAP."""
     index: dict[str, str] = {}
     for key, rec in registry.items():
         for name in [key, rec.get("preferred_prefix"), *(rec.get("synonyms") or [])]:
@@ -193,7 +196,7 @@ def bioregistry_check(registry: dict, prefix_map: dict[str, str] = PREFIX_MAP) -
         rec = registry[key]
         theirs = [u.replace("$1", "") for u in (rec.get("uri_format"), rec.get("rdf_uri_format")) if u]
         out[p] = {"found": True, "bioregistry_prefix": key, "preferred_prefix": rec.get("preferred_prefix"),
-                  "same_spelling": rec.get("preferred_prefix", key) == p, "uri_prefix_matches": prefix_map[p] in theirs,
+                  "same_spelling": p.lower() in (key.lower(), str(rec.get("preferred_prefix") or "").lower()), "uri_prefix_matches": prefix_map[p] in theirs,
                   "bioregistry_uri_prefixes": theirs}
     return {"checked": len(out), "found": sum(v["found"] for v in out.values()),
             "not_found": sorted(p for p, v in out.items() if not v["found"]),
@@ -231,12 +234,11 @@ def readme(s: dict) -> str:
     b = s["bioregistry"]
     L.append("")
     if b is None:
-        L.append("**Prefix check against Bioregistry: not run.** The registry file is not downloaded (Bioregistry is a `candidate` "
-                 "source awaiting approval). The prefix table in `dig/sssom.py` was written by hand and is unverified; the files "
-                 "only pass the internal check that every prefix used has an entry in that table.")
+        L.append("**Prefix check against Bioregistry: not run.** The registry file is not present (`make fetch-r8`). The files "
+                 "only pass the internal check that every prefix used has an entry in the prefix table of `dig/sssom.py`.")
     else:
         L += [f"Prefix check against Bioregistry: {b['found']} of {b['checked']} identifier prefixes found.",
-              (f"Not found: {', '.join(b['not_found']) or 'none'}. Spelled differently from the Bioregistry preferred prefix: "
+              (f"Not found: {', '.join(b['not_found']) or 'none'}. Known to Bioregistry only as a synonym of another prefix: "
               f"{', '.join(b['different_spelling']) or 'none'}. URI prefix differs: {', '.join(b['different_uri_prefix']) or 'none'}.")]
     L += ["", ("Limits: `mondo_xref` holds only one-to-one equivalences, so it is a subset of MONDO's own mappings. "
           "Every row has justification `semapv:UnspecifiedMatching` and no confidence. The files were not validated with sssom-py.")]
