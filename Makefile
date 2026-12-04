@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed v3-hypotheses web web-dev web-audit deploy test lint
+.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed r3-signed v3-hypotheses web web-dev web-audit deploy test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -44,6 +44,9 @@ v3-networks:         ## v3 Phase 1: modules + proximity on every interactome -> 
 
 v3-signed:           ## v3 Phase 2: gene/drug direction, signed proximity, direction labels -> reports/v3/signed.*
 	$(PY) -m dig.v3.signed
+
+r3-signed:           ## roadmap R3: the Phase 2 direction test on every signed graph, shortest paths and walk counts -> reports/v3/signed_r3.*
+	$(PY) -m dig.v3.signed_r3
 
 v3-hypotheses:       ## v3 Phase 5e: calibrated score, counter-evidence, robustness per hypothesis (run `make bench` first)
 	$(PY) -m dig.v3.hypotheses

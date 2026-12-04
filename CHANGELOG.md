@@ -22,6 +22,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   a D3 bubble view of node types. New header, typography (self-hosted Inter), cards, tabs and loading states.
   `web/e2e/layers.spec.ts` covers it on synthetic fixtures. Not yet run against the real data bundle: `npm run e2e`
   and `npm run perf` still have to be run on the data machine.
+- **Roadmap R3, direction re-test** (`dig/v3/signed_r3.py`, `make r3-signed`): the Phase 2 direction test on every
+  signed graph, with shortest-path and walk counting, a coverage table and a pass rule fixed in advance. Not run on
+  real data; no new signed source is approved yet.
 - **Roadmap R2, FinnGen prospective split** (`dig/eval/finngen_split.py`, split `time_split_finngen`): genes with a
   new credible set between FinnGen R6 (early 2022) and R13 (2026) on strictly mapped endpoints. Optional and local-only in `make bench`
   (per-disease rows stay under `data/`). Not yet run through the benchmark; expect a few dozen diseases.

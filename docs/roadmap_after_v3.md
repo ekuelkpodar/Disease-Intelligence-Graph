@@ -159,6 +159,10 @@ few drug-to-disease routes have a sign on every step. So:
    pages; synthetic-lethal pairs as labelled hypotheses for cancers; combination hypotheses for diseases with two
    separated modules.
 
+Status (2026-12-04): the re-test is written (`dig/v3/signed_r3.py`, `make r3-signed`): it runs the Phase 2 test
+unchanged on every signed graph available, with shortest-path and walk counting, and reports coverage. No signed
+source beside SIGNOR is approved yet, so the "larger graph" part waits for the licence gate.
+
 Done when: the direction label's held-out test is re-run on the larger graph and reported, pass or fail.
 
 Risk: licences. Pathway Commons, PharmGKB, DepMap and STITCH each need a per-source check.
