@@ -823,7 +823,8 @@ V3_REPORTS = [("benchmark", "0 and 5", "Benchmark: every scorer on every split")
               ("text", "5a", "Text embeddings"), ("trials", "5f", "Clinical-trial labels (local only)"),
               ("hypotheses", "5e", "Hypotheses with uncertainty and counter-evidence"),
               ("trajectories", "6", "Life-course comorbidity and redundant layers"), ("data_card", "7d", "Data card"),
-              ("signed_r3", "R3", "Direction labels re-tested on a larger signed graph")]
+              ("signed_r3", "R3", "Direction labels re-tested on a larger signed graph"),
+              ("metabolite_links", "R4", "Specific metabolite-disease links from colocalisation")]
 
 
 def _first_finding(md: str) -> str:
@@ -921,3 +922,62 @@ for both {' and '.join(names[k] for k in p['pass_on'])}. The rule and all parame
 
 if __name__ == "__main__":
     readme_md()
+
+
+def metabolite_links_md(s: dict | None = None) -> None:
+    """Roadmap R4 step 1: the specificity filter on metabolite-GWAS colocalisation (reports/v3/metabolite_links.md)."""
+    s = s or load_json("metabolite_links")
+    m, i, p, tb = s["method"], s["input"], s["pairs"], s["textbook"]
+    d = p["direction"]
+    kept_tb, right = sum(t["kept"] for t in tb), sum(t["kept"] and t["direction_matches"] for t in tb)
+
+    def num(v, fmt):
+        return "not found" if v is None else format(v, fmt)
+    rows = "\n".join(
+        f"| {t['trait']} | {t['disease']} | {'yes' if t['kept'] else 'no'} | {num(t['k'], ',')} | {num(t['expected'], '.1f')} | "
+        f"{num(t['q'], '.2g')} | {num(t['rank'], ',')} of {t['diseases_tested']:,} | {t['diseases_kept']:,} | "
+        f"{'not found' if t['direction'] is None else {1: 'raises risk', -1: 'lowers risk', 0: 'mixed'}[t['direction']]} "
+        f"({'as expected' if t['direction_matches'] else 'not as expected'}) |" for t in tb)
+    write_md("metabolite_links", f"""
+# Specific metabolite-disease links from metabolite-GWAS colocalisation
+
+**Finding.** The specificity filter keeps {p['kept']:,} of {p['tested']:,} trait-disease pairs
+({100 * p['kept_share']:.1f}%): {p['traits_with_a_kept_pair']:,} metabolite traits and {p['diseases_with_a_kept_pair']:,} diseases
+(median {p['kept_per_trait_median']:.0f} diseases per trait, at most {p['kept_per_trait_max']:,}). It keeps {kept_tb} of {len(tb)} textbook
+pairs, {right} of them with the expected direction. These are statistical links keyed by EFO trait. They are not in the
+graph: they cannot join the metabolite nodes until a trait-to-ChEBI map is approved.
+
+**Input.** {i['colocalisation_rows']:,} colocalisation rows between metabolite GWAS and disease GWAS (Open Targets credible
+sets, the Phase 4b table), {i['rows_with_a_region']:,} with a positioned lead variant, in {i['regions']:,} regions of
+{m['region_bp'] // 1_000_000} Mb, over {i['traits']:,} traits and {i['diseases']:,} diseases.
+
+**Method.** A region counts once per trait-disease pair, however many studies report it. For each pair, k is the number
+of regions where the trait and the disease colocalise, K the trait's regions with any disease, n the disease's regions
+with any trait, N all regions. p is the hypergeometric probability of k or more by chance ({m['test']}). A pair is kept
+when k is at least {m['min_regions']} and q is at most {m['q_max']}. {p['one_region_only']:,} pairs rest on one region and
+are never kept. Direction is labelled only when at least {100 * m['direction_share']:.0f}% of the pair's regions agree.
+All thresholds were fixed before the first run.
+
+**Direction of kept pairs.** Higher metabolite goes with higher risk: {d['raises_risk']:,}; with lower risk:
+{d['lowers_risk']:,}; mixed: {d['mixed']:,}.
+
+## Textbook check
+
+| Trait | Expected disease | Kept | Shared regions (k) | Expected by chance | q | Rank among the trait's diseases | Diseases kept for the trait | Direction |
+|---|---|---|---|---|---|---|---|---|
+{rows}
+
+## Caveats
+
+- Shared genetic signal is not causation. This is not Mendelian randomisation.
+- Pleiotropic regions (GCKR, FADS, APOE and others) carry many traits and many diseases, so they add to many pairs.
+- A 1 Mb region can hold more than one signal, and one signal can straddle two regions.
+- The test conditions on regions where some metabolite and some disease colocalise, so it measures specificity
+  within that set, not against the whole genome.
+- Diseases with small GWAS have few regions and can rarely reach k = {m['min_regions']}; absence of a link is not evidence
+  of no link.
+- The GWAS are current, so any scorer built from these pairs is leaky on the time split and must be marked so.
+
+**Not done:** {'; '.join(s['not_done'])}.
+""")
+
