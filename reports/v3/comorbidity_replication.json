@@ -1,0 +1,1182 @@
+{
+  "sources": {
+    "austria": "Dervi\u0107 et al., Sci Data 2025 (figshare 27102553 v2)",
+    "westergaard": "Westergaard et al., Nat Commun 2019, Supplementary Data 3 (CC BY 4.0)",
+    "siggaard": "Siggaard et al., Nat Commun 2020, Supplementary Data 1 (CC BY 4.0)"
+  },
+  "danish_tables": {
+    "westergaard_pairs": 27081,
+    "westergaard_status": {
+      "reproduced": 19213,
+      "opposite": 242,
+      "inconclusive": 7626,
+      "not_listed": 0,
+      "pairs": 27081,
+      "listed": 27081,
+      "reproduced_share_of_listed": 0.7094641999926148,
+      "opposite_share_of_listed": 0.008936154499464569
+    },
+    "siggaard_pairs": 46891,
+    "siggaard_status": {
+      "reproduced": 10390,
+      "opposite": 36501,
+      "inconclusive": 0,
+      "not_listed": 0,
+      "pairs": 46891,
+      "listed": 46891,
+      "reproduced_share_of_listed": 0.22157770147789554,
+      "opposite_share_of_listed": 0.7784222985221044
+    }
+  },
+  "pairs": {
+    "austrian_pairs": 12568,
+    "austrian_backbone_pairs": 1476,
+    "codes": 768,
+    "westergaard": {
+      "all_significant": {
+        "reproduced": 3897,
+        "opposite": 67,
+        "inconclusive": 877,
+        "not_listed": 7727,
+        "pairs": 12568,
+        "listed": 4841,
+        "reproduced_share_of_listed": 0.8049989671555464,
+        "opposite_share_of_listed": 0.013840115678578806
+      },
+      "backbone": {
+        "reproduced": 676,
+        "opposite": 19,
+        "inconclusive": 86,
+        "not_listed": 695,
+        "pairs": 1476,
+        "listed": 781,
+        "reproduced_share_of_listed": 0.8655569782330346,
+        "opposite_share_of_listed": 0.024327784891165175
+      },
+      "danish_pairs_not_austrian": {
+        "reproduced": 5366,
+        "opposite": 61,
+        "inconclusive": 2564,
+        "not_listed": 0,
+        "pairs": 7991,
+        "listed": 7991,
+        "reproduced_share_of_listed": 0.671505443624077,
+        "opposite_share_of_listed": 0.007633587786259542
+      },
+      "austrian_vs_not": {
+        "table": [
+          [
+            3897,
+            944
+          ],
+          [
+            5366,
+            2625
+          ]
+        ],
+        "odds_ratio": 2.01946834905273,
+        "p": 5.749002968122415e-62
+      },
+      "size_rank_correlation": {
+        "pairs": 4584,
+        "spearman": 0.6105192418164608,
+        "p": 0.0
+      }
+    },
+    "siggaard": {
+      "all_significant": {
+        "reproduced": 3106,
+        "opposite": 1051,
+        "inconclusive": 0,
+        "not_listed": 8411,
+        "pairs": 12568,
+        "listed": 4157,
+        "reproduced_share_of_listed": 0.7471734423863363,
+        "opposite_share_of_listed": 0.2528265576136637
+      },
+      "backbone": {
+        "reproduced": 593,
+        "opposite": 129,
+        "inconclusive": 0,
+        "not_listed": 754,
+        "pairs": 1476,
+        "listed": 722,
+        "reproduced_share_of_listed": 0.8213296398891967,
+        "opposite_share_of_listed": 0.1786703601108033
+      }
+    },
+    "both_tables": {
+      "reproduced_in_both": 1550,
+      "listed_in_neither": 5503
+    }
+  },
+  "communities": {
+    "communities": 83,
+    "testable": 20,
+    "min_listed": 10,
+    "q_max": 0.05,
+    "reproduced": 16,
+    "reproduced_strict": 8,
+    "testable_strict": 20,
+    "reference": {
+      "listed": 5084,
+      "reproduced": 3557,
+      "share": 0.6996459480723839
+    },
+    "reference_strict": {
+      "listed": 1498,
+      "reproduced": 1195,
+      "share": 0.7977303070761015
+    },
+    "rows": [
+      {
+        "community": 0,
+        "codes": 134,
+        "ages": 6,
+        "pairs": 8907,
+        "listed": 1773,
+        "reproduced": 1337,
+        "reproduced_share": 0.7540891144952059,
+        "testable": true,
+        "p": 5.992348348929258e-06,
+        "strict": {
+          "listed": 1247,
+          "reproduced": 978,
+          "p": 0.8188726224713399,
+          "q": 0.9098584694125998
+        },
+        "q": 1.1984696697858515e-05,
+        "is_reproduced": true
+      },
+      {
+        "community": 1,
+        "codes": 148,
+        "ages": 6,
+        "pairs": 10740,
+        "listed": 2043,
+        "reproduced": 1571,
+        "reproduced_share": 0.7689672050905532,
+        "testable": true,
+        "p": 1.5025127411384464e-09,
+        "strict": {
+          "listed": 1432,
+          "reproduced": 1147,
+          "p": 0.4313138432244636,
+          "q": 0.5750851242992848
+        },
+        "q": 5.008375803794822e-09,
+        "is_reproduced": true
+      },
+      {
+        "community": 2,
+        "codes": 33,
+        "ages": 8,
+        "pairs": 528,
+        "listed": 216,
+        "reproduced": 197,
+        "reproduced_share": 0.9120370370370371,
+        "testable": true,
+        "p": 9.063619602891671e-14,
+        "strict": {
+          "listed": 158,
+          "reproduced": 152,
+          "p": 7.048186829477024e-09,
+          "q": 7.048186829477024e-08
+        },
+        "q": 6.042413068594447e-13,
+        "is_reproduced": true
+      },
+      {
+        "community": 3,
+        "codes": 175,
+        "ages": 4,
+        "pairs": 15225,
+        "listed": 2528,
+        "reproduced": 1892,
+        "reproduced_share": 0.7484177215189873,
+        "testable": true,
+        "p": 4.429900616956908e-06,
+        "strict": {
+          "listed": 1689,
+          "reproduced": 1338,
+          "p": 0.6665450905294572,
+          "q": 0.7841706947405378
+        },
+        "q": 9.844223593237572e-06,
+        "is_reproduced": true
+      },
+      {
+        "community": 4,
+        "codes": 166,
+        "ages": 3,
+        "pairs": 13695,
+        "listed": 2405,
+        "reproduced": 1826,
+        "reproduced_share": 0.7592515592515593,
+        "testable": true,
+        "p": 3.8501157385140675e-08,
+        "strict": {
+          "listed": 1661,
+          "reproduced": 1323,
+          "p": 0.5513734496656318,
+          "q": 0.6892168120820398
+        },
+        "q": 9.62528934628517e-08,
+        "is_reproduced": true
+      },
+      {
+        "community": 5,
+        "codes": 34,
+        "ages": 7,
+        "pairs": 561,
+        "listed": 138,
+        "reproduced": 113,
+        "reproduced_share": 0.8188405797101449,
+        "testable": true,
+        "p": 0.0011540370416963969,
+        "strict": {
+          "listed": 108,
+          "reproduced": 91,
+          "p": 0.1578589281036752,
+          "q": 0.28701623291577305
+        },
+        "q": 0.001648624345280567,
+        "is_reproduced": true
+      },
+      {
+        "community": 6,
+        "codes": 24,
+        "ages": 7,
+        "pairs": 272,
+        "listed": 160,
+        "reproduced": 144,
+        "reproduced_share": 0.9,
+        "testable": true,
+        "p": 1.7625038468580755e-09,
+        "strict": {
+          "listed": 136,
+          "reproduced": 128,
+          "p": 5.008406853591107e-06,
+          "q": 2.003362741436443e-05
+        },
+        "q": 5.035725276737358e-09,
+        "is_reproduced": true
+      },
+      {
+        "community": 7,
+        "codes": 45,
+        "ages": 8,
+        "pairs": 942,
+        "listed": 219,
+        "reproduced": 175,
+        "reproduced_share": 0.7990867579908676,
+        "testable": true,
+        "p": 0.0007393689083045745,
+        "strict": {
+          "listed": 170,
+          "reproduced": 141,
+          "p": 0.19066797067887328,
+          "q": 0.2933353395059589
+        },
+        "q": 0.0011374906281608839,
+        "is_reproduced": true
+      },
+      {
+        "community": 8,
+        "codes": 25,
+        "ages": 8,
+        "pairs": 279,
+        "listed": 138,
+        "reproduced": 127,
+        "reproduced_share": 0.9202898550724637,
+        "testable": true,
+        "p": 3.938284633249028e-10,
+        "strict": {
+          "listed": 103,
+          "reproduced": 94,
+          "p": 0.0017442385767715077,
+          "q": 0.005814128589238359
+        },
+        "q": 1.5753138532996115e-09,
+        "is_reproduced": true
+      },
+      {
+        "community": 9,
+        "codes": 21,
+        "ages": 7,
+        "pairs": 204,
+        "listed": 69,
+        "reproduced": 0,
+        "reproduced_share": 0.0,
+        "testable": true,
+        "p": 1.0,
+        "strict": {
+          "listed": 64,
+          "reproduced": 0,
+          "p": 1.0,
+          "q": 1.0
+        },
+        "q": 1.0,
+        "is_reproduced": false
+      },
+      {
+        "community": 10,
+        "codes": 16,
+        "ages": 7,
+        "pairs": 120,
+        "listed": 51,
+        "reproduced": 47,
+        "reproduced_share": 0.9215686274509803,
+        "testable": true,
+        "p": 0.00013568532537972628,
+        "strict": {
+          "listed": 47,
+          "reproduced": 44,
+          "p": 0.009270895443493257,
+          "q": 0.02648827269569502
+        },
+        "q": 0.00024670059159950233,
+        "is_reproduced": true
+      },
+      {
+        "community": 11,
+        "codes": 41,
+        "ages": 6,
+        "pairs": 818,
+        "listed": 252,
+        "reproduced": 232,
+        "reproduced_share": 0.9206349206349206,
+        "testable": true,
+        "p": 3.7683555888197645e-17,
+        "strict": {
+          "listed": 206,
+          "reproduced": 197,
+          "p": 3.6777066200296337e-10,
+          "q": 7.355413240059267e-09
+        },
+        "q": 7.536711177639529e-16,
+        "is_reproduced": true
+      },
+      {
+        "community": 12,
+        "codes": 14,
+        "ages": 8,
+        "pairs": 85,
+        "listed": 34,
+        "reproduced": 30,
+        "reproduced_share": 0.8823529411764706,
+        "testable": true,
+        "p": 0.011761078808362265,
+        "strict": {
+          "listed": 29,
+          "reproduced": 27,
+          "p": 0.05081246852468639,
+          "q": 0.11291659672152532
+        },
+        "q": 0.015681438411149686,
+        "is_reproduced": true
+      },
+      {
+        "community": 13,
+        "codes": 10,
+        "ages": 8,
+        "pairs": 45,
+        "listed": 16,
+        "reproduced": 14,
+        "reproduced_share": 0.875,
+        "testable": true,
+        "p": 0.0992875308311299,
+        "strict": {
+          "listed": 16,
+          "reproduced": 14,
+          "p": 0.34525740332999144,
+          "q": 0.49322486189998777
+        },
+        "q": 0.11031947870125544,
+        "is_reproduced": false
+      },
+      {
+        "community": 14,
+        "codes": 21,
+        "ages": 8,
+        "pairs": 200,
+        "listed": 85,
+        "reproduced": 85,
+        "reproduced_share": 1.0,
+        "testable": true,
+        "p": 8.849034804180608e-14,
+        "strict": {
+          "listed": 65,
+          "reproduced": 65,
+          "p": 5.933773818049039e-07,
+          "q": 3.955849212032693e-06
+        },
+        "q": 6.042413068594447e-13,
+        "is_reproduced": true
+      },
+      {
+        "community": 15,
+        "codes": 44,
+        "ages": 3,
+        "pairs": 946,
+        "listed": 212,
+        "reproduced": 192,
+        "reproduced_share": 0.9056603773584906,
+        "testable": true,
+        "p": 1.0121808965636968e-12,
+        "strict": {
+          "listed": 190,
+          "reproduced": 177,
+          "p": 8.571531310140956e-07,
+          "q": 4.285765655070478e-06
+        },
+        "q": 5.060904482818484e-12,
+        "is_reproduced": true
+      },
+      {
+        "community": 16,
+        "codes": 12,
+        "ages": 8,
+        "pairs": 66,
+        "listed": 43,
+        "reproduced": 35,
+        "reproduced_share": 0.813953488372093,
+        "testable": true,
+        "p": 0.06746067357802618,
+        "strict": {
+          "listed": 33,
+          "reproduced": 29,
+          "p": 0.17731226988031604,
+          "q": 0.2933353395059589
+        },
+        "q": 0.07936549832708963,
+        "is_reproduced": false
+      },
+      {
+        "community": 17,
+        "codes": 7,
+        "ages": 8,
+        "pairs": 21,
+        "listed": 21,
+        "reproduced": 21,
+        "reproduced_share": 1.0,
+        "testable": true,
+        "p": 0.0005634911657181595,
+        "strict": {
+          "listed": 19,
+          "reproduced": 19,
+          "p": 0.014096055060359648,
+          "q": 0.03524013765089912
+        },
+        "q": 0.0009391519428635992,
+        "is_reproduced": true
+      },
+      {
+        "community": 18,
+        "codes": 11,
+        "ages": 5,
+        "pairs": 55,
+        "listed": 25,
+        "reproduced": 15,
+        "reproduced_share": 0.6,
+        "testable": true,
+        "p": 0.9010793289403232,
+        "strict": {
+          "listed": 23,
+          "reproduced": 14,
+          "p": 0.9898262393998449,
+          "q": 1.0
+        },
+        "q": 0.9485045567792876,
+        "is_reproduced": false
+      },
+      {
+        "community": 19,
+        "codes": 7,
+        "ages": 8,
+        "pairs": 21,
+        "listed": 8,
+        "reproduced": 7,
+        "reproduced_share": 0.875,
+        "testable": false
+      },
+      {
+        "community": 20,
+        "codes": 4,
+        "ages": 7,
+        "pairs": 6,
+        "listed": 6,
+        "reproduced": 6,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 21,
+        "codes": 4,
+        "ages": 7,
+        "pairs": 6,
+        "listed": 4,
+        "reproduced": 4,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 22,
+        "codes": 6,
+        "ages": 7,
+        "pairs": 15,
+        "listed": 12,
+        "reproduced": 12,
+        "reproduced_share": 1.0,
+        "testable": true,
+        "p": 0.013848240880872295,
+        "strict": {
+          "listed": 12,
+          "reproduced": 12,
+          "p": 0.0672932037484696,
+          "q": 0.1345864074969392
+        },
+        "q": 0.01731030110109037,
+        "is_reproduced": true
+      },
+      {
+        "community": 23,
+        "codes": 3,
+        "ages": 8,
+        "pairs": 3,
+        "listed": 2,
+        "reproduced": 2,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 24,
+        "codes": 3,
+        "ages": 7,
+        "pairs": 3,
+        "listed": 3,
+        "reproduced": 3,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 25,
+        "codes": 4,
+        "ages": 7,
+        "pairs": 6,
+        "listed": 6,
+        "reproduced": 6,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 26,
+        "codes": 3,
+        "ages": 6,
+        "pairs": 3,
+        "listed": 2,
+        "reproduced": 2,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 27,
+        "codes": 2,
+        "ages": 8,
+        "pairs": 1,
+        "listed": 1,
+        "reproduced": 0,
+        "reproduced_share": 0.0,
+        "testable": false
+      },
+      {
+        "community": 28,
+        "codes": 3,
+        "ages": 6,
+        "pairs": 3,
+        "listed": 3,
+        "reproduced": 3,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 29,
+        "codes": 3,
+        "ages": 6,
+        "pairs": 3,
+        "listed": 2,
+        "reproduced": 0,
+        "reproduced_share": 0.0,
+        "testable": false
+      },
+      {
+        "community": 30,
+        "codes": 2,
+        "ages": 6,
+        "pairs": 1,
+        "listed": 1,
+        "reproduced": 1,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 31,
+        "codes": 2,
+        "ages": 6,
+        "pairs": 1,
+        "listed": 1,
+        "reproduced": 1,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 32,
+        "codes": 2,
+        "ages": 5,
+        "pairs": 1,
+        "listed": 1,
+        "reproduced": 1,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 33,
+        "codes": 2,
+        "ages": 5,
+        "pairs": 1,
+        "listed": 1,
+        "reproduced": 1,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 34,
+        "codes": 2,
+        "ages": 4,
+        "pairs": 1,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 35,
+        "codes": 2,
+        "ages": 4,
+        "pairs": 1,
+        "listed": 1,
+        "reproduced": 1,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 36,
+        "codes": 2,
+        "ages": 4,
+        "pairs": 1,
+        "listed": 1,
+        "reproduced": 1,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 37,
+        "codes": 3,
+        "ages": 2,
+        "pairs": 3,
+        "listed": 3,
+        "reproduced": 3,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 38,
+        "codes": 2,
+        "ages": 3,
+        "pairs": 1,
+        "listed": 1,
+        "reproduced": 1,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 39,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 40,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 41,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 42,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 43,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 44,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 45,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 46,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 47,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 48,
+        "codes": 1,
+        "ages": 5,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 49,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 50,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 51,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 52,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 53,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 54,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 55,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 56,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 57,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 58,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 59,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 60,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 61,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 62,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 63,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 64,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 65,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 66,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 67,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 68,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 69,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 70,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 71,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 72,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 73,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 74,
+        "codes": 1,
+        "ages": 4,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 75,
+        "codes": 1,
+        "ages": 3,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 76,
+        "codes": 1,
+        "ages": 3,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 77,
+        "codes": 1,
+        "ages": 3,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 78,
+        "codes": 1,
+        "ages": 3,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 79,
+        "codes": 1,
+        "ages": 3,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 80,
+        "codes": 1,
+        "ages": 3,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      },
+      {
+        "community": 81,
+        "codes": 2,
+        "ages": 1,
+        "pairs": 1,
+        "listed": 1,
+        "reproduced": 1,
+        "reproduced_share": 1.0,
+        "testable": false
+      },
+      {
+        "community": 82,
+        "codes": 1,
+        "ages": 2,
+        "pairs": 0,
+        "listed": 0,
+        "reproduced": 0,
+        "reproduced_share": null,
+        "testable": false
+      }
+    ]
+  },
+  "not_done": [
+    "age layers (no Danish table has age strata)",
+    "sex-specific pairs (the committed Austrian table is pooled over sex)",
+    "direction of pairs (the Austrian age ordering is not in the committed tables)",
+    "a third country (Catalonia and England are held at the licence gate)"
+  ],
+  "phecodes": {
+    "codes": 768,
+    "codes_mapped": 587,
+    "codes_unmapped": 181,
+    "phecodes": 495,
+    "phecode_groups": 301,
+    "pairs_both_mapped": 6407,
+    "pairs_same_group": 284,
+    "same_group_share": 0.04432651787107851,
+    "backbone_both_mapped": 815,
+    "backbone_same_group": 73,
+    "westergaard_same_group": {
+      "reproduced": 223,
+      "opposite": 0,
+      "inconclusive": 15,
+      "not_listed": 46,
+      "pairs": 284,
+      "listed": 238,
+      "reproduced_share_of_listed": 0.9369747899159664,
+      "opposite_share_of_listed": 0.0
+    },
+    "westergaard_different_group": {
+      "reproduced": 1845,
+      "opposite": 31,
+      "inconclusive": 427,
+      "not_listed": 3820,
+      "pairs": 6123,
+      "listed": 2303,
+      "reproduced_share_of_listed": 0.8011289622231872,
+      "opposite_share_of_listed": 0.013460703430308293
+    }
+  }
+}

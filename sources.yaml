@@ -1133,14 +1133,16 @@ danish_westergaard_2019:
   license: CC BY 4.0 (article and its supplementary files, as stated on the article)
   commercial: allowed
   redistribute: true (with attribution)
-  bundle: nothing at first (agreement counts in a report); pair rows could ship later with attribution
-  bytes: 10.9 MB (as listed on the article page)
-  status: candidate
+  bundle: nothing yet; status and relative risk per Austrian pair are committed in reports/v3/comorbidity_replication_pairs.parquet
+  bytes: 11,402,245
+  note_format: one row per ORDER of two diagnoses (53,021 rows, 27,081 unordered pairs), not one per pair
+  status: ok
+  approved: 2026-12-07
+  ingest: scripts/fetch_r7.py (sha256 pinned) -> dig/v3/replication.py; licence read on the article page 2026-12-07
   note: >
     ICD-10 three-character pairs, relative risk with a credible interval and a direction, by sex. No age strata, so
     it can test pairs but not the age layers of the life-course view. Pairs with under 5 men and women are suppressed.
     Relative risk, not the odds ratio the Austrian data gives; Denmark counts outpatient contacts, Austria does not.
-  recommendation: approve (first choice for R7 item 1)
 
 danish_siggaard_2020:
   name: Disease trajectory pairs, Danish National Patient Registry (Siggaard et al., Nat Commun 2020), Supplementary Data 1
@@ -1150,14 +1152,15 @@ danish_siggaard_2020:
   license: CC BY 4.0 (article); the browser at dtb.cpr.ku.dk states no terms and is not used
   commercial: allowed
   redistribute: true (with attribution), for the supplementary file
-  bundle: nothing at first
-  bytes: 5.4 MB (as listed on the article page)
-  status: candidate
+  bundle: nothing yet; a status per Austrian pair is committed in reports/v3/comorbidity_replication_pairs.parquet
+  bytes: 5,623,481
+  status: ok
+  approved: 2026-12-07
+  ingest: scripts/fetch_r7.py (sha256 pinned) -> dig/v3/replication.py; licence read on the article page 2026-12-07
   note: >
     Directed ICD-10 three-character pairs with relative risk, p-value, count and time between diagnoses. Only
     significant pairs are published, so a pair that is absent is not a negative. Same country, registry and group as
     the Westergaard table, so the two are not independent checks.
-  recommendation: approve as the second table (adds direction for the trajectory report)
 
 danish_jensen_2014:
   name: Temporal disease pairs, Danish National Patient Registry (Jensen et al., Nat Commun 2014), Supplementary Data 1
@@ -1230,12 +1233,15 @@ phecode_map_1_2_icd10:
   redistribute: unknown (no terms stated)
   bundle: nothing; map rows would stay local, only counts in a report
   bytes: not verified
-  status: candidate
+  status: ok
+  approved: 2026-12-07
+  local_only: true (approved for local analysis only; no row may be committed or shipped)
+  ingest: scripts/fetch_r7.py (sha256 pinned) -> dig/v3/replication.py, counts only
   note: >
     The standard map: 9,060 of 12,027 ICD-10 codes to 1,570 phecodes. Defined on full codes, so a three-character
     Austrian code maps to several phecodes and a roll-up rule has to be fixed before looking at results. If approved
     it must be added to RESTRICTED in dig/store.py (local only) until the authors state terms.
-  recommendation: approve for local analysis only; ask the Vanderbilt group for terms before anything ships
+  todo: ask the Vanderbilt group for terms before anything ships
 
 phecodex_1_0_who:
   name: phecodeX 1.0, ICD-10 WHO map (Shuey et al., Bioinformatics 2023)

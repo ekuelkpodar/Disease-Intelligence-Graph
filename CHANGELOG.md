@@ -123,8 +123,9 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   measured yet.
 - **Roadmap R8.3** `dig/ndex.py` (`make ndex`): disease modules as NDEx CX2 files, written locally from shippable
   gene links; no predicted genes, no upload. Tested on a toy graph, not run on the real graph.
-- **Roadmap R7** licence gate opened: candidate entries for a second country's comorbidity pairs and for phecode
-  maps in `sources.yaml`; nothing downloaded.
+- **Roadmap R7** `dig/v3/replication.py` (`make fetch-r7`, `make v3-replication`): the Austrian comorbidity pairs and
+  life-course communities checked against two Danish tables (CC BY 4.0); phecode roll-up, local only. Report:
+  `reports/v3/comorbidity_replication.md`. Other candidates stay held in `sources.yaml`.
 - App: the Evidence key no longer covers content on a phone; the status pill in the hypotheses table stays on one line.
 
 ### Fixed

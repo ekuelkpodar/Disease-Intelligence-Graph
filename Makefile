@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 test lint
+.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -63,6 +63,12 @@ r4-ingest:           ## roadmap R4: open metabolite tables (metabolite-gene, met
 
 v3-novelty:          ## roadmap R9.3: how well studied each hypothesis's targets and disease are (runs on a fresh clone) -> reports/v3/novelty.*
 	$(PY) -m dig.v3.novelty
+
+fetch-r7:            ## roadmap R7 sources approved 2026-12-07 (two Danish comorbidity tables, CC BY; phecode map, local only; 17 MB)
+	$(PY) scripts/fetch_r7.py
+
+v3-replication:      ## roadmap R7: Austrian comorbidity pairs and communities against Denmark -> reports/v3/comorbidity_replication.*
+	$(PY) -m dig.v3.replication
 
 fetch-r8:            ## roadmap R8 source approved 2026-12-04 (Bioregistry registry export, pinned commit; about 4 MB)
 	$(PY) scripts/fetch_r8.py

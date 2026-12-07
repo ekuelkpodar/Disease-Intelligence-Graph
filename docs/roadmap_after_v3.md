@@ -229,11 +229,13 @@ similarity), Denny and Ritchie (phecodes, PheWAS), Cheng and Fei Wang (validatio
 3. Validation of hypotheses in patient records is out of reach for a public project. The honest substitute is what
    v3 already has: trial outcomes, used locally.
 
-Status, 2026-12-07: licence gate open, nothing downloaded. Candidates are in `sources.yaml` (section "roadmap R7").
-For item 1 the open pair tables found are all Danish (Westergaard 2019 by sex, Siggaard 2020 with time order, Jensen
-2014), CC BY, in three-character ICD-10; none has age strata, so they can test pairs but not the age layers. The
-only age-stratified candidates (Catalonia primary care, the English CALIBER atlas) need their files looked at or a
-condition map first. For item 2 neither phecode map states a licence, so it could only be used locally.
+Status, 2026-12-07: done for one second country. Two Danish tables (Westergaard 2019, Siggaard 2020; CC BY 4.0) were
+approved and compared with the Austrian pairs in `dig/v3/replication.py` (`make fetch-r7`, `make v3-replication`);
+the numbers are in `reports/v3/comorbidity_replication.md`. The "done when" below is met in a weaker form than it
+asks: communities are tested as sets of codes, because no Danish table has age strata, and the report is a separate
+one, not the life-course report. The only age-stratified candidates (Catalonia primary care, the English CALIBER
+atlas) are held. Item 2: Phecode Map 1.2 states no licence and is used locally; with three-character Austrian codes
+it can only merge codes, so it does not give the finer grouping hoped for.
 
 Done when: the life-course report states how many of its communities are reproduced in the second data set.
 

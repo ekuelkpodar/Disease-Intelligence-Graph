@@ -824,7 +824,8 @@ V3_REPORTS = [("benchmark", "0 and 5", "Benchmark: every scorer on every split")
               ("hypotheses", "5e", "Hypotheses with uncertainty and counter-evidence"),
               ("trajectories", "6", "Life-course comorbidity and redundant layers"), ("data_card", "7d", "Data card"),
               ("signed_r3", "R3", "Direction labels re-tested on a larger signed graph"),
-              ("novelty", "R9", "How novel is each hypothesis?")]
+              ("novelty", "R9", "How novel is each hypothesis?"),
+              ("comorbidity_replication", "R7", "Austrian comorbidity pairs checked against Denmark")]
 
 
 def _first_finding(md: str) -> str:
@@ -982,6 +983,109 @@ strictly fewer papers. A hypothesis's targets are summarised by the median perce
   features; used that way on a time split they would be a leak.
 - Popular diseases have more hypotheses for the same reason they have more of everything, so the disease percentile
   is not a statement about the method.
+""")
+
+def replication_md(s: dict | None = None) -> None:
+    s = s or load_json("comorbidity_replication")
+    p, c, ph, d = s["pairs"], s["communities"], s.get("phecodes"), s["danish_tables"]
+    w, g = p["westergaard"], p["siggaard"]
+    pct = lambda x: "not available" if x is None else f"{100 * x:.0f}%"
+    frac = lambda k: f"{k['reproduced']:,} of {k['listed']:,} ({pct(k['reproduced_share_of_listed'])})"
+    row = lambda name, k: (f"| {name} | {k['pairs']:,} | {k['listed']:,} | {k['reproduced']:,} | {pct(k['reproduced_share_of_listed'])} "
+                           f"| {k['opposite']:,} | {k['inconclusive']:,} | {k['not_listed']:,} |")
+    a, o = w["all_significant"], w["danish_pairs_not_austrian"]
+    higher = (a["reproduced_share_of_listed"] or 0) > (o["reproduced_share_of_listed"] or 0)
+    t = w["austrian_vs_not"]
+    orr = "not defined" if t["odds_ratio"] is None else f"{t['odds_ratio']:.1f}"
+    verdict = (f"That is higher than among listed Danish pairs over the same codes that are not Austrian comorbidity pairs "
+               f"({frac(o)}; odds ratio {orr}, Fisher exact p = {t['p']:.2g})." if higher else
+               f"That is NOT higher than among listed Danish pairs over the same codes that are not Austrian comorbidity pairs "
+               f"({frac(o)}; odds ratio {orr}, Fisher exact p = {t['p']:.2g}), so the Austrian pairs are not reproduced by this test.")
+    rho = w["size_rank_correlation"]
+    size = (f"Across the {rho['pairs']:,} Austrian pairs with a Danish estimate, the rank correlation between the Austrian odds ratio and "
+            f"the Danish relative risk is {rho['spearman']:.2f}." if rho else "Too few pairs to compare sizes.")
+    ref = c["reference"]
+    comm_rows = "\n".join(
+        f"| {r['community']} | {r['codes']} | {r['ages']} | {r['listed']:,} | {pct(r['reproduced_share'])} | {r['q']:.2g} "
+        f"| {'yes' if r['is_reproduced'] else 'no'} | {r['strict']['listed']:,} | "
+        f"{'–' if r['strict'].get('q') is None else format(r['strict']['q'], '.2g')} |"
+        for r in c["rows"] if r["testable"])
+    phe = (f"""
+## Phecodes (roadmap R7, item 2)
+
+Phecode Map 1.2 states no licence, so it is used locally and only these counts are written. Rule, fixed in advance: a
+three-character code takes the phecode of its own row in the map, or else the one phecode all its subcodes share;
+two codes are in the same group when their phecodes have the same integer part.
+
+- {ph['codes_mapped']:,} of {ph['codes']:,} Austrian codes map to one phecode ({ph['phecodes']:,} phecodes in {ph['phecode_groups']:,} groups);
+  {ph['codes_unmapped']:,} do not and are left out below.
+- {ph['pairs_same_group']:,} of {ph['pairs_both_mapped']:,} significant pairs with both codes mapped ({pct(ph['same_group_share'])}) join two codes of
+  the same phecode group, and {ph['backbone_same_group']:,} of {ph['backbone_both_mapped']:,} backbone pairs. Such a pair is closer to
+  "two codes for one condition" than to comorbidity.
+- In Denmark, same-group pairs are reproduced in {frac(ph['westergaard_same_group'])} listed cases and different-group pairs in
+  {frac(ph['westergaard_different_group'])}.
+
+Because the Austrian data stops at three characters, phecodes can only merge its codes, not split them: the finer
+grouping the roadmap hoped for is not available from this data.
+""" if ph else """
+## Phecodes (roadmap R7, item 2)
+
+Not run: the phecode map was not found (`make fetch-r7`).
+""")
+    write_md("comorbidity_replication", f"""
+# Are the Austrian comorbidity pairs seen in a second country? (roadmap R7)
+
+Numbers are read from `comorbidity_replication.json`; one row per Austrian pair is in
+`comorbidity_replication_pairs.parquet`. The rules were fixed in `dig/v3/replication.py` before the results were read.
+
+**Second country.** Denmark, two tables from the Danish National Patient Registry: {s['sources']['westergaard']}, with
+{d['westergaard_pairs']:,} code pairs, and {s['sources']['siggaard']}, with {d['siggaard_pairs']:,}. Both give a relative risk of a later
+diagnosis after an earlier one, one row per order. An Austrian pair counts as **reproduced** in the first table when
+the lower credible bound of the relative risk is above 1 in at least one order, and as **opposite** when the upper
+bound is below 1 in every listed order.
+
+**Finding, pairs.** Of {p['austrian_pairs']:,} significant Austrian pairs, {a['listed']:,} are listed in the Westergaard table and
+{frac(a)} of those are reproduced; {a['opposite']:,} point the opposite way. For the backbone the figure is {frac(w['backbone'])}.
+{verdict} Most Danish pairs that are listed at all have a relative risk above 1, so the comparison
+rate is high and the gain is {100 * ((a['reproduced_share_of_listed'] or 0) - (o['reproduced_share_of_listed'] or 0)):.0f} percentage points. {100 * a['not_listed'] / a['pairs']:.0f}% of the Austrian pairs are not listed in Denmark and are not
+tested here. {size}
+
+| Pairs | All | Listed in Denmark | Reproduced | Share of listed | Opposite | Inconclusive | Not listed |
+|---|---|---|---|---|---|---|---|
+{row("Austrian significant", a)}
+{row("Austrian backbone", w["backbone"])}
+{row("Danish pairs over the same codes, not Austrian", o)}
+
+In the Siggaard table, which holds only pairs that passed that paper's filter, {g['all_significant']['listed']:,} Austrian pairs are
+listed and {g['all_significant']['reproduced']:,} have a relative risk above 1 in some order ({g['backbone']['reproduced']:,} of
+{g['backbone']['listed']:,} listed backbone pairs). {p['both_tables']['reproduced_in_both']:,} pairs are reproduced in both tables and
+{p['both_tables']['listed_in_neither']:,} are listed in neither. The two tables come from the same registry and research group, so
+agreement between them is not a second confirmation.
+
+![Replication of Austrian pairs in Denmark](../figures/v3_comorbidity_replication.png)
+
+**Finding, life-course communities.** Of {c['communities']} communities, {c['testable']} have at least {c['min_listed']} code pairs listed
+in Denmark and can be tested; **{c['reproduced']} of those {c['testable']} are reproduced** (their pairs are reproduced more often than
+the {pct(ref['share'])} of {ref['listed']:,} listed pairs of life-course codes that never share a community; one-sided Fisher exact
+test, q < {c['q_max']}). This test is not independent of the pair result, because communities were built from Austrian
+pairs. The stricter version compares only Austrian significant pairs, inside a community against outside
+({pct(c['reference_strict']['share'])} of {c['reference_strict']['listed']:,} reproduced outside): {c['reproduced_strict']} of {c['testable_strict']} communities pass it.
+A community is tested as a set of codes; its ages are not.
+
+| Community | Codes | Age groups | Pairs listed | Reproduced | q | Reproduced? | Strict: pairs | Strict: q |
+|---|---|---|---|---|---|---|---|---|
+{comm_rows}
+{phe}
+## What this does not show
+
+- The two countries measure different things: Austria an odds ratio for hospital stays with both diagnoses, pooled
+  over age, sex and period; Denmark a relative risk of a later diagnosis, including outpatient contacts. A pair can
+  be real in both and differ in size, and a Danish relative risk below 1 in one order is common.
+- "Not listed" is not a negative: the Danish tables leave out rare pairs, and the second one all pairs that failed
+  its filter.
+- "Not Austrian" pairs are those missing from the committed table: tested and not significant, or under 10 patients.
+- One second country only. Not done: {"; ".join(s['not_done'])}.
+- Both are administrative data. Agreement can reflect shared coding habits as well as shared biology.
 """)
 
 

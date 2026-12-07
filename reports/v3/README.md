@@ -67,6 +67,10 @@ A knowledge graph anchored on the MONDO Disease Ontology: **231,968 nodes** (134
 
 **Finding.** For the 9,445 drug-repurposing hypotheses (1,066 drugs, 444 diseases), the median target of a hypothesis sits at paper percentile 0.93 (quartiles 0.86 to 0.98), where 0.50 is the median protein-coding gene and 1 the most studied; the least-studied target sits at 0.91 (quartiles 0.74 to 0.97). In 8,466 of 9,445 (90%) hypotheses with paper counts, every mechanism target is more studied than the median gene; 979 of 9,445 (10%) have at least one target below it and 389 of 9,445 (4%) have a target in the bottom quarter. On the disease side the percentile is 0.97 (quartiles 0.92 to 0.99) among diseases with a paper count, and 35 of 5,393 (1%) hypotheses with a disease count concern a disease below the median. 0 of 9,445 (0%) combine a below-median target with a below-median disease.
 
+### Phase R7: [Austrian comorbidity pairs checked against Denmark](comorbidity_replication.md)
+
+**Finding, pairs.** Of 12,568 significant Austrian pairs, 4,841 are listed in the Westergaard table and 3,897 of 4,841 (80%) of those are reproduced; 67 point the opposite way. For the backbone the figure is 676 of 781 (87%). That is higher than among listed Danish pairs over the same codes that are not Austrian comorbidity pairs (5,366 of 7,991 (67%); odds ratio 2.0, Fisher exact p = 5.7e-62). Most Danish pairs that are listed at all have a relative risk above 1, so the comparison rate is high and the gain is 13 percentage points. 61% of the Austrian pairs are not listed in Denmark and are not tested here. Across the 4,584 Austrian pairs with a Danish estimate, the rank correlation between the Austrian odds ratio and the Danish relative risk is 0.61.
+
 ## Not generated yet
 
 - Hypotheses with uncertainty and counter-evidence (`hypotheses.md`, Phase 5e): needs a run on a machine with the data.
