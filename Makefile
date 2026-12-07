@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph v3-hypotheses v3-novelty web web-dev web-audit deploy test lint
+.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -69,6 +69,8 @@ fetch-r8:            ## roadmap R8 source approved 2026-12-04 (Bioregistry regis
 
 sssom:               ## roadmap R8.1: cross-reference mappings as SSSOM files -> reports/mappings (ICD-10 file runs on a fresh clone)
 	$(PY) -m dig.sssom
+ndex:                ## roadmap R8.3: disease modules as NDEx CX2 files -> data/export/ndex (needs the graph; uploads nothing)
+	$(PY) -m dig.ndex
 
 r4-graph:            ## roadmap R4: put the open metabolite edges where `make graph` reads them (opt-in; changes the graph), then re-merge
 	$(PY) -m dig.ingest.metabolites_r4 --into-graph

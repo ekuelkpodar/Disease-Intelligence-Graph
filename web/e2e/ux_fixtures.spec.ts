@@ -313,3 +313,39 @@ test("touch: charts keep readable labels and scroll sideways instead of shrinkin
   }
   await ctx.close();
 });
+
+test("the Evidence key floats on a wide screen and sits in the page on a phone, where it would cover the text", async ({ browser }) => {
+  for (const [width, floating] of [[390, false], [1280, true]] as [number, boolean][]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: !floating, isMobile: !floating });
+    const page = await ctx.newPage();
+    await serve(page);
+    await page.goto("http://localhost:4174/#/disease/MONDO:9990003");
+    await settled(page);
+    const key = page.getByRole("complementary", { name: "Evidence key" });
+    await expect(key).toBeAttached();
+    expect(await key.evaluate((e) => getComputedStyle(e).position), `at ${width}`).toBe(floating ? "fixed" : "static");
+    if (!floating) {
+      // in the flow: below the page content, above the footer, and it still opens
+      const [k, m, f] = await Promise.all([key, page.locator("main"), page.locator("footer")].map((l) => l.boundingBox()));
+      expect(k!.y).toBeGreaterThanOrEqual(m!.y + m!.height - 1);
+      expect(k!.y + k!.height).toBeLessThanOrEqual(f!.y + 1);
+      await key.getByRole("button").tap();
+      await expect(key.getByRole("listitem")).toHaveCount(4);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    }
+    await ctx.close();
+  }
+});
+
+test("touch: a status pill in the hypotheses table stays on one line", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await serve(page);
+  await page.goto("http://localhost:4174/#/hypotheses?tab=repurposing");
+  await settled(page);
+  const pill = page.locator("td").getByText("approved for a related disease");
+  await expect(pill).toHaveCount(1);
+  expect((await pill.boundingBox())!.height).toBeLessThan(26);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await ctx.close();
+});

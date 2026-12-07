@@ -229,6 +229,12 @@ similarity), Denny and Ritchie (phecodes, PheWAS), Cheng and Fei Wang (validatio
 3. Validation of hypotheses in patient records is out of reach for a public project. The honest substitute is what
    v3 already has: trial outcomes, used locally.
 
+Status, 2026-12-07: licence gate open, nothing downloaded. Candidates are in `sources.yaml` (section "roadmap R7").
+For item 1 the open pair tables found are all Danish (Westergaard 2019 by sex, Siggaard 2020 with time order, Jensen
+2014), CC BY, in three-character ICD-10; none has age strata, so they can test pairs but not the age layers. The
+only age-stratified candidates (Catalonia primary care, the English CALIBER atlas) need their files looked at or a
+condition map first. For item 2 neither phecode map states a licence, so it could only be used locally.
+
 Done when: the life-course report states how many of its communities are reproduced in the second data set.
 
 ### R8. Interoperability and access for agents
@@ -247,6 +253,10 @@ Schneider, Ostaszewski and Balling (Disease Maps), Jensen (DISEASES), Pico (Wiki
    not run on the real store. The TRAPI endpoint is not started: it would be a new public interface, so it waits for
    a decision.
 3. Export modules to NDEx; link disease pages to curated Disease Maps where one exists.
+   Status, 2026-12-07: `dig/ndex.py` (`make ndex`) writes one CX2 file per significant disease module to
+   `data/export/ndex/`, from shippable gene links only and without predicted genes. Tested on a toy graph; not run
+   on the real graph, not opened in Cytoscape or NDEx, and nothing is uploaded. Disease Maps links are not started
+   (licence gate).
 4. A design note comparing DIG with SPOKE, RTX-KG2, PrimeKG and the Clinical Knowledge Graph: what each has that DIG
    lacks, and the reverse.
    Status, 2026-12-04: `docs/comparison_knowledge_graphs.md`. Sourced from papers and project pages; nothing measured.

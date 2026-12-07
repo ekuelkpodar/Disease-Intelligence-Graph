@@ -121,6 +121,11 @@ honestly where they do not. Numbers are in `reports/v3/` (start with `reports/v3
   Knowledge Graph, every outside claim with its source.
 - **Roadmap R9.4** Eight v3 views added to `web/scripts/perf.mjs`, with a per-view marker and a budget summary. Not
   measured yet.
+- **Roadmap R8.3** `dig/ndex.py` (`make ndex`): disease modules as NDEx CX2 files, written locally from shippable
+  gene links; no predicted genes, no upload. Tested on a toy graph, not run on the real graph.
+- **Roadmap R7** licence gate opened: candidate entries for a second country's comorbidity pairs and for phecode
+  maps in `sources.yaml`; nothing downloaded.
+- App: the Evidence key no longer covers content on a phone; the status pill in the hypotheses table stays on one line.
 
 ### Fixed
 - App on phones and tablets: the header no longer overflows between 768 and 1024 px (Menu button below 1024 px); no page

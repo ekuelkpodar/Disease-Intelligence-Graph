@@ -266,6 +266,11 @@ austrian_comorbidity:
     8.9M patients, 44.6M stays, 1997-2014, 96 age x sex x period strata, pair counts + odds ratios. ICD-10 3-character
     codes, so it maps to MONDO only through ICD-10 xrefs (coarse, many-to-many). ndownloader.figshare.com refuses
     scripted clients (403); the figshare API URL works. Austria only, hospital stays only (no outpatient diagnoses).
+  licence_recheck: >
+    2026-12-07: not confirmed. The figshare API record for the data set returns an empty licence field, and the
+    PMC copy of the article is read as CC BY-NC-ND 4.0 (through a summarising tool). The figshare page itself could
+    not be opened from the cloud session. Pairs from this source are in the repository and the web bundle, so the
+    licence shown on the figshare page should be read in a browser and this line replaced with what it says.
 
 pubtator3_disease:
   name: PubTator3 disease mentions (NCBI)
@@ -1114,3 +1119,141 @@ bioregistry:
   status: ok
   approved: 2026-12-04
   ingest: scripts/fetch_r8.py -> data/raw/bioregistry/registry.json, read by dig/sssom.py (bioregistry_check)
+
+# ------------------------------------------------------------------ roadmap R7 (licence gate, 2026-12-07)
+# Candidates for (a) checking the Austrian comorbidity pairs against a second country and (b) an ICD-10 to phecode
+# map. Nothing was downloaded. Licence lines were read through a summarising fetch tool on 2026-12-07 and must be
+# re-read on the page before approval; no supplementary file was opened, so column lists are as the papers describe.
+
+danish_westergaard_2019:
+  name: Sex-stratified comorbidity pairs, Danish National Patient Registry (Westergaard et al., Nat Commun 2019), Supplementary Data 3
+  layer: second-country comorbidity check (R7 item 1)
+  version: article PMC6368599; 6.9M patients, 1994-2015
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6368599/
+  license: CC BY 4.0 (article and its supplementary files, as stated on the article)
+  commercial: allowed
+  redistribute: true (with attribution)
+  bundle: nothing at first (agreement counts in a report); pair rows could ship later with attribution
+  bytes: 10.9 MB (as listed on the article page)
+  status: candidate
+  note: >
+    ICD-10 three-character pairs, relative risk with a credible interval and a direction, by sex. No age strata, so
+    it can test pairs but not the age layers of the life-course view. Pairs with under 5 men and women are suppressed.
+    Relative risk, not the odds ratio the Austrian data gives; Denmark counts outpatient contacts, Austria does not.
+  recommendation: approve (first choice for R7 item 1)
+
+danish_siggaard_2020:
+  name: Disease trajectory pairs, Danish National Patient Registry (Siggaard et al., Nat Commun 2020), Supplementary Data 1
+  layer: second-country comorbidity check, with time order (R7 item 1)
+  version: article PMC7532164; 7.2M patients, 1994-2018
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7532164/
+  license: CC BY 4.0 (article); the browser at dtb.cpr.ku.dk states no terms and is not used
+  commercial: allowed
+  redistribute: true (with attribution), for the supplementary file
+  bundle: nothing at first
+  bytes: 5.4 MB (as listed on the article page)
+  status: candidate
+  note: >
+    Directed ICD-10 three-character pairs with relative risk, p-value, count and time between diagnoses. Only
+    significant pairs are published, so a pair that is absent is not a negative. Same country, registry and group as
+    the Westergaard table, so the two are not independent checks.
+  recommendation: approve as the second table (adds direction for the trajectory report)
+
+danish_jensen_2014:
+  name: Temporal disease pairs, Danish National Patient Registry (Jensen et al., Nat Commun 2014), Supplementary Data 1
+  layer: second-country comorbidity check (R7 item 1)
+  version: article PMC4090719; 6.2M patients, 1996-2010
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4090719/
+  license: CC BY 3.0 Unported (article)
+  commercial: allowed
+  redistribute: true (with attribution)
+  bundle: nothing
+  bytes: 412 KB
+  status: candidate
+  note: 4,014 directed pairs, already filtered to relative risk above 1 with a significant direction. A strict subset of what Siggaard 2020 covers.
+  recommendation: hold (superseded by the 2020 table)
+
+catalonia_sidiap_2018:
+  name: Multimorbidity pairs in Catalan primary care, SIDIAP-Q (article PMC6206057), Supplementary Tables S1 to S8
+  layer: second-country comorbidity check with age bands (R7 item 1)
+  version: article PMC6206057; 1.75M patients, year 2010
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6206057/
+  license: CC BY 4.0 (article)
+  commercial: allowed
+  redistribute: true (with attribution), if the tables hold pairs
+  bundle: nothing
+  bytes: not verified
+  status: candidate
+  note: >
+    The only candidate in three-character ICD-10 with both sex and age bands, and a truly different country. Not
+    confirmed that the supplements hold a pair-level table (they may hold only summaries), and it is primary care,
+    not hospital stays. The supplement list has to be read before it is worth approving.
+  recommendation: hold until the supplementary tables have been looked at (reading the list is not a download of data)
+
+caliber_multimorbidity_kuan_2023:
+  name: Multimorbidity and comorbidity patterns in the English NHS (Kuan et al., Lancet Digit Health 2023), CALIBER atlas files
+  layer: second-country comorbidity check with age bands (R7 item 1)
+  version: github.com/spiros/caliber-multimorbidity-shiny, commit not pinned yet; 3.87M patients, 2010-2015
+  url: https://github.com/spiros/caliber-multimorbidity-shiny
+  license: repository Apache-2.0; article CC BY 4.0. Whether Apache-2.0 is meant to cover the data files was not confirmed
+  commercial: allowed as stated
+  redistribute: true as stated (see licence line)
+  bundle: nothing
+  bytes: not verified
+  status: candidate
+  note: >
+    308 CALIBER conditions built from Read codes and ICD-10, not ICD-10 codes, so comparing with Austrian
+    three-character codes needs a many-to-many condition map that does not exist yet. By age decade, sex and ethnicity.
+  recommendation: hold (the condition map is a project of its own)
+
+ukb_multimorbidity_dong_2021:
+  name: Multimorbidity network in UK Biobank inpatients (Dong et al., Genome Med 2021), Supplementary Tables S2 and S12
+  layer: second-country comorbidity check (R7 item 1)
+  version: article PMC8258962; 385,335 participants
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8258962/
+  license: CC BY 4.0 (article), with the CC0 waiver for the data
+  commercial: allowed
+  redistribute: true
+  bundle: nothing
+  bytes: 3.8 MB
+  status: candidate
+  note: 439 diseases at a merged ICD-10 and phecode level; a volunteer cohort aged 40 to 69 at recruitment; no sex or age strata.
+  recommendation: hold (smaller, selected cohort and a different code level)
+
+phecode_map_1_2_icd10:
+  name: Phecode Map 1.2 with ICD-10 (WHO, beta) and phecode definitions 1.2 (Wu et al., JMIR Med Inform 2019)
+  layer: ICD-10 to phecode map (R7 item 2)
+  version: "1.2 beta"
+  url: https://phewascatalog.org/phewas/
+  license: none stated on the download pages; the paper is CC BY 4.0 (covers the article); the PheWAS R package that also carries the maps is GPL-3
+  commercial: unknown
+  redistribute: unknown (no terms stated)
+  bundle: nothing; map rows would stay local, only counts in a report
+  bytes: not verified
+  status: candidate
+  note: >
+    The standard map: 9,060 of 12,027 ICD-10 codes to 1,570 phecodes. Defined on full codes, so a three-character
+    Austrian code maps to several phecodes and a roll-up rule has to be fixed before looking at results. If approved
+    it must be added to RESTRICTED in dig/store.py (local only) until the authors state terms.
+  recommendation: approve for local analysis only; ask the Vanderbilt group for terms before anything ships
+
+phecodex_1_0_who:
+  name: phecodeX 1.0, ICD-10 WHO map (Shuey et al., Bioinformatics 2023)
+  layer: ICD-10 to phecode map (R7 item 2)
+  version: "1.0 (WHO map; 1.1 covers ICD-CM only)"
+  url: https://github.com/PheWAS/phecodeX
+  license: none stated (no LICENSE file, nothing in the README); the paper is CC BY 4.0
+  commercial: unknown
+  redistribute: unknown
+  bundle: nothing
+  bytes: not verified
+  status: candidate
+  note: The newer map (3,612 phecodes, 2,872 reachable from WHO ICD-10). Same licence gap as map 1.2.
+  recommendation: hold (one map is enough; 1.2 is what published comparisons use)
+
+rejected_r7:
+  - {name: HuDiNe (Hidalgo 2009), reason: "ICD-9, US Medicare age 65+, 1990-93; site answered 503 on 2026-12-07, so neither the file nor its terms could be confirmed"}
+  - {name: Blair 2013 (Cell) Mendelian-complex tables, reason: "all rights reserved; disease groups, not general pairs"}
+  - {name: Risteys (FinnGen / FinRegistry), reason: "no terms stated and no bulk download; FinnGen endpoints, not ICD codes"}
+  - {name: Korea NHIS-NSC network (JMIR 2020), reason: "no pair table published"}
+  - {name: "Sweden, Taiwan, Germany, Netherlands", reason: "no open pair-level table found"}
