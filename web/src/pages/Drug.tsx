@@ -24,7 +24,7 @@ export default function DrugPage() {
   if (!d) return <Loading what="drug" />;
   const ind = d.indications;
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 pt-4 sm:px-5" data-ready="1">
+    <div className="page" data-ready="1">
       <header className="mb-4">
         <div className="text-xs uppercase tracking-wide text-ink2">Drug</div>
         <h1 className="text-3xl font-semibold tracking-tight">{d.name}</h1>

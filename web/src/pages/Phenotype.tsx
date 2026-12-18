@@ -15,7 +15,7 @@ export default function PhenotypePage() {
   if (!data) return <Loading what="phenotype" />;
   const [p, v] = data;
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-4 pb-24 pt-4 sm:px-5" data-ready="1">
+    <div className="page space-y-4 " data-ready="1">
       <header>
         <nav aria-label="HPO parents" className="text-xs text-ink2">
           {p.parents.map(([a, n], i) => <span key={a}>{i > 0 && " · "}<a className="hover:text-accent hover:underline" href={entityHref(a)}>{n}</a></span>)}

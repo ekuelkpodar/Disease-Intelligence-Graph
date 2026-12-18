@@ -77,7 +77,7 @@ export default function Hypotheses() {
     </div>
   );
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 pt-4 sm:px-5" data-ready="1">
+    <div className="page" data-ready="1">
       <h1 className="text-2xl font-semibold tracking-tight">Hypotheses</h1>
       <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">
         <b>Every row here is a computational hypothesis, not a finding or a recommendation.</b> Predictions are kept out of the curated graph.
@@ -187,6 +187,9 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
   const [dir, setDir] = useState<"" | Direction>("");
   const [sortBy, setSortBy] = useState<Sort | null>(null);
   const [n, setN] = useState(24);
+  // compact cards by default; the choice is remembered in this browser
+  const [detailed, setDet] = useState(() => localStorage.getItem("dig-hyp-detail") === "1");
+  const setDetailed = (v: boolean) => { localStorage.setItem("dig-hyp-detail", v ? "1" : "0"); setDet(v); };
   const ens = data?.[2] ?? null;
   const E = useMemo(() => (ens ? ensembleIndex(ens) : null), [ens]);
   const nov = data?.[3] ?? null;
@@ -244,16 +247,18 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
             {nov && <option value="novel">least-studied target first</option>}
           </select></label>
         <span className="text-ink2">{fmt(rows.length)} hypotheses</span>
+        <label className="ml-auto inline-flex items-center gap-1.5" title="Show every score, the supporting path and the safety record on each card">
+          <input type="checkbox" checked={detailed} onChange={(e) => setDetailed(e.target.checked)} />show details on every card</label>
       </div>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {rows.slice(0, n).map((r) => <Card key={r[0] + r[2]} r={r} dir={dirOf.get(keyOf(r))} ens={ens} e={E?.get(keyOf(r))} nv={NV?.get(keyOf(r))} dirExploratory={dirExploratory} />)}
+        {rows.slice(0, n).map((r) => <Card key={r[0] + r[2]} detailed={detailed} r={r} dir={dirOf.get(keyOf(r))} ens={ens} e={E?.get(keyOf(r))} nv={NV?.get(keyOf(r))} dirExploratory={dirExploratory} />)}
       </ul>
       {rows.length > n && <button type="button" className="rounded border border-line px-3 py-1 text-sm hover:border-accent" onClick={() => setN(n + 24)}>Show more</button>}
     </div>
   );
 }
 
-interface CardProps { r: FullRow; dir?: DirOf extends Map<string, infer V> ? V : never; ens: Ensemble | null; e?: EnsembleRow; nv?: NoveltyRow; dirExploratory: boolean }
+interface CardProps { detailed: boolean; r: FullRow; dir?: DirOf extends Map<string, infer V> ? V : never; ens: Ensemble | null; e?: EnsembleRow; nv?: NoveltyRow; dirExploratory: boolean }
 
 const safetyText = (sf: FullRow[9]) => (sf.some(Boolean)
   ? sf.map((k, i) => (k ? `${fmt(k)} ${SAFETY[i]}` : null)).filter(Boolean).join(" · ") : "none recorded (absence of records is not evidence of safety)");
@@ -332,30 +337,20 @@ function Card(props: CardProps) {
   const exploratory = ens?.meta.validated !== true;
   const set = e ? setLabel(e) : null, path = topPath(e), nNet = dir?.[2];
   const harmful = dir?.[0] === "likely_harmful";
+  // each card can be opened on its own; the page switch opens or closes them all
+  const [open, setOpen] = useState(props.detailed);
+  useEffect(() => setOpen(props.detailed), [props.detailed]);
   return (
-    <li className="flex flex-col rounded-xl border border-line p-4 text-sm" data-testid="hyp-card">
+    <li className="card flex flex-col p-4 text-sm" data-testid="hyp-card">
       <div className="text-[11px] uppercase tracking-wide text-ink2">Hypothesis, not a recommendation</div>
       <h3 className="mt-1 font-semibold"><a className="link" href={entityHref(drug)}>{dn}</a> → <a className="link" href={entityHref(dis)}>{disn}</a></h3>
-      <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-        {ens && <><dt className="text-ink2"><Metric k="calP" value={e?.p ?? undefined}>Calibrated score{exploratory && " (exploratory)"}</Metric></dt>
-          <dd className="tabular">{e?.p != null ? <><b className="font-semibold">{fmtP(e.p)}</b>{e.rank != null && <span className="text-ink2"> · rank {fmt(e.rank)} for this disease</span>}</>
-            : <span className="text-ink2">not scored by the ensemble</span>}</dd></>}
-        {set && <><dt className="text-ink2"><Metric k="conformal">Conformal set</Metric></dt><dd>{set}</dd></>}
-        <dt className="text-ink2"><Metric k="proxZFull">z with off-targets</Metric></dt><dd className="tabular">{zf.toFixed(2)}</dd>
-        <dt className="text-ink2"><Metric k="proxZ">z, mechanism only</Metric></dt><dd className="tabular">{zm.toFixed(2)}{zm > -2 && <span className="text-ink2"> (not proximal)</span>}</dd>
-        <dt className="text-ink2">Targets</dt><dd className="tabular">{nm} mechanism, {nf} with off-targets{nf === 1 && <span className="text-ink2"> (fragile)</span>}</dd>
-        <dt className="text-ink2">Direction</dt><dd><DirectionBadge d={dir?.[0]} score={dir?.[1]} /></dd>
-        {(nNet != null || e?.nAgree != null) && <><dt className="text-ink2"><Metric k="robustness">Robustness</Metric></dt>
-          <dd className="flex flex-wrap gap-1">
-            {nNet != null && <Tag title={`Proximal (z ≤ −2) on ${nNet} of ${NETWORKS} interactomes`}>{nNet}/{NETWORKS} networks</Tag>}
-            {e?.nAgree != null && <Tag title={`${e.nAgree}${ens?.nComponents != null ? ` of ${ens.nComponents}` : ""} ensemble components rank the drug in the disease's top 10%${e.agree.length ? `: ${e.agree.join(", ")}` : ""}`}>
-              {e.nAgree}{ens?.nComponents != null && `/${ens.nComponents}`} components agree</Tag>}
-          </dd></>}
-        {nv && <><dt className="text-ink2"><Metric k="novelty" value={nv.medPct ?? undefined}>How novel?</Metric></dt>
-          <dd data-testid="novelty">{noveltyText(nv)}{nv.least && nv.nT > 1 && <> <a className="link" href={entityHref(nv.least[0])} aria-label={`Open ${nv.least[1]}`}>→</a></>}</dd></>}
-        <dt className="text-ink2">Status</dt><dd>{inTrials ? <Pill tone="good">in clinical trials</Pill> : <Pill tone="warn">untested</Pill>}</dd>
-      </dl>
-      {ens && <div className="mt-2 text-xs" data-testid="counter-evidence">
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs" data-testid="card-summary">
+        {inTrials ? <Pill tone="good">in clinical trials</Pill> : <Pill tone="warn">untested</Pill>}
+        <DirectionBadge d={dir?.[0]} score={dir?.[1]} />
+        {ens && e?.p != null && <span className="tabular rounded-full bg-panel px-2 py-0.5"><b className="font-semibold">{fmtP(e.p)}</b> <span className="text-ink2">calibrated{exploratory && ", exploratory"}</span></span>}
+        <span className="tabular rounded-full bg-panel px-2 py-0.5"><span className="text-ink2">z</span> {zf.toFixed(2)}</span>
+      </div>
+      {ens && <div className="mt-3 rounded-lg bg-panel px-3 py-2 text-xs" data-testid="counter-evidence">
         <div className="font-medium">Counter-evidence</div>
         <ul className="mt-0.5 list-disc space-y-0.5 pl-4">
           {harmful && <li>Direction of effect: likely harmful (signed paths push risk genes the risk-increasing way).</li>}
@@ -366,12 +361,32 @@ function Card(props: CardProps) {
           <li className="text-ink2">{TRIALS_NOTE}</li>
         </ul>
       </div>}
+      <details className="mt-2 text-xs" open={open} onToggle={(ev) => setOpen((ev.target as HTMLDetailsElement).open)} data-testid="card-details">
+        <summary className="cursor-pointer select-none py-1 font-medium text-ink2 hover:text-ink">Scores, robustness and safety record</summary>
+      <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+        {ens && <><dt className="text-ink2"><Metric k="calP" value={e?.p ?? undefined}>Calibrated score{exploratory && " (exploratory)"}</Metric></dt>
+          <dd className="tabular">{e?.p != null ? <><b className="font-semibold">{fmtP(e.p)}</b>{e.rank != null && <span className="text-ink2"> · rank {fmt(e.rank)} for this disease</span>}</>
+            : <span className="text-ink2">not scored by the ensemble</span>}</dd></>}
+        {set && <><dt className="text-ink2"><Metric k="conformal">Conformal set</Metric></dt><dd>{set}</dd></>}
+        <dt className="text-ink2"><Metric k="proxZFull">z with off-targets</Metric></dt><dd className="tabular">{zf.toFixed(2)}</dd>
+        <dt className="text-ink2"><Metric k="proxZ">z, mechanism only</Metric></dt><dd className="tabular">{zm.toFixed(2)}{zm > -2 && <span className="text-ink2"> (not proximal)</span>}</dd>
+        <dt className="text-ink2">Targets</dt><dd className="tabular">{nm} mechanism, {nf} with off-targets{nf === 1 && <span className="text-ink2"> (fragile)</span>}</dd>
+        {(nNet != null || e?.nAgree != null) && <><dt className="text-ink2"><Metric k="robustness">Robustness</Metric></dt>
+          <dd className="flex flex-wrap gap-1">
+            {nNet != null && <Tag title={`Proximal (z ≤ −2) on ${nNet} of ${NETWORKS} interactomes`}>{nNet}/{NETWORKS} networks</Tag>}
+            {e?.nAgree != null && <Tag title={`${e.nAgree}${ens?.nComponents != null ? ` of ${ens.nComponents}` : ""} ensemble components rank the drug in the disease's top 10%${e.agree.length ? `: ${e.agree.join(", ")}` : ""}`}>
+              {e.nAgree}{ens?.nComponents != null && `/${ens.nComponents}`} components agree</Tag>}
+          </dd></>}
+        {nv && <><dt className="text-ink2"><Metric k="novelty" value={nv.medPct ?? undefined}>How novel?</Metric></dt>
+          <dd data-testid="novelty">{noveltyText(nv)}{nv.least && nv.nT > 1 && <> <a className="link" href={entityHref(nv.least[0])} aria-label={`Open ${nv.least[1]}`}>→</a></>}</dd></>}
+      </dl>
       {path && <div className="mt-2 text-xs" data-testid="top-path">
         <div className="font-medium">Top supporting path <span className="font-normal text-ink2">(path model{path.score != null && <>, score {path.score.toFixed(2)}</>}; a model explanation, not a mechanism)</span></div>
         <PathChain p={path} />
       </div>}
       <p className="mt-2 text-xs"><span className="text-ink2">Safety: </span>{safetyText(sf)}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+      </details>
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-xs">
         <a className="link" href={entityHref(dis, { tab: "treatments", why: drug })}>Why? Network paths →</a>
         {dir?.[0] && dir[0] !== "direction_unknown" && <a className="link" href={`#/hypotheses?tab=repurposing&q=${encodeURIComponent(dn)}&why=${encodeURIComponent(`${drug}|${dis}`)}`}>Direction evidence →</a>}
         <a className="link" href={entityHref(drug, { tab: "safety" })}>Safety record →</a>

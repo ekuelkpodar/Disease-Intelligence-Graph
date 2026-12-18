@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication test lint
+.PHONY: v4-embeddings v4-similarity v4-bench v4-web v4-fixtures v4-api store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -82,6 +82,9 @@ r4-graph:            ## roadmap R4: put the open metabolite edges where `make gr
 	$(PY) -m dig.ingest.metabolites_r4 --into-graph
 	$(PY) -m dig.ingest.merge
 
+r4-links:            ## roadmap R4 step 1: specificity filter on metabolite-GWAS colocalisation -> reports/v3/metabolite_links.*
+	$(PY) -m dig.v3.metabolite_links
+
 v3-hypotheses:       ## v3 Phase 5e: calibrated score, counter-evidence, robustness per hypothesis (run `make bench` first)
 	$(PY) -m dig.v3.hypotheses
 
@@ -110,6 +113,26 @@ deploy:              ## publish to Cloudflare: data bundle -> R2, app -> Pages (
 
 web-dev:             ## dev server with hot reload
 	cd web && npm run dev
+
+v4-embeddings:       ## v4: embed MONDO diseases with the approved local encoders (CPU; about 30 min per BERT-size model on 4 cores)
+	$(PY) -m dig.cli embeddings build --entity-type disease --model tfidf
+	$(PY) -m dig.cli embeddings build --entity-type disease --model pubmedbert
+	$(PY) -m dig.cli embeddings build --entity-type disease --model sapbert
+
+v4-similarity:       ## v4: similarity layers, concordance and atlas -> data/v4, reports/v4/similarity.json
+	$(PY) -m dig.cli similarity build
+
+v4-bench:            ## v4: embedding benchmark -> reports/v4/benchmark.json and the generated markdown
+	$(PY) -m dig.cli benchmark v4
+
+v4-web:              ## v4: write web/public/data/v4 (shippable, non-synthetic artifacts only)
+	$(PY) -m dig.cli export web
+
+v4-fixtures:         ## v4: regenerate the synthetic app fixtures (web/e2e/fixtures/v4__*.json)
+	$(PY) -c "from pathlib import Path; from dig import web_v4; print(web_v4.fixture(Path('web/e2e/fixtures')))"
+
+v4-api:              ## v4: optional read-only backend on localhost:8000 (needs the api extra)
+	.venv/bin/uvicorn dig.api.app:app --host 127.0.0.1 --port 8000 --no-access-log
 
 test:
 	$(PY) -m pytest -q

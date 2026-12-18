@@ -306,3 +306,32 @@ def test_evidence_2021_report_section_lists_what_was_read():
     md = evidence_2021({"evidence_2021": {"ot2021_literature": {"datasources": ["europepmc"], "pairs": 1234,
                                                                 "diseases_with_evidence": 7}}})
     assert "| ot2021_literature | europepmc | 1,234 | 7 |" in md
+
+
+# ---------------------------------------------------------------- v4 embedding benchmark metrics
+def test_v4_neighbour_purity_and_retrieval_known_values():
+    from dig.eval import embedding_benchmarks as E
+    nbr = np.array([[1, 2], [0, 2], [3, 0], [2, -1]])
+    pur = E.neighbour_purity(nbr, ["a", "a", "b", None], k=2)
+    assert pur[:3].tolist() == [0.5, 0.5, 0.0] and np.isnan(pur[3])          # the unlabelled neighbour never counts as same
+    r = E.retrieval(np.array([[5, 1, 2, 9]]), [{1, 2, 7}], k=2)
+    assert r["precision"][0] == 0.5 and r["recall"][0] == pytest.approx(1 / 3) and r["mrr"][0] == 0.5
+    assert r["ndcg"][0] == pytest.approx((1 / np.log2(3)) / (1 + 1 / np.log2(3)))
+    assert r["ap"][0] == pytest.approx((1 / 2 + 2 / 3) / 3)
+    assert np.isnan(E.retrieval(np.array([[1]]), [set()])["mrr"][0])
+    rn = E.random_neighbours(50, 5)
+    assert (rn != np.arange(50)[:, None]).all() and rn.max() < 50
+
+
+def test_v4_auroc_pairs_and_paired_bootstrap():
+    from dig.eval import embedding_benchmarks as E
+    assert E.auroc(np.array([0.9, 0.8]), np.array([0.1, 0.2])) == 1.0
+    assert E.auroc(np.array([0.5, 0.5]), np.array([0.5, 0.5])) == 0.5
+    pos, neg = E.sharing_pairs({"g1": [0, 1, 2], "g2": [3, 4], "big": list(range(60, 130))}, 200, max_group=50)
+    assert {tuple(p) for p in pos} == {(0, 1), (0, 2), (1, 2), (3, 4)} and len(neg) == 4
+    assert not any(tuple(p) in {(0, 1), (0, 2), (1, 2), (3, 4)} or (p[0] >= 60 and p[1] >= 60) for p in neg)
+    a, b = np.r_[np.ones(200), np.zeros(50)], np.zeros(250)
+    assert E.paired_bootstrap(a, b)["verdict"] == "better" and E.paired_bootstrap(b, a)["verdict"] == "worse"
+    assert E.paired_bootstrap(a, a)["verdict"] == "no difference shown"
+    ci = E.bootstrap_ci(a)
+    assert ci["mean"] == 0.8 and ci["lo"] < 0.8 < ci["hi"] and E.bootstrap_ci(np.array([np.nan]))["n"] == 0

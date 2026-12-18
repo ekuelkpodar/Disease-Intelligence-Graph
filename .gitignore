@@ -24,3 +24,9 @@ web/playwright-report/
 data/v2_cache/
 data/v3_cache/
 reports/v2/drug_proximity_full.parquet
+
+# v4: embedding collections, similarity layers and the atlas are rebuilt locally (make v4-embeddings, v4-similarity)
+data/embeddings/
+data/v4/
+.env
+web/.env.local

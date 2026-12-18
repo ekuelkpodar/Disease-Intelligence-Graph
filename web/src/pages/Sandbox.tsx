@@ -48,7 +48,7 @@ export default function Sandbox() {
   const I = data?.[0];
   const top = useMemo(() => (r && N ? [...r.diseases].sort((a, b) => a[2] - b[2]).slice(0, 25) : []), [r, N]);
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5" data-ready={data ? "1" : undefined}>
+    <div className="page" data-ready={data ? "1" : undefined}>
       <h1 className="text-2xl font-semibold tracking-tight">Network sandbox</h1>
       <p className="mt-1 max-w-3xl text-sm text-ink2">Paste genes (symbols or Ensembl ids). The sandbox tests whether they cluster in the protein network,
         which disease modules they sit near, and how close they are to four shared disease mechanisms (endophenotypes).</p>

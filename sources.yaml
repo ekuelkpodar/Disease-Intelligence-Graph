@@ -1120,6 +1120,38 @@ bioregistry:
   approved: 2026-12-04
   ingest: scripts/fetch_r8.py -> data/raw/bioregistry/registry.json, read by dig/sssom.py (bioregistry_check)
 
+# ------------------------------------------------------------------ v4 (licence gate opened 2026-12-18, NOT decided)
+# Facts read from the Hugging Face model card, the Health AI Developer Foundations terms page and the
+# Google-Health/embeddinggemma-biomed repository on 2026-12-18. Nothing has been downloaded: the weights are gated
+# and no account token exists in the build environment. `dig embeddings download` refuses while status is candidate.
+
+embeddinggemma_biomed:
+  name: EmbeddingGemma for Biomedicine (google/embeddinggemma-biomed; Health AI Developer Foundations)
+  layer: v4 embedding provider (text, image, single-cell profile text, text+image); dig/embeddings/hf.py
+  version: huggingface google/embeddinggemma-biomed@a25d1dc4e8aa30d1c18f0dec5562e8fdeb08ef56 (released 2026-12-17)
+  url: https://huggingface.co/google/embeddinggemma-biomed
+  license: Health AI Developer Foundations Terms of Use (not an open-source licence; the notebooks repository is Apache-2.0)
+  access: gated on Hugging Face; the account holder must accept the terms personally, then provide HF_TOKEN
+  commercial: allowed under the terms, with use restrictions (read the Prohibited Use Policy before any product use)
+  redistribute: weights may be redistributed only with the terms and a notice passed on; DIG does not redistribute them. The terms say outputs are not Model Derivatives but give no explicit sentence on publishing embeddings, so shipping embeddings, neighbour lists or map coordinates made with it is Ekue's decision and is off until decided (outputs_shippable = pending in dig/embeddings/registry.py; dig/web_v4.py refuses)
+  bundle: nothing until the output question is decided
+  bytes: 1.49 GB (model.safetensors, 744,371,512 parameters)
+  status: candidate
+  note: No training cutoff is published and training data include 2025 sources, so any time-split evaluation that uses it is labelled contaminated. Not a medical device; the card says outputs need independent verification. Never float16.
+
+embeddinggemma_biomed_canonical_genes:
+  name: canonical_genes.tsv (the 18,080-gene vocabulary for the single-cell prompt format)
+  layer: v4 single-cell serialiser (dig/multimodal/single_cell.py reads it when present; tests use a small synthetic list)
+  version: Google-Health/embeddinggemma-biomed (GitHub), file as of 2026-12-18
+  url: https://github.com/Google-Health/embeddinggemma-biomed
+  license: Apache-2.0 (repository licence)
+  commercial: true
+  redistribute: true with the licence notice
+  bundle: nothing
+  bytes: under 1 MB
+  status: candidate
+  note: Read in a scratch directory to check the serialiser against the model card's worked example. Not committed.
+
 # ------------------------------------------------------------------ roadmap R7 (licence gate, 2026-12-07)
 # Candidates for (a) checking the Austrian comorbidity pairs against a second country and (b) an ICD-10 to phecode
 # map. Nothing was downloaded. Licence lines were read through a summarising fetch tool on 2026-12-07 and must be

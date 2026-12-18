@@ -25,7 +25,7 @@ export default function Compare() {
   const { data, error, retry } = useAsync(() => Promise.all(ids.map((i) => anyEntity(i))), [ids.join(",")]);
   const mixed = ids.some((i) => pageOf(i) !== kind) || !["disease", "drug"].includes(kind);
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-4 pb-24 pt-4 sm:px-5" data-ready={!ids.length || data ? "1" : undefined}>
+    <div className="page space-y-4 " data-ready={!ids.length || data ? "1" : undefined}>
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Compare</h1>
         <p className="mt-1 max-w-3xl text-sm text-ink2">Pick 2–4 diseases (or 2–4 drugs). Diseases are compared by how their gene modules sit in the protein

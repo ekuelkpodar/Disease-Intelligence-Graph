@@ -1,5 +1,37 @@
 # Changelog
 
+## v4 (in progress, branch `feature/v4-multimodal-biomedical-intelligence`)
+
+Goal: a model-agnostic embedding and similarity layer beside the graph, with every similarity kept separate from
+curated evidence and every comparison reported against a lexical baseline. Numbers are in `reports/v4/` (start with
+`reports/v4/README.md`); status of every item is in `docs/v4_progress.md`. Not merged, not deployed.
+
+### Added
+- **Embedding providers** (`dig/embeddings`): one interface, a registry (EmbeddingGemma for Biomedicine, PubMedBERT,
+  SapBERT, TF-IDF, a hashing provider for tests), entity text templates with circularity flags, an incremental
+  collection store with provenance. The EmbeddingGemma provider is written from the model card and has **never been
+  run**: the model is gated under the Health AI Developer Foundations terms and its `sources.yaml` entry is
+  `candidate`, waiting for approval.
+- **Vector store and search** (`dig/vectorstore`, `dig/semantic`): exact memory-mapped index, optional FAISS HNSW,
+  lexical index, hybrid search with reciprocal rank fusion and a stated reason per result.
+- **Multiplex disease similarity** (`dig/multiplex`, `dig/v4/similarity.py`): layers kept separate, percentile
+  normalisation, an availability mask so that missing data is never read as zero similarity, masked weighted fusion
+  with coverage, rank fusion, Similarity Network Fusion, and the text-against-network quadrants.
+- **Benchmark** (`dig/v4/bench.py`, `dig/eval/embedding_benchmarks.py`, `make v4-bench`): MONDO-derived reference
+  labels, retrieval metrics with bootstrap intervals, paired model comparisons, hubness, template ablation, leakage
+  audit, resource measurements. Run on the real MONDO diseases for PubMedBERT, SapBERT and two TF-IDF baselines.
+- **App: Intelligence section** (`#/intelligence`): hub, disease atlas, similarity laboratory, text-against-network
+  view, semantic search, evaluation, model registry and a workspace. Static files only; tested on synthetic fixtures
+  (`web/e2e/v4_fixtures.spec.ts`), which the pages label as synthetic.
+- **CLI and optional local API**: `dig embeddings | vectorstore | semantic | similarity | multimodal | literature |
+  research | benchmark v4 | export web`; `dig/api/app.py` (FastAPI, GET only, local use).
+
+### Not built or not run
+- EmbeddingGemma itself, its image and single-cell inputs, Matryoshka dimensions and query prompts (model access).
+- Gene, drug, phenotype and pathway retrieval, prospective evaluation, comorbidity and expression layers (need the
+  assembled graph).
+- Answer-writing assistant, literature corpus, image module, Qdrant and pgvector, learned fusion, hosted backend.
+
 ## v3 (in progress)
 
 Goal: predictions that measurably beat the popularity baseline on prospective and zero-shot holdouts, reported

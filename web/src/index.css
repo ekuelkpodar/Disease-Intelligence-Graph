@@ -81,3 +81,19 @@ body { color: var(--color-ink); background: #ffffff; font-family: var(--font-san
 }
 /* long identifiers and names must wrap rather than widen the page on a narrow phone */
 main h1, main h2, main p, main li, main dd { overflow-wrap: anywhere; }
+
+/* a row of views that scrolls sideways on a phone: fade the right edge so it is clear there is more */
+@media (max-width: 1023px) {
+  .subnav-wrap { position: relative; }
+  .subnav-wrap::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0.5rem; width: 2.5rem; pointer-events: none;
+    background: linear-gradient(to right, transparent, #ffffff); }
+  .subnav { scrollbar-width: none; padding-right: 2rem; }
+  .subnav::-webkit-scrollbar { display: none; }
+}
+details > summary { list-style-position: inside; }
+
+/* one page container for every page: same width, same top and bottom space (the bottom leaves room for the pin tray) */
+@layer components {
+  .page { margin-inline: auto; max-width: 80rem; padding: 1.5rem 1rem 6rem; }
+  @media (min-width: 640px) { .page { padding-inline: 1.25rem; } }
+}

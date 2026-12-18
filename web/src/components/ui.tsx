@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NotFound } from "../lib/data";
+import { ArrowRight, type LucideIcon } from "lucide-react";
 import { exportNode, exportSvg } from "../lib/exportPng";
 import { EVIDENCE_STYLE, type Shape } from "../lib/style";
 
@@ -129,3 +130,25 @@ export const Pill = ({ children, tone = "neutral" }: { children: ReactNode; tone
   <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] ${tone === "warn" ? "bg-amber-50 text-amber-900 ring-1 ring-amber-200"
     : tone === "good" ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200" : "bg-panel text-ink"}`}>{children}</span>
 );
+
+/** Soft icon tints for ActionCard: background and icon colour pairs that keep 4.5:1 on the tint. */
+export const TINTS = ["bg-[#e8f1fd] text-[#0f4a96]", "bg-[#fdeee6] text-[#8a3a10]", "bg-[#e2f6f1] text-[#00604d]", "bg-[#eeeafc] text-[#4330a8]",
+  "bg-[#fdf3d7] text-[#6b4a00]", "bg-[#fde8ef] text-[#8a1740]", "bg-[#e6f4f8] text-[#0b5566]", "bg-[#eef0f3] text-[#343a46]"];
+
+/** A whole-card link to a tool or view: icon, title, one sentence, optional small print and an arrow. */
+export function ActionCard({ to, icon: Icon, tint = TINTS[0], title, text, foot, level = 2 }: {
+  to: string; icon: LucideIcon; tint?: string; title: string; text: string; foot?: string; level?: 2 | 3;
+}) {
+  const H = level === 2 ? "h2" : "h3";
+  return (
+    <a href={to} className="card card-hover group flex h-full gap-3.5 p-4">
+      <span aria-hidden className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tint}`}><Icon size={20} /></span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <H className="flex items-center gap-1.5 text-[15px] font-semibold">{title}
+          <ArrowRight size={14} aria-hidden className="text-ink2 transition-transform group-hover:translate-x-1 group-hover:text-accent" /></H>
+        <span className="mt-1 text-sm leading-relaxed text-ink2">{text}</span>
+        {foot && <span className="mt-2 text-xs text-ink2">{foot}</span>}
+      </span>
+    </a>
+  );
+}

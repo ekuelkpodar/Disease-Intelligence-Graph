@@ -100,14 +100,26 @@ export const CAP: Record<Mode, number> = { iso: 36, flat: 140, slab: 0 };
 
 /** Where each layer's disc sits. No selection: a stack of tilted discs, one per row of height `row`.
  *  With a selection: that layer opens into a top-down circle and the others fold into thin slabs above and below. */
-export function discs(layers: StackLayer[], sel: string | null, W: number, row: number): Disc[] {
-  const n = layers.length, H = n * row, cx = W / 2;
+/** Row heights of the closed stack: a layer with no evidence gets a short row, so the layers that have links are
+ *  not pushed off the screen by empty ones. The total stays near 460 px when most layers have evidence. */
+export const EMPTY_ROW = 40;
+export function rowHeights(layers: StackLayer[]): number[] {
+  const empty = layers.filter((l) => l.total === 0).length, full = layers.length - empty;
+  const row = full ? Math.max(68, Math.min(140, Math.ceil((460 - empty * EMPTY_ROW) / full))) : 0;
+  return layers.map((l) => (l.total === 0 ? EMPTY_ROW : row));
+}
+
+export function discs(layers: StackLayer[], sel: string | null, W: number, row: number | number[]): Disc[] {
+  const rows = Array.isArray(row) ? row : layers.map(() => row);
+  const tops: number[] = []; let acc = 0;
+  for (const r of rows) { tops.push(acc); acc += r; }
+  const n = layers.length, H = acc, cx = W / 2;
   const s = layers.findIndex((l) => l.key === sel);
   return layers.map((l, i) => {
     const base = { key: l.key, i, empty: l.total === 0, label: l.label };
     if (s < 0) {
       const rx = Math.max(60, Math.min(W / 2 - 14, 330));
-      return { ...base, cx, cy: row * (i + 0.5), rx, ry: Math.min(row * 0.4, rx * 0.2), mode: "iso" as const };
+      return { ...base, cx, cy: tops[i] + rows[i] / 2, rx, ry: Math.min(rows[i] * 0.4, rx * 0.2), mode: "iso" as const };
     }
     const GAP = 14, top = 10 + s * GAP, bot = H - 10 - (n - 1 - s) * GAP;
     if (i === s) {

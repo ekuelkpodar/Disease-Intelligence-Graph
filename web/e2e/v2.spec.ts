@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 
 const ready = (page: import("@playwright/test").Page) => page.locator("[data-ready='1']").first().waitFor({ timeout: 30_000 });
 
+// Hypothesis cards are compact by default; most checks below read the details, so open them on every card.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("dig-hyp-detail", "1")); });
+
 test("sandbox: analysis runs locally and the gene list never leaves the browser", async ({ page }) => {
   const sent: string[] = [];
   page.on("request", (r) => sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ""}`));

@@ -13,7 +13,7 @@ export default function PathwayPage() {
   if (error) return <div className="p-5"><ErrorBox error={error} retry={retry} what={id ?? "this pathway"} /></div>;
   if (!p) return <Loading what="pathway" />;
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-4 pb-24 pt-4 sm:px-5" data-ready="1">
+    <div className="page space-y-4 " data-ready="1">
       <header>
         <nav aria-label="Parent pathways" className="text-xs text-ink2">
           {p.parents.map(([a, n], i) => <span key={a}>{i > 0 && " · "}<a className="hover:text-accent hover:underline" href={entityHref(a)}>{n}</a></span>)}

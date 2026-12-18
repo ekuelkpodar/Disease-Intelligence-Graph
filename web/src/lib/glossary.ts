@@ -186,6 +186,24 @@ export const GLOSSARY: Record<string, Term> = {
     formula: "per held-out disease group: remove all indication edges of the disease and its MONDO lineage; rank all candidate drugs; score against the hidden indications",
     ref: "Huang K et al., Nat Med 30:3601 (2024) (TxGNN zero-shot protocol); reports/v3/benchmark.md",
   },
+  semanticSim: {
+    term: "Text (semantic) similarity",
+    plain: (v) => `${v === undefined ? "The" : `${f(v, 2)} is the`} cosine between the embeddings of two diseases' descriptions (name, definition, synonyms). It says the texts read alike. It is not evidence of a shared cause, mechanism or treatment.`,
+    formula: "cos(e_a, e_b) for unit-length embedding vectors of one model; shown as a percentile among the layer's stored pairs when layers are combined",
+    ref: "reports/v4/benchmark.md; docs/scientific_validation.md",
+  },
+  fusedSim: {
+    term: "Fused similarity and coverage",
+    plain: (v) => `${v === undefined ? "The" : `${f(v, 2)} is the`} weighted mean of the layers' percentile scores, over the layers in which both diseases have data. Coverage is the share of the weight that had data. A layer without data is left out, never counted as zero; with no layer available the result is "insufficient evidence". Hand-chosen weights are exploratory.`,
+    formula: "S = Σ w·m·s / Σ w·m ; coverage = Σ w·m / Σ w (s = percentile score, m = 1 when both diseases have data, w ≥ 0)",
+    ref: "dig/multiplex/fusion.py; reports/v4/similarity.md",
+  },
+  quadrant: {
+    term: "Semantic vs network quadrant",
+    plain: () => "Where a pair of diseases falls when text similarity is set against one network layer: A high in both, B high text only, C high network only, D low in both. A pair in B or C is an outlier of two measures and a place to look, not a finding.",
+    formula: "high = at or above 0.5 on each layer's percentile scale (fixed threshold)",
+    ref: "dig/multiplex/concordance.py; reports/v4/similarity.md",
+  },
 };
 
 export const term = (k: string) => GLOSSARY[k];

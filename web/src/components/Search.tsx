@@ -19,10 +19,11 @@ export function SearchBox({ autoFocus = false, size = "md", onDone, placeholder,
   const [ready, setReady] = useState(searchReady());
   const listId = useId();
   const seq = useRef(0);
+  const hitsFor = useRef(""); // the query the visible hits belong to
   useEffect(() => {
     const n = ++seq.current;
     if (q.trim().length < 2) { setHits([]); return; }
-    const t = setTimeout(() => search(q, kinds ? 40 : 12).then((h) => { if (n === seq.current) { setHits(kinds ? h.filter((x) => kinds.includes(x.kind)).slice(0, 12) : h); setActive(0); setReady(true); } }), 60);
+    const t = setTimeout(() => search(q, kinds ? 40 : 12).then((h) => { if (n === seq.current) { hitsFor.current = q; setHits(kinds ? h.filter((x) => kinds.includes(x.kind)).slice(0, 12) : h); setActive(0); setReady(true); } }), 60);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, kinds?.join(",")]);
@@ -43,7 +44,15 @@ export function SearchBox({ autoFocus = false, size = "md", onDone, placeholder,
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)); }
           else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
-          else if (e.key === "Enter" && hits[active]) pick(hits[active]);
+          else if (e.key === "Enter") {
+            // Enter right after typing must not be lost or act on stale hits: if the list is behind the text, search now
+            e.preventDefault();
+            if (hitsFor.current === q && hits[active]) pick(hits[active]);
+            else if (q.trim().length >= 2) {
+              const asked = q;
+              void search(asked, kinds ? 40 : 12).then((h) => { const f = kinds ? h.filter((x) => kinds.includes(x.kind)) : h; if (f[0] && asked === q) pick(f[0]); });
+            }
+          }
           else if (e.key === "Escape") setOpen(false);
         }}
         className={`w-full border border-ink2/40 bg-white outline-none transition-shadow focus:border-accent focus:ring-4 focus:ring-accent/15 ${big ? "rounded-2xl px-5 py-3.5 text-base shadow-[var(--shadow-lift)]" : "rounded-lg px-3 py-1.5 text-sm"}`} />
@@ -85,6 +94,8 @@ export function Examples() {
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
+  const isOpen = useRef(false); isOpen.current = open;
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
@@ -95,13 +106,16 @@ export function CommandPalette() {
   }, []);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="hidden items-center gap-2 rounded-full border border-line bg-panel/60 py-1.5 pl-3 pr-2 text-xs text-ink2 transition-colors hover:border-accent hover:bg-white sm:inline-flex">
+      <Dialog.Trigger ref={trigger} className="hidden items-center gap-2 rounded-full border border-line bg-panel/60 py-1.5 pl-3 pr-2 text-xs text-ink2 transition-colors hover:border-accent hover:bg-white sm:inline-flex">
         <SearchIcon size={13} aria-hidden />Search <kbd className="rounded border border-line px-1 font-sans text-[10px]">⌘K</kbd>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px]" />
         <Dialog.Content className="fixed left-1/2 top-[12vh] z-50 w-[min(640px,94vw)] -translate-x-1/2 rounded-xl bg-white p-4 shadow-2xl"
-          aria-describedby={undefined}>
+          aria-describedby={undefined}
+          // Focus goes back to the Search button on close, unless the palette was reopened in the meantime:
+          // the late focus move would otherwise pull the caret out of the new search field.
+          onCloseAutoFocus={(e) => { e.preventDefault(); if (!isOpen.current) trigger.current?.focus(); }}>
           <Dialog.Title className="mb-2 text-sm font-semibold">Jump to anything</Dialog.Title>
           <SearchBox autoFocus size="lg" onDone={() => setOpen(false)} />
           <div className="mt-3 flex flex-wrap gap-3 text-xs">
