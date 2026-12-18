@@ -194,3 +194,13 @@ query; ask before starting it.
 
 **EmbeddingGemma for Biomedicine.** Layers made with it are refused by `make v4-web` until the publication question in
 `sources.yaml` is decided (`docs/embeddinggemma_integration.md`).
+
+## Publishing the app from GitHub (manual)
+
+`.github/workflows/deploy-app.yml` builds `main` against `https://data.diseaseintelligencegraph.com/` and publishes it
+to the Pages project. It runs only when started by hand (Actions tab, "Deploy app to Cloudflare Pages", "Run
+workflow") and only from `main`. It does not touch the data bucket.
+
+It needs two repository secrets, added once under Settings > Secrets and variables > Actions:
+`CLOUDFLARE_API_TOKEN` (a token with Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID`. Never put
+either in a file. As of 2026-12-18 the workflow has not been run.

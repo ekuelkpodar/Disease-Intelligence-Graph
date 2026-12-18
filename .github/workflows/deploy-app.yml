@@ -1,0 +1,58 @@
+# Publish the app (not the data) to Cloudflare Pages. Manual only: it runs when someone presses "Run workflow"
+# in the Actions tab, never on a push. The data bundle lives in the R2 bucket and is uploaded separately
+# (scripts/deploy_cloudflare.sh data, from the machine that has it). See docs/deploy.md.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   a token with Account > Cloudflare Pages > Edit
+#   CLOUDFLARE_ACCOUNT_ID  the account id shown on the Cloudflare dashboard
+name: Deploy app to Cloudflare Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-app
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATA_HOST: https://data.diseaseintelligencegraph.com/
+      PAGES_PROJECT: disease-intelligence-graph
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "This workflow publishes production; run it from main, not $GITHUB_REF." >&2
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          VITE_DATA_BASE="$DATA_HOST" npm run build
+          rm -rf dist/data   # the bundle is served from R2, never from Pages
+          echo "Files in the build: $(find dist -type f | wc -l)"
+      - name: The data host answers
+        run: curl -sfI "${DATA_HOST}meta.json" > /dev/null
+      - name: Deploy
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "Add the two repository secrets named at the top of this file." >&2; exit 1; }
+          npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch main \
+            --commit-hash "$GITHUB_SHA" --commit-message "Deploy $GITHUB_SHA"
