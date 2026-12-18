@@ -4,7 +4,7 @@ Status words: **done** (built, tested, and run on real data where that applies),
 tests exist; never run on real data), **partly**, **pending model access**, **pending data**, **not built**.
 Numbers are in `reports/v4/`; this page holds none.
 
-Last updated: 2026-12-18. On `main` (merged from `feature/v4-multimodal-biomedical-intelligence` on 2026-12-18); not deployed.
+Last updated: 2026-12-18. On `main` (merged from `feature/v4-multimodal-biomedical-intelligence` on 2026-12-18). The v4 data files are in the R2 bucket; the live app is still the 2026-12-03 build until `.github/workflows/deploy-app.yml` is run.
 
 ## Foundation
 
