@@ -1,6 +1,10 @@
+import { Apple, BarChart3, FlaskConical, GitCompareArrows, HeartPulse, Map as MapIcon, Network, type LucideIcon } from "lucide-react";
 import { useEffect } from "react";
+import { ActionCard, TINTS } from "../components/ui";
 import { href, type Page } from "../lib/router";
 
+const ICONS: Partial<Record<Page, LucideIcon>> = { builder: FlaskConical, sandbox: Network, foods: Apple, attention: BarChart3, lifecourse: HeartPulse,
+  compare: GitCompareArrows, map: MapIcon };
 const TOOLS: { page: Page; title: string; what: string; how: string }[] = [
   { page: "builder", title: "GWAS module builder", what: "Build a disease module from GWAS loci at your own thresholds and test whether it clusters in the protein network.",
     how: "Open Targets credible sets · locus-to-gene vs nearest gene · runs in your browser" },
@@ -19,18 +23,12 @@ const TOOLS: { page: Page; title: string; what: string; how: string }[] = [
 export default function Tools() {
   useEffect(() => { document.title = "Tools · Disease Intelligence Graph"; }, []);
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-5" data-ready="1">
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5" data-ready="1">
       <h1 className="text-2xl font-semibold tracking-tight">Tools</h1>
-      <p className="mt-1 text-sm text-ink2">Analyses that take your input or span many diseases. Research tools, not for clinical decision-making.</p>
-      <ul className="mt-5 grid gap-4 md:grid-cols-2">
-        {TOOLS.map((t) => (
-          <li key={t.page}>
-            <a href={href(t.page)} className="block h-full rounded-xl border border-line p-4 hover:border-accent">
-              <h2 className="text-base font-semibold">{t.title}</h2>
-              <p className="mt-1 text-sm leading-relaxed">{t.what}</p>
-              {t.how && <p className="mt-2 text-xs text-ink2">{t.how}</p>}
-            </a>
-          </li>
+      <p className="mt-1 max-w-3xl text-sm text-ink2">Analyses that take your input or span many diseases. Research tools, not for clinical decision-making.</p>
+      <ul className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {TOOLS.map((t, i) => (
+          <li key={t.page}><ActionCard to={href(t.page)} icon={ICONS[t.page] ?? FlaskConical} tint={TINTS[i % TINTS.length]} title={t.title} text={t.what} foot={t.how || undefined} /></li>
         ))}
       </ul>
     </div>

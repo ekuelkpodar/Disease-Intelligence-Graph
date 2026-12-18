@@ -6,7 +6,7 @@ import { Empty, ErrorBox, Loading, Panel, Pill, useAsync } from "../../component
 import { neighboursOf } from "../../lib/multiplex";
 import { entityHref, href, setParams, useRoute } from "../../lib/router";
 import { API_BASE, apiSearch, isSemantic, matchDiseases, v4Diseases, v4Layer, type ApiSearch } from "../../lib/v4";
-import { catOf, LayerEvidence, Note, num, rowOfId, SaveButton, type ViewProps } from "./common";
+import { catOf, LayerEvidence, Note, num, rowOfId, SaveButton, type ViewProps, Examples, exampleRows } from "./common";
 
 export default function SemanticSearch({ reg }: ViewProps) {
   const { params } = useRoute();
@@ -45,7 +45,8 @@ export default function SemanticSearch({ reg }: ViewProps) {
         <button type="submit" className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white">Search</button>
         {q && <SaveButton item={{ id: `search:${q}`, kind: "search", title: `Search: ${q}`, href: href("intelligence", "search", { q }) }} />}
       </form>
-      {!q ? <Empty>Type a disease name, or part of one, and press Search.</Empty> : (
+      {!q ? <Empty>Type a disease name, or part of one, and press Search.
+        <Examples label="or try" items={exampleRows(d, () => true).map((r) => ({ text: d.names[r], onPick: () => { setText(d.names[r]); setParams({ q: d.names[r], like: null }, false); } }))} /></Empty> : (
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel title={`Name matches for “${q}”`} subtitle="Basis: the words of your query appear in the disease name, or the identifier matches.">
             {!hits.length ? <div className="p-3"><Empty>No disease name contains “{q}”. {API_BASE ? "" : "Static mode cannot search by meaning; try another word or a MONDO identifier."}</Empty></div> : (

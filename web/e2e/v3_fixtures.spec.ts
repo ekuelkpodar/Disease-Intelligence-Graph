@@ -43,7 +43,8 @@ test("home: four question-first entry cards above the stories, evidence ladder w
   await expect(page.locator("a[data-entry]")).toHaveCount(4);
   // entry cards come before "Start here"
   const order = await page.getByRole("heading", { level: 2 }).allInnerTexts();
-  expect(order.indexOf("What do you want to know?")).toBeLessThan(order.indexOf("Start here"));
+  const start = order.indexOf("Start here"); // the section is left out when the build has no example stories
+  if (start >= 0) expect(order.indexOf("What do you want to know?")).toBeLessThan(start);
   expect(order.indexOf("What do you want to know?")).toBeGreaterThanOrEqual(0);
   // ladder: counts are readable without colour (text key + aria summary), popover lists source, version, licence
   await expect(page.getByText(/What this graph is/)).toBeVisible();

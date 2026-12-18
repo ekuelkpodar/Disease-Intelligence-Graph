@@ -301,3 +301,23 @@ test("phone: weights and the layer table stay usable, the pair view shows no-dat
   await expect(page.getByTestId("exploratory")).toBeVisible();
   await axe(page);
 });
+
+test("first use: the overview offers a disease to start from, and empty forms offer examples", async ({ page }) => {
+  await serve(page);
+  await page.goto("./#/intelligence");
+  const start = page.getByTestId("hub-start");
+  await expect(start.getByRole("heading", { name: "Start with a disease" })).toBeVisible();
+  const first = start.getByTestId("examples").getByRole("button").first();
+  const name = (await first.textContent())!;
+  await first.click();
+  await expect(page).toHaveURL(/#\/intelligence\/similarity\?a=MONDO/);
+  await expect(page.locator("[data-picked]").first()).toContainText(name);
+  // the similarity page with nothing chosen offers examples that have data in every layer
+  await page.goto("./#/intelligence/similarity");
+  await page.getByTestId("examples").getByRole("button").first().click();
+  await expect(page).toHaveURL(/a=MONDO/);
+  // and so does search
+  await page.goto("./#/intelligence/search");
+  await page.getByTestId("examples").getByRole("button").first().click();
+  await expect(page.getByTestId("name-matches").locator("li").first()).toBeVisible();
+});

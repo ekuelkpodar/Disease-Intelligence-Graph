@@ -1,44 +1,51 @@
-import { Stat } from "../../components/ui";
+import { ActionCard, Stat, TINTS, useAsync } from "../../components/ui";
 import { href } from "../../lib/router";
 import { fmt } from "../../lib/style";
-import { API_BASE } from "../../lib/v4";
-import { Note, Scroll, StatusBadge, TD, TH, VIEWS, type ViewProps } from "./common";
+import { API_BASE, v4Diseases } from "../../lib/v4";
+import { DiseasePicker, Examples, Note, Scroll, StatusBadge, TD, TH, VIEWS, exampleRows, type ViewProps } from "./common";
 
 export default function Hub({ reg }: ViewProps) {
   const built = reg.models.filter((m) => m.status === "built").length;
+  const { data: d } = useAsync(v4Diseases, []);
+  const open = (row: number) => { if (d) window.location.hash = href("intelligence", "similarity", { a: d.ids[row] }); };
   return (
-    <div data-ready="1" className="space-y-5">
-      <p className="max-w-3xl text-sm leading-relaxed">
-        This section adds embedding spaces to the graph: text descriptions of diseases turned into vectors by a language model, so that
-        diseases can be searched and compared by how alike their descriptions read. It keeps that <em>semantic similarity</em> beside
-        the graph's own layers (shared genes, phenotypes, drugs, pathways, ontology) and never merges the two without saying so.
+    <div data-ready="1" className="space-y-6">
+      <p className="max-w-3xl text-[15px] leading-relaxed">
+        Find diseases that resemble one another, and see <em>why</em>: by how their descriptions read (text similarity from a language
+        model) and by what they share in the graph (genes, phenotypes, drugs, pathways, ontology). The two kinds of similarity are kept
+        side by side and never merged without saying so.
       </p>
+      {d && (
+        <section aria-labelledby="start-v4" className="card hero-bg p-5" data-testid="hub-start">
+          <h2 id="start-v4" className="text-base font-semibold">Start with a disease</h2>
+          <p className="mt-0.5 text-sm text-ink2">Pick one to see what is most similar to it, layer by layer.</p>
+          <div className="mt-3 max-w-xl">
+            <DiseasePicker d={d} label="Disease" value={-1} onPick={(r) => r !== null && open(r)} />
+            <Examples items={exampleRows(d, () => true).map((r) => ({ text: d.names[r], onPick: () => open(r) }))} />
+          </div>
+        </section>
+      )}
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {VIEWS.filter((v) => v.id).map((v, i) => (
+          <li key={v.id}><ActionCard to={href("intelligence", v.id)} icon={v.icon} tint={TINTS[i % TINTS.length]} title={v.label} text={v.what} /></li>
+        ))}
+      </ul>
       <Note tone="warn">
         <strong>Semantic similarity is not evidence of a biological relationship.</strong> Two diseases whose descriptions read alike may
         share nothing else. A high similarity is a reason to look at the evidence layers, never a finding on its own, and nothing on
         these pages is for clinical decision-making.
       </Note>
-      <p className="text-sm" data-testid="mode-line">
-        <strong>{API_BASE ? "Backend mode" : "Static mode"}:</strong>{" "}
-        {API_BASE ? "precomputed files, plus query embedding on this deployment's own backend when you submit a search. No model runs in your browser."
-          : "precomputed files, no model runs in your browser. Free-text queries are matched by name; similarity comes from neighbour lists computed at build time."}
-      </p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Diseases" value={fmt(reg.diseases)} sub={reg.source} />
         <Stat label="Models built" value={`${built} of ${reg.models.length}`} sub="see the table below" />
         <Stat label="Similarity layers" value={reg.layers.length} sub={`${reg.pendingLayers.length} pending`} />
         <Stat label="Built" value={reg.generated.slice(0, 10)} sub="date of this bundle" />
       </div>
-      <ul className="grid gap-4 md:grid-cols-2">
-        {VIEWS.filter((v) => v.id).map((v) => (
-          <li key={v.id}>
-            <a href={href("intelligence", v.id)} className="block h-full rounded-xl border border-line p-4 hover:border-accent">
-              <h2 className="text-base font-semibold">{v.label}</h2>
-              <p className="mt-1 text-sm leading-relaxed">{v.what}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <p className="text-sm text-ink2" data-testid="mode-line">
+        <strong className="text-ink">{API_BASE ? "Backend mode" : "Static mode"}:</strong>{" "}
+        {API_BASE ? "precomputed files, plus query embedding on this deployment's own backend when you submit a search. No model runs in your browser."
+          : "precomputed files, no model runs in your browser. Free-text queries are matched by name; similarity comes from neighbour lists computed at build time."}
+      </p>
       <section className="card overflow-hidden">
         <h2 className="border-b border-line px-4 py-2.5 text-[15px] font-semibold">Embedding models</h2>
         <Scroll label="Embedding models" min="min-w-[720px]">

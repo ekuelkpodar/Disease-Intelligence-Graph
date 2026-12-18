@@ -6,7 +6,7 @@ import { comparePair, fusedNeighbours, layerHas, rankFusion, type LayerData } fr
 import { entityHref, href, setParams, useRoute } from "../../lib/router";
 import { CAT } from "../../lib/style";
 import { EVIDENCE_TEXT, isSemantic, v4Diseases, v4Layer, type V4Diseases } from "../../lib/v4";
-import { DiseasePicker, LayerEvidence, num, pc, rowOfId, SaveButton, Scroll, TD, TH, type ViewProps } from "./common";
+import { DiseasePicker, LayerEvidence, num, pc, rowOfId, SaveButton, Scroll, TD, TH, type ViewProps, Examples, exampleRows } from "./common";
 
 function parseWeights(s: string | null): Record<string, number> {
   const out: Record<string, number> = {};
@@ -62,9 +62,18 @@ export default function Similarity({ reg }: ViewProps) {
 
   return (
     <div data-ready="1" className="space-y-4">
-      <p className="max-w-3xl text-sm">Pick a disease to rank what is similar to it across layers, or pick two to see each layer side by side.
-        The fused score is <span className="whitespace-nowrap font-medium">S = Σ w·m·s / Σ w·m</span>: s is a layer's percentile score, m is 1 only when both
-        diseases have data in that layer, w is the weight you set. A layer with no data for either disease is left out, never counted as zero.</p>
+      <ol className="grid gap-2 text-sm sm:grid-cols-3" aria-label="How to use this page">
+        {["Pick a disease to rank what is most similar to it.", "Add a second disease to compare the pair layer by layer.", "Switch layers on or off, or change their weights, to see what drives the score."].map((t, i) => (
+          <li key={t} className="flex items-start gap-2 rounded-lg bg-panel px-3 py-2">
+            <span aria-hidden className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white">{i + 1}</span>{t}</li>
+        ))}
+      </ol>
+      <details className="max-w-3xl text-sm">
+        <summary className="cursor-pointer text-ink2 hover:text-ink">How the combined score is computed</summary>
+        <p className="mt-2">The fused score is <span className="whitespace-nowrap font-medium">S = Σ w·m·s / Σ w·m</span>: s is a layer's percentile score, m is 1 only when both
+          diseases have data in that layer, w is the weight you set. A layer with no data for either disease is left out, never counted as zero,
+          and the share of weight that had data (coverage) is shown beside every score.</p>
+      </details>
       <div className="grid gap-3 md:grid-cols-2">
         <DiseasePicker d={d} label="Disease A" value={a} onPick={(r) => setParams({ a: r === null ? null : d.ids[r] }, false)} />
         <DiseasePicker d={d} label="Disease B (optional)" value={b} onPick={(r) => setParams({ b: r === null ? null : d.ids[r] }, false)} />
@@ -83,8 +92,8 @@ export default function Similarity({ reg }: ViewProps) {
           <Scroll label="Layer weights" min="min-w-[560px]">
             <table className="w-full text-xs">
               <caption className="sr-only">Similarity layers: switch each on or off and set its weight</caption>
-              <thead className="text-ink2"><tr><th scope="col" className={TH}>Use</th><th scope="col" className={TH}>Layer</th><th scope="col" className={TH}>What a high score means</th>
-                <th scope="col" className={TH}>Diseases with data</th><th scope="col" className={TH}>Weight</th></tr></thead>
+              <thead className="text-ink2"><tr><th scope="col" className={TH}>Use</th><th scope="col" className={TH}>Layer</th><th scope="col" className={TH}>Weight</th>
+                <th scope="col" className={TH}>What a high score means</th><th scope="col" className={TH}>Diseases with data</th></tr></thead>
               <tbody>
                 {layers.map((la, i) => {
                   const on = !off.has(la.key), entry = reg.layers.find((l) => l.key === la.key);
@@ -92,8 +101,6 @@ export default function Similarity({ reg }: ViewProps) {
                     <tr key={la.key} className="border-t border-line" data-layer={la.key}>
                       <td className={TD}><input type="checkbox" checked={on} onChange={() => toggle(la.key)} aria-label={`Use ${la.label}`} /></td>
                       <th scope="row" className={`${TD} text-left font-medium`}><span aria-hidden className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm" style={{ background: CAT[i % CAT.length] }} />{la.label}</th>
-                      <td className={TD}><LayerEvidence ev={la.evidence} /></td>
-                      <td className={`${TD} tabular`}>{entry ? entry.withData.toLocaleString("en-US") : "–"}</td>
                       <td className={TD}>
                         <span className="flex items-center gap-2">
                           <input type="range" min={0} max={3} step={0.25} value={w[la.key] ?? 1} disabled={!on} aria-label={`Weight of ${la.label}`}
@@ -101,6 +108,8 @@ export default function Similarity({ reg }: ViewProps) {
                           <span className="tabular w-8">{on ? (w[la.key] ?? 1).toFixed(2) : "off"}</span>
                         </span>
                       </td>
+                      <td className={TD}><LayerEvidence ev={la.evidence} /></td>
+                      <td className={`${TD} tabular`}>{entry ? entry.withData.toLocaleString("en-US") : "–"}</td>
                     </tr>
                   );
                 })}
@@ -111,7 +120,8 @@ export default function Similarity({ reg }: ViewProps) {
             Rank fusion instead (reciprocal rank fusion, k = 60; uses ranks only, no weights)</label>
         </div>
       </Panel>
-      {a < 0 ? <Empty>Choose disease A to begin.</Empty>
+      {a < 0 ? <Empty>Choose disease A to begin.
+          <Examples label="or try" items={exampleRows(d, (r) => enabled.length > 0 && enabled.every((la) => layerHas(la, r))).map((r) => ({ text: d.names[r], onPick: () => setParams({ a: d.ids[r] }, false) }))} /></Empty>
         : b >= 0 ? <PairView d={d} layers={enabled} all={layers} off={off} a={a} b={b} w={w} exploratory={exploratory} state={state} />
         : rrf ? <RankView d={d} layers={enabled} a={a} label={label} state={state} />
         : <NeighbourView d={d} layers={enabled} a={a} w={w} exploratory={exploratory} state={state} />}

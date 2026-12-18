@@ -58,14 +58,14 @@ export default function Home() {
         </ul>
       </section>
 
-      <section aria-labelledby="start-h">
+      {(!h || h.stories.length > 0) && <section aria-labelledby="start-h">
         <h2 id="start-h" className="mb-4 text-xl font-semibold tracking-tight">Start here</h2>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {h ? h.stories.map((s) => <StoryCard key={s.key} s={s} />)
             : error ? <div className="md:col-span-2 xl:col-span-3"><ErrorBox error={error} retry={retry} what="the example stories" /></div>
             : [0, 1, 2].map((i) => <div key={i} className="skeleton h-[330px] rounded-xl" />)}
         </div>
-      </section>
+      </section>}
 
       {!h && !error && <div className="mt-12 h-[420px]" aria-hidden />}
       {h && (
