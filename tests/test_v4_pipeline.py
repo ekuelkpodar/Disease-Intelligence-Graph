@@ -84,6 +84,14 @@ def test_mentions_is_token_based():
     assert not truth.mentions("anything", "")
 
 
+def test_sparse_knn_finds_the_documents_sharing_words():
+    X = bench.lexical_matrix(["alpha beta", "alpha beta gamma", "delta epsilon", "delta epsilon zeta", "alpha delta"])
+    nbr = bench.sparse_knn(X, 1)
+    assert nbr[:4, 0].tolist() == [1, 0, 3, 2]
+    c = bench.sparse_pair_cosine(X, np.array([[0, 1], [0, 2]]))
+    assert c[0] > 0.5 and c[1] == 0
+
+
 def test_drop_and_hubness():
     nbr = np.array([[1, 2, 3], [0, 2, -1], [0, 1, 3], [0, 1, 2]], dtype=np.int32)
     out = bench.drop(nbr, [{2}, set(), {0, 1}, set()])
@@ -104,7 +112,8 @@ def test_benchmark_runs_and_reports_only_what_exists(world, tmp_path, monkeypatc
     assert "embeddinggemma-biomed" not in r["tasks"]["category"]["metrics"]["purity"]
     # diseases of a family share most words, so text neighbours recover the category far better than chance
     pur = r["tasks"]["category"]["metrics"]["purity"]
-    assert pur["tfidf"]["mean"] > pur["random"]["mean"]
+    assert pur["tfidf"]["mean"] > pur["random"]["mean"] and pur["tfidf_sparse"]["mean"] > pur["random"]["mean"]
+    assert {(p["a"], p["b"]) for p in r["paired"]} == {("tfidf", "tfidf_sparse")}       # every model is paired with the baseline
     assert r["dataset"]["hard_pairs"] == 3 and r["leakage"]["share_of_pairs_between_ontology_relatives"] == pytest.approx(6 / 9)
     assert {e["status"] for e in r["experiments"]} <= set(bench.STATUS)
     assert r["reproduction"]["status"] == "Pending data"

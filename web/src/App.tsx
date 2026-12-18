@@ -1,4 +1,4 @@
-import { FlaskConical, GitCompareArrows, Lightbulb, Map as MapIcon, Menu, Wrench, X, type LucideIcon } from "lucide-react";
+import { BrainCircuit, FlaskConical, GitCompareArrows, Lightbulb, Map as MapIcon, Menu, Wrench, X, type LucideIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { EvidenceLegend } from "./components/EvidenceLegend";
 import { PinTray } from "./components/PinTray";
@@ -25,11 +25,13 @@ const pages: Record<Page, React.LazyExoticComponent<() => React.JSX.Element>> = 
   foods: lazy(() => import("./pages/Foodome")),
   attention: lazy(() => import("./pages/Attention")),
   lifecourse: lazy(() => import("./pages/LifeCourse")),
+  intelligence: lazy(() => import("./pages/Intelligence")),
 };
 
 const NAV: { page: Page; label: string; icon: LucideIcon }[] = [
   { page: "compare", label: "Compare", icon: GitCompareArrows }, { page: "map", label: "Map", icon: MapIcon },
-  { page: "hypotheses", label: "Hypotheses", icon: Lightbulb }, { page: "tools", label: "Tools", icon: Wrench },
+  { page: "hypotheses", label: "Hypotheses", icon: Lightbulb }, { page: "intelligence", label: "Intelligence", icon: BrainCircuit },
+  { page: "tools", label: "Tools", icon: Wrench },
   { page: "methods", label: "Methods", icon: FlaskConical },
 ];
 

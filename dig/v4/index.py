@@ -42,7 +42,7 @@ def table(head: list[str], rows: list[list]) -> str:
 def models_table(b: dict) -> str:
     return table(["Model", "Identifier", "Status", "Licence", "Training cutoff", "Note"],
                  [[k, f"`{m['model_id']}`", m["status"], m.get("license", ""), m.get("knowledge_cutoff") or "not published",
-                   m.get("reason") or (f"{m.get('rows', 0):,} diseases, {m.get('dim')} dimensions" if m.get("rows") else "")]
+                   m.get("reason") or m.get("note") or (f"{m.get('rows', 0):,} diseases, {m.get('dim')} dimensions" if m.get("rows") else "")]
                   for k, m in b["models"].items()])
 
 
@@ -94,6 +94,8 @@ interval of its difference to the baseline excludes zero.
 
 {table(["Task", "Diseases", "Metric", *cols], rows)}
 ## Against the word-overlap baseline ({base}), paired over the same diseases
+
+{b.get("baseline_note", "")}
 
 {verdict}
 ## What each task is, and its caveat

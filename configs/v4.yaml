@@ -19,7 +19,7 @@ similarity:
 benchmark:
   k_neighbours: 50
   k_eval: 10
-  baseline: tfidf
+  baseline: tfidf_sparse            # plain TF-IDF cosine; `tfidf` (64-dimension SVD) is a second, weaker baseline
   bootstrap: 2000
   seed: 0
 vector_index:

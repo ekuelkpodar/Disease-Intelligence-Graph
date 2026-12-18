@@ -1,0 +1,21 @@
+{
+ "generated": "2026-12-18T08:11:53+00:00",
+ "files": {
+  "v4/diseases.json.gz": 295273,
+  "v4/layers/drugs.json.gz": 54842,
+  "v4/layers/genes.json.gz": 144814,
+  "v4/layers/gwas.json.gz": 26611,
+  "v4/layers/ontology.json.gz": 752485,
+  "v4/layers/pathways.json.gz": 628581,
+  "v4/layers/phenotypes.json.gz": 937947,
+  "v4/layers/semantic_pubmedbert.json.gz": 2998752,
+  "v4/layers/semantic_tfidf.json.gz": 2791915,
+  "v4/atlas_pubmedbert.json.gz": 160722,
+  "v4/atlas_tfidf.json.gz": 161464,
+  "v4/concordance.json.gz": 131916,
+  "v4/benchmark.json.gz": 13800,
+  "v4/registry.json.gz": 2042
+ },
+ "refused": [],
+ "bytes": 9101164
+}

@@ -1,0 +1,649 @@
+{
+ "generated": "2026-12-18T08:02:42+00:00",
+ "k": 20,
+ "diseases": 22890,
+ "layers": [
+  {
+   "key": "semantic_pubmedbert",
+   "label": "Text similarity (pubmedbert)",
+   "evidence": "semantic_similarity",
+   "k": 20,
+   "diseases_with_data": 22890,
+   "diseases": 22890,
+   "pairs": 332855,
+   "measure": "cosine",
+   "normalisation": "percentile",
+   "model_id": "NeuML/pubmedbert-base-embeddings",
+   "revision": "b79526d6ef3645e0df4530322e266f24c829f5ef",
+   "dim": 768,
+   "template": "disease/definition_synonyms@1",
+   "collection": "disease__definition_synonyms__pubmedbert__768__none",
+   "source": "MONDO text"
+  },
+  {
+   "key": "semantic_tfidf",
+   "label": "Text similarity (tfidf)",
+   "evidence": "semantic_similarity",
+   "k": 20,
+   "diseases_with_data": 22890,
+   "diseases": 22890,
+   "pairs": 347996,
+   "measure": "cosine",
+   "normalisation": "percentile",
+   "model_id": "dig/tfidf-svd",
+   "revision": "v2-map",
+   "dim": 64,
+   "template": "disease/definition_synonyms@1",
+   "collection": "disease__definition_synonyms__tfidf__64__document",
+   "source": "MONDO text"
+  },
+  {
+   "key": "ontology",
+   "label": "MONDO ancestry",
+   "evidence": "ontology",
+   "k": 20,
+   "diseases_with_data": 22890,
+   "diseases": 22890,
+   "pairs": 168100,
+   "measure": "Jaccard",
+   "normalisation": "percentile",
+   "min_shared": 2,
+   "source": "MONDO IS_A",
+   "max_descendants_of_a_shared_class": 200
+  },
+  {
+   "key": "genes",
+   "label": "Shared causal genes",
+   "evidence": "curated",
+   "k": 20,
+   "diseases_with_data": 7014,
+   "diseases": 22890,
+   "pairs": 19570,
+   "measure": "edge weight",
+   "normalisation": "percentile",
+   "source": "reports/netsci/projection_genes.parquet",
+   "weight": "number of shared CAUSED_BY_GENE genes",
+   "pairs_in_table": 19850,
+   "availability": "diseases that appear in the table"
+  },
+  {
+   "key": "gwas",
+   "label": "Shared GWAS genes",
+   "evidence": "statistical",
+   "k": 20,
+   "diseases_with_data": 622,
+   "diseases": 22890,
+   "pairs": 814,
+   "measure": "edge weight",
+   "normalisation": "percentile",
+   "source": "reports/netsci/projection_gwas.parquet",
+   "weight": "cosine of GWAS gene sets (locus-to-gene score above the v1 cut)",
+   "pairs_in_table": 814,
+   "availability": "diseases that appear in the table"
+  },
+  {
+   "key": "phenotypes",
+   "label": "Shared phenotypes",
+   "evidence": "mixed",
+   "k": 20,
+   "diseases_with_data": 9991,
+   "diseases": 22890,
+   "pairs": 83949,
+   "measure": "edge weight",
+   "normalisation": "percentile",
+   "source": "reports/netsci/projection_symptoms.parquet",
+   "weight": "cosine of HPO phenotype profiles propagated up the ontology; curated and text-mined links were not separated in v1",
+   "pairs_in_table": 130892,
+   "availability": "diseases that appear in the table"
+  },
+  {
+   "key": "drugs",
+   "label": "Shared approved drugs",
+   "evidence": "curated",
+   "k": 20,
+   "diseases_with_data": 1137,
+   "diseases": 22890,
+   "pairs": 9036,
+   "measure": "edge weight",
+   "normalisation": "percentile",
+   "source": "reports/netsci/projection_drugs.parquet",
+   "weight": "number of shared curated TREATED_BY drugs",
+   "pairs_in_table": 13001,
+   "availability": "diseases that appear in the table"
+  },
+  {
+   "key": "pathways",
+   "label": "Shared pathways",
+   "evidence": "curated",
+   "k": 20,
+   "diseases_with_data": 8007,
+   "diseases": 22890,
+   "pairs": 84705,
+   "measure": "edge weight",
+   "normalisation": "percentile",
+   "source": "reports/netsci/projection_pathways.parquet",
+   "weight": "cosine of Reactome pathway profiles of the diseases' genes",
+   "pairs_in_table": 154808,
+   "availability": "diseases that appear in the table"
+  }
+ ],
+ "pending_layers": [
+  {
+   "key": "semantic_sapbert",
+   "status": "Pending data",
+   "reason": "no embedding collection has been built for this model"
+  },
+  {
+   "key": "semantic_embeddinggemma-biomed",
+   "status": "Pending model access",
+   "reason": "no embedding collection has been built for this model"
+  }
+ ],
+ "overlap": [
+  {
+   "a": "semantic_pubmedbert",
+   "b": "semantic_tfidf",
+   "diseases_with_both": 22890,
+   "edges_a": 332855,
+   "edges_b": 347996,
+   "shared": 76077,
+   "jaccard": 0.12579409829126253
+  },
+  {
+   "a": "semantic_pubmedbert",
+   "b": "ontology",
+   "diseases_with_both": 22890,
+   "edges_a": 332855,
+   "edges_b": 168100,
+   "shared": 71635,
+   "jaccard": 0.1668568899655269
+  },
+  {
+   "a": "semantic_pubmedbert",
+   "b": "genes",
+   "diseases_with_both": 7014,
+   "edges_a": 62315,
+   "edges_b": 19570,
+   "shared": 5011,
+   "jaccard": 0.06518458776699534
+  },
+  {
+   "a": "semantic_pubmedbert",
+   "b": "gwas",
+   "diseases_with_both": 622,
+   "edges_a": 1167,
+   "edges_b": 814,
+   "shared": 260,
+   "jaccard": 0.15107495642068564
+  },
+  {
+   "a": "semantic_pubmedbert",
+   "b": "phenotypes",
+   "diseases_with_both": 9991,
+   "edges_a": 105132,
+   "edges_b": 83949,
+   "shared": 17566,
+   "jaccard": 0.10241669824796665
+  },
+  {
+   "a": "semantic_pubmedbert",
+   "b": "drugs",
+   "diseases_with_both": 1137,
+   "edges_a": 2975,
+   "edges_b": 9036,
+   "shared": 1107,
+   "jaccard": 0.10152237710931768
+  },
+  {
+   "a": "semantic_pubmedbert",
+   "b": "pathways",
+   "diseases_with_both": 8007,
+   "edges_a": 67801,
+   "edges_b": 84705,
+   "shared": 8365,
+   "jaccard": 0.0580334533547013
+  },
+  {
+   "a": "semantic_tfidf",
+   "b": "ontology",
+   "diseases_with_both": 22890,
+   "edges_a": 347996,
+   "edges_b": 168100,
+   "shared": 33794,
+   "jaccard": 0.07006813158560404
+  },
+  {
+   "a": "semantic_tfidf",
+   "b": "genes",
+   "diseases_with_both": 7014,
+   "edges_a": 59450,
+   "edges_b": 19570,
+   "shared": 2091,
+   "jaccard": 0.027180907070155597
+  },
+  {
+   "a": "semantic_tfidf",
+   "b": "gwas",
+   "diseases_with_both": 622,
+   "edges_a": 1085,
+   "edges_b": 814,
+   "shared": 95,
+   "jaccard": 0.05266075388026607
+  },
+  {
+   "a": "semantic_tfidf",
+   "b": "phenotypes",
+   "diseases_with_both": 9991,
+   "edges_a": 103078,
+   "edges_b": 83949,
+   "shared": 10897,
+   "jaccard": 0.061869073979447
+  },
+  {
+   "a": "semantic_tfidf",
+   "b": "drugs",
+   "diseases_with_both": 1137,
+   "edges_a": 2637,
+   "edges_b": 9036,
+   "shared": 411,
+   "jaccard": 0.03649440596696857
+  },
+  {
+   "a": "semantic_tfidf",
+   "b": "pathways",
+   "diseases_with_both": 8007,
+   "edges_a": 63634,
+   "edges_b": 84705,
+   "shared": 4392,
+   "jaccard": 0.030511229827644898
+  },
+  {
+   "a": "ontology",
+   "b": "genes",
+   "diseases_with_both": 7014,
+   "edges_a": 33763,
+   "edges_b": 19570,
+   "shared": 4885,
+   "jaccard": 0.10082975561426684
+  },
+  {
+   "a": "ontology",
+   "b": "gwas",
+   "diseases_with_both": 622,
+   "edges_a": 483,
+   "edges_b": 814,
+   "shared": 145,
+   "jaccard": 0.12586805555555555
+  },
+  {
+   "a": "ontology",
+   "b": "phenotypes",
+   "diseases_with_both": 9991,
+   "edges_a": 50546,
+   "edges_b": 83949,
+   "shared": 13410,
+   "jaccard": 0.11074864764421687
+  },
+  {
+   "a": "ontology",
+   "b": "drugs",
+   "diseases_with_both": 1137,
+   "edges_a": 1332,
+   "edges_b": 9036,
+   "shared": 576,
+   "jaccard": 0.058823529411764705
+  },
+  {
+   "a": "ontology",
+   "b": "pathways",
+   "diseases_with_both": 8007,
+   "edges_a": 36029,
+   "edges_b": 84705,
+   "shared": 7361,
+   "jaccard": 0.06492727545359124
+  },
+  {
+   "a": "genes",
+   "b": "gwas",
+   "diseases_with_both": 78,
+   "edges_a": 61,
+   "edges_b": 20,
+   "shared": 6,
+   "jaccard": 0.08
+  },
+  {
+   "a": "genes",
+   "b": "phenotypes",
+   "diseases_with_both": 5731,
+   "edges_a": 10758,
+   "edges_b": 36667,
+   "shared": 2409,
+   "jaccard": 0.053514306024524616
+  },
+  {
+   "a": "genes",
+   "b": "drugs",
+   "diseases_with_both": 225,
+   "edges_a": 260,
+   "edges_b": 368,
+   "shared": 69,
+   "jaccard": 0.12343470483005367
+  },
+  {
+   "a": "genes",
+   "b": "pathways",
+   "diseases_with_both": 5913,
+   "edges_a": 17389,
+   "edges_b": 52197,
+   "shared": 11244,
+   "jaccard": 0.19272565218881765
+  },
+  {
+   "a": "gwas",
+   "b": "phenotypes",
+   "diseases_with_both": 73,
+   "edges_a": 29,
+   "edges_b": 25,
+   "shared": 6,
+   "jaccard": 0.125
+  },
+  {
+   "a": "gwas",
+   "b": "drugs",
+   "diseases_with_both": 280,
+   "edges_a": 182,
+   "edges_b": 1243,
+   "shared": 89,
+   "jaccard": 0.06661676646706587
+  },
+  {
+   "a": "gwas",
+   "b": "pathways",
+   "diseases_with_both": 580,
+   "edges_a": 725,
+   "edges_b": 2305,
+   "shared": 541,
+   "jaccard": 0.21735636801928485
+  },
+  {
+   "a": "phenotypes",
+   "b": "drugs",
+   "diseases_with_both": 265,
+   "edges_a": 151,
+   "edges_b": 303,
+   "shared": 48,
+   "jaccard": 0.11822660098522167
+  },
+  {
+   "a": "phenotypes",
+   "b": "pathways",
+   "diseases_with_both": 5836,
+   "edges_a": 34107,
+   "edges_b": 48284,
+   "shared": 3937,
+   "jaccard": 0.050182272414408445
+  },
+  {
+   "a": "drugs",
+   "b": "pathways",
+   "diseases_with_both": 667,
+   "edges_a": 4414,
+   "edges_b": 2240,
+   "shared": 408,
+   "jaccard": 0.06532180595581172
+  }
+ ],
+ "thresholds": {
+  "semantic": 0.5,
+  "network": 0.5,
+  "scale": "percentile among each layer's stored pairs"
+ },
+ "concordance": {
+  "semantic_pubmedbert": {
+   "ontology": {
+    "pairs": 434320,
+    "diseases_with_both": 22890,
+    "by_quadrant": {
+     "A": 48961,
+     "B": 104434,
+     "C": 38591,
+     "D": 242334
+    },
+    "by_origin": {
+     "both": 71635,
+     "semantic": 261220,
+     "network": 96465,
+     "background": 5000
+    },
+    "background_spearman": 0.037932263555026303,
+    "approximate_pairs": 0
+   },
+   "genes": {
+    "pairs": 81874,
+    "diseases_with_both": 7014,
+    "by_quadrant": {
+     "A": 4796,
+     "B": 35779,
+     "C": 14774,
+     "D": 26525
+    },
+    "by_origin": {
+     "both": 5011,
+     "semantic": 57304,
+     "network": 14559,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 62304
+   },
+   "gwas": {
+    "pairs": 6721,
+    "diseases_with_both": 622,
+    "by_quadrant": {
+     "A": 100,
+     "B": 468,
+     "C": 308,
+     "D": 5845
+    },
+    "by_origin": {
+     "both": 260,
+     "semantic": 907,
+     "network": 554,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 5907
+   },
+   "phenotypes": {
+    "pairs": 176515,
+    "diseases_with_both": 9991,
+    "by_quadrant": {
+     "A": 15593,
+     "B": 52131,
+     "C": 22810,
+     "D": 85981
+    },
+    "by_origin": {
+     "both": 17566,
+     "semantic": 87566,
+     "network": 66383,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 92566
+   },
+   "drugs": {
+    "pairs": 15904,
+    "diseases_with_both": 1137,
+    "by_quadrant": {
+     "A": 684,
+     "B": 656,
+     "C": 8352,
+     "D": 6212
+    },
+    "by_origin": {
+     "both": 1107,
+     "semantic": 1868,
+     "network": 7929,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 6868
+   },
+   "pathways": {
+    "pairs": 149141,
+    "diseases_with_both": 8007,
+    "by_quadrant": {
+     "A": 5604,
+     "B": 34408,
+     "C": 31928,
+     "D": 77201
+    },
+    "by_origin": {
+     "both": 8365,
+     "semantic": 59436,
+     "network": 76340,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 64436
+   }
+  },
+  "semantic_tfidf": {
+   "ontology": {
+    "pairs": 487302,
+    "diseases_with_both": 22890,
+    "by_quadrant": {
+     "A": 29192,
+     "B": 133988,
+     "C": 58342,
+     "D": 265780
+    },
+    "by_origin": {
+     "both": 33794,
+     "semantic": 314202,
+     "network": 134306,
+     "background": 5000
+    },
+    "background_spearman": 0.024236504049501253,
+    "approximate_pairs": 0
+   },
+   "genes": {
+    "pairs": 81929,
+    "diseases_with_both": 7014,
+    "by_quadrant": {
+     "A": 1313,
+     "B": 31617,
+     "C": 18257,
+     "D": 30742
+    },
+    "by_origin": {
+     "both": 2091,
+     "semantic": 57359,
+     "network": 17479,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 62359
+   },
+   "gwas": {
+    "pairs": 6804,
+    "diseases_with_both": 622,
+    "by_quadrant": {
+     "A": 37,
+     "B": 587,
+     "C": 371,
+     "D": 5809
+    },
+    "by_origin": {
+     "both": 95,
+     "semantic": 990,
+     "network": 719,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 5990
+   },
+   "phenotypes": {
+    "pairs": 181130,
+    "diseases_with_both": 9991,
+    "by_quadrant": {
+     "A": 9134,
+     "B": 45225,
+     "C": 29269,
+     "D": 97502
+    },
+    "by_origin": {
+     "both": 10897,
+     "semantic": 92181,
+     "network": 73052,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 97181
+   },
+   "drugs": {
+    "pairs": 16262,
+    "diseases_with_both": 1137,
+    "by_quadrant": {
+     "A": 305,
+     "B": 964,
+     "C": 8731,
+     "D": 6262
+    },
+    "by_origin": {
+     "both": 411,
+     "semantic": 2226,
+     "network": 8625,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 7226
+   },
+   "pathways": {
+    "pairs": 148947,
+    "diseases_with_both": 8007,
+    "by_quadrant": {
+     "A": 3050,
+     "B": 29378,
+     "C": 34482,
+     "D": 82037
+    },
+    "by_origin": {
+     "both": 4392,
+     "semantic": 59242,
+     "network": 80313,
+     "background": 5000
+    },
+    "background_spearman": null,
+    "approximate_pairs": 64242
+   }
+  }
+ },
+ "participation": {
+  "layers": [
+   "ontology",
+   "genes",
+   "gwas",
+   "phenotypes",
+   "drugs",
+   "pathways"
+  ],
+  "diseases_with_a_neighbour": 20012,
+  "mean": 0.33012164067333777,
+  "share_in_one_layer_only": 0.45477713371976813
+ },
+ "coverage": {
+  "network_layers": 6,
+  "diseases_by_number_of_network_layers_with_data": {
+   "0": 0,
+   "1": 10167,
+   "2": 4042,
+   "3": 3526,
+   "4": 4964,
+   "5": 170,
+   "6": 21
+  }
+ },
+ "primary_semantic": "semantic_pubmedbert"
+}

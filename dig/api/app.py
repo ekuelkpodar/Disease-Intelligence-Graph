@@ -1,14 +1,15 @@
 """Optional backend for the v4 pages: read-only, local files only.
 
     pip install '.[api]'
-    DIG_API_MODEL=pubmedbert uvicorn dig.api.app:app --port 8000          (then build the app with VITE_API_BASE)
+    DIG_API_MODEL=pubmedbert uvicorn dig.api.app:app --port 8000 --no-access-log     (then build the app with VITE_API_BASE)
 
 What it is for: the static site cannot embed a query, so free-text semantic search needs a process that holds a model.
 Everything else the pages show comes from the static files and works without this.
 
 Defaults that matter:
   - no model is loaded unless DIG_API_MODEL names one, and only if its weights are already cached (nothing is downloaded);
-  - no uploads, no writes, no telemetry, no call to any outside service; queries are not logged;
+  - no uploads, no writes, no telemetry, no call to any outside service; the code logs no query (start the server with
+    --no-access-log, as `make v4-api` does, or its access log will hold query strings);
   - CORS allows only the origins in DIG_API_ORIGINS (comma-separated; default: none, same-origin only);
   - requests are bounded (query length, limit) and each route validates its input;
   - results carry their basis. Text similarity is never returned as a relationship.

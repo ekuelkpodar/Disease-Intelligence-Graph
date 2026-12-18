@@ -4,13 +4,15 @@
 //   #/disease/MONDO:0004979    entity pages: disease, gene, drug, phenotype, pathway
 //   #/compare?ids=a,b          cross-cutting tools: compare, map, hypotheses, methods
 //   #/lifecourse?c=3&code=G20  life-course view: selected community and ICD-10 code
+//   #/intelligence[/<view>]    v4 Biomedical Intelligence section; the sub-view (atlas, similarity, concordance,
+//                              search, evaluation, registry, workspace) is the route id
 // v1 links (#/explorer?d=..., #/modules?a=..., ...) are redirected to their v2 equivalents.
 import { useEffect, useState } from "react";
 
 export const ENTITY_PAGES = ["disease", "gene", "drug", "phenotype", "pathway"] as const;
 export const TOOL_PAGES = ["compare", "map", "hypotheses", "methods", "tools", "builder", "sandbox", "foods", "attention", "lifecourse"] as const;
 export type EntityPage = (typeof ENTITY_PAGES)[number];
-export type Page = "home" | EntityPage | (typeof TOOL_PAGES)[number];
+export type Page = "home" | EntityPage | (typeof TOOL_PAGES)[number] | "intelligence";
 
 export interface Route { page: Page; id: string | null; params: URLSearchParams }
 
@@ -46,6 +48,7 @@ export function parse(hash = location.hash): Route {
   const [head, ...rest] = path.split("/");
   const id = rest.length ? decodeURIComponent(rest.join("/")) : null;
   if ((ENTITY_PAGES as readonly string[]).includes(head) && id) return { page: head as EntityPage, id, params };
+  if (head === "intelligence") return { page: "intelligence", id, params };
   if ((TOOL_PAGES as readonly string[]).includes(head)) return { page: head as Page, id: null, params };
   return { page: "home", id: null, params };
 }

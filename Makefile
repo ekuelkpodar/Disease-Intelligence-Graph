@@ -124,7 +124,7 @@ v4-fixtures:         ## v4: regenerate the synthetic app fixtures (web/e2e/fixtu
 	$(PY) -c "from pathlib import Path; from dig import web_v4; print(web_v4.fixture(Path('web/e2e/fixtures')))"
 
 v4-api:              ## v4: optional read-only backend on localhost:8000 (needs the api extra)
-	.venv/bin/uvicorn dig.api.app:app --host 127.0.0.1 --port 8000
+	.venv/bin/uvicorn dig.api.app:app --host 127.0.0.1 --port 8000 --no-access-log
 
 test:
 	$(PY) -m pytest -q

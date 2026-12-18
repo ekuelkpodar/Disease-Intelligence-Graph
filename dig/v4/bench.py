@@ -39,7 +39,11 @@ from . import truth
 K_NN, K_EVAL = 50, 10
 TEMPLATE = "definition_synonyms"
 MODELS = ("tfidf", "pubmedbert", "sapbert", "embeddinggemma-biomed")
-BASELINE = "tfidf"
+# The word-overlap baseline every encoder is compared with: plain TF-IDF cosine over the same texts, no reduction.
+# `tfidf` (the v2 Map's 64-dimension SVD of it) is kept as a second, weaker baseline. The sparse baseline was added
+# on 2026-12-18 after the first run showed that the 64-dimension one is easy to beat; a stronger baseline can only
+# make the encoders look less good.
+BASELINE = "tfidf_sparse"
 ABLATION = (("tfidf", "name"), ("tfidf", "definition"), ("tfidf", TEMPLATE),
             ("pubmedbert", "name"), ("pubmedbert", "definition"), ("pubmedbert", TEMPLATE),
             ("sapbert", "name"), ("sapbert", TEMPLATE))
@@ -72,6 +76,31 @@ TASK_NOTES = {
 def knn(V: np.ndarray, k: int = K_NN) -> np.ndarray:
     ix = ExactIndex(np.asarray(V), [str(i) for i in range(len(V))], {})
     return ix.knn_graph(k)[0]
+
+
+def lexical_matrix(texts: list[str]):
+    """Row-normalised TF-IDF (1-2 grams, the same settings as the `tfidf` provider), kept sparse."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    return TfidfVectorizer(ngram_range=(1, 2), min_df=2 if len(texts) > 50 else 1, sublinear_tf=True,
+                           stop_words="english").fit_transform(texts).tocsr().astype(np.float32)
+
+
+def sparse_knn(X, k: int = K_NN, block: int = 1024) -> np.ndarray:
+    n = X.shape[0]
+    k = min(k, n - 1)
+    out = np.empty((n, k), dtype=np.int32)
+    XT = X.T.tocsr()
+    for s in range(0, n, block):
+        S = (X[s:s + block] @ XT).toarray()
+        S[np.arange(S.shape[0]), np.arange(s, s + S.shape[0])] = -np.inf
+        part = np.argpartition(-S, k - 1, axis=1)[:, :k]
+        order = np.argsort(-np.take_along_axis(S, part, 1), axis=1, kind="stable")
+        out[s:s + block] = np.take_along_axis(part, order, 1)
+    return out
+
+
+def sparse_pair_cosine(X, pairs: np.ndarray) -> np.ndarray:
+    return np.asarray(X[pairs[:, 0]].multiply(X[pairs[:, 1]]).sum(1)).ravel() if len(pairs) else np.empty(0)
 
 
 def drop(nbr: np.ndarray, banned: list[set[int]]) -> np.ndarray:
@@ -181,12 +210,12 @@ def hubness(nbr: np.ndarray) -> dict:
             "skewness": float(((indeg - indeg.mean()) ** 3).mean() / max(indeg.std(), 1e-12) ** 3)}
 
 
-def pair_auroc(V: np.ndarray, ref: Reference) -> dict:
+def pair_auroc(V, ref: Reference, cosine=eb.pair_cosine) -> dict:
     pos, neg = eb.sharing_pairs(ref.by_gene, len(ref.ids))
     if not len(pos) or not len(neg):
         return {"n_pos": 0}
     hard = np.array([b in ref.gene_hard[a] for a, b in pos])
-    sp, sn = eb.pair_cosine(V, pos), eb.pair_cosine(V, neg)
+    sp, sn = cosine(V, pos), cosine(V, neg)
     return {"n_pos": len(pos), "n_neg": len(neg), "auroc": eb.auroc(sp, sn),
             "n_pos_hard": int(hard.sum()), "auroc_hard": eb.auroc(sp[hard], sn) if hard.any() else None}
 
@@ -240,13 +269,23 @@ def run(root: Path | None = None, out: Path | None = OUT, log=print) -> dict:
             out.write_text(json.dumps(res, indent=1))
         return res
 
-    ids = sorted(set.intersection(*(set(cols[m].ids()) for m in built)))
+    ids = sorted(set.intersection(*(set(cols[m].ids()) for m in built)) & set(texts))
     ref = Reference(ids, texts)
     res["dataset"] = {"source": "MONDO " + str(truth.diseases()["source_version"][0]), **ref.counts()}
     log(f"benchmark on {len(ids):,} diseases, models: {', '.join(built)}")
     pq: dict[str, dict[str, np.ndarray]] = {"random": ref.per_query(eb.random_neighbours(len(ids), K_NN))}
     res["hubness"], res["pair_auroc"], res["cluster"] = {}, {}, {}
-    for m in built:
+    X = lexical_matrix([texts[i] for i in ids])
+    nbr = sparse_knn(X)
+    pq[BASELINE] = ref.per_query(nbr)
+    res["hubness"][BASELINE] = hubness(nbr)
+    res["pair_auroc"][BASELINE] = pair_auroc(X, ref, sparse_pair_cosine)
+    res["models"] = {BASELINE: {"model_id": "dig/tfidf-sparse", "revision": "1", "license": "n/a (computed from the corpus)",
+                                "knowledge_cutoff": "the corpus itself", "gated": False, "status": "Completed on real data",
+                                "rows": len(ids), "dim": int(X.shape[1]),
+                                "note": "word-overlap baseline: TF-IDF cosine, 1-2 grams, not reduced"}, **res["models"]}
+    built = [BASELINE, *built]
+    for m in built[1:]:
         V = _aligned(cols[m], ids)
         nbr = knn(V)
         pq[m] = ref.per_query(nbr)
@@ -272,6 +311,8 @@ def run(root: Path | None = None, out: Path | None = OUT, log=print) -> dict:
             res["paired"].append({"metric": name, "a": a, "b": b, **eb.paired_bootstrap(pq[a][name], pq[b][name])})
     res["experiments"].append({"name": "disease neighbour benchmark", "status": "Completed on real data",
                                "models": built, "diseases": len(ids)})
+    res["baseline_note"] = ("The baseline is plain TF-IDF cosine over the same texts (tfidf_sparse). It was added after the "
+                            "first run, when the 64-dimension TF-IDF (tfidf, kept in the tables) proved easy to beat.")
 
     # template ablation on the diseases every template can describe (those with a definition)
     abl_cols = {(m, t): _collection(m, t, root) for m, t in ABLATION}
@@ -292,10 +333,10 @@ def run(root: Path | None = None, out: Path | None = OUT, log=print) -> dict:
     res["experiments"].append({"name": "template ablation", "status": res["ablation"]["status"]})
 
     # reproduction of the v2 Map check (reports/v2/map.json) on the Map's own disease list
-    res["reproduction"] = reproduction(cols, built)
+    res["reproduction"] = reproduction(cols, built[1:])
     res["experiments"].append({"name": "reproduction of the v2 Map neighbour check", "status": res["reproduction"]["status"]})
 
-    res["index"] = index_benchmark(cols, built)
+    res["index"] = index_benchmark(cols, built[1:])
     res["experiments"].append({"name": "vector index benchmark", "status": res["index"]["status"]})
     res["leakage"] = leakage(ref, built)
     res["resources"] = resources(root)
@@ -317,7 +358,7 @@ def reproduction(cols: dict, built: list[str]) -> dict:
     out: dict = {"status": "Partially completed", "metric": "share of the 10 nearest neighbours in the same top category",
                  "map_diseases": table.height, "rows": {},
                  "differences": "The v2 run embedded the Map's own text block and reduced it to 64 dimensions before "
-                                "the neighbour search; this run uses the v4 template at full dimension. The disease "
+                                "the neighbour search; this run uses the v4 template and each collection's own dimension. The disease "
                                 "list is the Map's, where every listed disease still exists in MONDO. So this checks "
                                 "that the earlier result holds up, not that the numbers match."}
     for m, key in want.items():
@@ -362,8 +403,10 @@ def machine() -> dict:
 def leakage(ref: Reference, built: list[str]) -> dict:
     c = ref.counts()
     return {
-        "models": {m: {"knowledge_cutoff": SPECS[m].knowledge_cutoff or "not published",
-                       "treated_as": "has seen everything public before its release"} for m in built},
+        "models": {m: ({"knowledge_cutoff": SPECS[m].knowledge_cutoff or "not published",
+                        "treated_as": "has seen everything public before its release"} if m in SPECS and SPECS[m].key != "tfidf"
+                       else {"knowledge_cutoff": "none: fitted on the benchmark's own texts", "treated_as": "knows only the corpus"})
+                   for m in built},
         "time_split": "No prospective (time-split) task was run in v4. A language-model embedding used as a feature on "
                       "the dig.eval time split would be leaky unless the model's training cutoff is before the split "
                       "date; no model here publishes one, so any such run must be labelled contaminated.",

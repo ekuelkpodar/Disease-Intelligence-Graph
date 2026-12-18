@@ -156,3 +156,39 @@ files that are no longer in the bundle are removed from the bucket.
   times are not covered by `reports/web_performance.json`.
 - The names are set at the top of `scripts/deploy_cloudflare.sh` and can be overridden with `DIG_DOMAIN`,
   `DIG_DATA_HOST`, `DIG_R2_BUCKET`, `DIG_PAGES_PROJECT` and `DIG_RCLONE_REMOTE`.
+
+## v4: the Intelligence section
+
+Nothing in v4 has been deployed, and nothing here adds a cost. The section is part of the same static app and reads
+`data/v4/*.json.gz` from wherever `VITE_DATA_BASE` points.
+
+**Static (default).** On the build machine, after the usual bundle:
+
+```bash
+make v4-embeddings     # MONDO diseases with the approved local encoders (CPU)
+make v4-similarity     # layers, concordance, atlas
+make v4-bench          # reports/v4
+make v4-web            # web/public/data/v4, shippable artifacts only
+```
+
+`make v4-web` writes `reports/v4/web_export.json` with the files, their sizes and anything it refused. Read the
+`refused` list before publishing. `make web-audit` has no v4 rule yet: the v4 files hold MONDO ids, names, categories,
+neighbour rows and scores, and benchmark tables, and are built from MONDO and the committed projections only.
+If the v4 files are absent, the section shows the usual "not part of this build" message and the rest of the app is
+unaffected.
+
+**With a local backend (optional).** Free-text semantic search needs a process that holds a model:
+
+```bash
+pip install -e ".[api,embed]"
+DIG_API_MODEL=pubmedbert DIG_API_ORIGINS=http://localhost:5173 make v4-api
+# in web/.env.local:  VITE_API_BASE=http://localhost:8000
+```
+
+The backend is read-only, calls nothing outside the machine and has no authentication. Keep it on localhost.
+
+**Hosted backend.** Not built. It would add a recurring cost and needs decisions on authentication and on who may
+query; ask before starting it.
+
+**EmbeddingGemma for Biomedicine.** Layers made with it are refused by `make v4-web` until the publication question in
+`sources.yaml` is decided (`docs/embeddinggemma_integration.md`).

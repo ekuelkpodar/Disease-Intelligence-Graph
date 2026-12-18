@@ -1,0 +1,2417 @@
+{
+ "generated": "2026-12-18T08:09:46+00:00",
+ "status_labels": [
+  "Completed on real data",
+  "Completed on synthetic fixtures",
+  "Partially completed",
+  "Pending data",
+  "Pending model access",
+  "Failed",
+  "Inconclusive"
+ ],
+ "parameters": {
+  "k_neighbours": 50,
+  "k_eval": 10,
+  "template": "disease/definition_synonyms@1",
+  "bootstrap": 2000,
+  "seed": 0,
+  "baseline": "tfidf_sparse"
+ },
+ "models": {
+  "tfidf_sparse": {
+   "model_id": "dig/tfidf-sparse",
+   "revision": "1",
+   "license": "n/a (computed from the corpus)",
+   "knowledge_cutoff": "the corpus itself",
+   "gated": false,
+   "status": "Completed on real data",
+   "rows": 22890,
+   "dim": 68079,
+   "note": "word-overlap baseline: TF-IDF cosine, 1-2 grams, not reduced"
+  },
+  "tfidf": {
+   "model_id": "dig/tfidf-svd",
+   "revision": "v2-map",
+   "license": "n/a (computed from the corpus)",
+   "knowledge_cutoff": "the corpus itself",
+   "gated": false,
+   "status": "Completed on real data",
+   "collection": "disease__definition_synonyms__tfidf__64__document",
+   "dim": 64,
+   "rows": 22890
+  },
+  "pubmedbert": {
+   "model_id": "NeuML/pubmedbert-base-embeddings",
+   "revision": "b79526d6ef3645e0df4530322e266f24c829f5ef",
+   "license": "Apache-2.0",
+   "knowledge_cutoff": null,
+   "gated": false,
+   "status": "Completed on real data",
+   "collection": "disease__definition_synonyms__pubmedbert__768__none",
+   "dim": 768,
+   "rows": 22890
+  },
+  "sapbert": {
+   "model_id": "cambridgeltl/SapBERT-from-PubMedBERT-fulltext",
+   "revision": "090663c3ae57bf35ffe4d0d468a2a88d03051a4d",
+   "license": "Apache-2.0",
+   "knowledge_cutoff": null,
+   "gated": false,
+   "status": "Pending data",
+   "reason": "no embedding collection has been built (dig embeddings build)"
+  },
+  "embeddinggemma-biomed": {
+   "model_id": "google/embeddinggemma-biomed",
+   "revision": "a25d1dc4e8aa30d1c18f0dec5562e8fdeb08ef56",
+   "license": "Health AI Developer Foundations Terms of Use",
+   "knowledge_cutoff": null,
+   "gated": true,
+   "status": "Pending model access",
+   "reason": "google/embeddinggemma-biomed is gated on Hugging Face: its terms (Health AI Developer Foundations Terms of Use) must be accepted by the account holder and a token provided (HF_TOKEN). No weights were available, so no number exists."
+  }
+ },
+ "tasks": {
+  "category": {
+   "description": "Share of the 10 nearest neighbours in the same top MONDO category.",
+   "caveat": "The category is derived from the ontology the text comes from, and category words appear in names.",
+   "status": "Completed on real data",
+   "metrics": {
+    "purity": {
+     "random": {
+      "mean": 0.10447356924421144,
+      "lo": 0.10289635211882919,
+      "hi": 0.10605067715159458,
+      "n": 22890
+     },
+     "tfidf_sparse": {
+      "mean": 0.6750720838794234,
+      "lo": 0.6708640235910878,
+      "hi": 0.6794979248580166,
+      "n": 22890
+     },
+     "tfidf": {
+      "mean": 0.5736260375709917,
+      "lo": 0.5686277850589777,
+      "hi": 0.5785757972913935,
+      "n": 22890
+     },
+     "pubmedbert": {
+      "mean": 0.7280559196155527,
+      "lo": 0.7237875709916994,
+      "hi": 0.7323157492354742,
+      "n": 22890
+     }
+    }
+   },
+   "queries": 22890
+  },
+  "causal_gene": {
+   "description": "Diseases with a germline basis in the same gene (MONDO axioms; genes with 2 to 50 diseases).",
+   "caveat": "Many of these diseases are ontology relatives or carry the gene symbol in a name or synonym.",
+   "status": "Completed on real data",
+   "metrics": {
+    "ap": {
+     "random": {
+      "mean": 0.0006511019501508233,
+      "lo": 2.381186120412535e-05,
+      "hi": 0.001681485797387738,
+      "n": 2451
+     },
+     "tfidf_sparse": {
+      "mean": 0.09878618697570005,
+      "lo": 0.09052846146698532,
+      "hi": 0.10813121336906026,
+      "n": 2451
+     },
+     "tfidf": {
+      "mean": 0.02455553475494647,
+      "lo": 0.020198448958665134,
+      "hi": 0.029265513224141292,
+      "n": 2451
+     },
+     "pubmedbert": {
+      "mean": 0.06955989984112852,
+      "lo": 0.06216846156376199,
+      "hi": 0.07745190415635707,
+      "n": 2451
+     }
+    },
+    "mrr": {
+     "random": {
+      "mean": 0.0009449113034815073,
+      "lo": 8.970629878958206e-05,
+      "hi": 0.00221144843045154,
+      "n": 2451
+     },
+     "tfidf_sparse": {
+      "mean": 0.13115798344442428,
+      "lo": 0.12039445819396982,
+      "hi": 0.14263126334165016,
+      "n": 2451
+     },
+     "tfidf": {
+      "mean": 0.03929398827976217,
+      "lo": 0.03298814983773735,
+      "hi": 0.04596232966758128,
+      "n": 2451
+     },
+     "pubmedbert": {
+      "mean": 0.1012016159016731,
+      "lo": 0.09122067044271895,
+      "hi": 0.11170259567564152,
+      "n": 2451
+     }
+    },
+    "ndcg": {
+     "random": {
+      "mean": 0.000658158789377992,
+      "lo": 0.0,
+      "hi": 0.0017243143147820958,
+      "n": 2451
+     },
+     "tfidf_sparse": {
+      "mean": 0.12239597517314801,
+      "lo": 0.11279101073886465,
+      "hi": 0.1329969488386009,
+      "n": 2451
+     },
+     "tfidf": {
+      "mean": 0.031231450677839303,
+      "lo": 0.026192996449867202,
+      "hi": 0.03660995775786829,
+      "n": 2451
+     },
+     "pubmedbert": {
+      "mean": 0.08546367488705986,
+      "lo": 0.07699597290984544,
+      "hi": 0.09449364938251939,
+      "n": 2451
+     }
+    },
+    "precision": {
+     "random": {
+      "mean": 8.159934720522237e-05,
+      "lo": 0.0,
+      "hi": 0.0002039983680130559,
+      "n": 2451
+     },
+     "tfidf_sparse": {
+      "mean": 0.03251733986128111,
+      "lo": 0.029987760097919224,
+      "hi": 0.03492452060383517,
+      "n": 2451
+     },
+     "tfidf": {
+      "mean": 0.008853529171766628,
+      "lo": 0.007547939616483068,
+      "hi": 0.010281517747858017,
+      "n": 2451
+     },
+     "pubmedbert": {
+      "mean": 0.021705426356589147,
+      "lo": 0.01966544267645859,
+      "hi": 0.02386780905752754,
+      "n": 2451
+     }
+    },
+    "recall": {
+     "random": {
+      "mean": 0.0006119951040391676,
+      "lo": 0.0,
+      "hi": 0.0016319869441044472,
+      "n": 2451
+     },
+     "tfidf_sparse": {
+      "mean": 0.18934157098171786,
+      "lo": 0.1755829496221173,
+      "hi": 0.20415123321870568,
+      "n": 2451
+     },
+     "tfidf": {
+      "mean": 0.044532843737250104,
+      "lo": 0.03804178566571467,
+      "hi": 0.05214895280837753,
+      "n": 2451
+     },
+     "pubmedbert": {
+      "mean": 0.12367255347671506,
+      "lo": 0.1122750796565056,
+      "hi": 0.13601350760622485,
+      "n": 2451
+     }
+    }
+   },
+   "queries": 2451
+  },
+  "causal_gene_hard": {
+   "description": "As causal_gene, keeping only relevant diseases that are not ontology relatives of the query and where neither text mentions the shared gene's symbol.",
+   "caveat": "The closest this benchmark gets to a relation the text does not state. Still not prospective.",
+   "status": "Completed on real data",
+   "metrics": {
+    "ap": {
+     "random": {
+      "mean": 0.000702956020187455,
+      "lo": 0.0,
+      "hi": 0.002090843547224225,
+      "n": 730
+     },
+     "tfidf_sparse": {
+      "mean": 0.048111620662910706,
+      "lo": 0.035908746042164624,
+      "hi": 0.060682461001537256,
+      "n": 730
+     },
+     "tfidf": {
+      "mean": 0.013503829954312683,
+      "lo": 0.007420904809189176,
+      "hi": 0.020738127225860593,
+      "n": 730
+     },
+     "pubmedbert": {
+      "mean": 0.04341454702660939,
+      "lo": 0.03181305014487576,
+      "hi": 0.05511076936073583,
+      "n": 730
+     }
+    },
+    "mrr": {
+     "random": {
+      "mean": 0.00140591204037491,
+      "lo": 0.0,
+      "hi": 0.00418168709444845,
+      "n": 730
+     },
+     "tfidf_sparse": {
+      "mean": 0.054278319983603225,
+      "lo": 0.04139965756920726,
+      "hi": 0.06727800527290574,
+      "n": 730
+     },
+     "tfidf": {
+      "mean": 0.017125565643602007,
+      "lo": 0.00993237643644104,
+      "hi": 0.02517614387583239,
+      "n": 730
+     },
+     "pubmedbert": {
+      "mean": 0.0516669322225497,
+      "lo": 0.03930564938228419,
+      "hi": 0.06489164128328277,
+      "n": 730
+     }
+    },
+    "ndcg": {
+     "random": {
+      "mean": 0.0008399276613225457,
+      "lo": 0.0,
+      "hi": 0.0025197829839676373,
+      "n": 730
+     },
+     "tfidf_sparse": {
+      "mean": 0.056120761615194255,
+      "lo": 0.042544383795041336,
+      "hi": 0.07010730623424252,
+      "n": 730
+     },
+     "tfidf": {
+      "mean": 0.015384569401118896,
+      "lo": 0.008453061592353078,
+      "hi": 0.0228811670795015,
+      "n": 730
+     },
+     "pubmedbert": {
+      "mean": 0.052379239813945606,
+      "lo": 0.039384404811799466,
+      "hi": 0.06573233529750859,
+      "n": 730
+     }
+    },
+    "precision": {
+     "random": {
+      "mean": 0.00013698630136986303,
+      "lo": 0.0,
+      "hi": 0.0004109589041095891,
+      "n": 730
+     },
+     "tfidf_sparse": {
+      "mean": 0.011369863013698632,
+      "lo": 0.008904109589041096,
+      "hi": 0.013972602739726026,
+      "n": 730
+     },
+     "tfidf": {
+      "mean": 0.003424657534246575,
+      "lo": 0.0021917808219178085,
+      "hi": 0.004931506849315068,
+      "n": 730
+     },
+     "pubmedbert": {
+      "mean": 0.011506849315068493,
+      "lo": 0.008904109589041096,
+      "hi": 0.014246575342465751,
+      "n": 730
+     }
+    },
+    "recall": {
+     "random": {
+      "mean": 0.0006849315068493151,
+      "lo": 0.0,
+      "hi": 0.002054794520547945,
+      "n": 730
+     },
+     "tfidf_sparse": {
+      "mean": 0.0839269406392694,
+      "lo": 0.06551940639269406,
+      "hi": 0.10315068493150685,
+      "n": 730
+     },
+     "tfidf": {
+      "mean": 0.023140900195694716,
+      "lo": 0.01369781474233529,
+      "hi": 0.033334556425309844,
+      "n": 730
+     },
+     "pubmedbert": {
+      "mean": 0.08247879973907371,
+      "lo": 0.06356115459882583,
+      "hi": 0.10129419439008479,
+      "n": 730
+     }
+    }
+   },
+   "queries": 730
+  },
+  "graph_drugs": {
+   "description": "Partners in the v1 shared-approved-drug projection.",
+   "caveat": "Diseases treated by the same drug are often relatives; only 1,137 diseases have a partner.",
+   "status": "Completed on real data",
+   "metrics": {
+    "ap": {
+     "random": {
+      "mean": 0.0001504437476426703,
+      "lo": 6.172233291106192e-05,
+      "hi": 0.0002669857539210955,
+      "n": 1137
+     },
+     "tfidf_sparse": {
+      "mean": 0.05434010379202796,
+      "lo": 0.047928691559334755,
+      "hi": 0.060800742258247956,
+      "n": 1137
+     },
+     "tfidf": {
+      "mean": 0.021197115362134207,
+      "lo": 0.017204061232300345,
+      "hi": 0.025635687244073946,
+      "n": 1137
+     },
+     "pubmedbert": {
+      "mean": 0.08256604789249625,
+      "lo": 0.07481910681668555,
+      "hi": 0.09012838105219777,
+      "n": 1137
+     }
+    },
+    "mrr": {
+     "random": {
+      "mean": 0.003009659931918498,
+      "lo": 0.0016101773785743055,
+      "hi": 0.004850677347991092,
+      "n": 1137
+     },
+     "tfidf_sparse": {
+      "mean": 0.2729810213287542,
+      "lo": 0.25369142880527873,
+      "hi": 0.29445578980969844,
+      "n": 1137
+     },
+     "tfidf": {
+      "mean": 0.12707735753374289,
+      "lo": 0.11214866859950304,
+      "hi": 0.14200445337084955,
+      "n": 1137
+     },
+     "pubmedbert": {
+      "mean": 0.36484250014154357,
+      "lo": 0.3434843509275258,
+      "hi": 0.38727626043602525,
+      "n": 1137
+     }
+    },
+    "ndcg": {
+     "random": {
+      "mean": 0.000510824026321013,
+      "lo": 0.00012213055749652995,
+      "hi": 0.0010382557414769142,
+      "n": 1137
+     },
+     "tfidf_sparse": {
+      "mean": 0.12117198723814497,
+      "lo": 0.11136092392108779,
+      "hi": 0.13127951252567058,
+      "n": 1137
+     },
+     "tfidf": {
+      "mean": 0.05201008558312979,
+      "lo": 0.04549425287031277,
+      "hi": 0.05909850497426452,
+      "n": 1137
+     },
+     "pubmedbert": {
+      "mean": 0.18022506001771868,
+      "lo": 0.16909978464116832,
+      "hi": 0.191499810210787,
+      "n": 1137
+     }
+    },
+    "precision": {
+     "random": {
+      "mean": 0.00043975373790677223,
+      "lo": 8.795074758135444e-05,
+      "hi": 0.0008795074758135445,
+      "n": 1137
+     },
+     "tfidf_sparse": {
+      "mean": 0.07977132805628848,
+      "lo": 0.07405233069481089,
+      "hi": 0.08575197889182058,
+      "n": 1137
+     },
+     "tfidf": {
+      "mean": 0.036587510993843456,
+      "lo": 0.032629727352682505,
+      "hi": 0.0407211961301671,
+      "n": 1137
+     },
+     "pubmedbert": {
+      "mean": 0.12154793315743183,
+      "lo": 0.11442392260334215,
+      "hi": 0.12928759894459102,
+      "n": 1137
+     }
+    },
+    "recall": {
+     "random": {
+      "mean": 0.00017784136892825257,
+      "lo": 2.2690158368071042e-05,
+      "hi": 0.0003890093362697568,
+      "n": 1137
+     },
+     "tfidf_sparse": {
+      "mean": 0.0924381067133044,
+      "lo": 0.08210248242517983,
+      "hi": 0.10273327058089168,
+      "n": 1137
+     },
+     "tfidf": {
+      "mean": 0.03450040739953391,
+      "lo": 0.028726226944404683,
+      "hi": 0.04054052876987961,
+      "n": 1137
+     },
+     "pubmedbert": {
+      "mean": 0.13351622205024705,
+      "lo": 0.12167821225114622,
+      "hi": 0.14571162649176414,
+      "n": 1137
+     }
+    }
+   },
+   "queries": 1137
+  },
+  "graph_genes": {
+   "description": "Partners in the v1 shared-causal-gene projection (reports/netsci/projection_genes.parquet).",
+   "caveat": "Built from the full graph's curated gene links; overlaps with causal_gene.",
+   "status": "Completed on real data",
+   "metrics": {
+    "ap": {
+     "random": {
+      "mean": 0.00025271171849209424,
+      "lo": 9.20046481956642e-05,
+      "hi": 0.00047714374317984587,
+      "n": 7014
+     },
+     "tfidf_sparse": {
+      "mean": 0.14917610890482147,
+      "lo": 0.14367311403764102,
+      "hi": 0.1549899913788319,
+      "n": 7014
+     },
+     "tfidf": {
+      "mean": 0.04000812538893703,
+      "lo": 0.03723400927406996,
+      "hi": 0.04296324324802405,
+      "n": 7014
+     },
+     "pubmedbert": {
+      "mean": 0.14005292420489543,
+      "lo": 0.13480495051575694,
+      "hi": 0.14550217489753142,
+      "n": 7014
+     }
+    },
+    "mrr": {
+     "random": {
+      "mean": 0.0012286749137292651,
+      "lo": 0.0007139182722746054,
+      "hi": 0.0018737014934327612,
+      "n": 7014
+     },
+     "tfidf_sparse": {
+      "mean": 0.2758806007832263,
+      "lo": 0.2671656919431261,
+      "hi": 0.28480356757920083,
+      "n": 7014
+     },
+     "tfidf": {
+      "mean": 0.10579610092970801,
+      "lo": 0.0998570690463635,
+      "hi": 0.11212522504181308,
+      "n": 7014
+     },
+     "pubmedbert": {
+      "mean": 0.27309825495436324,
+      "lo": 0.26375662884679624,
+      "hi": 0.2818584327582855,
+      "n": 7014
+     }
+    },
+    "ndcg": {
+     "random": {
+      "mean": 0.00043158926836071203,
+      "lo": 0.00019192377629416888,
+      "hi": 0.0007484340485406475,
+      "n": 7014
+     },
+     "tfidf_sparse": {
+      "mean": 0.20374293749552524,
+      "lo": 0.19719869158335168,
+      "hi": 0.21079595840939863,
+      "n": 7014
+     },
+     "tfidf": {
+      "mean": 0.058389566478781754,
+      "lo": 0.05471991013531536,
+      "hi": 0.06232816831181077,
+      "n": 7014
+     },
+     "pubmedbert": {
+      "mean": 0.19237127929309886,
+      "lo": 0.18596475893725595,
+      "hi": 0.19879223629267065,
+      "n": 7014
+     }
+    },
+    "precision": {
+     "random": {
+      "mean": 0.00024237239806102083,
+      "lo": 0.00012831479897348162,
+      "hi": 0.00037068719703450245,
+      "n": 7014
+     },
+     "tfidf_sparse": {
+      "mean": 0.09649272882805816,
+      "lo": 0.09314086113487312,
+      "hi": 0.10001425719988594,
+      "n": 7014
+     },
+     "tfidf": {
+      "mean": 0.03003992015968064,
+      "lo": 0.02814335614485315,
+      "hi": 0.03205054177359567,
+      "n": 7014
+     },
+     "pubmedbert": {
+      "mean": 0.08899344168805247,
+      "lo": 0.0857559880239521,
+      "hi": 0.09237275449101796,
+      "n": 7014
+     }
+    },
+    "recall": {
+     "random": {
+      "mean": 0.0004108169727703855,
+      "lo": 0.00017109191828696118,
+      "hi": 0.0007072304865050558,
+      "n": 7014
+     },
+     "tfidf_sparse": {
+      "mean": 0.23935597519452448,
+      "lo": 0.23147580388972777,
+      "hi": 0.24781622001870174,
+      "n": 7014
+     },
+     "tfidf": {
+      "mean": 0.060249607084755054,
+      "lo": 0.05621271538169398,
+      "hi": 0.06453721901508447,
+      "n": 7014
+     },
+     "pubmedbert": {
+      "mean": 0.21945839220214322,
+      "lo": 0.21151622388159239,
+      "hi": 0.2269877793684076,
+      "n": 7014
+     }
+    }
+   },
+   "queries": 7014
+  },
+  "graph_phenotypes": {
+   "description": "Partners in the v1 phenotype-profile projection (HPO cosine of 0.3 or more).",
+   "caveat": "Phenotype links partly come from the same disease descriptions the text holds.",
+   "status": "Completed on real data",
+   "metrics": {
+    "ap": {
+     "random": {
+      "mean": 0.0002323354870355053,
+      "lo": 0.0001855510804263985,
+      "hi": 0.00028624977698817115,
+      "n": 9991
+     },
+     "tfidf_sparse": {
+      "mean": 0.15533055255232037,
+      "lo": 0.15117474367602374,
+      "hi": 0.15948848302284663,
+      "n": 9991
+     },
+     "tfidf": {
+      "mean": 0.08873769853590495,
+      "lo": 0.08529320180612623,
+      "hi": 0.0921660677490529,
+      "n": 9991
+     },
+     "pubmedbert": {
+      "mean": 0.15639343103023828,
+      "lo": 0.1521359464703297,
+      "hi": 0.1606694045436564,
+      "n": 9991
+     }
+    },
+    "mrr": {
+     "random": {
+      "mean": 0.005085367703904186,
+      "lo": 0.004283544624168155,
+      "hi": 0.005946501393751008,
+      "n": 9991
+     },
+     "tfidf_sparse": {
+      "mean": 0.4440087911373662,
+      "lo": 0.43577257876950826,
+      "hi": 0.4526299126495376,
+      "n": 9991
+     },
+     "tfidf": {
+      "mean": 0.313715095788141,
+      "lo": 0.3054489338689083,
+      "hi": 0.3218795787522745,
+      "n": 9991
+     },
+     "pubmedbert": {
+      "mean": 0.4451951722234705,
+      "lo": 0.43656439602782127,
+      "hi": 0.4536191054059717,
+      "n": 9991
+     }
+    },
+    "ndcg": {
+     "random": {
+      "mean": 0.0013013363737096654,
+      "lo": 0.0010515930386653337,
+      "hi": 0.0015531617816900904,
+      "n": 9991
+     },
+     "tfidf_sparse": {
+      "mean": 0.2778692403710236,
+      "lo": 0.2721061240531481,
+      "hi": 0.28379282547255413,
+      "n": 9991
+     },
+     "tfidf": {
+      "mean": 0.1760351672921525,
+      "lo": 0.1707354113971437,
+      "hi": 0.1814798642699133,
+      "n": 9991
+     },
+     "pubmedbert": {
+      "mean": 0.2778410593116265,
+      "lo": 0.271849340724616,
+      "hi": 0.2838057180116153,
+      "n": 9991
+     }
+    },
+    "precision": {
+     "random": {
+      "mean": 0.0012811530377339606,
+      "lo": 0.0010609548593734361,
+      "hi": 0.0015113602242017815,
+      "n": 9991
+     },
+     "tfidf_sparse": {
+      "mean": 0.23078770893804426,
+      "lo": 0.22539060154138726,
+      "hi": 0.2361427785006506,
+      "n": 9991
+     },
+     "tfidf": {
+      "mean": 0.1507656891202082,
+      "lo": 0.14587003302972676,
+      "hi": 0.1556005404864378,
+      "n": 9991
+     },
+     "pubmedbert": {
+      "mean": 0.23125813231908718,
+      "lo": 0.22595135622059853,
+      "hi": 0.23661445300770695,
+      "n": 9991
+     }
+    },
+    "recall": {
+     "random": {
+      "mean": 0.0006524820295128583,
+      "lo": 0.00042617787221531595,
+      "hi": 0.0009419870619121028,
+      "n": 9991
+     },
+     "tfidf_sparse": {
+      "mean": 0.13933820182338358,
+      "lo": 0.1354577824270554,
+      "hi": 0.14329755105966788,
+      "n": 9991
+     },
+     "tfidf": {
+      "mean": 0.063202463443585,
+      "lo": 0.06084129699392337,
+      "hi": 0.0654844820334522,
+      "n": 9991
+     },
+     "pubmedbert": {
+      "mean": 0.13485543202424669,
+      "lo": 0.13102997128674881,
+      "hi": 0.13862123388286737,
+      "n": 9991
+     }
+    }
+   },
+   "queries": 9991
+  },
+  "sibling": {
+   "description": "Diseases sharing a direct MONDO parent (families of 2 to 50).",
+   "caveat": "Siblings usually share most of their name, so word overlap alone does well.",
+   "status": "Completed on real data",
+   "metrics": {
+    "ap": {
+     "random": {
+      "mean": 0.00015405341423707064,
+      "lo": 0.00012540720394325523,
+      "hi": 0.00018672737246276644,
+      "n": 18116
+     },
+     "tfidf_sparse": {
+      "mean": 0.33444442055344936,
+      "lo": 0.32970862382577026,
+      "hi": 0.33950453754917265,
+      "n": 18116
+     },
+     "tfidf": {
+      "mean": 0.1714920333762676,
+      "lo": 0.16782627913082668,
+      "hi": 0.17523492925859738,
+      "n": 18116
+     },
+     "pubmedbert": {
+      "mean": 0.31647682524230725,
+      "lo": 0.3118786718003198,
+      "hi": 0.32128334957099614,
+      "n": 18116
+     }
+    },
+    "mrr": {
+     "random": {
+      "mean": 0.002659183379958285,
+      "lo": 0.002228428786657927,
+      "hi": 0.003146680670611612,
+      "n": 18116
+     },
+     "tfidf_sparse": {
+      "mean": 0.5414730619098879,
+      "lo": 0.5357960186033242,
+      "hi": 0.5476343111590072,
+      "n": 18116
+     },
+     "tfidf": {
+      "mean": 0.38817861649626767,
+      "lo": 0.3820882141196811,
+      "hi": 0.3942880489023491,
+      "n": 18116
+     },
+     "pubmedbert": {
+      "mean": 0.5384671731973129,
+      "lo": 0.5326343240639941,
+      "hi": 0.5444248402366391,
+      "n": 18116
+     }
+    },
+    "ndcg": {
+     "random": {
+      "mean": 0.0005873569038098741,
+      "lo": 0.0004641515438566716,
+      "hi": 0.0007172512922217586,
+      "n": 18116
+     },
+     "tfidf_sparse": {
+      "mean": 0.4222094872674563,
+      "lo": 0.4170354549056885,
+      "hi": 0.42761392776209306,
+      "n": 18116
+     },
+     "tfidf": {
+      "mean": 0.24796763626886142,
+      "lo": 0.24340794817198794,
+      "hi": 0.2524821652643584,
+      "n": 18116
+     },
+     "pubmedbert": {
+      "mean": 0.4099667910419023,
+      "lo": 0.4049428505057715,
+      "hi": 0.41499648119759525,
+      "n": 18116
+     }
+    },
+    "precision": {
+     "random": {
+      "mean": 0.000579598145285935,
+      "lo": 0.0004747184809008611,
+      "hi": 0.0006899977920070655,
+      "n": 18116
+     },
+     "tfidf_sparse": {
+      "mean": 0.28120998012806364,
+      "lo": 0.27714064914992276,
+      "hi": 0.28532816294987856,
+      "n": 18116
+     },
+     "tfidf": {
+      "mean": 0.1664274674321042,
+      "lo": 0.16281739898432326,
+      "hi": 0.17004319386177963,
+      "n": 18116
+     },
+     "pubmedbert": {
+      "mean": 0.27094281298299844,
+      "lo": 0.26720509494369615,
+      "hi": 0.274806800618238,
+      "n": 18116
+     }
+    },
+    "recall": {
+     "random": {
+      "mean": 0.0002867244256112317,
+      "lo": 0.00020704154443603818,
+      "hi": 0.00037689063578487885,
+      "n": 18116
+     },
+     "tfidf_sparse": {
+      "mean": 0.35852112978265777,
+      "lo": 0.35318991525204085,
+      "hi": 0.3642710527631592,
+      "n": 18116
+     },
+     "tfidf": {
+      "mean": 0.17728527303747138,
+      "lo": 0.17339243832257323,
+      "hi": 0.1812299833922572,
+      "n": 18116
+     },
+     "pubmedbert": {
+      "mean": 0.3547213695266485,
+      "lo": 0.34950673243716784,
+      "hi": 0.36014232255061224,
+      "n": 18116
+     }
+    }
+   },
+   "queries": 18116
+  }
+ },
+ "paired": [
+  {
+   "metric": "category/purity",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.10144604630843163,
+   "lo": -0.10503320227173439,
+   "hi": -0.09783748361730014,
+   "n": 22890,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/ap",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.07423065222075358,
+   "lo": -0.08205204994513661,
+   "hi": -0.06680974591057563,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/mrr",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.09186399516466213,
+   "lo": -0.10136957788248065,
+   "hi": -0.08230861226716031,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/ndcg",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.09116452449530871,
+   "lo": -0.10035814797692837,
+   "hi": -0.08207997496302699,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/precision",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.023663810689514484,
+   "lo": -0.025866993064055484,
+   "hi": -0.02146062831497348,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/recall",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.14480872724446775,
+   "lo": -0.15857051786442852,
+   "hi": -0.1313140894872841,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/ap",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.03460779070859801,
+   "lo": -0.04617516922176924,
+   "hi": -0.023627606890509044,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/mrr",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.03715275434000121,
+   "lo": -0.049494658409826725,
+   "hi": -0.02514632923433244,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/ndcg",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.04073619221407535,
+   "lo": -0.053995396238277156,
+   "hi": -0.02824473715546737,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/precision",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.007945205479452057,
+   "lo": -0.010547945205479452,
+   "hi": -0.005479452054794521,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/recall",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.06078604044357468,
+   "lo": -0.07969015003261577,
+   "hi": -0.04239522178734508,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/ap",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.03314298842989375,
+   "lo": -0.03899820071978469,
+   "hi": -0.027742075337888118,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/mrr",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.1459036637950113,
+   "lo": -0.16780076316473666,
+   "hi": -0.1263490438998997,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/ndcg",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.06916190165501516,
+   "lo": -0.07817286544628284,
+   "hi": -0.06104733861028602,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/precision",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.043183817062445035,
+   "lo": -0.048636763412489,
+   "hi": -0.03790677220756376,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/recall",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.05793769931377049,
+   "lo": -0.06666466549166879,
+   "hi": -0.04938400869035866,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/ap",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.10916798351588447,
+   "lo": -0.11422567601630075,
+   "hi": -0.10437654932078168,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/mrr",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.17008449985351828,
+   "lo": -0.17830130535939312,
+   "hi": -0.16223481828243771,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/ndcg",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.1453533710167435,
+   "lo": -0.15141922644527503,
+   "hi": -0.13960246549029237,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/precision",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.06645280866837754,
+   "lo": -0.06946143427430852,
+   "hi": -0.06360101226119191,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/recall",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.1791063681097694,
+   "lo": -0.18668443971993492,
+   "hi": -0.1716164311132415,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/ap",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.0665928540164154,
+   "lo": -0.069421032122912,
+   "hi": -0.06394112730314434,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/mrr",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.13029369534922505,
+   "lo": -0.13771307300897775,
+   "hi": -0.12289647946538282,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/ndcg",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.1018340730788711,
+   "lo": -0.10596160925730826,
+   "hi": -0.0977813422634712,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/precision",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.08002201981783605,
+   "lo": -0.08331498348513662,
+   "hi": -0.07675883294965469,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/recall",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.07613573837979856,
+   "lo": -0.07948023497879206,
+   "hi": -0.07276614589443196,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/ap",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.16295238717718175,
+   "lo": -0.1669483991760232,
+   "hi": -0.15920392346026438,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/mrr",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.15329444541362017,
+   "lo": -0.15959552402418714,
+   "hi": -0.1471276256330006,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/ndcg",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.17424185099859488,
+   "lo": -0.1787493515318156,
+   "hi": -0.16999914817455447,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/precision",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.11478251269595938,
+   "lo": -0.11785755685581809,
+   "hi": -0.11192868182821815,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/recall",
+   "a": "tfidf",
+   "b": "tfidf_sparse",
+   "mean": -0.1812358567451864,
+   "lo": -0.18577759235229435,
+   "hi": -0.17675909761158182,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "category/purity",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.05298383573612931,
+   "lo": 0.05047127566622979,
+   "hi": 0.05552217125382263,
+   "n": 22890,
+   "verdict": "better"
+  },
+  {
+   "metric": "causal_gene/ap",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.029226287134571535,
+   "lo": -0.03522323967653191,
+   "hi": -0.023150442721827463,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/mrr",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.02995636754275119,
+   "lo": -0.03809315016978998,
+   "hi": -0.02153809907418006,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/ndcg",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.03693230028608816,
+   "lo": -0.04415347685003872,
+   "hi": -0.030068057898868097,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/precision",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.010811913504691963,
+   "lo": -0.012729498164014688,
+   "hi": -0.008935128518971847,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/recall",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.06566901750500281,
+   "lo": -0.07740695003011405,
+   "hi": -0.05433716315983759,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/ap",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.004697073636301309,
+   "lo": -0.013807424056740887,
+   "hi": 0.004323041790351307,
+   "n": 730,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "causal_gene_hard/mrr",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.0026113877610535207,
+   "lo": -0.013286032195610527,
+   "hi": 0.00801259011080381,
+   "n": 730,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "causal_gene_hard/ndcg",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.0037415218012486315,
+   "lo": -0.014822999554205503,
+   "hi": 0.007357133723622528,
+   "n": 730,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "causal_gene_hard/precision",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.00013698630136986298,
+   "lo": -0.0021917808219178085,
+   "hi": 0.0026027397260273972,
+   "n": 730,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "causal_gene_hard/recall",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.0014481409001956957,
+   "lo": -0.019508398564905417,
+   "hi": 0.016374184605348965,
+   "n": 730,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "graph_drugs/ap",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.028225944100468296,
+   "lo": 0.02287940765195265,
+   "hi": 0.03347527389877703,
+   "n": 1137,
+   "verdict": "better"
+  },
+  {
+   "metric": "graph_drugs/mrr",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.09186147881278935,
+   "lo": 0.07276672931865302,
+   "hi": 0.11102002459450215,
+   "n": 1137,
+   "verdict": "better"
+  },
+  {
+   "metric": "graph_drugs/ndcg",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.059053072779573695,
+   "lo": 0.0502627015619519,
+   "hi": 0.06709999551023278,
+   "n": 1137,
+   "verdict": "better"
+  },
+  {
+   "metric": "graph_drugs/precision",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.04177660510114336,
+   "lo": 0.03623570800351803,
+   "hi": 0.04722955145118734,
+   "n": 1137,
+   "verdict": "better"
+  },
+  {
+   "metric": "graph_drugs/recall",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.04107811533694265,
+   "lo": 0.03193889280342873,
+   "hi": 0.05056289517791065,
+   "n": 1137,
+   "verdict": "better"
+  },
+  {
+   "metric": "graph_genes/ap",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.009123184699926033,
+   "lo": -0.012206804653362198,
+   "hi": -0.005867048462421232,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/mrr",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.0027823458288630297,
+   "lo": -0.008800056199685586,
+   "hi": 0.003244035419089812,
+   "n": 7014,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "graph_genes/ndcg",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.011371658202426386,
+   "lo": -0.01507107541215065,
+   "hi": -0.007675833752039,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/precision",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.007499287140005703,
+   "lo": -0.009125320786997435,
+   "hi": -0.005816581123467353,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/recall",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.019897582992381237,
+   "lo": -0.024666229229850168,
+   "hi": -0.014973765682055537,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/ap",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.0010628784779179064,
+   "lo": -0.0006366846437595014,
+   "hi": 0.0027363079607848613,
+   "n": 9991,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "graph_phenotypes/mrr",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.0011863810861044268,
+   "lo": -0.005015277291901633,
+   "hi": 0.007138008806012292,
+   "n": 9991,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "graph_phenotypes/ndcg",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -2.8181059397085053e-05,
+   "lo": -0.0027040695029103457,
+   "hi": 0.0026337689575640566,
+   "n": 9991,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "graph_phenotypes/precision",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": 0.00047042338104293866,
+   "lo": -0.0016822640376338706,
+   "hi": 0.0025525472925633057,
+   "n": 9991,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "graph_phenotypes/recall",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.004482769799136882,
+   "lo": -0.006565105511318358,
+   "hi": -0.0022733097304960177,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/ap",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.01796759531114211,
+   "lo": -0.020832143527291912,
+   "hi": -0.015387004850957078,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/mrr",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.003005888712574973,
+   "lo": -0.007842434330857531,
+   "hi": 0.0017132021570539751,
+   "n": 18116,
+   "verdict": "no difference shown"
+  },
+  {
+   "metric": "sibling/ndcg",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.012242696225553974,
+   "lo": -0.015493158961401928,
+   "hi": -0.009270210949699584,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/precision",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.010267167145065136,
+   "lo": -0.012524977920070656,
+   "hi": -0.008042476264075955,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/recall",
+   "a": "pubmedbert",
+   "b": "tfidf_sparse",
+   "mean": -0.0037997602560092894,
+   "lo": -0.006933933663620425,
+   "hi": -0.0007361988470384168,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "category/purity",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.15442988204456096,
+   "lo": -0.15841415465268677,
+   "hi": -0.15051048492791613,
+   "n": 22890,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/ap",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.04500436508618204,
+   "lo": -0.05126955783552564,
+   "hi": -0.03862243918852576,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/mrr",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.06190762762191094,
+   "lo": -0.07051615175247951,
+   "hi": -0.053177249638060586,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/ndcg",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.05423222420922057,
+   "lo": -0.06154752512298364,
+   "hi": -0.04688605499749683,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/precision",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.012851897184822521,
+   "lo": -0.01464810281517748,
+   "hi": -0.011138310893512852,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene/recall",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.07913970973946494,
+   "lo": -0.09049727030755184,
+   "hi": -0.06864236657535311,
+   "n": 2451,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/ap",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.02991071707229671,
+   "lo": -0.04022120136670622,
+   "hi": -0.020461276849264916,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/mrr",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.0345413665789477,
+   "lo": -0.04652249191694904,
+   "hi": -0.023945836394022632,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/ndcg",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.03699467041282672,
+   "lo": -0.04883298212052087,
+   "hi": -0.025762956770428547,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/precision",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.008082191780821918,
+   "lo": -0.010547945205479452,
+   "hi": -0.005753424657534247,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "causal_gene_hard/recall",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.059337899543379,
+   "lo": -0.07771819960861057,
+   "hi": -0.041725048923679064,
+   "n": 730,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/ap",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.06136893253036204,
+   "lo": -0.06797380880106701,
+   "hi": -0.054831488057059355,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/mrr",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.23776514260780068,
+   "lo": -0.25974905855974145,
+   "hi": -0.21749861692687514,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/ndcg",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.1282149744345889,
+   "lo": -0.13889684871745192,
+   "hi": -0.11798466347464832,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/precision",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.08496042216358839,
+   "lo": -0.0920844327176781,
+   "hi": -0.07810026385224274,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_drugs/recall",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.09901581465071313,
+   "lo": -0.11013502582389151,
+   "hi": -0.08841759753943265,
+   "n": 1137,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/ap",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.10004479881595844,
+   "lo": -0.10483008619809872,
+   "hi": -0.095417715193479,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/mrr",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.16730215402465526,
+   "lo": -0.17540078164160636,
+   "hi": -0.15921057450664056,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/ndcg",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.13398171281431712,
+   "lo": -0.1396867855541376,
+   "hi": -0.12821458738894217,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/precision",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.05895352152837183,
+   "lo": -0.061648488736812085,
+   "hi": -0.056243584260051334,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_genes/recall",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.1592087851173882,
+   "lo": -0.1661592516984342,
+   "hi": -0.1520128316296506,
+   "n": 7014,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/ap",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.0676557324943333,
+   "lo": -0.070479587686792,
+   "hi": -0.06497335752716261,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/mrr",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.13148007643532952,
+   "lo": -0.13853876691545575,
+   "hi": -0.12411821600583127,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/ndcg",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.10180589201947401,
+   "lo": -0.10587726337871795,
+   "hi": -0.0978083255121212,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/precision",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.080492443198879,
+   "lo": -0.08358547692923632,
+   "hi": -0.07723901511360223,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "graph_phenotypes/recall",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.0716529685806617,
+   "lo": -0.07495440049591162,
+   "hi": -0.06856680308198781,
+   "n": 9991,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/ap",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.14498479186603963,
+   "lo": -0.14860498983443488,
+   "hi": -0.14134986214315667,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/mrr",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.15028855670104518,
+   "lo": -0.15643180840444934,
+   "hi": -0.14382610899090503,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/ndcg",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.16199915477304086,
+   "lo": -0.16620433335095836,
+   "hi": -0.15779185788776567,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/precision",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.10451534555089424,
+   "lo": -0.10725339478913667,
+   "hi": -0.101814832192537,
+   "n": 18116,
+   "verdict": "worse"
+  },
+  {
+   "metric": "sibling/recall",
+   "a": "tfidf",
+   "b": "pubmedbert",
+   "mean": -0.1774360964891771,
+   "lo": -0.18196261585794574,
+   "hi": -0.17276215083787239,
+   "n": 18116,
+   "verdict": "worse"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "disease neighbour benchmark",
+   "status": "Completed on real data",
+   "models": [
+    "tfidf_sparse",
+    "tfidf",
+    "pubmedbert"
+   ],
+   "diseases": 22890
+  },
+  {
+   "name": "template ablation",
+   "status": "Partially completed"
+  },
+  {
+   "name": "reproduction of the v2 Map neighbour check",
+   "status": "Partially completed"
+  },
+  {
+   "name": "vector index benchmark",
+   "status": "Completed on real data"
+  },
+  {
+   "name": "EmbeddingGemma for Biomedicine against the baselines",
+   "status": "Pending model access"
+  },
+  {
+   "name": "Matryoshka dimensions (768, 512, 256)",
+   "status": "Pending model access",
+   "reason": "only EmbeddingGemma is trained for truncation; truncating the other encoders would not test anything"
+  },
+  {
+   "name": "query prompts (SearchQuery and others) against document embeddings",
+   "status": "Pending model access"
+  },
+  {
+   "name": "image and image+text embeddings",
+   "status": "Pending model access",
+   "reason": "needs the model and an approved image set"
+  },
+  {
+   "name": "single-cell profile embeddings",
+   "status": "Pending model access",
+   "reason": "the serialiser is written and tested against the model card's example; no model, no approved atlas subset"
+  },
+  {
+   "name": "gene, drug, phenotype and pathway retrieval against graph edges",
+   "status": "Pending data",
+   "reason": "needs the assembled graph (data/graph)"
+  },
+  {
+   "name": "prospective gene-disease and drug-indication tasks (dig.eval splits)",
+   "status": "Pending data",
+   "reason": "needs the graph and the 2021 release; would be labelled contaminated for any model without a cutoff"
+  },
+  {
+   "name": "literature retrieval",
+   "status": "Pending data",
+   "reason": "no publication corpus is approved or indexed"
+  },
+  {
+   "name": "paraphrase robustness and negation sensitivity",
+   "status": "Pending data",
+   "reason": "needs a written query set; none was invented"
+  }
+ ],
+ "dataset": {
+  "source": "MONDO 2026-11-03",
+  "diseases": 22890,
+  "with_category": 22890,
+  "rare": 16304,
+  "with_sibling": 18116,
+  "with_germline_gene": 6024,
+  "germline_genes": 4578,
+  "germline_genes_with_symbol": 4578,
+  "causal_gene_pairs": 2251,
+  "pairs_mentioning_the_gene_symbol": 1572,
+  "pairs_between_ontology_relatives": 297,
+  "hard_pairs": 525,
+  "queries_causal_gene": 2451,
+  "queries_causal_gene_hard": 730,
+  "queries_graph_genes": 7014,
+  "queries_graph_phenotypes": 9991,
+  "queries_graph_drugs": 1137
+ },
+ "hubness": {
+  "tfidf_sparse": {
+   "k": 10,
+   "never_a_neighbour": 0.02437745740498034,
+   "max_in_degree": 229,
+   "p99_in_degree": 47.0,
+   "skewness": 5.451194379615751
+  },
+  "tfidf": {
+   "k": 10,
+   "never_a_neighbour": 0.035736129314110965,
+   "max_in_degree": 81,
+   "p99_in_degree": 34.0,
+   "skewness": 1.2835848692493328
+  },
+  "pubmedbert": {
+   "k": 10,
+   "never_a_neighbour": 0.025120139799038883,
+   "max_in_degree": 117,
+   "p99_in_degree": 36.0,
+   "skewness": 1.8635124867609396
+  }
+ },
+ "pair_auroc": {
+  "tfidf_sparse": {
+   "n_pos": 2251,
+   "n_neg": 2251,
+   "auroc": 0.7570981335902638,
+   "n_pos_hard": 525,
+   "auroc_hard": 0.6359823147384231
+  },
+  "tfidf": {
+   "n_pos": 2251,
+   "n_neg": 2251,
+   "auroc": 0.7406436272659114,
+   "n_pos_hard": 525,
+   "auroc_hard": 0.7027183685557742
+  },
+  "pubmedbert": {
+   "n_pos": 2251,
+   "n_neg": 2251,
+   "auroc": 0.8108839923260327,
+   "n_pos_hard": 525,
+   "auroc_hard": 0.7357441137272324
+  }
+ },
+ "cluster": {
+  "tfidf": {
+   "n": 5000,
+   "clusters": 25,
+   "ari": 0.08765221517118647,
+   "nmi": 0.24402895467214059,
+   "silhouette": -0.05553528293967247
+  },
+  "pubmedbert": {
+   "n": 5000,
+   "clusters": 25,
+   "ari": 0.19158919927311055,
+   "nmi": 0.40461339740880753,
+   "silhouette": -0.012746677733957767
+  }
+ },
+ "rare": {
+  "category/purity": {
+   "random": {
+    "mean": 0.10755029440628067,
+    "lo": 0.1056486138370952,
+    "hi": 0.10937837340529932,
+    "n": 16304
+   },
+   "tfidf_sparse": {
+    "mean": 0.7040787536800784,
+    "lo": 0.6988274349852798,
+    "hi": 0.7090286126104024,
+    "n": 16304
+   },
+   "tfidf": {
+    "mean": 0.5877576054955839,
+    "lo": 0.5814879784102062,
+    "hi": 0.5934559003925417,
+    "n": 16304
+   },
+   "pubmedbert": {
+    "mean": 0.7518032384690875,
+    "lo": 0.7466384016192346,
+    "hi": 0.7565322926889108,
+    "n": 16304
+   }
+  },
+  "causal_gene/precision": {
+   "random": {
+    "mean": 8.853474988933157e-05,
+    "lo": 0.0,
+    "hi": 0.0002213368747233289,
+    "n": 2259
+   },
+   "tfidf_sparse": {
+    "mean": 0.03359893758300132,
+    "lo": 0.03098716246126605,
+    "hi": 0.03616644532979194,
+    "n": 2259
+   },
+   "tfidf": {
+    "mean": 0.00925188136343515,
+    "lo": 0.007791057990261178,
+    "hi": 0.01080123948649845,
+    "n": 2259
+   },
+   "pubmedbert": {
+    "mean": 0.022399291722000884,
+    "lo": 0.0201859229747676,
+    "hi": 0.024612660469234177,
+    "n": 2259
+   }
+  },
+  "causal_gene_hard/precision": {
+   "random": {
+    "mean": 0.00015600624024960998,
+    "lo": 0.0,
+    "hi": 0.00046801872074883003,
+    "n": 641
+   },
+   "tfidf_sparse": {
+    "mean": 0.012324492979719189,
+    "lo": 0.00967238689547582,
+    "hi": 0.01513650546021839,
+    "n": 641
+   },
+   "tfidf": {
+    "mean": 0.0032761310452418097,
+    "lo": 0.0018720748829953201,
+    "hi": 0.0046801872074883,
+    "n": 641
+   },
+   "pubmedbert": {
+    "mean": 0.01170046801872075,
+    "lo": 0.00889235569422777,
+    "hi": 0.014664586583463339,
+    "n": 641
+   }
+  },
+  "sibling/precision": {
+   "random": {
+    "mean": 0.0005396215257244235,
+    "lo": 0.00042134831460674164,
+    "hi": 0.0006652868125369604,
+    "n": 13528
+   },
+   "tfidf_sparse": {
+    "mean": 0.3048122412773507,
+    "lo": 0.2998447664104081,
+    "hi": 0.3098540065050266,
+    "n": 13528
+   },
+   "tfidf": {
+    "mean": 0.1811280307510349,
+    "lo": 0.17687001034890595,
+    "hi": 0.18556346096984033,
+    "n": 13528
+   },
+   "pubmedbert": {
+    "mean": 0.28931845062093436,
+    "lo": 0.28470561058545246,
+    "hi": 0.2939682510348906,
+    "n": 13528
+   }
+  }
+ },
+ "baseline_note": "The baseline is plain TF-IDF cosine over the same texts (tfidf_sparse). It was added after the first run, when the 64-dimension TF-IDF (tfidf, kept in the tables) proved easy to beat.",
+ "ablation": {
+  "status": "Partially completed",
+  "diseases": 16090,
+  "missing": [
+   "pubmedbert/name",
+   "pubmedbert/definition",
+   "sapbert/name",
+   "sapbert/definition_synonyms"
+  ],
+  "rows": {
+   "tfidf/name": {
+    "category/purity": {
+     "mean": 0.5581603480422622,
+     "lo": 0.5519133001864511,
+     "hi": 0.5645315413300186,
+     "n": 16090
+    },
+    "sibling/precision": {
+     "mean": 0.16136614840468647,
+     "lo": 0.157047933092624,
+     "hi": 0.16578034043180315,
+     "n": 13571
+    },
+    "causal_gene/precision": {
+     "mean": 0.006990881458966564,
+     "lo": 0.0053932370820668684,
+     "hi": 0.008662613981762919,
+     "n": 1316
+    },
+    "causal_gene_hard/precision": {
+     "mean": 0.0022598870056497176,
+     "lo": 0.0005649717514124294,
+     "hi": 0.005084745762711865,
+     "n": 177
+    }
+   },
+   "tfidf/definition": {
+    "category/purity": {
+     "mean": 0.6115102548166563,
+     "lo": 0.6057423865755128,
+     "hi": 0.6172785891858297,
+     "n": 16090
+    },
+    "sibling/precision": {
+     "mean": 0.1570039053864859,
+     "lo": 0.15293567165278904,
+     "hi": 0.16102884827941935,
+     "n": 13571
+    },
+    "causal_gene/precision": {
+     "mean": 0.011246200607902738,
+     "lo": 0.00919452887537994,
+     "hi": 0.013449848024316112,
+     "n": 1316
+    },
+    "causal_gene_hard/precision": {
+     "mean": 0.005649717514124294,
+     "lo": 0.0022598870056497176,
+     "hi": 0.0096045197740113,
+     "n": 177
+    }
+   },
+   "tfidf/definition_synonyms": {
+    "category/purity": {
+     "mean": 0.6107830950901181,
+     "lo": 0.6048539465506526,
+     "hi": 0.6165891858297079,
+     "n": 16090
+    },
+    "sibling/precision": {
+     "mean": 0.16240512858300787,
+     "lo": 0.15835236902217964,
+     "hi": 0.16672315967872672,
+     "n": 13571
+    },
+    "causal_gene/precision": {
+     "mean": 0.012386018237082068,
+     "lo": 0.01033434650455927,
+     "hi": 0.014665653495440727,
+     "n": 1316
+    },
+    "causal_gene_hard/precision": {
+     "mean": 0.007344632768361582,
+     "lo": 0.0033898305084745766,
+     "hi": 0.01186440677966102,
+     "n": 177
+    }
+   },
+   "pubmedbert/definition_synonyms": {
+    "category/purity": {
+     "mean": 0.7626600372902425,
+     "lo": 0.7576504039776257,
+     "hi": 0.7675455251709136,
+     "n": 16090
+    },
+    "sibling/precision": {
+     "mean": 0.25396802004273816,
+     "lo": 0.2497973620219586,
+     "hi": 0.2582125488173311,
+     "n": 13571
+    },
+    "causal_gene/precision": {
+     "mean": 0.02758358662613982,
+     "lo": 0.024544072948328267,
+     "hi": 0.03085106382978724,
+     "n": 1316
+    },
+    "causal_gene_hard/precision": {
+     "mean": 0.02203389830508475,
+     "lo": 0.015819209039548022,
+     "hi": 0.02937853107344633,
+     "n": 177
+    }
+   }
+  },
+  "note": "All templates are compared on the diseases that have a definition, with neighbours searched among those diseases only, so the numbers differ from the main table."
+ },
+ "reproduction": {
+  "status": "Partially completed",
+  "metric": "share of the 10 nearest neighbours in the same top category",
+  "map_diseases": 15283,
+  "rows": {
+   "tfidf": {
+    "reported": 0.5935222142249558,
+    "now": {
+     "mean": 0.5856245501537656,
+     "lo": 0.5798005954328338,
+     "hi": 0.5916645946476476,
+     "n": 15283
+    },
+    "diseases": 15283
+   },
+   "pubmedbert": {
+    "reported": 0.722057187724923,
+    "now": {
+     "mean": 0.7242099064319832,
+     "lo": 0.7191711378656024,
+     "hi": 0.7295033697572466,
+     "n": 15283
+    },
+    "diseases": 15283
+   }
+  },
+  "differences": "The v2 run embedded the Map's own text block and reduced it to 64 dimensions before the neighbour search; this run uses the v4 template and each collection's own dimension. The disease list is the Map's, where every listed disease still exists in MONDO. So this checks that the earlier result holds up, not that the numbers match."
+ },
+ "index": {
+  "status": "Completed on real data",
+  "collection": "disease__definition_synonyms__pubmedbert__768__none",
+  "rows": 22890,
+  "dim": 768,
+  "vectors_megabytes": 70.3,
+  "exact": {
+   "kind": "exact",
+   "queries": 200,
+   "k": 10,
+   "ms_per_query": 0.66,
+   "queries_per_second": 1515.9,
+   "recall_vs_exact": 1.0
+  },
+  "machine": {
+   "cpus": 4,
+   "memory_gb": 15.7,
+   "platform": "x86_64",
+   "gpu": false
+  },
+  "faiss_hnsw": {
+   "built_from": "2026-12-18T08:01:18+00:00",
+   "rows": 22890,
+   "seconds": 6.9,
+   "megabytes": 76.5,
+   "params": {
+    "M": 32,
+    "efConstruction": 200,
+    "efSearch": 128
+   },
+   "kind": "faiss-hnsw",
+   "queries": 200,
+   "k": 10,
+   "ms_per_query": 0.205,
+   "queries_per_second": 4884.4,
+   "recall_vs_exact": 0.9995
+  }
+ },
+ "leakage": {
+  "models": {
+   "tfidf_sparse": {
+    "knowledge_cutoff": "none: fitted on the benchmark's own texts",
+    "treated_as": "knows only the corpus"
+   },
+   "tfidf": {
+    "knowledge_cutoff": "none: fitted on the benchmark's own texts",
+    "treated_as": "knows only the corpus"
+   },
+   "pubmedbert": {
+    "knowledge_cutoff": "not published",
+    "treated_as": "has seen everything public before its release"
+   }
+  },
+  "time_split": "No prospective (time-split) task was run in v4. A language-model embedding used as a feature on the dig.eval time split would be leaky unless the model's training cutoff is before the split date; no model here publishes one, so any such run must be labelled contaminated.",
+  "tasks": {
+   "category": "Labels and text both come from MONDO. Not independent.",
+   "sibling": "Labels and text both come from MONDO. Not independent.",
+   "causal_gene": "The gene symbol or a relative's name often states the answer; see the shares below.",
+   "causal_gene_hard": "Symbol mentions and ontology relatives removed. The model may still have read the papers behind the axioms, so this is recall of public knowledge, not prediction.",
+   "graph_genes": "Curated links older than every model.",
+   "graph_phenotypes": "Curated and text-mined links older than every model.",
+   "graph_drugs": "Approvals older than every model."
+  },
+  "causal_gene_pairs": 2251,
+  "share_of_pairs_mentioning_the_gene_symbol": 0.6983562860950688,
+  "share_of_pairs_between_ontology_relatives": 0.13194135939582408,
+  "share_of_pairs_kept_as_hard": 0.23322967569968903,
+  "templates": {
+   "disease/phenotype@1": [
+    "shared_phenotypes"
+   ],
+   "disease/literature@1": [
+    "time_split"
+   ],
+   "disease/graph_context@1": [
+    "shared_genes",
+    "shared_pathways",
+    "disease_gene",
+    "time_split",
+    "network_similarity"
+   ],
+   "gene/summary@1": [
+    "time_split",
+    "disease_gene"
+   ],
+   "drug/with_indications@1": [
+    "drug_indication",
+    "time_split",
+    "zero_shot"
+   ]
+  }
+ },
+ "resources": {
+  "measured_on": {
+   "cpus": 4,
+   "memory_gb": 15.7,
+   "platform": "x86_64",
+   "gpu": false
+  },
+  "builds": [
+   {
+    "collection": "disease__definition__tfidf__64__document",
+    "model": "tfidf",
+    "entities": 16090,
+    "dim": 64,
+    "seconds": 12.08,
+    "per_second": 1332.0,
+    "peak_rss_mb": 479,
+    "megabytes": 4.1,
+    "device": "cpu"
+   },
+   {
+    "collection": "disease__definition_synonyms__pubmedbert__768__none",
+    "model": "pubmedbert",
+    "entities": 22890,
+    "dim": 768,
+    "seconds": 1792.11,
+    "per_second": 12.8,
+    "peak_rss_mb": 1606,
+    "megabytes": 70.3,
+    "device": "cpu"
+   },
+   {
+    "collection": "disease__definition_synonyms__tfidf__64__document",
+    "model": "tfidf",
+    "entities": 22890,
+    "dim": 64,
+    "seconds": 5.22,
+    "per_second": 4385.1,
+    "peak_rss_mb": 1047,
+    "megabytes": 5.9,
+    "device": "cpu"
+   },
+   {
+    "collection": "disease__name__tfidf__64__document",
+    "model": "tfidf",
+    "entities": 22890,
+    "dim": 64,
+    "seconds": 10.85,
+    "per_second": 2109.7,
+    "peak_rss_mb": 342,
+    "megabytes": 5.9,
+    "device": "cpu"
+   }
+  ],
+  "note": "Measured on this machine only (CPU, no GPU). Peak memory is the whole process, including the model."
+ },
+ "seconds": 123.1
+}
