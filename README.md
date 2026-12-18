@@ -21,6 +21,7 @@ The goal is a disease graph whose predictions can be trusted because they are te
 | v1 | MONDO backbone, 17 sources, graph assembly and validation, network-medicine analyses, web app | done, on `main` |
 | v2 | Question-first app, comorbidity, endophenotypes, safety lens, time-split holdout, the fused disease Map | done, on `main` |
 | v3 | Evaluation harness, more interactomes, signed hypotheses, regulatory and cell-context layers, new omics layers, learning layer | in progress, on the `v3` branch |
+| v4 | Embedding providers, vector search, multiplex disease similarity, text-against-network view, an Intelligence section in the app | in progress, on `feature/v4-multimodal-biomedical-intelligence`; not merged, not deployed |
 
 v3 follows [`docs/v3_plan.md`](docs/v3_plan.md). Phases 0 to 4, 5a (text embeddings) and 5f (clinical-trial labels) are finished and reported. Phase 6 (life-course comorbidity, redundant layers) is reported for the parts that run from committed tables. The code for 5b (path model), 5d (ensemble, calibration, conformal sets), 5e (counter-evidence per hypothesis), 7 (DuckDB store, `dig query`, MCP server, data card) and most of 8 (hypothesis card v2, evidence ladder, question-first home, benchmark table) is written and tested on synthetic data, but has not been run on the full graph, so it has no reported numbers yet. See [`CHANGELOG.md`](CHANGELOG.md) and "What still has to run on the data machine" below. An audit before the full run found one time leak in the path model, now fixed: on the indications time split its graph used current disease genes where it should have used the 2021 ones. The same audit found no label leakage in the path model on the gene time split.
 
@@ -68,6 +69,49 @@ Each row has a report in [`reports/v3/`](reports/v3/) with its method and caveat
 | 5a | PubMedBERT text embeddings in the Map | 10 nearest neighbours in the same MONDO category rise from 0.594 to 0.723 against TF-IDF |
 | 5f | Clinical-trial labels (ClinicalTrials.gov, local only) | 1,735 drug–disease pairs whose phase ≥ 2 trial stopped for efficacy, used as hard negatives |
 | 6 | Life-course comorbidity; redundant disease layers | 29 comorbidity communities span at least 3 consecutive age groups (seed agreement is moderate, ARI 0.74; these are not patient trajectories). The 6 disease–disease layers reduce to 3: gwas, drugs, genes + symptoms + pathways + diagnostics. Sex-specific networks and the genetic share need the raw data |
+
+## v4: embeddings and multiplex similarity (in progress)
+
+v4 puts an embedding and similarity layer beside the graph. It answers a narrow question first: do biomedical text
+embeddings recover known disease relationships better than plain word overlap? The plan was to test Google's
+EmbeddingGemma for Biomedicine. **That model has not been run.** It is gated under the Health AI Developer Foundations
+terms, which the account holder has to accept, and its entry in `sources.yaml` is still `candidate`. Everything around
+it is built and was run with two open encoders (PubMedBERT and SapBERT embeddings) and two TF-IDF baselines.
+
+The result so far is in [`reports/v4/benchmark.md`](reports/v4/benchmark.md): a table per task, each model against plain
+TF-IDF cosine with paired intervals. These are agreement checks against MONDO-derived labels, not prospective tests.
+
+What exists:
+
+- **Providers and a registry** (`dig/embeddings`): one interface for every model; each collection records model,
+  revision, dimension, task, text template and a hash per entity, so a rebuild only encodes what changed.
+- **Search** (`dig/vectorstore`, `dig/semantic`): exact and FAISS indexes, a lexical index, hybrid search that states
+  why each result was returned.
+- **Multiplex similarity** (`dig/multiplex`): text, ontology, genes, GWAS, phenotypes, drugs and pathways as separate
+  layers. A fused score is a weighted mean over the layers that have data for both diseases, shown with its coverage.
+  Missing data is never counted as zero similarity.
+- **Text against network**: for each disease pair, whether text similarity and network similarity agree, and the
+  pairs where they do not.
+- **The app**: a new Intelligence section (`#/intelligence`) with a disease atlas, a similarity laboratory, the
+  text-against-network view, search, the evaluation tables and the model registry. It reads static files only.
+- **Reports**: [`reports/v4/`](reports/v4/README.md), generated from JSON. Each experiment carries a status
+  (completed on real data, on synthetic fixtures, partly, pending data, pending model access).
+
+What a similarity is not: it is not an edge. Nothing from v4 enters the curated graph, the store or `predictions/`.
+
+```bash
+pip install -e ".[embed,vector]"
+dig embeddings status                       # models, licences, what is built
+dig embeddings build --entity disease --model pubmedbert --template definition_synonyms
+dig similarity build                        # layers, fusion inputs, concordance
+dig benchmark v4                            # reports/v4/benchmark.json, then the markdown
+dig semantic search "inherited neuropathy with early onset" --model pubmedbert
+dig similarity compare MONDO:0005148 MONDO:0005147
+dig export web                              # static files for the Intelligence section
+```
+
+Status of every item, and the decisions still open, are in [`docs/v4_progress.md`](docs/v4_progress.md); the write-up
+is [`docs/v4_implementation_report.md`](docs/v4_implementation_report.md).
 
 ## The web app
 
@@ -319,13 +363,16 @@ Raw downloads, the assembled graph and the web data bundle (`web/public/data/`) 
 
 ```
 dig/            Python package: backbone, ingest/, graph/, netsci/, v2/, v3/, eval/ (benchmark harness), web_export,
-                store (parquet + DuckDB), cli (`dig`), mcp_server
+                store (parquet + DuckDB), cli (`dig`), mcp_server; v4: embeddings/, vectorstore/, semantic/, multiplex/,
+                multimodal/, v4/, api/ (optional local FastAPI)
 scripts/        fetch_all.py, fetch_v2.py, fetch_v3.py, run_nfcore_dmd.sh
 tests/          known-answer tests on small synthetic graphs for every algorithm
 reports/        stats, validation, ingest summaries; netsci/, v2/ and v3/ reports and figures
 predictions/    repurposing and link-prediction hypotheses (kept out of the curated graph)
 web/            Vite + React + TypeScript app (Sigma.js graphs, D3 layer stack, Mol* structure viewer), Playwright e2e tests
 docs/           v3_plan.md (research brief and phase plan), UX audit, README screenshots
+                v4_*.md (plan, architecture, progress, report), embeddinggemma_integration.md, privacy_and_licensing.md
+configs/        v4.yaml (models, layers, benchmark constants), deployment.yaml
 sources.yaml    every source with version, URL, licence, redistribution and approval status
 CLAUDE.md       project goals, conventions and current state, for AI coding agents
 ```
