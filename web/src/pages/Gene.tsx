@@ -24,7 +24,7 @@ export default function GenePage() {
   const [g, v] = data;
   const tot = Object.values(g.diseaseTotals).reduce((a, b) => a + (b ?? 0), 0);
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 pt-4 sm:px-5" data-ready="1">
+    <div className="page" data-ready="1">
       <header className="mb-4">
         <div className="text-xs uppercase tracking-wide text-ink2">Gene</div>
         <h1 className="text-3xl font-semibold tracking-tight">{g.symbol} <span className="text-base font-normal text-ink2">{g.name}</span></h1>

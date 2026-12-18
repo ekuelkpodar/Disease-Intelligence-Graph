@@ -91,3 +91,9 @@ main h1, main h2, main p, main li, main dd { overflow-wrap: anywhere; }
   .subnav::-webkit-scrollbar { display: none; }
 }
 details > summary { list-style-position: inside; }
+
+/* one page container for every page: same width, same top and bottom space (the bottom leaves room for the pin tray) */
+@layer components {
+  .page { margin-inline: auto; max-width: 80rem; padding: 1.5rem 1rem 6rem; }
+  @media (min-width: 640px) { .page { padding-inline: 1.25rem; } }
+}

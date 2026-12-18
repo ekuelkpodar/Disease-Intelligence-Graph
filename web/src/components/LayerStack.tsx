@@ -10,7 +10,7 @@ import "d3-transition";
 import { ArrowLeft, ArrowRight, Layers, Pin as PinIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EVIDENCE, type Evidence } from "../lib/data";
-import { discs, place, wedges, CAP, type Disc, type Pt, type StackLayer } from "../lib/layers";
+import { discs, place, rowHeights, wedges, CAP, type Disc, type Pt, type StackLayer } from "../lib/layers";
 import { downloadCsv } from "../lib/csv";
 import { entityHref, go } from "../lib/router";
 import { linkLayer, togglePin, useLinkedLayer, usePins } from "../lib/selection";
@@ -53,16 +53,17 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
   pick.current = onSel;
   const cur = layers.find((l) => l.key === sel && l.total > 0) ?? null;
   const selKey = cur?.key ?? null;
-  const row = Math.max(68, Math.ceil(460 / layers.length));
-  const H = layers.length * row;
+  const rows = useMemo(() => rowHeights(layers), [layers]);
+  // an open layer needs room for its round disc, whatever the closed stack's height was
+  const H = Math.max(rows.reduce((a, b) => a + b, 0), selKey ? 460 : 0);
   const narrow = W > 0 && W < 520;
 
   const geo = useMemo(() => {
     if (!W) return null;
-    const ds = discs(layers, selKey, W, row);
+    const ds = discs(layers, selKey, W, selKey ? rows.map(() => H / rows.length) : rows);
     const pts = layers.flatMap((l, i) => place(l, ds[i], on));
     return { ds, pts, wedge: cur ? wedges(cur, on) : [] };
-  }, [layers, selKey, W, row, on, cur]);
+  }, [layers, selKey, W, rows, H, on, cur]);
 
   // ---- D3: draw / transition whenever the geometry changes
   useEffect(() => {
@@ -198,7 +199,7 @@ export function LayerStack({ name, layers, sel, onSel, note }: {
         {layers.map((l, i) => {
           const off = l.total === 0;
           return (
-            <li key={l.key} className={`shrink-0 md:flex md:items-stretch ${linked === l.key && !off ? "bg-accent/8" : ""}`} style={{ height: narrow || !W ? undefined : row }}
+            <li key={l.key} className={`shrink-0 md:flex md:items-stretch ${linked === l.key && !off ? "bg-accent/8" : ""}`} style={{ height: narrow || !W ? undefined : selKey ? H / rows.length : rows[i] }}
               onPointerEnter={() => linkLayer(l.key)} onPointerLeave={() => linkLayer(null)}>
               <button type="button" disabled={off} aria-pressed={selKey === l.key} onClick={() => onSel(selKey === l.key ? null : l.key)}
                 className={`group flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left text-sm transition-colors md:rounded-none md:border-0 md:border-l-[3px] md:px-3

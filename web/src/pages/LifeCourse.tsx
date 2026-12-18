@@ -71,7 +71,7 @@ export default function LifeCourse() {
     d.codes.map((c) => [c[0], c[1], c[2] ?? "", ...c[3].map((v) => (v < 0 ? "" : String(v)))]), "lifecourse_communities");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5" data-ready="1">
+    <div className="page" data-ready="1">
       <h1 className="text-2xl font-semibold tracking-tight">Life-course comorbidity</h1>
       <p className="mt-1 max-w-3xl text-sm text-ink2">Which diagnoses stay comorbid as a population ages. Each column is a ten-year age group; each row is a
         community of ICD-10 codes that are diagnosed together more often than chance in hospital stays.

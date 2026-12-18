@@ -31,6 +31,9 @@ async function axe(page: Page) {
   expect(bad.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
 
+// Hypothesis cards are compact by default; most checks below read the details, so open them on every card.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("dig-hyp-detail", "1")); });
+
 test("home: four question-first entry cards above the stories, evidence ladder with sources", async ({ page }) => {
   await serve(page);
   await page.goto("./");
@@ -235,3 +238,18 @@ for (const url of ["./", "./#/hypotheses", "./#/methods", "./#/disease/MONDO:999
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 }
+
+test("hypothesis cards are compact by default: summary and counter-evidence show, details open per card or for all", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("dig-hyp-detail", "0"));
+  await serve(page);
+  await page.goto("./#/hypotheses");
+  const card = page.getByTestId("hyp-card").first();
+  await expect(card.getByTestId("card-summary")).toBeVisible();
+  await expect(card.getByTestId("counter-evidence")).toBeVisible(); // counter-evidence is never folded away
+  await expect(card.getByText(/^Safety:/)).toBeHidden();
+  await card.getByText("Scores, robustness and safety record").click();
+  await expect(card.getByText(/^Safety:/)).toBeVisible();
+  await expect(page.getByTestId("hyp-card").nth(1).getByText(/^Safety:/)).toBeHidden();
+  await page.getByRole("checkbox", { name: "show details on every card" }).check();
+  await expect(page.getByTestId("hyp-card").nth(1).getByText(/^Safety:/)).toBeVisible();
+});

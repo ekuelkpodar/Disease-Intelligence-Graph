@@ -23,7 +23,7 @@ export default function Attention() {
   const { fit } = data;
   const h = hover !== null ? data.rows[hover] : null;
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5" data-ready="1">
+    <div className="page" data-ready="1">
       <h1 className="text-2xl font-semibold tracking-tight">Research attention vs genetic evidence</h1>
       <p className="mt-1 max-w-3xl text-sm text-ink2">Papers mentioning each disease (PubTator3) against its number of curated causal and GWAS genes. The line is the
         typical relationship (Spearman ρ = {fit.spearman_papers_genes.toFixed(2)}); diseases far below it get fewer papers than their genetics would suggest.

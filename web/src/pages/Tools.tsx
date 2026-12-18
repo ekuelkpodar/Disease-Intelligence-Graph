@@ -23,7 +23,7 @@ const TOOLS: { page: Page; title: string; what: string; how: string }[] = [
 export default function Tools() {
   useEffect(() => { document.title = "Tools · Disease Intelligence Graph"; }, []);
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5" data-ready="1">
+    <div className="page" data-ready="1">
       <h1 className="text-2xl font-semibold tracking-tight">Tools</h1>
       <p className="mt-1 max-w-3xl text-sm text-ink2">Analyses that take your input or span many diseases. Research tools, not for clinical decision-making.</p>
       <ul className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -27,7 +27,7 @@ export default function Intelligence() {
     if (el && on && el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, on.offsetLeft - el.offsetLeft - 16);
   }, [id]);
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5">
+    <div className="page">
       {view?.id !== null && <p className="text-xs uppercase tracking-wide text-ink2"><a className="link" href={href("intelligence")}>Biomedical Intelligence</a></p>}
       <h1 className="text-2xl font-semibold tracking-tight">{view && view.id ? view.label : "Biomedical Intelligence"}</h1>
       {view && view.id && <p className="mt-1 max-w-3xl text-sm text-ink2">{view.what}</p>}

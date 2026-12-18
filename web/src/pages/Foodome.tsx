@@ -14,7 +14,7 @@ export default function Foodome() {
   const s = data.summary as { polyphenols_in_foods: number; mapped_to_chembl: number; scored: number; diseases: number; median_auroc: number | null;
     validated_compounds: number; egcg: { auroc: number; positives: number; targets: number } | null; pchembl_min: number; min_targets: number };
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5" data-ready="1">
+    <div className="page" data-ready="1">
       <h1 className="text-2xl font-semibold tracking-tight">Foodome: food polyphenols in the protein network</h1>
       <p className="mt-1 max-w-3xl text-sm text-ink2">Polyphenols reported in foods (FooDB), their measured human protein targets (ChEMBL, pChEMBL ≥ {s.pchembl_min}),
         and the disease modules those targets sit near (<Metric k="proxZ">network proximity</Metric>). Following Do et al., Nat Food 2021.

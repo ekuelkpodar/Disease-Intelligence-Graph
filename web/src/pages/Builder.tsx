@@ -36,7 +36,7 @@ export default function Builder() {
   const t2d = ((ref.data?.gwas_builder as Record<string, unknown> | undefined)?.t2d_best_in_range) as
     { neg_log10_p: number; l2g_min: number; l2g: { n: number; lcc: number; z: number } } | undefined;
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-5" data-ready={data ? "1" : undefined}>
+    <div className="page" data-ready={data ? "1" : undefined}>
       <h1 className="text-2xl font-semibold tracking-tight">GWAS module builder</h1>
       <p className="mt-1 max-w-3xl text-sm text-ink2">Build a gene set from a disease's GWAS loci (Open Targets 26.09 credible sets) and test whether it
         clusters in the protein interaction network. Stricter thresholds keep fewer, stronger loci. The test runs on this device.</p>

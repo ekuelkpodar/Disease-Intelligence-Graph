@@ -40,7 +40,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-5">
+      <div className="page pt-10">
       <section aria-labelledby="ask-h" className="mb-12">
         <h2 id="ask-h" className="mb-4 text-xl font-semibold tracking-tight">What do you want to know?</h2>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

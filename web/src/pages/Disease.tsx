@@ -30,7 +30,7 @@ export default function DiseasePage() {
   const [d, v] = data;
   const tab = params.get("tab") ?? "overview";
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 pt-4 sm:px-5" data-ready="1">
+    <div className="page" data-ready="1">
       <Header d={d} />
       <PageTabs value={tab} tabs={[
         { key: "overview", label: "Overview", content: () => <Overview d={d} v={v} /> },

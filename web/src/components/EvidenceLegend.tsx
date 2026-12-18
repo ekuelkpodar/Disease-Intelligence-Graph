@@ -5,12 +5,13 @@ import { EVIDENCE_NOTE as NOTE, EVIDENCE_STYLE } from "../lib/style";
 import { ShapeIcon } from "./ui";
 
 export function EvidenceLegend() {
-  // collapsed by default so it never covers content; the choice is remembered
+  // collapsed by default; the choice is remembered. On a phone it sits in the page flow under the content, so it
+  // never covers anything; from 640 px up it floats in the corner.
   const [open, setOpen] = useState(() => localStorage.getItem("dig-legend") === "1");
   const toggle = () => { localStorage.setItem("dig-legend", open ? "0" : "1"); setOpen(!open); };
   return (
     <aside aria-label="Evidence key"
-      className="fixed bottom-3 right-3 z-30 max-w-[calc(100vw-1.5rem)] rounded-lg border border-line bg-white/95 text-xs shadow-lg backdrop-blur print:hidden">
+      className="mx-4 mb-4 rounded-lg border border-line bg-white text-xs sm:fixed sm:bottom-3 sm:right-3 sm:z-30 sm:mx-0 sm:mb-0 sm:max-w-[calc(100vw-1.5rem)] sm:bg-white/95 sm:shadow-lg sm:backdrop-blur print:hidden">
       <button type="button" onClick={toggle} aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 px-3 py-1.5 font-medium">
         Evidence key <span aria-hidden className="text-ink2">{open ? "▾" : "▸"}</span>
