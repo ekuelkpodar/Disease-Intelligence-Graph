@@ -136,7 +136,7 @@ Next steps, in order:
 4. Phase 8d summary: built (see above). Perf budgets for the new views (`web/scripts/perf.mjs`) still to add, on the data machine.
 5. Close out: update the findings table, then a pull request to `main`.
 
-## v4 (branch `feature/v4-multimodal-biomedical-intelligence`, started 2026-12-18; not merged, not deployed)
+## v4 (started 2026-12-18; first pass merged into `main` the same day at Ekue's request; not deployed)
 
 v4 adds an embedding and similarity layer beside the graph. Read `docs/v4_progress.md` (status of every item, open decisions), `docs/v4_architecture.md` and `reports/v4/README.md` first.
 

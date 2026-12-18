@@ -1,10 +1,10 @@
 # Changelog
 
-## v4 (in progress, branch `feature/v4-multimodal-biomedical-intelligence`)
+## v4 (in progress; first pass merged into `main` on 2026-12-18)
 
 Goal: a model-agnostic embedding and similarity layer beside the graph, with every similarity kept separate from
 curated evidence and every comparison reported against a lexical baseline. Numbers are in `reports/v4/` (start with
-`reports/v4/README.md`); status of every item is in `docs/v4_progress.md`. Not merged, not deployed.
+`reports/v4/README.md`); status of every item is in `docs/v4_progress.md`. Not deployed.
 
 ### Added
 - **Embedding providers** (`dig/embeddings`): one interface, a registry (EmbeddingGemma for Biomedicine, PubMedBERT,

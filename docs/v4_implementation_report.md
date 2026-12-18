@@ -1,6 +1,6 @@
 # DIG v4 implementation report
 
-Date: 2026-12-18. Branch: `feature/v4-multimodal-biomedical-intelligence`. Not merged into `main`, not deployed, no
+Date: 2026-12-18. Written on branch `feature/v4-multimodal-biomedical-intelligence`, merged into `main` the same day. Not deployed, no
 paid service started.
 
 This is the close-out of the first v4 pass. It says what was built, what was run on real data, what was only tested
@@ -239,7 +239,7 @@ EmbeddingGemma is larger (about 1.5 GB of weights) and was not measured.
 3. Which, if any, of these to open a licence gate for: a literature corpus, a single-cell atlas subset, an image set.
 4. Whether to build the answer-writing assistant, and with which provider.
 5. Whether a hosted backend is wanted at all.
-6. Merge and deployment of this branch.
+6. Deployment (the merge into `main` was done on 2026-12-18).
 
 On the data machine, in order: `make v4-embeddings`, `make v4-similarity`, `make v4-bench`, `make v4-web`,
 `make web-audit`, then `npm run e2e` and `npm run perf` in `web/`. With the graph present the pending-data tasks

@@ -4,7 +4,7 @@ Status words: **done** (built, tested, and run on real data where that applies),
 tests exist; never run on real data), **partly**, **pending model access**, **pending data**, **not built**.
 Numbers are in `reports/v4/`; this page holds none.
 
-Last updated: 2026-12-18. Branch: `feature/v4-multimodal-biomedical-intelligence` (not merged, not deployed).
+Last updated: 2026-12-18. On `main` (merged from `feature/v4-multimodal-biomedical-intelligence` on 2026-12-18); not deployed.
 
 ## Foundation
 
@@ -111,4 +111,4 @@ Last updated: 2026-12-18. Branch: `feature/v4-multimodal-biomedical-intelligence
 3. Approve a public image set and a single-cell atlas subset for the multimodal validation?
 4. Approve a publication corpus for the literature index (and which licence terms)?
 5. Should an answer-writing assistant exist at all, and with which model and where?
-6. Merge v4 to `main`, and publish the v4 files with the next deploy?
+6. Publish the v4 files with the next deploy? (The merge into `main` was done on 2026-12-18.)
