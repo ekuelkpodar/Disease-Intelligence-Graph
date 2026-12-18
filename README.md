@@ -78,8 +78,13 @@ EmbeddingGemma for Biomedicine. **That model has not been run.** It is gated und
 terms, which the account holder has to accept, and its entry in `sources.yaml` is still `candidate`. Everything around
 it is built and was run with two open encoders (PubMedBERT and SapBERT embeddings) and two TF-IDF baselines.
 
-The result so far is in [`reports/v4/benchmark.md`](reports/v4/benchmark.md): a table per task, each model against plain
-TF-IDF cosine with paired intervals. These are agreement checks against MONDO-derived labels, not prospective tests.
+**Result so far** (22,890 MONDO diseases, 10 nearest neighbours, paired against plain TF-IDF cosine over the same
+text; [`reports/v4/benchmark.md`](reports/v4/benchmark.md)): PubMedBERT and SapBERT are better at grouping diseases by
+top category (0.728 and 0.717 against 0.675) and by shared approved drug (0.122 and 0.110 against 0.080). They are
+slightly worse at finding diseases with the same MONDO parent or the same causal gene, and on the hard causal-gene
+subset, where the text does not name the gene, no model is separable from word overlap (0.012 against 0.011). These
+are agreement checks against labels that share a source with the text. Nothing in v4 has been tested prospectively or
+against the popularity baseline yet, because that needs the assembled graph.
 
 What exists:
 

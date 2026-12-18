@@ -45,7 +45,7 @@ Last updated: 2026-12-18. Branch: `feature/v4-multimodal-biomedical-intelligence
 | Rank fusion | done | |
 | Similarity Network Fusion | built, fixtures only | dense; for subsets |
 | Learned fusion | not built | would need labels that are not circular; none available |
-| Text layers on real data | done | PubMedBERT, TF-IDF; SapBERT when its collection is built |
+| Text layers on real data | done | PubMedBERT, SapBERT, TF-IDF |
 | Ontology layer | done | MONDO ancestry |
 | Genes, GWAS, phenotypes, drugs, pathways layers | done | from the committed v1 projections; availability is approximate (see `reports/v4/similarity.md`) |
 | Comorbidity, PPI-module, expression, metabolite layers | pending data | need the graph or a MONDO mapping of hospital codes |
@@ -56,7 +56,7 @@ Last updated: 2026-12-18. Branch: `feature/v4-multimodal-biomedical-intelligence
 | Item | Status | Notes |
 |---|---|---|
 | Metrics, paired bootstrap | done | `dig/eval/embedding_benchmarks.py` |
-| Disease benchmark on real data | done | PubMedBERT and two TF-IDF baselines |
+| Disease benchmark on real data | done | PubMedBERT, SapBERT and two TF-IDF baselines |
 | EmbeddingGemma against baselines | **pending model access** | |
 | Matryoshka dimensions, query prompts | pending model access | |
 | Template ablation | partly | compared on diseases with a definition |

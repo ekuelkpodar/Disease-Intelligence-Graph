@@ -17,7 +17,9 @@ on synthetic fixtures, and what was not built. Scientific numbers are quoted fro
   the benchmark harness, the reports, a command line, an optional local API and a new section of the app.
 - The pipeline was run on the real MONDO diseases with open encoders and TF-IDF baselines.
 
-- The measured comparison is in `reports/v4/benchmark.md` and summarised in section 8.
+- Result: PubMedBERT and SapBERT beat plain word overlap at grouping diseases by category and by shared drug, and
+  do not beat it at finding diseases with the same parent or causal gene (section 8). These are agreement checks, not
+  prospective tests.
 
 - No assembled graph was available in the build container, so gene, drug, phenotype and pathway retrieval and every
   prospective test are "Pending data". Nothing in v4 has been tested against the popularity baseline on a time split,
@@ -105,8 +107,28 @@ diseases that share popular genes. The page says both.
 
 ## 8. Benchmark and what it showed
 
-The tables are in `reports/v4/benchmark.md`, `embedding_comparison.md` and `retrieval_quality.md`, generated from
-`reports/v4/benchmark.json`.
+Run on 22,890 MONDO diseases, nearest 10 neighbours, each model against plain TF-IDF cosine over the same text
+(paired 95% bootstrap intervals; copied from `reports/v4/benchmark.json`, run of 2026-12-18):
+
+| Task | TF-IDF cosine | PubMedBERT | SapBERT | Verdict against TF-IDF cosine |
+|---|---|---|---|---|
+| Same top category | 0.675 | 0.728 | 0.717 | both better |
+| Shared approved drug | 0.080 | 0.122 | 0.110 | both better |
+| Shared MONDO parent | 0.281 | 0.271 | 0.258 | both worse |
+| Shared causal gene (MONDO axioms) | 0.033 | 0.022 | 0.029 | both worse |
+| Shared causal gene, hard subset | 0.011 | 0.012 | 0.012 | no difference shown |
+| Shared causal gene (v1 projection) | 0.096 | 0.089 | 0.093 | both worse |
+| Shared phenotype profile | 0.231 | 0.231 | 0.226 | PubMedBERT no difference, SapBERT worse |
+
+So the neural encoders group diseases by broad category and by shared treatment better than word overlap does, and
+they are no better, or slightly worse, at finding diseases with the same parent or the same causal gene. On the one
+task where the text does not state the answer (the hard causal-gene subset, 730 diseases) no model is separable from
+word overlap. That is a mixed result, and on the question v4 cares about most it is a negative one.
+
+The earlier v2 finding (PubMedBERT neighbours beat a 64-dimension TF-IDF) reproduces (0.724 against 0.722 reported),
+but that baseline was weak: against plain TF-IDF cosine the gain on category shrinks to +0.053.
+
+Full tables: `reports/v4/benchmark.md`, `embedding_comparison.md`, `retrieval_quality.md`.
 
 How to read these: they are agreement checks. The labels come from the same ontology as the text, every label is
 older than every model, and no task is prospective. They show whether an embedding space reproduces known structure.
