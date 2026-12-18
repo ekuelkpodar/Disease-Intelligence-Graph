@@ -33,7 +33,7 @@ export default function Hypotheses() {
     { id: "z", header: "Proximity z", accessorFn: (r) => r[4], cell: (c) => <Metric k="proxZ" value={c.row.original[4] as number}>{(c.row.original[4] as number).toFixed(2)}</Metric> },
     { id: "t", header: "Targets", accessorFn: (r) => r[6], cell: (c) => <>{c.row.original[6] as number}{c.row.original[6] === 1 && <span className="text-ink2"> (fragile)</span>}</> },
     { id: "status", header: "Validation status", accessorFn: (r) => (r[7] ? "in trials" : r[8] ? "approved for related disease" : "untested"),
-      cell: (c) => c.row.original[7] ? <Pill tone="good">in clinical trials</Pill> : c.row.original[8] ? <Pill>approved for a related disease</Pill> : <Pill tone="warn">untested</Pill> },
+      cell: (c) => c.row.original[7] ? <Pill tone="good">in clinical trials</Pill> : c.row.original[8] ? <span className="whitespace-nowrap"><Pill>approved for a related disease</Pill></span> : <Pill tone="warn">untested</Pill> },
     { id: "dir", header: H?.repurposing.signedValidated === false ? "Direction (v3, exploratory)" : "Direction (v3)", accessorFn: (r) => (r[9] as string | undefined)?.replace("_", " ") ?? "direction unknown",
       cell: (c) => <DirectionBadge d={c.row.original[9] as Direction | undefined} score={c.row.original[10] as number | null} /> },
     { id: "nnet", header: "Networks", accessorFn: (r) => r[11] ?? null,
