@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: v4-embeddings v4-similarity v4-bench v4-web v4-fixtures v4-api store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy test lint
+.PHONY: v4-embeddings v4-similarity v4-bench v4-web v4-fixtures v4-api store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -64,11 +64,19 @@ r4-ingest:           ## roadmap R4: open metabolite tables (metabolite-gene, met
 v3-novelty:          ## roadmap R9.3: how well studied each hypothesis's targets and disease are (runs on a fresh clone) -> reports/v3/novelty.*
 	$(PY) -m dig.v3.novelty
 
+fetch-r7:            ## roadmap R7 sources approved 2026-12-07 (two Danish comorbidity tables, CC BY; phecode map, local only; 17 MB)
+	$(PY) scripts/fetch_r7.py
+
+v3-replication:      ## roadmap R7: Austrian comorbidity pairs and communities against Denmark -> reports/v3/comorbidity_replication.*
+	$(PY) -m dig.v3.replication
+
 fetch-r8:            ## roadmap R8 source approved 2026-12-04 (Bioregistry registry export, pinned commit; about 4 MB)
 	$(PY) scripts/fetch_r8.py
 
 sssom:               ## roadmap R8.1: cross-reference mappings as SSSOM files -> reports/mappings (ICD-10 file runs on a fresh clone)
 	$(PY) -m dig.sssom
+ndex:                ## roadmap R8.3: disease modules as NDEx CX2 files -> data/export/ndex (needs the graph; uploads nothing)
+	$(PY) -m dig.ndex
 
 r4-graph:            ## roadmap R4: put the open metabolite edges where `make graph` reads them (opt-in; changes the graph), then re-merge
 	$(PY) -m dig.ingest.metabolites_r4 --into-graph
