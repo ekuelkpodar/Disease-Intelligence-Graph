@@ -47,6 +47,13 @@ const VIEWS = [
   ["lifecourse", "#/lifecourse"],
   ["lifecourse-code", "#/lifecourse?code=E11", "[data-testid='code-detail']"],
   ["hypotheses-novelty", "#/hypotheses?tab=repurposing", "[data-testid='novelty']"],
+  // v4 Intelligence section (needs make v4-web). Not measured through this script yet.
+  ["v4-hub", "#/intelligence"],
+  ["v4-atlas", "#/intelligence/atlas"],
+  ["v4-similarity", "#/intelligence/similarity?a=MONDO:0009061"],
+  ["v4-pair", "#/intelligence/similarity?a=MONDO:0009061&b=MONDO:0005413"],
+  ["v4-concordance", "#/intelligence/concordance"],
+  ["v4-evaluation", "#/intelligence/evaluation"],
 ];
 const BUDGET_MS = 1000;   // docs/v3_plan.md: data rendered within 1,000 ms for every view
 

@@ -172,8 +172,10 @@ make v4-web            # web/public/data/v4, shippable artifacts only
 ```
 
 `make v4-web` writes `reports/v4/web_export.json` with the files, their sizes and anything it refused. Read the
-`refused` list before publishing. `make web-audit` has no v4 rule yet: the v4 files hold MONDO ids, names, categories,
-neighbour rows and scores, and benchmark tables, and are built from MONDO and the committed projections only.
+`refused` list before publishing. `make web-audit` parses the v4 files with the rest of the bundle; run on the v4
+files alone (2026-12-18, no other bundle files present) it found no local-only source name, identifier or field. The
+v4 files hold MONDO ids, names, categories, neighbour rows and scores, and benchmark tables, and are built from MONDO
+and the committed projections only.
 If the v4 files are absent, the section shows the usual "not part of this build" message and the rest of the app is
 unaffected.
 
