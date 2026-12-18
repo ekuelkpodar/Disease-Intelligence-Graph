@@ -29,6 +29,9 @@ singlecell = ["cellxgene-census>=1.15"]  # v3 Phase 3b: Tabula Sapiens via CELLx
 mofa = ["mofapy2>=0.7"]  # v3 Phase 4d: MOFA+ multi-omics factors (LGPL-3.0)
 learn = ["torch>=2.2", "sentence-transformers>=3"]  # v3 Phase 5: text encoders, path model (CPU is enough)
 agent = ["mcp>=1.2"]  # v3 Phase 7c: read-only MCP server (`dig mcp`)
+embed = ["torch>=2.2", "sentence-transformers[image]>=6.1", "umap-learn>=0.5"]  # v4: EmbeddingGemma for Biomedicine needs sentence-transformers 6.1+
+vector = ["faiss-cpu>=1.8"]  # v4: optional approximate index (exact search needs nothing)
+api = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]  # v4: optional read-only backend (`uvicorn dig.api.app:app`)
 
 [project.scripts]
 dig = "dig.cli:main"

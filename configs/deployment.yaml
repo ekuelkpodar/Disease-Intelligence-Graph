@@ -1,0 +1,13 @@
+# The three ways to run v4. None is switched on by this file; it documents what each needs (docs/v4_architecture.md).
+static:
+  what: the GitHub Pages / Cloudflare Pages site reading web/public/data/v4/*.json.gz
+  needs: [make v4-similarity, make v4-bench, make v4-web]
+  model_in_browser: false
+  free_text_semantic_search: false     # no query can be embedded without a model; the page says so
+local_backend:
+  what: the static site plus `make v4-api` on the same machine
+  env: {DIG_API_MODEL: pubmedbert, DIG_API_ORIGINS: "http://localhost:5173", VITE_API_BASE: "http://localhost:8000"}
+  authentication: none                 # do not expose to the internet as is
+hosted_backend:
+  what: not set up. Needs Ekue's decision (recurring cost, authentication, who may query)
+  status: not built

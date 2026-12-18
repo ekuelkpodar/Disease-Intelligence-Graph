@@ -1,0 +1,27 @@
+# v4 defaults, in one place for a reader. The code holds the same values as constants (fixed before any result was
+# computed); tests/test_v4_config.py fails if this file and the code disagree. Changing a value here does nothing by
+# itself: change the constant, and say in the report that it changed.
+embedding:
+  default_model: pubmedbert            # used for the concordance view until another model has been evaluated
+  disease_template: definition_synonyms
+  models: [tfidf, pubmedbert, sapbert, embeddinggemma-biomed]
+  embeddinggemma:
+    model_id: google/embeddinggemma-biomed
+    revision: a25d1dc4e8aa30d1c18f0dec5562e8fdeb08ef56
+    native_dim: 768
+    truncate_dims: [512, 256]
+    precision: [float32, bfloat16]     # never float16
+similarity:
+  k: 20
+  ontology_max_descendants: 200
+  quadrant_thresholds: {semantic: 0.5, network: 0.5}
+  fusion: "S = sum(w m s) / sum(w m); coverage = sum(w m) / sum(w); weights default to 1"
+benchmark:
+  k_neighbours: 50
+  k_eval: 10
+  baseline: tfidf
+  bootstrap: 2000
+  seed: 0
+vector_index:
+  default: exact
+  faiss_hnsw: {M: 32, efConstruction: 200, efSearch: 128}

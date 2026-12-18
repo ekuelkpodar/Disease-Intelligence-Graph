@@ -7,6 +7,9 @@
   dig tables                     list tables and views with their columns
   dig release <out.tar.gz>       tarball of the shippable graph with checksums
   dig mcp                        start the read-only MCP server on stdio (see dig/mcp_server.py)
+
+v4 commands (embeddings, vectorstore, semantic, similarity, multimodal, literature, research, benchmark, export) are
+described in dig/cli_v4.py.
 """
 from __future__ import annotations
 
@@ -48,10 +51,14 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("release", help="tarball of the shippable graph with checksums")
     r.add_argument("out", type=Path)
     sub.add_parser("mcp", help="read-only MCP server on stdio")
+    from . import cli_v4
+    cli_v4.register(sub)
     a = ap.parse_args(argv)
     from . import store
     try:
-        if a.cmd == "store":
+        if a.cmd in cli_v4.COMMANDS:
+            print(json.dumps(cli_v4.dispatch(a), indent=1, default=str))
+        elif a.cmd == "store":
             print(json.dumps(store.build(), indent=1))
         elif a.cmd == "query":
             _print(*store.query(a.sql, a.db, a.limit), a.format)
@@ -65,8 +72,8 @@ def main(argv: list[str] | None = None) -> int:
         elif a.cmd == "mcp":
             from . import mcp_server
             mcp_server.main()
-    except FileNotFoundError as e:
-        print(f"dig: {e}", file=sys.stderr)
+    except (FileNotFoundError, KeyError) as e:
+        print(f"dig: {e.args[0] if e.args else e}", file=sys.stderr)
         return 2
     except Exception as e:  # noqa: BLE001  DuckDB raises its own hierarchy; show the message, not a traceback
         print(f"dig: {type(e).__name__}: {e}", file=sys.stderr)
