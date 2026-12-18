@@ -4,8 +4,8 @@
 
 Goal: a model-agnostic embedding and similarity layer beside the graph, with every similarity kept separate from
 curated evidence and every comparison reported against a lexical baseline. Numbers are in `reports/v4/` (start with
-`reports/v4/README.md`); status of every item is in `docs/v4_progress.md`. The v4 data files are in the R2 bucket
-(2026-12-18); the app update is published with the manual workflow `.github/workflows/deploy-app.yml`.
+`reports/v4/README.md`); status of every item is in `docs/v4_progress.md`. Deployed 2026-12-18: data files in the R2 bucket, app published
+with the manual workflow `.github/workflows/deploy-app.yml`.
 
 ### Added
 - **Embedding providers** (`dig/embeddings`): one interface, a registry (EmbeddingGemma for Biomedicine, PubMedBERT,

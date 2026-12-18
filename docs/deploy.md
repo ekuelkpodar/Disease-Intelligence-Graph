@@ -203,4 +203,4 @@ workflow") and only from `main`. It does not touch the data bucket.
 
 It needs two repository secrets, added once under Settings > Secrets and variables > Actions:
 `CLOUDFLARE_API_TOKEN` (a token with Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID`. Never put
-either in a file. As of 2026-12-18 the workflow has not been run.
+either in a file. First run 2026-12-18 (commit `df09735`), successful.
