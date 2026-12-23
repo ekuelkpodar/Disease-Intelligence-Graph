@@ -8,7 +8,7 @@ import { v4Concordance, v4Diseases, type ConcPair, type Quadrant } from "../../l
 import { Note, num, SaveButton, Scroll, type ViewProps } from "./common";
 
 const QS: Quadrant[] = ["A", "B", "C", "D"];
-const QCOL: Record<Quadrant, string> = { A: CAT[2], B: CAT[0], C: CAT[1], D: "#9a9a9a" };
+const QCOL: Record<Quadrant, string> = { A: CAT[2], B: CAT[0], C: CAT[1], D: "#9a9a9a", U: "#ffffff" };
 const ORIGINS = ["both", "semantic", "network", "background"];
 const W = 520, H = 420, M = { l: 48, r: 14, t: 14, b: 40 };
 
@@ -22,7 +22,8 @@ export default function Concordance({ reg }: ViewProps) {
   const quads = useMemo(() => new Set((params.get("quad") ?? "ABCD").split("") as Quadrant[]), [params]);
   const origins = useMemo(() => new Set((params.get("origin") ?? ORIGINS.join(",")).split(",")), [params]);
   const L = c && key ? c.layers[key] : null;
-  const shown = useMemo(() => (L ? L.pairs.filter((p) => quads.has(p[5]) && origins.has(p[4])) : []), [L, quads, origins]);
+  // A pair whose value is not known in one of the two measures has no quadrant ("U"): it is counted, never plotted.
+  const shown = useMemo(() => (L ? L.pairs.filter((p) => p[5] !== "U" && p[2] !== null && p[3] !== null && quads.has(p[5]) && origins.has(p[4])) : []), [L, quads, origins]);
 
   if (!reg.concordance) return <div data-ready="1"><Empty>The semantic-against-network comparison is not part of this build.</Empty></div>;
   const err = con.error ?? dis.error;
@@ -63,7 +64,8 @@ export default function Concordance({ reg }: ViewProps) {
       <p className="text-xs text-ink2" data-testid="sample-note">
         {s ? <>Counts are over all {fmt(s.pairs)} pairs compared (top-k neighbours in either layer plus random background pairs, among {fmt(s.diseases_with_both)} diseases with data in both). </> : null}
         The chart and table show a sample of {fmt(L.sampled)} of {fmt(L.total)} pairs (up to a fixed number per quadrant).
-        {s && s.approximate_pairs > 0 && <> For {fmt(s.approximate_pairs)} pairs the network score was approximated as 0, because the pair is in neither disease's stored neighbour list; they are marked “approx.”.</>}
+        {s && (s.unresolved_pairs ?? 0) > 0 && <span data-testid="unresolved-note"> {fmt(s.unresolved_pairs!)} pairs are in no quadrant: one of the two values was never retained and cannot be recomputed, so nothing is said about them.</span>}
+        {s && s.unresolved_pairs === undefined && s.approximate_pairs > 0 && <> For {fmt(s.approximate_pairs)} pairs the network score was approximated as 0, because the pair is in neither disease's stored neighbour list; they are marked “approx.”. This build predates the rule that leaves such pairs out of the quadrants.</>}
         {s && s.background_spearman !== null && <> Rank correlation among background pairs: {num(s.background_spearman, 2)}.</>}
       </p>
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
@@ -90,7 +92,7 @@ export default function Concordance({ reg }: ViewProps) {
               <text x={(M.l + W - M.r) / 2} y={H - 6} textAnchor="middle" fontSize="11" fill="#191919">text similarity (percentile)</text>
               <text transform={`translate(13 ${(M.t + H - M.b) / 2}) rotate(-90)`} textAnchor="middle" fontSize="11" fill="#191919">{label(key)} (percentile)</text>
               {shown.map((p, i) => (
-                <circle key={i} cx={x(p[2])} cy={y(p[3])} r={3.2} fill={QCOL[p[5]]} fillOpacity={0.65} stroke={p[6] ? "#191919" : "none"} strokeWidth={0.6}>
+                <circle key={i} cx={x(p[2]!)} cy={y(p[3]!)} r={3.2} fill={QCOL[p[5]]} fillOpacity={0.65} stroke={p[6] ? "#191919" : "none"} strokeWidth={0.6}>
                   <title>{`${d.names[p[0]]} / ${d.names[p[1]]}: text ${p[2]}, ${label(key)} ${p[3]}${p[6] ? " (approx.)" : ""}`}</title>
                 </circle>
               ))}

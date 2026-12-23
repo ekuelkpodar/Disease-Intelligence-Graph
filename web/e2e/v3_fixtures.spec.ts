@@ -105,7 +105,8 @@ test("hypothesis cards v2: calibrated score, robustness, counter-evidence, path,
   await expect(b.getByTestId("top-path")).toContainText("score 0.42");
   await expect(b.getByTestId("top-path").getByRole("listitem")).toHaveText(["TESTDRUG-B", /—\[drug target\]→\s*TESTGENE1/, /←\[causal gene\]—\s*test disease alpha/]);
   const c = cards(page).filter({ hasText: "TESTDRUG-C" });
-  await expect(c.getByTestId("counter-evidence")).toContainText("likely harmful");
+  await expect(c.getByTestId("counter-evidence")).toContainText("risk-raising direction");
+  await expect(page.locator("body")).not.toContainText(/likely therapeutic|likely harmful/i);
   await expect(c.getByTestId("counter-evidence")).toContainText("Contraindicated for the disease or its MONDO lineage (text-mined, MeDIC): test parent disease");
   await expect(c).toContainText("in the 90% set");
   await expect(cards(page).filter({ hasText: "TESTDRUG-D" })).toContainText("not scored by the ensemble");

@@ -6,7 +6,13 @@ loads a model and never embeds a query in the browser.
   v4/diseases.json.gz        the shared disease list every other file indexes by row: ids, names, category, rare flag
   v4/atlas_<model>.json.gz   a 2-D UMAP of one embedding space (a picture of neighbourhoods, not a measurement)
   v4/layers/<key>.json.gz    one similarity layer: top-k neighbour rows, raw and percentile scores, which diseases have
-                             data. The app fuses layers itself with S = sum(w m s) / sum(w m)
+                             data, and what a missing disease or pair means in it. The app fuses layers itself
+  v4/pairs/<key>.json.gz     what lets the browser read a pair outside both top-k lists exactly, loaded only when a
+                             pair is opened: the layer's full pair table (sparse, upper triangle), or the item sets of
+                             a set layer (ontology). Never a dense matrix. A layer without such a file (text layers:
+                             the vectors do not ship) reports those pairs as not computed
+Every file that indexes diseases by row carries `ids_digest` (dig/digest.py); the app refuses to combine a file whose
+digest differs from the disease list's.
   v4/concordance.json.gz     semantic against each network layer: counts by quadrant and a sample of pairs
   v4/benchmark.json.gz       reports/v4/benchmark.json
 
@@ -23,6 +29,7 @@ What may ship (checked here, not left to the caller):
 from __future__ import annotations
 
 import json
+import math
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -30,9 +37,11 @@ import numpy as np
 import polars as pl
 
 from .config import DATA, REPORTS
+from .digest import ordering_digest
 from .embeddings import store as estore
 from .embeddings.registry import SPECS
-from .multiplex.layers import Layer
+from .multiplex.comparison import LEGACY_METHOD, METHOD, SCALE_NOTE
+from .multiplex.layers import Layer, evidence_class
 from .web_entities import OUT, _w
 
 V4OUT = OUT / "v4"
@@ -94,16 +103,53 @@ def collections_payload() -> list[dict]:
 def diseases_payload(d: pl.DataFrame) -> dict:
     cats = sorted(x for x in d["top_category"].unique().to_list() if x is not None)
     ci = {c: i for i, c in enumerate(cats)}
-    return {"ids": d["id"].to_list(), "names": d["name"].to_list(), "cats": cats,
+    return {"ids_digest": ordering_digest(d["id"].to_list()), "ids": d["id"].to_list(), "names": d["name"].to_list(), "cats": cats,
             "cat": [ci.get(c, -1) for c in d["top_category"].to_list()],
             "rare": "".join("1" if r else "0" for r in d["rare"].to_list())}
 
 
+LAYER_SCHEMA = "dig-layer/2"
+PAIRS_SCHEMA = "dig-pairs/1"
+
+
+def has_pairs_file(la: Layer) -> bool:
+    return la.table is not None or la.features is not None
+
+
 def layer_payload(la: Layer, synthetic: bool = False) -> dict:
-    return {"key": la.key, "label": la.label, "evidence": la.evidence, "k": la.k, "synthetic": synthetic,
+    """`absent_means`, `outside_table` and `cutoff` are the layer's side of the pair contract (dig/multiplex/layers.py);
+    `pairs` names the file that makes pairs outside the top-k lists readable, or is None."""
+    return {"schema": LAYER_SCHEMA, "ids_digest": ordering_digest(la.ids),
+            "key": la.key, "label": la.label, "evidence": la.evidence, "class": evidence_class(la.evidence), "k": la.k,
+            "synthetic": synthetic, "absent_means": la.absent_means, "outside_table": la.outside_table, "cutoff": la.cutoff,
+            "pairs": f"v4/pairs/{la.key}.json.gz" if has_pairs_file(la) else None,
             "has": "".join("1" if h else "0" for h in la.has),
             "nbr": la.nbr.ravel().tolist(), "raw": [round(float(x), 4) for x in la.raw.ravel()],
             "norm": [round(float(x), 4) for x in la.norm.ravel()], "provenance": la.provenance}
+
+
+def pairs_payload(la: Layer, synthetic: bool = False) -> dict:
+    """Sparse, never quadratic. kind "table": every retained pair, upper triangle in CSR form (row i holds its partners
+    j > i in `nbr[indptr[i]:indptr[i+1]]`, ascending, with raw weights in `w`). kind "sets": the items of each disease
+    in CSR form, from which the Jaccard of any pair follows (pairs sharing fewer than `min_shared` items score 0)."""
+    head = {"schema": PAIRS_SCHEMA, "ids_digest": ordering_digest(la.ids), "key": la.key, "synthetic": synthetic}
+    if la.table is not None:
+        indptr, nbr, w = [0], [], []
+        by: dict[int, list[tuple[int, float]]] = {}
+        for (i, j), v in la.table.items():
+            by.setdefault(i, []).append((j, v))
+        for i in range(len(la.ids)):
+            for j, v in sorted(by.get(i, ())):
+                nbr.append(j)
+                w.append(round(float(v), 4))
+            indptr.append(len(nbr))
+        return {**head, "kind": "table", "outside_table": la.outside_table, "cutoff": la.cutoff, "indptr": indptr, "nbr": nbr, "w": w}
+    if la.features is not None:
+        M = la.features.tocsr()
+        M.sort_indices()
+        return {**head, "kind": "sets", "min_shared": int(la.provenance.get("min_shared", 1)),
+                "indptr": M.indptr.tolist(), "items": M.indices.tolist()}
+    raise ValueError(f"{la.key} has neither a pair table nor item sets")
 
 
 def layer_entry(la: Layer) -> dict:
@@ -111,7 +157,8 @@ def layer_entry(la: Layer) -> dict:
     return {"key": la.key, "label": la.label, "evidence": la.evidence, "k": la.k, "withData": s["diseases_with_data"],
             "pairs": s["pairs"], "measure": s.get("measure"), "source": s.get("source"), "weight": s.get("weight"),
             "model": s.get("model_id"), "revision": s.get("revision"), "template": s.get("template"),
-            "availability": s.get("availability"), "file": f"v4/layers/{la.key}.json.gz"}
+            "availability": s.get("availability"), "file": f"v4/layers/{la.key}.json.gz",
+            "class": evidence_class(la.evidence), "pairsFile": f"v4/pairs/{la.key}.json.gz" if has_pairs_file(la) else None}
 
 
 def concordance_payload(pairs: dict[str, pl.DataFrame], summaries: dict, row: dict[str, int], semantic: str, thresholds: dict,
@@ -120,7 +167,7 @@ def concordance_payload(pairs: dict[str, pl.DataFrame], summaries: dict, row: di
            "reading": {"A": "high in both", "B": "high semantic, low network", "C": "low semantic, high network", "D": "low in both"}}
     for key, df in pairs.items():
         keep = []
-        for q in "ABCD":
+        for q in "ABCDU":
             part = df.filter(pl.col("quadrant") == q)
             if part.height > PAIR_SAMPLE:
                 part = part.sample(PAIR_SAMPLE, seed=seed)
@@ -128,15 +175,26 @@ def concordance_payload(pairs: dict[str, pl.DataFrame], summaries: dict, row: di
         s = pl.concat(keep)
         out["layers"][key] = {"summary": summaries.get(key), "sampled": s.height, "total": df.height,
                               "cols": ["a", "b", "semantic", "network", "origin", "quadrant", "approx"],
-                              "pairs": [[row[a], row[b], round(x, 4), round(y, 4), o, q, int(ap)]
+                              "pairs": [[row[a], row[b], _r4(x), _r4(y), o, q, int(ap)]
                                         for a, b, x, y, o, q, ap in s.iter_rows()]}
     return out
+
+
+def _r4(v):
+    return None if v is None or math.isnan(v) else round(v, 4)
 
 
 def atlas_payload(df: pl.DataFrame, row: dict[str, int], meta: dict) -> dict:
     df = df.filter(pl.col("id").is_in(list(row)))
     return {**meta, "rows": [row[i] for i in df["id"]], "x": [round(float(v), 3) for v in df["x"]],
             "y": [round(float(v), 3) for v in df["y"]]}
+
+
+REGISTRY_SCHEMA = "dig-v4/2"
+
+
+def comparison_block() -> dict:
+    return {"method": METHOD, "legacy_method": LEGACY_METHOD, "scale_note": SCALE_NOTE}
 
 
 def run(log=print) -> dict:
@@ -148,6 +206,11 @@ def run(log=print) -> dict:
     summary = json.loads(sp.read_text())
     d = truth.diseases()
     ids, layers = sim.load_all()
+    if d["id"].to_list() != ids:
+        raise ValueError("the disease table and the layers disagree on the disease order")
+    for la in layers:
+        if la.key == "ontology":
+            la.features = sim.ontology_layer(ids).features       # the item sets ship, so the browser can score any pair
     row = {x: i for i, x in enumerate(ids)}
     report: dict = {"generated": datetime.now(UTC).isoformat(timespec="seconds"), "files": {}, "refused": []}
     report["files"]["v4/diseases.json.gz"] = _w(V4OUT / "diseases.json.gz", diseases_payload(d))
@@ -159,6 +222,8 @@ def run(log=print) -> dict:
             report["refused"].append(str(e))
             continue
         report["files"][f"v4/layers/{la.key}.json.gz"] = _w(V4OUT / "layers" / f"{la.key}.json.gz", layer_payload(la))
+        if has_pairs_file(la):
+            report["files"][f"v4/pairs/{la.key}.json.gz"] = _w(V4OUT / "pairs" / f"{la.key}.json.gz", pairs_payload(la))
         shipped.append(la)
     keys = {la.key for la in shipped}
     atlases = []
@@ -179,7 +244,8 @@ def run(log=print) -> dict:
     bp = REPORTS / "v4" / "benchmark.json"
     if bp.exists():
         report["files"]["v4/benchmark.json.gz"] = _w(V4OUT / "benchmark.json.gz", json.loads(bp.read_text()))
-    registry = {"generated": report["generated"], "synthetic": False, "diseases": len(ids), "source": "MONDO " + str(d["source_version"][0]),
+    registry = {"schema": REGISTRY_SCHEMA, "ids_digest": ordering_digest(ids), "comparison": comparison_block(),
+                "generated": report["generated"], "synthetic": False, "diseases": len(ids), "source": "MONDO " + str(d["source_version"][0]),
                 "models": models_payload(), "collections": collections_payload(), "layers": [layer_entry(la) for la in shipped],
                 "pendingLayers": summary.get("pending_layers", []) + [{"key": r.split(":")[0], "status": "Not approved for publication",
                                                                         "reason": r} for r in report["refused"]],
@@ -205,7 +271,7 @@ def fixture(out: Path) -> dict:
     (`v4__registry.json` ...). Every file says `synthetic: true`; the vectors come from the hashing test provider."""
     from .embeddings.registry import get_provider
     from .multiplex import concordance as cc
-    from .multiplex.layers import from_edges, from_vectors
+    from .multiplex.layers import from_edges, from_sets, from_vectors
     names = [n for g in FIXTURE_GROUPS.values() for n in g]
     ids = [f"MONDO:999{i:04d}" for i in range(1, len(names) + 1)]
     cat = [g for g, v in FIXTURE_GROUPS.items() for _ in v]
@@ -214,13 +280,20 @@ def fixture(out: Path) -> dict:
     V = prov.embed_documents(names)
     sem = from_vectors("semantic_fixture", "Text similarity (synthetic fixture)", ids, ids, V, 5, {"model_id": "dig/hashing-fixture"})
     genes = from_edges("genes", "Shared causal genes", ids, [(ids[0], ids[1], 2.0), (ids[1], ids[2], 1.0), (ids[4], ids[9], 1.0),
-                                                              (ids[8], ids[9], 3.0)], 5, "curated", {"source": "synthetic"})
+                                                              (ids[8], ids[9], 3.0)], 5, "curated", {"source": "synthetic"},
+                       outside_table="zero", cutoff=1.0)
     phen = from_edges("phenotypes", "Shared phenotypes", ids, [(ids[0], ids[3], 0.9), (ids[4], ids[5], 0.8), (ids[5], ids[6], 0.5),
-                                                               (ids[0], ids[8], 0.4)], 5, "mixed", {"source": "synthetic"})
-    layers = [sem, genes, phen]
+                                                               (ids[0], ids[8], 0.4)], 5, "mixed", {"source": "synthetic"},
+                      outside_table="below_cutoff", cutoff=0.3)
+    # ancestry with k = 1, so most pairs of a group are outside both top-k lists and must be recomputed from the sets
+    onto = from_sets("ontology", "Ancestry (synthetic fixture)", ids, {d: {d, f"group:{g}", "root"} for d, g in zip(ids, cat, strict=True)},
+                     1, "ontology", {"source": "synthetic", "min_shared": 2}, min_shared=2)
+    layers = [sem, onto, genes, phen]
     row = {x: i for i, x in enumerate(ids)}
-    pairs = {la.key: cc.concordance_pairs(sem, la, background=20) for la in (genes, phen)}
-    summ = {k: cc.summary(p, sem, by) for (k, p), by in zip(pairs.items(), (genes, phen), strict=True)}
+    network = (onto, genes, phen)
+    pairs = {la.key: cc.concordance_pairs(sem, la, background=20) for la in network}
+    summ = {k: cc.summary(p, sem, by) for (k, p), by in zip(pairs.items(), network, strict=True)}
+    n_net = np.sum([la.has for la in network], axis=0)
     rng = np.random.default_rng(0)
     xy = pl.DataFrame({"id": ids, "x": rng.normal(size=len(ids)) + np.repeat([0, 5, 10], 4), "y": rng.normal(size=len(ids))})
     files = {
@@ -230,6 +303,7 @@ def fixture(out: Path) -> dict:
         "v4__concordance.json": {**concordance_payload(pairs, summ, row, sem.key, {"semantic": 0.5, "network": 0.5}), "synthetic": True},
         "v4__benchmark.json": fixture_benchmark(),
         "v4__registry.json": {
+            "schema": REGISTRY_SCHEMA, "ids_digest": ordering_digest(ids), "comparison": comparison_block(),
             "generated": "2026-01-01T00:00:00+00:00", "synthetic": True, "diseases": len(ids), "source": "synthetic fixture",
             "models": [{"key": "fixture", "modelId": "dig/hashing-fixture", "revision": "1", "license": "n/a", "gated": False,
                         "modalities": ["text"], "dim": 64, "truncateDims": [], "maxTokens": None, "cutoff": None,
@@ -248,11 +322,14 @@ def fixture(out: Path) -> dict:
                                "reason": "no embedding collection has been built for this model"}],
             "atlases": [{"model": "fixture", "file": "v4/atlas_fixture.json.gz", "points": len(ids)}],
             "concordance": True, "benchmark": True,
-            "coverage": {"network_layers": 2, "diseases_by_number_of_network_layers_with_data": {"0": 3, "1": 5, "2": 4}},
+            "coverage": {"network_layers": len(network), "diseases_by_number_of_network_layers_with_data": {
+                str(i): int((n_net == i).sum()) for i in range(len(network) + 1)}},
             "participation": None, "fusion": "S = sum(w m s) / sum(w m); coverage = sum(w m) / sum(w)"},
     }
     for la in layers:
         files[f"v4__layers__{la.key}.json"] = layer_payload(la, synthetic=True)
+        if has_pairs_file(la):
+            files[f"v4__pairs__{la.key}.json"] = pairs_payload(la, synthetic=True)
     out.mkdir(parents=True, exist_ok=True)
     for name, obj in files.items():
         (out / name).write_text(json.dumps(obj, separators=(",", ":"), default=lambda o: o.item() if hasattr(o, "item") else str(o)))

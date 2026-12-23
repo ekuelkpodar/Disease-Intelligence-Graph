@@ -28,7 +28,7 @@ const SIGN = (s: number) => (s > 0 ? "activates" : "inhibits");
 // v3: the signed evidence chain behind the direction label (SIGNOR causal edges, drug action from ChEMBL).
 function SignedPaths({ direction, chains, validated }: { direction: Direction; chains: SignedChain[]; validated?: boolean | null }) {
   return (
-    <Panel title={<>Direction of effect <DirectionBadge d={direction} /></>}
+    <Panel title={<>Direction on signed paths <DirectionBadge d={direction} /></>}
       subtitle={<>Drug action (ChEMBL) propagated along signed, directed SIGNOR edges (≤ 3 steps) to genes whose
         genetic risk direction is known (GWAS × QTL colocalisation, LoF burden). A computational label, not a clinical judgement.
         Signed edges: <a className="link" href="https://signor.uniroma2.it/">SIGNOR</a>, <a className="link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.

@@ -2,7 +2,8 @@
 // backend search call, and the browser-only research workspace.
 import { useSyncExternalStore } from "react";
 import { json } from "./data";
-import type { LayerData } from "./multiplex";
+import { NotFound } from "./data";
+import { orderingDigest, type LayerV2, type PairsFile } from "./comparison";
 
 export interface V4Model {
   key: string; modelId: string; revision: string; license: string; gated: boolean; modalities: string[]; dim: number;
@@ -16,9 +17,10 @@ export interface V4Collection {
 export interface V4LayerEntry {
   key: string; label: string; evidence: string; k: number; withData: number; pairs: number; measure: string | null;
   source: string | null; weight: string | null; model: string | null; revision: string | null; template: string | null;
-  availability: string | null; file: string;
+  availability: string | null; file: string; class?: string; pairsFile?: string | null;
 }
 export interface V4Registry {
+  schema?: string; ids_digest?: string; comparison?: { method: string; legacy_method: string; scale_note: string };
   generated: string; synthetic: boolean; diseases: number; source: string; models: V4Model[]; collections: V4Collection[];
   layers: V4LayerEntry[]; pendingLayers: { key: string; status: string; reason: string }[];
   atlases: { model: string; file: string; points: number }[]; concordance: boolean; benchmark: boolean;
@@ -26,13 +28,14 @@ export interface V4Registry {
   participation: { layers: string[]; diseases_with_a_neighbour: number; mean: number | null; share_in_one_layer_only: number | null } | null;
   fusion: string;
 }
-export interface V4Diseases { ids: string[]; names: string[]; cats: string[]; cat: number[]; rare: string }
+export interface V4Diseases { ids_digest?: string; ids: string[]; names: string[]; cats: string[]; cat: number[]; rare: string }
 export interface V4Atlas { model: string; points: number; synthetic?: boolean; method?: unknown; rows: number[]; x: number[]; y: number[] }
-export type Quadrant = "A" | "B" | "C" | "D";
-export type ConcPair = [number, number, number, number, string, Quadrant, number];
+/** "U" (unresolved): one of the two values is not known, so the pair is not placed in a quadrant. */
+export type Quadrant = "A" | "B" | "C" | "D" | "U";
+export type ConcPair = [number, number, number | null, number | null, string, Quadrant, number];
 export interface V4ConcLayer {
   summary: { pairs: number; diseases_with_both: number; by_quadrant: Record<Quadrant, number>; by_origin: Record<string, number>;
-    background_spearman: number | null; approximate_pairs: number } | null;
+    background_spearman: number | null; approximate_pairs: number; unresolved_pairs?: number } | null;
   sampled: number; total: number; cols: string[]; pairs: ConcPair[];
 }
 export interface V4Concordance {
@@ -65,7 +68,34 @@ export interface V4Benchmark {
 export const v4Registry = () => json<V4Registry>("v4/registry.json.gz");
 export const v4Diseases = () => json<V4Diseases>("v4/diseases.json.gz");
 export const v4Atlas = (model: string) => json<V4Atlas>(`v4/atlas_${model}.json.gz`);
-export const v4Layer = (key: string) => json<LayerData>(`v4/layers/${key}.json.gz`);
+export const v4Layer = (key: string) => json<LayerV2>(`v4/layers/${key}.json.gz`);
+/** The layer's pair file, or null when this build has none for it (a text layer, or a build from before pair files). */
+export const v4Pairs = (path: string) => json<PairsFile>(path).catch((e) => { if (e instanceof NotFound) return null; throw e; });
+
+/** Everything one comparison needs: the disease list with its computed ordering digest, the requested layers, and
+ *  their pair files (loaded only here, when a pair or a ranking is opened). */
+export interface CompareData {
+  d: V4Diseases; digest: string | null; layers: LayerV2[]; pairs: Record<string, PairsFile | null>;
+  /** the disease list itself does not match the digest it declares, or the registry's */
+  stale: string | null;
+}
+const digests = new WeakMap<V4Diseases, Promise<string | null>>();
+export function digestOf(d: V4Diseases): Promise<string | null> {
+  if (!digests.has(d)) digests.set(d, orderingDigest(d.ids));
+  return digests.get(d)!;
+}
+export async function v4CompareData(reg: V4Registry, keys: string[]): Promise<CompareData> {
+  const [d, layers] = await Promise.all([v4Diseases(), Promise.all(keys.map(v4Layer))]);
+  const digest = await digestOf(d);
+  const files = await Promise.all(layers.map((la) => {
+    const path = la.pairs ?? reg.layers.find((l) => l.key === la.key)?.pairsFile ?? null;
+    return path ? v4Pairs(path) : Promise.resolve(null);
+  }));
+  const declared = [d.ids_digest, reg.ids_digest].filter((x): x is string => typeof x === "string");
+  const stale = digest !== null && declared.some((x) => x !== digest)
+    ? "The disease list and the registry of this build do not describe the same ordering. Reload the page; if this stays, the build is inconsistent." : null;
+  return { d, digest, layers, pairs: Object.fromEntries(layers.map((la, i) => [la.key, files[i]])), stale };
+}
 export const v4Concordance = () => json<V4Concordance>("v4/concordance.json.gz");
 export const v4Benchmark = () => json<V4Benchmark>("v4/benchmark.json.gz");
 

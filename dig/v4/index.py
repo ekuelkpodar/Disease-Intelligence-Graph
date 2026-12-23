@@ -318,7 +318,8 @@ def similarity_md(s: dict) -> str:
         for net, c in nets.items():
             q = c["by_quadrant"]
             rho = "not defined" if c["background_spearman"] is None else f"{c['background_spearman']:.3f}"
-            conc.append([sem, net, f"{c['diseases_with_both']:,}", f"{c['pairs']:,}", f"{q['A']:,}", f"{q['B']:,}", f"{q['C']:,}", f"{q['D']:,}", rho])
+            conc.append([sem, net, f"{c['diseases_with_both']:,}", f"{c['pairs']:,}", f"{q['A']:,}", f"{q['B']:,}", f"{q['C']:,}", f"{q['D']:,}",
+                         "not recorded" if "unresolved_pairs" not in c else f"{c['unresolved_pairs']:,}", rho])
     cov = s["coverage"]["diseases_by_number_of_network_layers_with_data"]
     part = s.get("participation") or {}
     pend = table(["Layer", "Status", "Why"], [[p["key"], p["status"], p["reason"]] for p in s["pending_layers"]])
@@ -346,10 +347,13 @@ Diseases by number of non-text layers with data: {", ".join(f"{k} layers: {v:,}"
 
 Quadrants use a threshold of {s["thresholds"]["semantic"]} on each layer's percentile scale: A high in both, B high
 text only, C high network only, D low in both. Pairs are the union of both layers' neighbour pairs plus 5,000 random
-background pairs, among diseases with data in both layers. For projection layers, a pair outside the table is scored 0
-(an approximation), which is why the background rank correlation is often not defined.
+background pairs, among diseases with data in both layers. A pair outside both top-k lists is resolved where the layer
+can: recomputed (text and ontology layers), read from the full projection table, a measured zero (gene and drug
+tables hold every pair that shares anything), or below the table's cut-off of 0.3 (it ranks below every retained
+pair, so its percentile is 0). A pair whose value cannot be known is "unresolved": it gets no quadrant and is left out
+of the rank correlation. The first version of this table scored such pairs 0, so its counts differ slightly.
 
-{table(["Text layer", "Other layer", "Diseases with both", "Pairs", "A", "B", "C", "D", "Background Spearman"], conc)}
+{table(["Text layer", "Other layer", "Diseases with both", "Pairs", "A", "B", "C", "D", "Unresolved", "Background Spearman"], conc)}
 A pair in B or C is an outlier of two measures. It is a place to look, not a finding.
 """
 
