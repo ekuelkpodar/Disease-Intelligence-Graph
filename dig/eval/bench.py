@@ -6,9 +6,16 @@ Per disease (candidates = the split's candidates minus that disease's excluded t
                         and shared by all scorers, so comparisons are paired)
   auroc_lit_matched     same, matched on PubTator paper count (gene tasks)
   auroc_resid_pop       AUROC after regressing the score on log(1 + popularity)
-  auprc, hits@k (k = 100 genes, 25 drugs), mrr (filtered)
+  auprc                 average precision (the field name is historical; it is not an interpolated PR area)
+  hits_k                legacy Recall@K (k = 100 genes, 25 drugs) with ties broken by input order
+  mrr                   filtered: each positive ranked against the negatives only
+  precision_at_<k>, recall_at_<k> (k = 5, 10, 25), ndcg_at_<k> (k = 10, 25), mrr_first
+                        tie-aware (expected value over a uniform ordering of tied candidates; dig/eval/metrics.py)
 Summaries: median and mean over diseases with 95% bootstrap CIs (1,000 resamples of diseases), the share of
-diseases where the scorer's AUROC beats popularity's, and the paired CI of the mean AUROC difference.
+diseases where the scorer's AUROC beats popularity's, and the paired CI of the mean AUROC difference. Under
+`ranking`, per scorer: the tie-aware metrics (mean, median, CIs), eligible and excluded diseases with the reason,
+candidate counts, and paired differences against popularity and against the strongest simple baseline
+(`baseline_order`) on the same diseases and the same candidates.
 """
 from __future__ import annotations
 
@@ -34,6 +41,38 @@ K = {"gene": 100, "drug": 25}
 V2_NAMES = {"popularity": "popularity", "RWR": "rwr", "PPI": "ppi_embedding", "expression": "expression",
             "pathways": "pathways", "multimodal": "multimodal", "multimodal+popularity": "multimodal+popularity"}
 TOL = 0.005
+# tie-aware top-of-list metrics (fixed; not to be changed after seeing results)
+RANK_KS = (5, 10, 25)
+RANK_COLS = ("precision_at_5", "precision_at_10", "precision_at_25", "recall_at_5", "recall_at_10", "recall_at_25",
+             "ndcg_at_10", "ndcg_at_25", "mrr_first")
+PAIRED = ("precision_at_10", "recall_at_10", "ndcg_at_10")     # metrics with paired differences against comparators
+BASELINE_RULE = ("highest mean tie-aware precision@10 among scorers of kind 'baseline' that are not leaky, cover every "
+                 "candidate and were evaluated on every disease, excluding the scorer being compared; ties go to the "
+                 "name that sorts first")
+
+
+def baseline_order(stats: dict[str, dict]) -> list[str]:
+    """Simple baselines, strongest first, by the prespecified rule in BASELINE_RULE. `stats` maps a scorer name to
+    its kind, leaky flag, number of evaluated diseases, mean coverage and mean precision@10. A scorer is compared
+    against the first name in this list that is not itself. Popularity is a simple baseline, so it can be the
+    strongest; then the two comparisons coincide for every other scorer and the output says so by name. The choice
+    uses the held-out labels of the same diseases, which can only favour the baseline (a harder comparator)."""
+    full = max((v["diseases"] for v in stats.values()), default=0)
+    ok = [(-v["mean_precision_at_10"], k) for k, v in stats.items()
+          if v["kind"] == "baseline" and not v["leaky"] and v["mean_coverage"] >= 0.999 and v["diseases"] == full
+          and np.isfinite(v["mean_precision_at_10"])]
+    return [k for _, k in sorted(ok)]
+
+
+def _stats(rows: list[dict], meta: dict) -> dict[str, dict]:
+    out = {}
+    for name in dict.fromkeys(r["scorer"] for r in rows):
+        rs = [r for r in rows if r["scorer"] == name]
+        p10 = np.array([r["precision_at_10"] for r in rs], dtype=float)
+        out[name] = {"kind": meta[name].kind, "leaky": meta[name].leaky, "diseases": len(rs),
+                     "mean_coverage": float(np.mean([r["coverage"] for r in rs])),
+                     "mean_precision_at_10": float(np.nanmean(p10)) if np.isfinite(p10).any() else float("nan")}
+    return out
 
 
 def evaluate(split: Split, names: list[str] | None = None, scorers: list | None = None) -> tuple[dict, pl.DataFrame]:
@@ -56,8 +95,9 @@ def evaluate(split: Split, names: list[str] | None = None, scorers: list | None 
         nm_pop = neg.matched(y, pop, rng)
         nm_lit = neg.matched(y, lit[mask], rng) if lit is not None else None
         prep.append((mask, y, np.log1p(pop), nm_pop, nm_lit))
-    rows, timing = [], {}
-    for sc in scorers if scorers is not None else applicable(split, names):
+    rows, timing, excluded, partial = [], {}, [], {}
+    scs = list(scorers if scorers is not None else applicable(split, names))
+    for sc in scs:
         t0 = time.time()
         S = cached_score(sc, split)
         timing[sc.name] = round(time.time() - t0, 1)
@@ -70,6 +110,10 @@ def evaluate(split: Split, names: list[str] | None = None, scorers: list | None 
                 # partial coverage (e.g. a scorer on HuRI): evaluate on covered candidates only, and record
                 # popularity's AUROC on exactly those candidates as this row's comparator
                 if cov.sum() < 2 or y[cov].sum() == 0 or y[cov].all():
+                    excluded.append({"scorer": sc.name, "disease": d, "reason": (
+                        "fewer than 2 covered candidates" if cov.sum() < 2 else
+                        "no held-out positive among covered candidates" if y[cov].sum() == 0 else
+                        "every covered candidate is a positive")})
                     continue
                 ycov = y[cov]
                 pop_same = M.auroc(lp[cov], ycov)
@@ -79,7 +123,9 @@ def evaluate(split: Split, names: list[str] | None = None, scorers: list | None 
                 nm_pop = remap[nm_pop][remap[nm_pop] >= 0]
                 nm_lit = remap[nm_lit][remap[nm_lit] >= 0] if nm_lit is not None else None
                 s, y, lp = s[cov], ycov, lp[cov]
+                partial[len(rows)] = (i, cov)
             pos = np.flatnonzero(y)
+            rk = M.ranking_summary(s, y, RANK_KS)
             r = {"split": split.name, "scorer": sc.name, "disease": d, "fold": split.folds[d],
                  "n_pos": int(y.sum()), "n_cand": len(y), "coverage": float(cov.mean()), "pop_auroc_same_candidates": np.nan if pop_same is None else pop_same,
                  "auroc": M.auroc(s, y), "auprc": M.auprc(s, y), "hits_k": M.hits_at_k(s, y, K[split.task]),
@@ -87,11 +133,32 @@ def evaluate(split: Split, names: list[str] | None = None, scorers: list | None 
                  "auroc_pop_matched": M.auroc(s[np.r_[pos, nm_pop]], y[np.r_[pos, nm_pop]]) if len(nm_pop) else np.nan,
                  "auroc_lit_matched": (M.auroc(s[np.r_[pos, nm_lit]], y[np.r_[pos, nm_lit]])
                                        if nm_lit is not None and len(nm_lit) else np.nan)}
+            # tie-aware top-of-list metrics on the same candidates as the AUROC. Candidates the scorer does not
+            # cover are left out of the ranking (as above) and counted here, never dropped without a trace.
+            r.update({c: rk[c] for c in RANK_COLS})
+            r["missing_predictions"] = int((~cov).sum())
+            # comparators on exactly this row's candidates, filled only when coverage was partial (otherwise the
+            # comparator's own row for the disease is already on the identical pool)
+            pk = M.ranking_summary(lp, y, RANK_KS) if pop_same is not None else None
+            for c in PAIRED:
+                r[f"pop_{c}_same_candidates"] = np.nan if pk is None else pk[c]
+                r[f"base_{c}_same_candidates"] = np.nan
             rows.append(r)
         print(f"  {split.name:24s} {sc.name:22s} {timing[sc.name]:6.1f}s  median AUROC "
               f"{np.median([r['auroc'] for r in rows if r['scorer'] == sc.name]):.3f}", flush=True)
-    per = pl.DataFrame(rows)
-    return summarise(split, per, timing, scorers), per
+    # strongest simple baseline on the covered candidates of each partially covered row
+    order = baseline_order(_stats(rows, {sc.name: sc for sc in scs}))
+    by_name = {sc.name: sc for sc in scs}
+    for j, (i, cov) in partial.items():
+        base = next((b for b in order if b != rows[j]["scorer"]), None)
+        if base is None:
+            continue
+        mask, y = prep[i][0], prep[i][1]
+        bk = M.ranking_summary(np.asarray(cached_score(by_name[base], split)[i], dtype=float)[mask][cov], y[cov], RANK_KS)
+        for c in PAIRED:
+            rows[j][f"base_{c}_same_candidates"] = bk[c]
+    per = pl.DataFrame(rows, infer_schema_length=None)
+    return summarise(split, per, timing, scorers, excluded), per
 
 
 def _median(x: pl.Series) -> float | None:
@@ -99,11 +166,67 @@ def _median(x: pl.Series) -> float | None:
     return float(x.median()) if x.len() else None
 
 
-def summarise(split: Split, per: pl.DataFrame, timing: dict, scorers: list | None = None) -> dict:
+def _dist(v: np.ndarray) -> dict:
+    """Mean, median and bootstrap CIs over the diseases where the metric is defined (NaN rows are left out and
+    counted through `n`, never read as 0)."""
+    v = np.asarray(v, dtype=float)
+    v = v[np.isfinite(v)]
+    if not len(v):
+        return {"n": 0, "mean": None, "median": None, "mean_ci": None, "median_ci": None}
+    return {"n": len(v), "mean": float(v.mean()), "median": float(np.median(v)),
+            "mean_ci": list(M.bootstrap_ci(v, np.mean, seed=SEED)), "median_ci": list(M.bootstrap_ci(v, np.median, seed=SEED))}
+
+
+def _paired(df: pl.DataFrame, other: pl.DataFrame | None, col: str, same: str) -> dict:
+    """Paired difference (scorer minus comparator) in one metric over the diseases both have, on identical
+    candidates: the comparator's own row when this scorer covered every candidate, else the comparator re-scored
+    on this scorer's covered candidates (column `same`)."""
+    a = df[col].to_numpy().astype(float)
+    theirs = dict(zip(other["disease"], other[col])) if other is not None else {}
+    b = np.array([theirs.get(d, np.nan) for d in df["disease"]], dtype=float)
+    # a partially covered row is compared only on its own candidates (NaN, and so left out, if that is missing)
+    b = np.where(df["coverage"].to_numpy() < 1, df[same].to_numpy().astype(float), b)
+    ok = np.isfinite(a) & np.isfinite(b)
+    if not ok.any():
+        return {"n": 0, "mean_diff": None, "ci": None, "scorer_mean": None, "comparator_mean": None}
+    return {"n": int(ok.sum()), "mean_diff": float(np.mean(a[ok] - b[ok])),
+            "ci": list(M.paired_bootstrap_ci(a[ok], b[ok], seed=SEED)),
+            "scorer_mean": float(a[ok].mean()), "comparator_mean": float(b[ok].mean())}
+
+
+def ranking_block(s: str, df: pl.DataFrame, by: dict, order: list[str], excluded: list[dict]) -> dict:
+    """Tie-aware top-of-list summary for one scorer (see the module docstring)."""
+    reasons: dict[str, int] = {}
+    for e in excluded:
+        if e["scorer"] == s:
+            reasons[e["reason"]] = reasons.get(e["reason"], 0) + 1
+    nc_ = df["n_cand"].to_numpy()
+    defined = np.isfinite(df["precision_at_10"].to_numpy().astype(float)) & np.isfinite(df["recall_at_10"].to_numpy().astype(float))
+    out = {"ks": list(RANK_KS), "eligible_diseases": int(defined.sum()),
+           "undefined_diseases": int((~defined).sum()),          # evaluated, but no positive or no candidate
+           "excluded_diseases": int(sum(reasons.values())), "excluded_reasons": reasons,
+           "candidates": {"median": float(np.median(nc_)), "min": int(nc_.min()), "max": int(nc_.max())},
+           "positives": {"median": float(df["n_pos"].median()), "total": int(df["n_pos"].sum())},
+           "missing_predictions_mean": float(df["missing_predictions"].mean()),
+           "k_above_pool_diseases": {str(k): int((nc_ < k).sum()) for k in RANK_KS},
+           "metrics": {c: _dist(df[c].to_numpy()) for c in RANK_COLS}}
+    if s != "popularity" and "popularity" in by:
+        out["vs_popularity"] = {c: _paired(df, by["popularity"], c, f"pop_{c}_same_candidates") for c in PAIRED}
+    base = next((b for b in order if b != s), None)
+    out["vs_baseline"] = {"baseline": base, **({c: _paired(df, by[base], c, f"base_{c}_same_candidates") for c in PAIRED}
+                                               if base is not None else {"reason": "no other eligible simple baseline"})}
+    return out
+
+
+def summarise(split: Split, per: pl.DataFrame, timing: dict, scorers: list | None = None,
+              excluded: list[dict] | None = None) -> dict:
     by = {s: per.filter(pl.col("scorer") == s).sort("disease") for s in per["scorer"].unique(maintain_order=True)}
     popd = dict(zip(by["popularity"]["disease"], by["popularity"]["auroc"]))
     from .registry import REGISTRY
     board = []
+    metas = {s: REGISTRY.get(s) or next(x for x in (scorers or []) if x.name == s) for s in by}
+    has_rank = "precision_at_10" in per.columns          # False only for per-disease tables written before these metrics
+    order = baseline_order(_stats(per.to_dicts(), metas)) if has_rank else []
     for s, df in by.items():
         a = df["auroc"].to_numpy()
         # comparator: popularity on the same diseases, and on the same candidates when coverage was partial
@@ -111,7 +234,7 @@ def summarise(split: Split, per: pl.DataFrame, timing: dict, scorers: list | Non
         pop = np.array([popd[d] for d in df["disease"]])
         if same is not None:
             pop = np.where(np.isnan(same.astype(float)), pop, same.astype(float))
-        meta = REGISTRY.get(s) or next(x for x in (scorers or []) if x.name == s)
+        meta = metas[s]
         row = {"scorer": s, "kind": meta.kind, "leaky": meta.leaky,
                "diseases": df.height, "mean_coverage": float(df["coverage"].mean()),
                "popularity_median_auroc_same": float(np.median(pop)),
@@ -127,11 +250,14 @@ def summarise(split: Split, per: pl.DataFrame, timing: dict, scorers: list | Non
             row["beats_popularity_share"] = float(np.mean(a > pop))
             row["delta_vs_popularity_mean"] = float(np.mean(a - pop))
             row["delta_vs_popularity_ci"] = M.paired_bootstrap_ci(a, pop, seed=SEED)
+        if has_rank:
+            row["ranking"] = ranking_block(s, df, by, order, excluded or [])
         board.append(row)
     board.sort(key=lambda r: -r["median_auroc"])
     return {"split": split.name, "task": split.task, "k": K[split.task], "diseases": len(split.diseases),
             "candidates": len(split.candidates), "positives": int(sum(len(split.test[d]) for d in split.diseases)),
-            "folds": len(set(split.folds.values())), "notes": split.notes, "meta": split.meta, "leaderboard": board}
+            "folds": len(set(split.folds.values())), "notes": split.notes, "meta": split.meta, "leaderboard": board,
+            "ranking_baseline": {"rule": BASELINE_RULE, "order": order} if has_rank else None}
 
 
 def reproduction(res: dict) -> dict:

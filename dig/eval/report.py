@@ -32,7 +32,7 @@ def table(s: dict) -> str:
     lit = s["task"] == "gene"
     head = ("| Scorer | median AUROC (95% CI) | mean AUROC | Δ mean vs popularity (95% CI) | beats popularity "
             f"| AUROC, pop-matched negatives {'| AUROC, literature-matched ' if lit else ''}| residual over popularity "
-            f"| mean AUPRC | hits@{k} | MRR |\n")
+            f"| mean average precision | Recall@{k} (legacy: ties in input order) | MRR (filtered) |\n")
     head += "|" + "---|" * (10 + lit) + "\n"
     rows = []
     for r in s["leaderboard"]:
@@ -56,9 +56,77 @@ def top_of_list(s: dict) -> str:
     lb = [r for r in s["leaderboard"] if not r["leaky"]]
     pr = max(lb, key=lambda r: r["mean_auprc"])
     hk = max(lb, key=lambda r: r["mean_hits_k"])
-    return (f"Top of the list (non-leaky): best mean AUPRC is {pr['scorer']} ({pr['mean_auprc']:.3f}), best "
-            f"hits@{s['k']} is {hk['scorer']} ({hk['mean_hits_k']:.3f}). AUROC rewards ranking the whole candidate "
-            "list; AUPRC and hits@k reward the first few candidates, which is what a user reads.")
+    return (f"Top of the list (non-leaky): best mean average precision is {pr['scorer']} ({pr['mean_auprc']:.3f}), "
+            f"best Recall@{s['k']} (legacy: ties in input order) is {hk['scorer']} ({hk['mean_hits_k']:.3f}). AUROC "
+            "rewards ranking the whole candidate list; average precision and Recall@K reward the first few candidates, "
+            "which is what a user reads.")
+
+
+RANK_NOT_RUN = ("**Top of the list, tie-aware (precision, recall and NDCG at 10).** Not run: the numbers for this split "
+                "predate these metrics. Run `make bench`.")
+
+
+def _mean_ci(m: dict | None) -> str:
+    """'mean (lo–hi)' of one metric block, or 'not run' / '–' when there is no number to print."""
+    if m is None:
+        return "not run"
+    if m.get("mean") is None:
+        return "–"
+    return f"{m['mean']:.3f} ({_ci(m['mean_ci'])})"
+
+
+def _diff(m: dict | None) -> str:
+    if m is None:
+        return "not run"
+    if m.get("mean_diff") is None:
+        return "–"
+    return f"{m['mean_diff']:+.3f} ({m['ci'][0]:+.3f} to {m['ci'][1]:+.3f}; n = {m['n']})"
+
+
+def ranking(s: dict) -> str:
+    """Tie-aware top-of-list metrics with paired differences against popularity and the strongest simple baseline.
+    Prints "not run" for a split or a scorer whose JSON has no `ranking` block; never a number it did not read."""
+    lb = s["leaderboard"]
+    if not any(r.get("ranking") for r in lb):
+        return RANK_NOT_RUN
+    rb = s.get("ranking_baseline") or {}
+    order = rb.get("order") or []
+    intro = ("**Top of the list, tie-aware.** Means over diseases with a 95% bootstrap interval. Tied candidates count "
+             "by their expected value under a random order, so these numbers do not depend on the order of the "
+             "candidate list. Differences are paired: the same diseases and the same candidates for both scorers. "
+             + (f"Strongest simple baseline: `{order[0]}`" + (f" (for `{order[0]}` itself: `{order[1]}`)" if len(order) > 1 else "")
+                + f". Rule, fixed before the run: {rb['rule']}. " if order else "No simple baseline was eligible. ")
+             + "A scorer is better at the top of the list only if the whole interval of the difference is above 0.\n")
+    out = [intro,
+           ("| Scorer | diseases (eligible / excluded) | candidates (median) | precision@10 | recall@10 | NDCG@10 "
+            "| MRR, first positive | Δ precision@10 vs popularity (95% CI; n diseases) | Δ recall@10 vs popularity "
+            "| Δ precision@10 vs simple baseline | Δ recall@10 vs simple baseline |"),
+           "|" + "---|" * 11]
+    why: dict[str, int] = {}
+    short = 0
+    for r in lb:
+        name = r["scorer"] + (" ⚠ leaky" if r["leaky"] else "")
+        k = r.get("ranking")
+        if not k:
+            out.append(f"| {name} |" + " not run |" * 10)
+            continue
+        for reason, n in k["excluded_reasons"].items():
+            why[reason] = why.get(reason, 0) + n
+        short = max(short, k["k_above_pool_diseases"].get("10", 0))
+        m, vp, vb = k["metrics"], k.get("vs_popularity"), k["vs_baseline"]
+        base = vb.get("baseline")
+        out.append(f"| {name} | {k['eligible_diseases']:,} / {k['excluded_diseases']:,} | {k['candidates']['median']:,.0f} "
+                   f"| {_mean_ci(m['precision_at_10'])} | {_mean_ci(m['recall_at_10'])} | {_mean_ci(m['ndcg_at_10'])} "
+                   f"| {_mean_ci(m['mrr_first'])} "
+                   f"| {_diff(vp['precision_at_10']) if vp else '–'} | {_diff(vp['recall_at_10']) if vp else '–'} "
+                   f"| {_diff(vb['precision_at_10']) if base else '–'} | {_diff(vb['recall_at_10']) if base else '–'} |")
+    if why:
+        out.append("\nExcluded diseases (scorer-disease rows not evaluated), by reason: "
+                   + "; ".join(f"{k}: {v:,}" for k, v in sorted(why.items())) + ".")
+    if short:
+        out.append(f"\nFor up to {short:,} diseases a scorer ranked fewer than 10 candidates; precision@10 still divides "
+                   "by 10 there.")
+    return "\n".join(out)
 
 
 def verdict(s: dict) -> str:
@@ -237,7 +305,7 @@ def benchmark_md() -> None:
     if rp.get("checked"):
         parts.append(f"**Reproduction check.** The harness reproduces the v2 time split (`reports/v2/timesplit.json`, "
                      f"{rp['diseases_v2']} diseases) with a largest absolute difference of {rp['max_abs_diff']:.4f} across "
-                     f"median/mean AUROC and hits@100 of {len(rp['diffs'])} scorers (tolerance {rp['tolerance']}): "
+                     f"median/mean AUROC and Recall@100 (legacy: ties in input order) of {len(rp['diffs'])} scorers (tolerance {rp['tolerance']}): "
                      f"**{'passed' if rp['passed'] else 'FAILED'}**.\n")
     for k, why in (b.get("skipped_splits") or {}).items():
         parts.append(f"**Not run: {TITLES.get(k, k)}.** {why[0].upper() + why[1:]}.\n")
@@ -251,6 +319,7 @@ def benchmark_md() -> None:
         parts.append(learning_verdict(s) + "\n")
         parts.append(top_of_list(s) + "\n")
         parts.append(table(s) + "\n")
+        parts.append(ranking(s) + "\n")
         if s["notes"]:
             parts.append("Notes: " + " ".join(s["notes"]) + "\n")
         if s.get("phase5"):
@@ -268,6 +337,17 @@ def benchmark_md() -> None:
   near 0.5 by construction under its own matching.
 - **Residual over popularity**: AUROC after regressing the score's rank on popularity's rank; 0.5 = nothing beyond
   popularity. Popularity itself is exactly 0.5.
+- **Average precision** is the mean of the precision at each held-out positive (scikit-learn's
+  `average_precision_score`); the JSON field is still called `auprc`. It is not an interpolated area under the
+  precision-recall curve.
+- **Recall@K (legacy: ties in input order)** is the share of a disease's held-out positives in the top K, with tied
+  candidates taken in the order they are stored; the JSON field is still called `hits_k`. A scorer with many tied
+  scores can gain or lose from that order, so read the tie-aware table for comparisons.
+- **Tie-aware precision, recall and NDCG at K**: tied candidates count by their expected value under a random order.
+  Precision divides by K even when fewer than K candidates were ranked. A disease with no held-out positive among
+  the ranked candidates is excluded and counted, never scored 0. **MRR, first positive** is the expected reciprocal
+  rank of the first held-out positive in the full list; the older **MRR (filtered)** ranks each positive against
+  the negatives only.
 - **⚠ leaky**: node2vec was trained on the current (2026) graph, which contains the held-out labels; re2g_support is
   built from 26.09 credible sets, the source of the time split's positives. Shown only to show how much a leak
   inflates a number; never used in the ensembles.
