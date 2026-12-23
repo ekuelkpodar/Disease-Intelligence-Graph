@@ -137,6 +137,9 @@ v4-bench:            ## v4: embedding benchmark -> reports/v4/benchmark.json and
 web-dossier:         ## hypothesis dossiers for the app from the committed tables -> web/public/data/v3/hypotheses_dossier.json.gz
 	$(PY) -m dig.web_dossier
 
+v4-retrieval:        ## v4: search evaluation on the unreviewed query set -> reports/v4/retrieval_eval.json and .md
+	$(PY) -m dig.v4.retrieval_eval
+
 v4-gaps:             ## v4: coverage and attention by disease family -> reports/v4/gaps.json and gaps.md
 	$(PY) -m dig.v4.gaps
 
