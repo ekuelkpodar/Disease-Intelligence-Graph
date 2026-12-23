@@ -1,0 +1,2027 @@
+{
+ "schema": "dig-evidence-set/1",
+ "claim_schema": "dig-claim/1",
+ "synthetic": true,
+ "generated": "2026-01-01T00:00:00+00:00",
+ "claims": [
+  {
+   "title": "two aggregators one study",
+   "schema": "dig-claim/1",
+   "claim": {
+    "schema": "dig-claim/1",
+    "id": "claim:ecb52ca31379b448689ab0b6",
+    "subject": "MONDO:9990001",
+    "predicate": "ASSOCIATED_WITH_GENE",
+    "object": "ENSG99900000001",
+    "subject_type": "disease",
+    "object_type": "gene",
+    "biolink_predicate": "biolink:associated_with",
+    "context": {
+     "case": "two_aggregators_one_study"
+    },
+    "version": "synthetic-1",
+    "evidence_types": [
+     "curated"
+    ]
+   },
+   "shippable_only": true,
+   "records_listed": 2,
+   "records": 2,
+   "independent_groups": 1,
+   "groups_with_unknown_basis": 0,
+   "repeated_citations": 1,
+   "text": "2 records, 1 independent study, 0 of unknown basis",
+   "by_evidence_type": {
+    "curated": {
+     "records": 2,
+     "independent_groups": 1,
+     "groups_with_unknown_basis": 0
+    },
+    "statistical": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "text_mined": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "predicted": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    }
+   },
+   "evidence_types": [
+    "curated"
+   ],
+   "groups": [
+    {
+     "id": "ig:1ec68630c4a18d0aaa0e4c12",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990001"
+     ],
+     "evidence_ids": [
+      "ev:26a2ac1c692f1c898d35abc5",
+      "ev:b2e9e334f272cf881e3e4b2a"
+     ],
+     "n_records": 2,
+     "n_support": 2,
+     "sources": [
+      "Synthetic DB A",
+      "Synthetic DB B"
+     ],
+     "evidence_types": [
+      "curated"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": true,
+     "status": "supporting"
+    }
+   ],
+   "conflicts": [],
+   "conflict_counts": {
+    "contradiction": 0,
+    "different_contexts": 0,
+    "context_unknown": 0,
+    "relay_disagreement": 0
+   },
+   "retracted": [],
+   "support_excludes_retracted": true,
+   "ambiguous_mappings": 0,
+   "mappings_unknown": 2,
+   "missing_source_url": 0,
+   "local_only_withheld": 0,
+   "local_only_included": 0,
+   "shippable": true,
+   "evidence": [
+    {
+     "id": "ev:26a2ac1c692f1c898d35abc5",
+     "claim_id": "claim:ecb52ca31379b448689ab0b6",
+     "evidence_type": "curated",
+     "original_source": "Synthetic Journal Study",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-1",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990001"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "https://example.org/a/1",
+     "independence_group": "ig:1ec68630c4a18d0aaa0e4c12",
+     "shippable": true
+    },
+    {
+     "id": "ev:b2e9e334f272cf881e3e4b2a",
+     "claim_id": "claim:ecb52ca31379b448689ab0b6",
+     "evidence_type": "curated",
+     "original_source": "Synthetic Journal Study",
+     "aggregator_chain": [
+      "Synthetic DB B",
+      "Synthetic DB A"
+     ],
+     "record_id": "B-7",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990001"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "https://example.org/b/7",
+     "independence_group": "ig:1ec68630c4a18d0aaa0e4c12",
+     "shippable": true
+    }
+   ],
+   "notes": [
+    "Records that cite the same publication or study are one group: a repeated citation, not a replication.",
+    "A record with no publication or study identifier is of unknown basis and is not counted as an independent study.",
+    "Identifiers are matched as text, so the number of independent studies is an upper bound.",
+    "Retracted and withdrawn records are listed separately and are not in any support count.",
+    "Opposite directions in different populations, tissues or measurements are listed as different contexts, not as a contradiction."
+   ]
+  },
+  {
+   "title": "five records two studies one unknown",
+   "schema": "dig-claim/1",
+   "claim": {
+    "schema": "dig-claim/1",
+    "id": "claim:aaae360707e14339e22f7c16",
+    "subject": "MONDO:9990001",
+    "predicate": "ASSOCIATED_WITH_GENE",
+    "object": "ENSG99900000001",
+    "subject_type": "disease",
+    "object_type": "gene",
+    "biolink_predicate": "biolink:associated_with",
+    "context": {
+     "case": "five_records_two_studies_one_unknown"
+    },
+    "version": "synthetic-1",
+    "evidence_types": [
+     "curated",
+     "statistical",
+     "text_mined"
+    ]
+   },
+   "shippable_only": true,
+   "records_listed": 5,
+   "records": 5,
+   "independent_groups": 2,
+   "groups_with_unknown_basis": 1,
+   "repeated_citations": 2,
+   "text": "5 records, 2 independent studies, 1 of unknown basis",
+   "by_evidence_type": {
+    "curated": {
+     "records": 2,
+     "independent_groups": 1,
+     "groups_with_unknown_basis": 0
+    },
+    "statistical": {
+     "records": 2,
+     "independent_groups": 1,
+     "groups_with_unknown_basis": 1
+    },
+    "text_mined": {
+     "records": 1,
+     "independent_groups": 1,
+     "groups_with_unknown_basis": 0
+    },
+    "predicted": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    }
+   },
+   "evidence_types": [
+    "curated",
+    "statistical",
+    "text_mined"
+   ],
+   "groups": [
+    {
+     "id": "ig:d3c4270f80384bfbf7677ee5",
+     "basis": "identifier",
+     "identifiers": [
+      "DOI:10.0000/synthetic.1",
+      "PMID:99990001"
+     ],
+     "evidence_ids": [
+      "ev:19a3457742ae164706a7c36a",
+      "ev:88721743487744887c258d85",
+      "ev:fa1fa36b840c640c5666d624"
+     ],
+     "n_records": 3,
+     "n_support": 3,
+     "sources": [
+      "Synthetic DB A",
+      "Synthetic DB B",
+      "Synthetic DB C"
+     ],
+     "evidence_types": [
+      "curated",
+      "text_mined"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": true,
+     "status": "supporting"
+    },
+    {
+     "id": "ig:e134a20b1961f71a73e4e6af",
+     "basis": "identifier",
+     "identifiers": [
+      "SYNTH-STUDY-2"
+     ],
+     "evidence_ids": [
+      "ev:7ce5ef595d556db48d966eee"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB A"
+     ],
+     "evidence_types": [
+      "statistical"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    },
+    {
+     "id": "ig:unknown:75852f7eafc8275507fef78d",
+     "basis": "unknown",
+     "identifiers": "unknown",
+     "evidence_ids": [
+      "ev:75852f7eafc8275507fef78d"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB C"
+     ],
+     "evidence_types": [
+      "statistical"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    }
+   ],
+   "conflicts": [],
+   "conflict_counts": {
+    "contradiction": 0,
+    "different_contexts": 0,
+    "context_unknown": 0,
+    "relay_disagreement": 0
+   },
+   "retracted": [],
+   "support_excludes_retracted": true,
+   "ambiguous_mappings": 0,
+   "mappings_unknown": 5,
+   "missing_source_url": 5,
+   "local_only_withheld": 0,
+   "local_only_included": 0,
+   "shippable": true,
+   "evidence": [
+    {
+     "id": "ev:88721743487744887c258d85",
+     "claim_id": "claim:aaae360707e14339e22f7c16",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-1",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990001"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:d3c4270f80384bfbf7677ee5",
+     "shippable": true
+    },
+    {
+     "id": "ev:fa1fa36b840c640c5666d624",
+     "claim_id": "claim:aaae360707e14339e22f7c16",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB B"
+     ],
+     "record_id": "B-1",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "DOI:10.0000/synthetic.1",
+      "PMID:99990001"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:d3c4270f80384bfbf7677ee5",
+     "shippable": true
+    },
+    {
+     "id": "ev:19a3457742ae164706a7c36a",
+     "claim_id": "claim:aaae360707e14339e22f7c16",
+     "evidence_type": "text_mined",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB C"
+     ],
+     "record_id": "C-1",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "DOI:10.0000/synthetic.1"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:d3c4270f80384bfbf7677ee5",
+     "shippable": true
+    },
+    {
+     "id": "ev:7ce5ef595d556db48d966eee",
+     "claim_id": "claim:aaae360707e14339e22f7c16",
+     "evidence_type": "statistical",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-2",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": "unknown",
+     "study_ids": [
+      "SYNTH-STUDY-2"
+     ],
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:e134a20b1961f71a73e4e6af",
+     "shippable": true
+    },
+    {
+     "id": "ev:75852f7eafc8275507fef78d",
+     "claim_id": "claim:aaae360707e14339e22f7c16",
+     "evidence_type": "statistical",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB C"
+     ],
+     "record_id": "C-2",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": "unknown",
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:unknown:75852f7eafc8275507fef78d",
+     "shippable": true
+    }
+   ],
+   "notes": [
+    "Records that cite the same publication or study are one group: a repeated citation, not a replication.",
+    "A record with no publication or study identifier is of unknown basis and is not counted as an independent study.",
+    "Identifiers are matched as text, so the number of independent studies is an upper bound.",
+    "Retracted and withdrawn records are listed separately and are not in any support count.",
+    "Opposite directions in different populations, tissues or measurements are listed as different contexts, not as a contradiction."
+   ]
+  },
+  {
+   "title": "disagree different populations",
+   "schema": "dig-claim/1",
+   "claim": {
+    "schema": "dig-claim/1",
+    "id": "claim:c273d94152c1d84b9f0b8853",
+    "subject": "MONDO:9990001",
+    "predicate": "ASSOCIATED_WITH_GENE",
+    "object": "ENSG99900000001",
+    "subject_type": "disease",
+    "object_type": "gene",
+    "biolink_predicate": "biolink:associated_with",
+    "context": {
+     "case": "disagree_different_populations"
+    },
+    "version": "synthetic-1",
+    "evidence_types": [
+     "statistical"
+    ]
+   },
+   "shippable_only": true,
+   "records_listed": 2,
+   "records": 2,
+   "independent_groups": 2,
+   "groups_with_unknown_basis": 0,
+   "repeated_citations": 0,
+   "text": "2 records, 2 independent studies, 0 of unknown basis",
+   "by_evidence_type": {
+    "curated": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "statistical": {
+     "records": 2,
+     "independent_groups": 2,
+     "groups_with_unknown_basis": 0
+    },
+    "text_mined": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "predicted": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    }
+   },
+   "evidence_types": [
+    "statistical"
+   ],
+   "groups": [
+    {
+     "id": "ig:700e71d9b0da795c75617afa",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990004"
+     ],
+     "evidence_ids": [
+      "ev:bfcb7cc20c229abe8c3be605"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB A"
+     ],
+     "evidence_types": [
+      "statistical"
+     ],
+     "directions": [
+      "decrease"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    },
+    {
+     "id": "ig:da0087dd5ff7835d6f491eac",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990003"
+     ],
+     "evidence_ids": [
+      "ev:5c166f44f12c9962af1fbffc"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB A"
+     ],
+     "evidence_types": [
+      "statistical"
+     ],
+     "directions": [
+      "increase"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    }
+   ],
+   "conflicts": [
+    {
+     "kind": "different_contexts",
+     "same_context": false,
+     "same_study": false,
+     "differs_in": [
+      "population"
+     ],
+     "unknown_in": [],
+     "a": {
+      "group": "ig:700e71d9b0da795c75617afa",
+      "direction": "decrease",
+      "population": "synthetic population Y",
+      "tissue": "blood",
+      "measurement": "odds ratio",
+      "evidence_ids": [
+       "ev:bfcb7cc20c229abe8c3be605"
+      ],
+      "sources": [
+       "Synthetic DB A"
+      ]
+     },
+     "b": {
+      "group": "ig:da0087dd5ff7835d6f491eac",
+      "direction": "increase",
+      "population": "synthetic population X",
+      "tissue": "blood",
+      "measurement": "odds ratio",
+      "evidence_ids": [
+       "ev:5c166f44f12c9962af1fbffc"
+      ],
+      "sources": [
+       "Synthetic DB A"
+      ]
+     }
+    }
+   ],
+   "conflict_counts": {
+    "contradiction": 0,
+    "different_contexts": 1,
+    "context_unknown": 0,
+    "relay_disagreement": 0
+   },
+   "retracted": [],
+   "support_excludes_retracted": true,
+   "ambiguous_mappings": 0,
+   "mappings_unknown": 2,
+   "missing_source_url": 2,
+   "local_only_withheld": 0,
+   "local_only_included": 0,
+   "shippable": true,
+   "evidence": [
+    {
+     "id": "ev:5c166f44f12c9962af1fbffc",
+     "claim_id": "claim:c273d94152c1d84b9f0b8853",
+     "evidence_type": "statistical",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-3",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990003"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "synthetic population X",
+     "tissue": "blood",
+     "measurement": "odds ratio",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": 1.4,
+      "unit": "odds ratio",
+      "direction": "increase"
+     },
+     "uncertainty": {
+      "kind": "ci95",
+      "lo": 1.1,
+      "hi": 1.8,
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:da0087dd5ff7835d6f491eac",
+     "shippable": true
+    },
+    {
+     "id": "ev:bfcb7cc20c229abe8c3be605",
+     "claim_id": "claim:c273d94152c1d84b9f0b8853",
+     "evidence_type": "statistical",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-4",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990004"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "synthetic population Y",
+     "tissue": "blood",
+     "measurement": "odds ratio",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": 0.7,
+      "unit": "odds ratio",
+      "direction": "decrease"
+     },
+     "uncertainty": {
+      "kind": "ci95",
+      "lo": 0.5,
+      "hi": 0.9,
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:700e71d9b0da795c75617afa",
+     "shippable": true
+    }
+   ],
+   "notes": [
+    "Records that cite the same publication or study are one group: a repeated citation, not a replication.",
+    "A record with no publication or study identifier is of unknown basis and is not counted as an independent study.",
+    "Identifiers are matched as text, so the number of independent studies is an upper bound.",
+    "Retracted and withdrawn records are listed separately and are not in any support count.",
+    "Opposite directions in different populations, tissues or measurements are listed as different contexts, not as a contradiction."
+   ]
+  },
+  {
+   "title": "disagree same population",
+   "schema": "dig-claim/1",
+   "claim": {
+    "schema": "dig-claim/1",
+    "id": "claim:cd9db35a07610fc7bb20601b",
+    "subject": "MONDO:9990001",
+    "predicate": "ASSOCIATED_WITH_GENE",
+    "object": "ENSG99900000001",
+    "subject_type": "disease",
+    "object_type": "gene",
+    "biolink_predicate": "biolink:associated_with",
+    "context": {
+     "case": "disagree_same_population"
+    },
+    "version": "synthetic-1",
+    "evidence_types": [
+     "statistical"
+    ]
+   },
+   "shippable_only": true,
+   "records_listed": 2,
+   "records": 2,
+   "independent_groups": 2,
+   "groups_with_unknown_basis": 0,
+   "repeated_citations": 0,
+   "text": "2 records, 2 independent studies, 0 of unknown basis",
+   "by_evidence_type": {
+    "curated": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "statistical": {
+     "records": 2,
+     "independent_groups": 2,
+     "groups_with_unknown_basis": 0
+    },
+    "text_mined": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "predicted": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    }
+   },
+   "evidence_types": [
+    "statistical"
+   ],
+   "groups": [
+    {
+     "id": "ig:3ac528bc48edda15131c68ad",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990005"
+     ],
+     "evidence_ids": [
+      "ev:94e2224ab10825f91980227d"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB B"
+     ],
+     "evidence_types": [
+      "statistical"
+     ],
+     "directions": [
+      "decrease"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    },
+    {
+     "id": "ig:da0087dd5ff7835d6f491eac",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990003"
+     ],
+     "evidence_ids": [
+      "ev:02b25165807906522201ca28"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB A"
+     ],
+     "evidence_types": [
+      "statistical"
+     ],
+     "directions": [
+      "increase"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    }
+   ],
+   "conflicts": [
+    {
+     "kind": "contradiction",
+     "same_context": true,
+     "same_study": false,
+     "differs_in": [],
+     "unknown_in": [],
+     "a": {
+      "group": "ig:3ac528bc48edda15131c68ad",
+      "direction": "decrease",
+      "population": "synthetic population X",
+      "tissue": "blood",
+      "measurement": "odds ratio",
+      "evidence_ids": [
+       "ev:94e2224ab10825f91980227d"
+      ],
+      "sources": [
+       "Synthetic DB B"
+      ]
+     },
+     "b": {
+      "group": "ig:da0087dd5ff7835d6f491eac",
+      "direction": "increase",
+      "population": "synthetic population X",
+      "tissue": "blood",
+      "measurement": "odds ratio",
+      "evidence_ids": [
+       "ev:02b25165807906522201ca28"
+      ],
+      "sources": [
+       "Synthetic DB A"
+      ]
+     }
+    }
+   ],
+   "conflict_counts": {
+    "contradiction": 1,
+    "different_contexts": 0,
+    "context_unknown": 0,
+    "relay_disagreement": 0
+   },
+   "retracted": [],
+   "support_excludes_retracted": true,
+   "ambiguous_mappings": 0,
+   "mappings_unknown": 2,
+   "missing_source_url": 2,
+   "local_only_withheld": 0,
+   "local_only_included": 0,
+   "shippable": true,
+   "evidence": [
+    {
+     "id": "ev:02b25165807906522201ca28",
+     "claim_id": "claim:cd9db35a07610fc7bb20601b",
+     "evidence_type": "statistical",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-3",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990003"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "synthetic population X",
+     "tissue": "blood",
+     "measurement": "odds ratio",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": 1.4,
+      "unit": "odds ratio",
+      "direction": "increase"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:da0087dd5ff7835d6f491eac",
+     "shippable": true
+    },
+    {
+     "id": "ev:94e2224ab10825f91980227d",
+     "claim_id": "claim:cd9db35a07610fc7bb20601b",
+     "evidence_type": "statistical",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB B"
+     ],
+     "record_id": "B-5",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990005"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "synthetic population X",
+     "tissue": "blood",
+     "measurement": "odds ratio",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": 0.7,
+      "unit": "odds ratio",
+      "direction": "decrease"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:3ac528bc48edda15131c68ad",
+     "shippable": true
+    }
+   ],
+   "notes": [
+    "Records that cite the same publication or study are one group: a repeated citation, not a replication.",
+    "A record with no publication or study identifier is of unknown basis and is not counted as an independent study.",
+    "Identifiers are matched as text, so the number of independent studies is an upper bound.",
+    "Retracted and withdrawn records are listed separately and are not in any support count.",
+    "Opposite directions in different populations, tissues or measurements are listed as different contexts, not as a contradiction."
+   ]
+  },
+  {
+   "title": "disagree context unknown",
+   "schema": "dig-claim/1",
+   "claim": {
+    "schema": "dig-claim/1",
+    "id": "claim:28b5f762d68c892a22c2489e",
+    "subject": "MONDO:9990001",
+    "predicate": "ASSOCIATED_WITH_GENE",
+    "object": "ENSG99900000001",
+    "subject_type": "disease",
+    "object_type": "gene",
+    "biolink_predicate": "biolink:associated_with",
+    "context": {
+     "case": "disagree_context_unknown"
+    },
+    "version": "synthetic-1",
+    "evidence_types": [
+     "statistical"
+    ]
+   },
+   "shippable_only": true,
+   "records_listed": 2,
+   "records": 2,
+   "independent_groups": 2,
+   "groups_with_unknown_basis": 0,
+   "repeated_citations": 0,
+   "text": "2 records, 2 independent studies, 0 of unknown basis",
+   "by_evidence_type": {
+    "curated": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "statistical": {
+     "records": 2,
+     "independent_groups": 2,
+     "groups_with_unknown_basis": 0
+    },
+    "text_mined": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "predicted": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    }
+   },
+   "evidence_types": [
+    "statistical"
+   ],
+   "groups": [
+    {
+     "id": "ig:3ac528bc48edda15131c68ad",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990005"
+     ],
+     "evidence_ids": [
+      "ev:c7c2f1429730acb40687f444"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB B"
+     ],
+     "evidence_types": [
+      "statistical"
+     ],
+     "directions": [
+      "decrease"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    },
+    {
+     "id": "ig:da0087dd5ff7835d6f491eac",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990003"
+     ],
+     "evidence_ids": [
+      "ev:ae0f9e25939aee610b3b9953"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB A"
+     ],
+     "evidence_types": [
+      "statistical"
+     ],
+     "directions": [
+      "increase"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    }
+   ],
+   "conflicts": [
+    {
+     "kind": "context_unknown",
+     "same_context": "unknown",
+     "same_study": false,
+     "differs_in": [],
+     "unknown_in": [
+      "population",
+      "tissue",
+      "measurement"
+     ],
+     "a": {
+      "group": "ig:3ac528bc48edda15131c68ad",
+      "direction": "decrease",
+      "population": "unknown",
+      "tissue": "unknown",
+      "measurement": "unknown",
+      "evidence_ids": [
+       "ev:c7c2f1429730acb40687f444"
+      ],
+      "sources": [
+       "Synthetic DB B"
+      ]
+     },
+     "b": {
+      "group": "ig:da0087dd5ff7835d6f491eac",
+      "direction": "increase",
+      "population": "synthetic population X",
+      "tissue": "unknown",
+      "measurement": "unknown",
+      "evidence_ids": [
+       "ev:ae0f9e25939aee610b3b9953"
+      ],
+      "sources": [
+       "Synthetic DB A"
+      ]
+     }
+    }
+   ],
+   "conflict_counts": {
+    "contradiction": 0,
+    "different_contexts": 0,
+    "context_unknown": 1,
+    "relay_disagreement": 0
+   },
+   "retracted": [],
+   "support_excludes_retracted": true,
+   "ambiguous_mappings": 0,
+   "mappings_unknown": 2,
+   "missing_source_url": 2,
+   "local_only_withheld": 0,
+   "local_only_included": 0,
+   "shippable": true,
+   "evidence": [
+    {
+     "id": "ev:ae0f9e25939aee610b3b9953",
+     "claim_id": "claim:28b5f762d68c892a22c2489e",
+     "evidence_type": "statistical",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-3",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990003"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "synthetic population X",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "increase"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:da0087dd5ff7835d6f491eac",
+     "shippable": true
+    },
+    {
+     "id": "ev:c7c2f1429730acb40687f444",
+     "claim_id": "claim:28b5f762d68c892a22c2489e",
+     "evidence_type": "statistical",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB B"
+     ],
+     "record_id": "B-5",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990005"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "decrease"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:3ac528bc48edda15131c68ad",
+     "shippable": true
+    }
+   ],
+   "notes": [
+    "Records that cite the same publication or study are one group: a repeated citation, not a replication.",
+    "A record with no publication or study identifier is of unknown basis and is not counted as an independent study.",
+    "Identifiers are matched as text, so the number of independent studies is an upper bound.",
+    "Retracted and withdrawn records are listed separately and are not in any support count.",
+    "Opposite directions in different populations, tissues or measurements are listed as different contexts, not as a contradiction."
+   ]
+  },
+  {
+   "title": "retraction",
+   "schema": "dig-claim/1",
+   "claim": {
+    "schema": "dig-claim/1",
+    "id": "claim:8b7b116636ec7a49655f9b08",
+    "subject": "MONDO:9990001",
+    "predicate": "ASSOCIATED_WITH_GENE",
+    "object": "ENSG99900000001",
+    "subject_type": "disease",
+    "object_type": "gene",
+    "biolink_predicate": "biolink:associated_with",
+    "context": {
+     "case": "retraction"
+    },
+    "version": "synthetic-1",
+    "evidence_types": [
+     "curated"
+    ]
+   },
+   "shippable_only": true,
+   "records_listed": 4,
+   "records": 1,
+   "independent_groups": 1,
+   "groups_with_unknown_basis": 0,
+   "repeated_citations": 0,
+   "text": "1 record, 1 independent study, 0 of unknown basis",
+   "by_evidence_type": {
+    "curated": {
+     "records": 1,
+     "independent_groups": 1,
+     "groups_with_unknown_basis": 0
+    },
+    "statistical": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "text_mined": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "predicted": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    }
+   },
+   "evidence_types": [
+    "curated"
+   ],
+   "groups": [
+    {
+     "id": "ig:0b6bb292eb096b138785ac4f",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990008"
+     ],
+     "evidence_ids": [
+      "ev:169944becaee030ffdd51b92"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB B"
+     ],
+     "evidence_types": [
+      "curated"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    },
+    {
+     "id": "ig:c2121fa33342ea2de426eae9",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990006"
+     ],
+     "evidence_ids": [
+      "ev:6db470d291880ef53747fb03",
+      "ev:9f3bbbe91a44af66164b72d5"
+     ],
+     "n_records": 2,
+     "n_support": 0,
+     "sources": [
+      "Synthetic DB A",
+      "Synthetic DB B"
+     ],
+     "evidence_types": [
+      "curated"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": true,
+     "status": "retracted"
+    },
+    {
+     "id": "ig:d1bc974b32c94e7d5beab83c",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990009"
+     ],
+     "evidence_ids": [
+      "ev:faae4432383255f95dba676f"
+     ],
+     "n_records": 1,
+     "n_support": 0,
+     "sources": [
+      "Synthetic DB C"
+     ],
+     "evidence_types": [
+      "curated"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": false,
+     "status": "withdrawn"
+    }
+   ],
+   "conflicts": [],
+   "conflict_counts": {
+    "contradiction": 0,
+    "different_contexts": 0,
+    "context_unknown": 0,
+    "relay_disagreement": 0
+   },
+   "retracted": [
+    {
+     "evidence_id": "ev:9f3bbbe91a44af66164b72d5",
+     "review_status": "retracted",
+     "reason": "record",
+     "source": "Synthetic DB A",
+     "record_id": "A-6",
+     "publications": [
+      "PMID:99990006"
+     ],
+     "independence_group": "ig:c2121fa33342ea2de426eae9"
+    },
+    {
+     "evidence_id": "ev:6db470d291880ef53747fb03",
+     "review_status": "reviewed",
+     "reason": "same_study_retracted",
+     "source": "Synthetic DB B",
+     "record_id": "B-6",
+     "publications": [
+      "PMID:99990006"
+     ],
+     "independence_group": "ig:c2121fa33342ea2de426eae9"
+    },
+    {
+     "evidence_id": "ev:faae4432383255f95dba676f",
+     "review_status": "withdrawn",
+     "reason": "record",
+     "source": "Synthetic DB C",
+     "record_id": "C-9",
+     "publications": [
+      "PMID:99990009"
+     ],
+     "independence_group": "ig:d1bc974b32c94e7d5beab83c"
+    }
+   ],
+   "support_excludes_retracted": true,
+   "ambiguous_mappings": 0,
+   "mappings_unknown": 1,
+   "missing_source_url": 1,
+   "local_only_withheld": 0,
+   "local_only_included": 0,
+   "shippable": true,
+   "evidence": [
+    {
+     "id": "ev:9f3bbbe91a44af66164b72d5",
+     "claim_id": "claim:8b7b116636ec7a49655f9b08",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-6",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990006"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "retracted",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:c2121fa33342ea2de426eae9",
+     "shippable": true
+    },
+    {
+     "id": "ev:6db470d291880ef53747fb03",
+     "claim_id": "claim:8b7b116636ec7a49655f9b08",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB B"
+     ],
+     "record_id": "B-6",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990006"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "reviewed",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:c2121fa33342ea2de426eae9",
+     "shippable": true
+    },
+    {
+     "id": "ev:169944becaee030ffdd51b92",
+     "claim_id": "claim:8b7b116636ec7a49655f9b08",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB B"
+     ],
+     "record_id": "B-8",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990008"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "reviewed",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:0b6bb292eb096b138785ac4f",
+     "shippable": true
+    },
+    {
+     "id": "ev:faae4432383255f95dba676f",
+     "claim_id": "claim:8b7b116636ec7a49655f9b08",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB C"
+     ],
+     "record_id": "C-9",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990009"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "withdrawn",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:d1bc974b32c94e7d5beab83c",
+     "shippable": true
+    }
+   ],
+   "notes": [
+    "Records that cite the same publication or study are one group: a repeated citation, not a replication.",
+    "A record with no publication or study identifier is of unknown basis and is not counted as an independent study.",
+    "Identifiers are matched as text, so the number of independent studies is an upper bound.",
+    "Retracted and withdrawn records are listed separately and are not in any support count.",
+    "Opposite directions in different populations, tissues or measurements are listed as different contexts, not as a contradiction."
+   ]
+  },
+  {
+   "title": "ambiguous mapping and missing url",
+   "schema": "dig-claim/1",
+   "claim": {
+    "schema": "dig-claim/1",
+    "id": "claim:66dcc0242edc2e64122577b6",
+    "subject": "MONDO:9990001",
+    "predicate": "ASSOCIATED_WITH_GENE",
+    "object": "ENSG99900000001",
+    "subject_type": "disease",
+    "object_type": "gene",
+    "biolink_predicate": "biolink:associated_with",
+    "context": {
+     "case": "ambiguous_mapping_and_missing_url"
+    },
+    "version": "synthetic-1",
+    "evidence_types": [
+     "curated"
+    ]
+   },
+   "shippable_only": true,
+   "records_listed": 3,
+   "records": 3,
+   "independent_groups": 3,
+   "groups_with_unknown_basis": 0,
+   "repeated_citations": 0,
+   "text": "3 records, 3 independent studies, 0 of unknown basis",
+   "by_evidence_type": {
+    "curated": {
+     "records": 3,
+     "independent_groups": 3,
+     "groups_with_unknown_basis": 0
+    },
+    "statistical": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "text_mined": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "predicted": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    }
+   },
+   "evidence_types": [
+    "curated"
+   ],
+   "groups": [
+    {
+     "id": "ig:1314836dd2631b0e15ff4e6f",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990010"
+     ],
+     "evidence_ids": [
+      "ev:b8eadceb7e0d69e16c8fb34d"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB A"
+     ],
+     "evidence_types": [
+      "curated"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    },
+    {
+     "id": "ig:cfcce2ed47ce3997b76f3d09",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990012"
+     ],
+     "evidence_ids": [
+      "ev:69fe2b19a8baef48fdbd8312"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB C"
+     ],
+     "evidence_types": [
+      "curated"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    },
+    {
+     "id": "ig:e2bc0d8af9abc393640064c7",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990011"
+     ],
+     "evidence_ids": [
+      "ev:9a059b4624508a431cd4f7dc"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB B"
+     ],
+     "evidence_types": [
+      "curated"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    }
+   ],
+   "conflicts": [],
+   "conflict_counts": {
+    "contradiction": 0,
+    "different_contexts": 0,
+    "context_unknown": 0,
+    "relay_disagreement": 0
+   },
+   "retracted": [],
+   "support_excludes_retracted": true,
+   "ambiguous_mappings": 1,
+   "mappings_unknown": 1,
+   "missing_source_url": 2,
+   "local_only_withheld": 0,
+   "local_only_included": 0,
+   "shippable": true,
+   "evidence": [
+    {
+     "id": "ev:b8eadceb7e0d69e16c8fb34d",
+     "claim_id": "claim:66dcc0242edc2e64122577b6",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-10",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990010"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "semapv:UnspecifiedMatching",
+     "mapping_ambiguous": true,
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "https://example.org/a/10",
+     "independence_group": "ig:1314836dd2631b0e15ff4e6f",
+     "shippable": true
+    },
+    {
+     "id": "ev:9a059b4624508a431cd4f7dc",
+     "claim_id": "claim:66dcc0242edc2e64122577b6",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB B"
+     ],
+     "record_id": "B-11",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990011"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "semapv:ManualMappingCuration",
+     "mapping_ambiguous": false,
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:e2bc0d8af9abc393640064c7",
+     "shippable": true
+    },
+    {
+     "id": "ev:69fe2b19a8baef48fdbd8312",
+     "claim_id": "claim:66dcc0242edc2e64122577b6",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB C"
+     ],
+     "record_id": "C-12",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990012"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:cfcce2ed47ce3997b76f3d09",
+     "shippable": true
+    }
+   ],
+   "notes": [
+    "Records that cite the same publication or study are one group: a repeated citation, not a replication.",
+    "A record with no publication or study identifier is of unknown basis and is not counted as an independent study.",
+    "Identifiers are matched as text, so the number of independent studies is an upper bound.",
+    "Retracted and withdrawn records are listed separately and are not in any support count.",
+    "Opposite directions in different populations, tissues or measurements are listed as different contexts, not as a contradiction."
+   ]
+  },
+  {
+   "title": "local only",
+   "schema": "dig-claim/1",
+   "claim": {
+    "schema": "dig-claim/1",
+    "id": "claim:b6f32d1e5c52ed1abecb0c99",
+    "subject": "MONDO:9990001",
+    "predicate": "ASSOCIATED_WITH_GENE",
+    "object": "ENSG99900000001",
+    "subject_type": "disease",
+    "object_type": "gene",
+    "biolink_predicate": "biolink:associated_with",
+    "context": {
+     "case": "local_only"
+    },
+    "version": "synthetic-1",
+    "evidence_types": [
+     "curated",
+     "statistical"
+    ]
+   },
+   "shippable_only": true,
+   "records_listed": 1,
+   "records": 1,
+   "independent_groups": 1,
+   "groups_with_unknown_basis": 0,
+   "repeated_citations": 0,
+   "text": "1 record, 1 independent study, 0 of unknown basis",
+   "by_evidence_type": {
+    "curated": {
+     "records": 1,
+     "independent_groups": 1,
+     "groups_with_unknown_basis": 0
+    },
+    "statistical": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "text_mined": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    },
+    "predicted": {
+     "records": 0,
+     "independent_groups": 0,
+     "groups_with_unknown_basis": 0
+    }
+   },
+   "evidence_types": [
+    "curated"
+   ],
+   "groups": [
+    {
+     "id": "ig:2de245e392892bed60354efc",
+     "basis": "identifier",
+     "identifiers": [
+      "PMID:99990013"
+     ],
+     "evidence_ids": [
+      "ev:61296e019da79017887e0db3"
+     ],
+     "n_records": 1,
+     "n_support": 1,
+     "sources": [
+      "Synthetic DB A"
+     ],
+     "evidence_types": [
+      "curated"
+     ],
+     "directions": [
+      "unknown"
+     ],
+     "repeated_citation": false,
+     "status": "supporting"
+    }
+   ],
+   "conflicts": [],
+   "conflict_counts": {
+    "contradiction": 0,
+    "different_contexts": 0,
+    "context_unknown": 0,
+    "relay_disagreement": 0
+   },
+   "retracted": [],
+   "support_excludes_retracted": true,
+   "ambiguous_mappings": 0,
+   "mappings_unknown": 1,
+   "missing_source_url": 1,
+   "local_only_withheld": 2,
+   "local_only_included": 0,
+   "shippable": true,
+   "evidence": [
+    {
+     "id": "ev:61296e019da79017887e0db3",
+     "claim_id": "claim:b6f32d1e5c52ed1abecb0c99",
+     "evidence_type": "curated",
+     "original_source": "unknown",
+     "aggregator_chain": [
+      "Synthetic DB A"
+     ],
+     "record_id": "A-13",
+     "source_version": "unknown",
+     "source_score": "unknown",
+     "publications": [
+      "PMID:99990013"
+     ],
+     "study_ids": "unknown",
+     "mapping_justification": "unknown",
+     "mapping_ambiguous": "unknown",
+     "population": "unknown",
+     "tissue": "unknown",
+     "measurement": "unknown",
+     "observation_date": "unknown",
+     "public_date": "unknown",
+     "ingestion_date": "unknown",
+     "effect": {
+      "value": "unknown",
+      "unit": "unknown",
+      "direction": "unknown"
+     },
+     "uncertainty": {
+      "kind": "unknown",
+      "lo": "unknown",
+      "hi": "unknown",
+      "se": "unknown"
+     },
+     "review_status": "unknown",
+     "license": "unknown",
+     "source_url": "unknown",
+     "independence_group": "ig:2de245e392892bed60354efc",
+     "shippable": true
+    }
+   ],
+   "notes": [
+    "Records that cite the same publication or study are one group: a repeated citation, not a replication.",
+    "A record with no publication or study identifier is of unknown basis and is not counted as an independent study.",
+    "Identifiers are matched as text, so the number of independent studies is an upper bound.",
+    "Retracted and withdrawn records are listed separately and are not in any support count.",
+    "Opposite directions in different populations, tissues or measurements are listed as different contexts, not as a contradiction.",
+    "2 records from local-only sources withheld; nothing about them is shown or counted."
+   ]
+  }
+ ]
+}

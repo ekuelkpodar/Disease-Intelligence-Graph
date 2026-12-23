@@ -57,3 +57,40 @@ def test_a_dossier_that_shows_a_trial_is_refused(monkeypatch):
 def test_one_set_has_no_reconciliation():
     p = wd.dossier_payload([("networks", [{**BASE, "drug": "CHEMBL1", "disease": "MONDO:1"}])])
     assert p["reconciliation"] is None and p["sets"] == {"networks": 1} and p["change_history"] == "unknown"
+
+
+def test_evidence_fixture_withholds_local_only_records(tmp_path):
+    from pathlib import Path
+    cases = Path(__file__).parent / "fixtures" / "provenance_cases.json"
+    p = wd.evidence_fixture(tmp_path, cases)
+    assert p["schema"] == "dig-evidence-set/1" and p["synthetic"] is True and len(p["claims"]) == 8
+    by = {c["title"]: c for c in p["claims"]}
+    two = by["two aggregators one study"]
+    assert two["records"] == 2 and two["independent_groups"] == 1 and two["repeated_citations"] == 1
+    assert by["retraction"]["retracted"] and by["retraction"]["support_excludes_retracted"] is True
+    assert by["disagree different populations"]["conflicts"][0]["kind"] == "different_contexts"
+    loc = by["local only"]
+    assert loc["local_only_withheld"] >= 1 and loc["shippable"] is True and all(e["shippable"] for e in loc["evidence"])
+    from dig.web_audit import audit
+    (tmp_path / "v3").mkdir()
+    (tmp_path / "v3" / "evidence.json").write_text((tmp_path / "v3__evidence.json").read_text())
+    (tmp_path / "v3__evidence.json").unlink()
+    res = audit(tmp_path)
+    assert res["clean"] and res["files_scanned"] == 1 and res["failing_findings"] == 0, res["findings"]
+    # negative: the same case written WITHOUT the shippable filter is caught by the audit, and the exporter refuses it
+    fix = json.loads(cases.read_text())
+    c = fix["cases"]["local_only"]
+    claim = pv.Claim(**fix["claims"][c["claim"]], version="synthetic-1")
+    ev = [pv.Evidence(claim_id=claim.id, **e) for e in c["evidence"]]
+    leaked = pv.summarise(pv.with_evidence(claim, ev), ev, shippable_only=False)
+    assert leaked["shippable"] is False
+    (tmp_path / "v3" / "evidence.json").write_text(json.dumps({"claims": [leaked]}))
+    bad = audit(tmp_path)
+    assert not bad["clean"] and bad["failing_findings"] >= 1
+    real = pv.summarise
+    with pytest.raises(ValueError, match="local-only"):
+        try:
+            wd.pv.summarise = lambda cl, e, shippable_only=True: real(cl, e, shippable_only=False)
+            wd.evidence_payload([(pv.with_evidence(claim, ev), ev)])
+        finally:
+            wd.pv.summarise = real

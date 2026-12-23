@@ -138,3 +138,36 @@ def fixture(out: Path) -> dict:
 
 if __name__ == "__main__":
     run()
+
+
+EVIDENCE_SCHEMA = "dig-evidence-set/1"
+
+
+def evidence_payload(items: list[tuple[pv.Claim, list[pv.Evidence]]], synthetic: bool = False, generated: str | None = None,
+                     titles: dict[str, str] | None = None) -> dict:
+    """Claim-level evidence summaries for the evidence drawer (v3/evidence.json.gz). Each is `provenance.summarise`
+    with `shippable_only=True`, so a local-only record contributes a withheld count and nothing else. A summary that
+    is still not shippable is refused."""
+    out = []
+    for claim, ev in items:
+        s = pv.summarise(claim, ev, shippable_only=True)
+        if not s["shippable"]:
+            raise ValueError(f"{claim.id}: the summary holds a local-only record and cannot be exported")
+        out.append({"title": (titles or {}).get(claim.id), **s})
+    return {"schema": EVIDENCE_SCHEMA, "claim_schema": pv.SCHEMA, "synthetic": synthetic,
+            "generated": generated or datetime.now(UTC).isoformat(timespec="seconds"), "claims": out}
+
+
+def evidence_fixture(out: Path, cases: Path) -> dict:
+    """Synthetic evidence summaries from tests/fixtures/provenance_cases.json, one claim per case. Not results."""
+    fix = json.loads(cases.read_text(encoding="utf-8"))
+    items, titles = [], {}
+    for name, c in fix["cases"].items():
+        base = fix["claims"][c["claim"]]
+        claim = pv.Claim(**{**base, "context": {**(base.get("context") or {}), "case": name}}, version="synthetic-1")
+        ev = [pv.Evidence(claim_id=claim.id, **e) for e in c["evidence"]]
+        items.append((pv.with_evidence(claim, ev), ev))
+        titles[claim.id] = name.replace("_", " ")
+    p = evidence_payload(items, synthetic=True, generated="2026-01-01T00:00:00+00:00", titles=titles)
+    (out / "v3__evidence.json").write_text(json.dumps(p, indent=1))
+    return p
