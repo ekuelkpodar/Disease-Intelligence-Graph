@@ -1,0 +1,292 @@
+{
+ "schema": "dig-dossier/1",
+ "claim_schema": "dig-claim/1",
+ "synthetic": true,
+ "generated": "2026-01-01T00:00:00+00:00",
+ "label": "Hypothesis, not a recommendation",
+ "networks": [
+  "string",
+  "huri",
+  "bioplex",
+  "consensus"
+ ],
+ "methods": [
+  "Guney 2016 network proximity (closest, z vs degree-matched null)"
+ ],
+ "assumption_sets": [
+  [
+   "The drug's listed targets are the ones through which it acts.",
+   "The disease's gene set is correct and complete enough to place the disease in the network.",
+   "Network closeness between targets and disease genes means the drug can affect the disease. It does not say whether the effect helps or harms.",
+   "The interaction network is treated as complete and unbiased. It is neither: well-studied proteins have more recorded interactions.",
+   "The degree-matched random sets are a fair null for this drug and disease."
+  ]
+ ],
+ "limitations": [
+  "This is a computational hypothesis. It is not a finding and not a recommendation.",
+  "Whether the method beats ranking by popularity is reported in the benchmark (reports/v3/benchmark.md); this dossier does not restate it.",
+  "Counter-evidence marked unassessed was not looked for or could not be looked for. It is not an absence of counter-evidence.",
+  "A failed trial does not establish general ineffectiveness.",
+  "2 networks could not test this hypothesis (drug targets or disease genes missing from the network). That is not evidence against it, and it is not support either.",
+  "The direction of the effect (helps or harms) is unknown.",
+  "Prior attention is unknown for this hypothesis.",
+  "Robustness across networks was not assessed for this hypothesis."
+ ],
+ "notes": {
+  "for": {
+   "network_proximity_z": "z-score of target-to-disease-gene closeness against a degree-matched null; more negative is closer.",
+   "n_targets": "Targets of the drug used in the calculation.",
+   "approved_in_lineage": "The drug is approved for a related disease (MONDO lineage).",
+   "in_trials": "The pair has a clinical-indication record. A trial is not a result.",
+   "calibrated_score": "Stacker score after isotonic calibration; cross-fitted, not strictly prospective.",
+   "methods_agreeing": "Component methods that rank the drug in the disease's top 10%.",
+   "supporting_paths": "Top paths of the path model, as a JSON string."
+  },
+  "against": {
+   "contraindication": "Contraindication recorded for the disease or its MONDO lineage (text-mined source).",
+   "harmful_direction": "Signed-path direction label. Exploratory: these labels did not predict held-out outcomes. An unknown direction is unassessed, not safe.",
+   "target_safety": "Safety liabilities recorded for the drug's targets. They are about the target, not this disease.",
+   "failed_trials": "Not assessed in this view: trial records are local-only data."
+  }
+ },
+ "trials": {
+  "caveat": "A failed trial does not establish general ineffectiveness.",
+  "shown": false,
+  "note": "Trial records are local-only data and are not shown in this view. Nothing here says whether a trial exists, failed or was stopped."
+ },
+ "sets": {
+  "networks": 2,
+  "full_targets": 2
+ },
+ "reconciliation": {
+  "sets": [
+   "networks",
+   "full_targets"
+  ],
+  "sizes": [
+   2,
+   2
+  ],
+  "in_both": 1,
+  "only_first": 1,
+  "only_second": 1,
+  "note": "The two sets hold different hypotheses. Counts from one are not shares of the other."
+ },
+ "change_history": "unknown",
+ "status_codes": {
+  "f": "found",
+  "n": "none_found",
+  "u": "unassessed"
+ },
+ "network_codes": {
+  "a": "assessed",
+  "x": "unavailable",
+  "?": "unknown"
+ },
+ "cols": [
+  "drug",
+  "disease",
+  "claim",
+  "set",
+  "method",
+  "assumptions",
+  "for",
+  "against",
+  "counter",
+  "nets",
+  "netText",
+  "limits"
+ ],
+ "rows": [
+  [
+   "CHEMBL9990001",
+   "MONDO:9990001",
+   "claim:741eb04dd12a6caf02949afd",
+   "networks",
+   0,
+   0,
+   {
+    "network_proximity_z": -3.1,
+    "n_targets": 3,
+    "approved_in_lineage": false,
+    "in_trials": false,
+    "calibrated_score": null,
+    "methods_agreeing": null,
+    "supporting_paths": false
+   },
+   {
+    "contraindication": [
+     "n",
+     null
+    ],
+    "harmful_direction": [
+     "u",
+     "direction_unknown"
+    ],
+    "target_safety": [
+     "u",
+     null
+    ],
+    "failed_trials": [
+     "u",
+     null
+    ]
+   },
+   "0 found, 1 none found, 3 unassessed",
+   [
+    [
+     "a",
+     -3.1
+    ],
+    [
+     "x",
+     null
+    ],
+    [
+     "a",
+     -2.2
+    ],
+    [
+     "x",
+     null
+    ]
+   ],
+   "2 of 2 assessed, 2 unavailable",
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  ],
+  [
+   "CHEMBL9990002",
+   "MONDO:9990001",
+   "claim:d755764727f0ff632244c09d",
+   "networks",
+   0,
+   0,
+   {
+    "network_proximity_z": -2.6,
+    "n_targets": 2,
+    "approved_in_lineage": false,
+    "in_trials": true,
+    "calibrated_score": null,
+    "methods_agreeing": null,
+    "supporting_paths": false
+   },
+   {
+    "contraindication": [
+     "f",
+     null
+    ],
+    "harmful_direction": [
+     "f",
+     "likely_harmful"
+    ],
+    "target_safety": [
+     "u",
+     null
+    ],
+    "failed_trials": [
+     "u",
+     null
+    ]
+   },
+   "2 found, 0 none found, 2 unassessed",
+   [
+    [
+     "a",
+     -2.6
+    ],
+    [
+     "a",
+     -0.4
+    ],
+    [
+     "a",
+     -2.1
+    ],
+    [
+     "a",
+     -0.2
+    ]
+   ],
+   "2 of 4 assessed",
+   [
+    0,
+    1,
+    2,
+    3,
+    6
+   ]
+  ],
+  [
+   "CHEMBL9990003",
+   "MONDO:9990002",
+   "claim:3ff7b7ec0df6771d1cc411e7",
+   "full_targets",
+   0,
+   0,
+   {
+    "network_proximity_z": -3.0,
+    "n_targets": 3,
+    "approved_in_lineage": false,
+    "in_trials": false,
+    "calibrated_score": null,
+    "methods_agreeing": null,
+    "supporting_paths": false
+   },
+   {
+    "contraindication": [
+     "u",
+     null
+    ],
+    "harmful_direction": [
+     "u",
+     null
+    ],
+    "target_safety": [
+     "u",
+     null
+    ],
+    "failed_trials": [
+     "u",
+     null
+    ]
+   },
+   "0 found, 0 none found, 4 unassessed",
+   [
+    [
+     "?",
+     null
+    ],
+    [
+     "?",
+     null
+    ],
+    [
+     "?",
+     null
+    ],
+    [
+     "?",
+     null
+    ]
+   ],
+   "not assessed on any of 4 networks",
+   [
+    0,
+    1,
+    2,
+    3,
+    7,
+    5,
+    6
+   ]
+  ]
+ ]
+}
