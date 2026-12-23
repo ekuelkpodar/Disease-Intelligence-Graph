@@ -249,7 +249,19 @@ def run(log=print) -> dict:
     bp = REPORTS / "v4" / "benchmark.json"
     if bp.exists():
         report["files"]["v4/benchmark.json.gz"] = _w(V4OUT / "benchmark.json.gz", json.loads(bp.read_text()))
-    registry = {"schema": REGISTRY_SCHEMA, "ids_digest": ordering_digest(ids), "comparison": comparison_block(),
+    from .v4 import gaps as gaps_mod
+    gp = gaps_mod.gaps_payload(ids, d["top_category"].to_list(), shipped,
+                               pl.read_parquet(gaps_mod.ATTENTION) if gaps_mod.ATTENTION.exists() else None)
+    report["files"]["v4/gaps.json.gz"] = _w(V4OUT / "gaps.json.gz", gp)
+    from .v4 import overlap as overlap_mod
+    ov = overlap_mod.overlap(shipped)
+    report["files"]["v4/overlap.json.gz"] = _w(V4OUT / "overlap.json.gz", ov)
+    (REPORTS / "v4" / "overlap.json").write_text(json.dumps(ov, indent=1))
+    (REPORTS / "v4" / "overlap.md").write_text(overlap_mod.overlap_md(ov))
+    gs = gaps_mod.summary(gp)
+    (REPORTS / "v4" / "gaps.json").write_text(json.dumps(gs, indent=1))
+    (REPORTS / "v4" / "gaps.md").write_text(gaps_mod.gaps_md(gs))
+    registry = {"schema": REGISTRY_SCHEMA, "ids_digest": ordering_digest(ids), "comparison": comparison_block(), "gaps": True, "overlap": True,
                 "generated": report["generated"], "synthetic": False, "diseases": len(ids), "source": "MONDO " + str(d["source_version"][0]),
                 "models": models_payload(), "collections": collections_payload(), "layers": [layer_entry(la) for la in shipped],
                 "pendingLayers": summary.get("pending_layers", []) + [{"key": r.split(":")[0], "status": "Not approved for publication",
@@ -308,7 +320,7 @@ def fixture(out: Path) -> dict:
         "v4__concordance.json": {**concordance_payload(pairs, summ, row, sem.key, {"semantic": 0.5, "network": 0.5}), "synthetic": True},
         "v4__benchmark.json": fixture_benchmark(),
         "v4__registry.json": {
-            "schema": REGISTRY_SCHEMA, "ids_digest": ordering_digest(ids), "comparison": comparison_block(),
+            "schema": REGISTRY_SCHEMA, "ids_digest": ordering_digest(ids), "comparison": comparison_block(), "gaps": True, "overlap": True,
             "generated": "2026-01-01T00:00:00+00:00", "synthetic": True, "diseases": len(ids), "source": "synthetic fixture",
             "models": [{"key": "fixture", "modelId": "dig/hashing-fixture", "revision": "1", "license": "n/a", "gated": False,
                         "modalities": ["text"], "dim": 64, "truncateDims": [], "maxTokens": None, "cutoff": None,
@@ -331,6 +343,13 @@ def fixture(out: Path) -> dict:
                 str(i): int((n_net == i).sum()) for i in range(len(network) + 1)}},
             "participation": None, "fusion": "S = sum(w m s) / sum(w m); coverage = sum(w m) / sum(w)"},
     }
+    from .v4 import gaps as gaps_mod
+    files["v4__gaps.json"] = gaps_mod.gaps_payload(
+        ids, cat, layers, pl.DataFrame({"id": ids[:10], "papers": [0, 4, 30, 250, 0, 12, 1800, 7, 0, 22000],
+                                        "genes": [2, 3, 1, 0, 2, 0, 0, 0, 2, 4], "concept_shared": [False] * 8 + [True, False]}),
+        synthetic=True, generated="2026-01-01T00:00:00+00:00")
+    from .v4 import overlap as overlap_mod
+    files["v4__overlap.json"] = overlap_mod.overlap(layers, synthetic=True, generated="2026-01-01T00:00:00+00:00")
     for la in layers:
         files[f"v4__layers__{la.key}.json"] = layer_payload(la, synthetic=True)
         if has_pairs_file(la):

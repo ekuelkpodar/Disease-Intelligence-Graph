@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: release-manifest release-validate registry-verify v4-retrieval v4-embeddings v4-similarity v4-bench v4-web v4-fixtures v4-api store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication test lint
+.PHONY: v4-gaps v4-overlap release-manifest release-validate registry-verify v4-retrieval v4-embeddings v4-similarity v4-bench v4-web v4-fixtures v4-api store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -133,6 +133,12 @@ v4-similarity:       ## v4: similarity layers, concordance and atlas -> data/v4,
 
 v4-bench:            ## v4: embedding benchmark -> reports/v4/benchmark.json and the generated markdown
 	$(PY) -m dig.cli benchmark v4
+
+v4-gaps:             ## v4: coverage and attention by disease family -> reports/v4/gaps.json and gaps.md
+	$(PY) -m dig.v4.gaps
+
+v4-overlap:          ## v4: layer overlap, leave-one-layer-out, threshold sensitivity -> reports/v4/overlap.json and overlap.md
+	$(PY) -m dig.v4.overlap
 
 v4-web:              ## v4: write web/public/data/v4 (shippable, non-synthetic artifacts only)
 	$(PY) -m dig.cli export web
