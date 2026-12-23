@@ -242,7 +242,7 @@ def from_sets(key: str, label: str, ids: list[str], sets: dict[str, set], k: int
     feats: dict = {}
     r_idx, c_idx = [], []
     for r, d in enumerate(ids):
-        for f in sets.get(d) or ():
+        for f in sorted(sets.get(d) or (), key=str):          # sorted: item numbers must not depend on hash order
             r_idx.append(r)
             c_idx.append(feats.setdefault(f, len(feats)))
     M = sp.csr_matrix((np.ones(len(r_idx), dtype=np.float32), (r_idx, c_idx)), shape=(len(ids), max(len(feats), 1)))

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T19:08:36+00:00",
+ "generated": "2026-12-23T19:30:05+00:00",
  "files": {
   "v4/diseases.json.gz": 295329,
   "v4/layers/drugs.json.gz": 55063,
@@ -9,7 +9,7 @@
   "v4/layers/gwas.json.gz": 26834,
   "v4/pairs/gwas.json.gz": 4968,
   "v4/layers/ontology.json.gz": 752693,
-  "v4/pairs/ontology.json.gz": 191703,
+  "v4/pairs/ontology.json.gz": 192294,
   "v4/layers/pathways.json.gz": 628818,
   "v4/pairs/pathways.json.gz": 450720,
   "v4/layers/phenotypes.json.gz": 938161,
@@ -17,13 +17,13 @@
   "v4/layers/semantic_pubmedbert.json.gz": 2998925,
   "v4/layers/semantic_sapbert.json.gz": 2991029,
   "v4/layers/semantic_tfidf.json.gz": 2792099,
-  "v4/atlas_pubmedbert.json.gz": 160722,
-  "v4/atlas_sapbert.json.gz": 160224,
-  "v4/atlas_tfidf.json.gz": 161464,
-  "v4/concordance.json.gz": 132281,
+  "v4/atlas_pubmedbert.json.gz": 160796,
+  "v4/atlas_sapbert.json.gz": 160302,
+  "v4/atlas_tfidf.json.gz": 161548,
+  "v4/concordance.json.gz": 132348,
   "v4/benchmark.json.gz": 19165,
-  "v4/registry.json.gz": 2360
+  "v4/registry.json.gz": 2361
  },
  "refused": [],
- "bytes": 13467272
+ "bytes": 13468167
 }

@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: v4-embeddings v4-similarity v4-bench v4-web v4-fixtures v4-api store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication test lint
+.PHONY: release-manifest release-validate registry-verify v4-retrieval v4-embeddings v4-similarity v4-bench v4-web v4-fixtures v4-api store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -107,6 +107,15 @@ web:                 ## Phase 5: export static data and build the app -> web/dis
 
 web-audit:           ## check the web data bundle for local-only sources (exit 1 if any is found)
 	$(PY) -m dig.web_audit
+
+release-manifest:    ## write release.json into the web bundle (refuses a failed audit, an empty or a partial bundle)
+	$(PY) -m dig.release manifest
+
+release-validate:    ## check the web bundle against its release.json (or say whether it could be released)
+	$(PY) -m dig.release validate
+
+registry-verify:     ## check the append-only prediction registry (predictions/registry) for edits
+	$(PY) -c "import sys; from pathlib import Path; from dig import prediction_registry as r; d = Path('predictions/registry'); p = r.verify(d) if d.exists() else ['no registry at predictions/registry: nothing has been frozen']; print('\n'.join(p) or 'registry verifies: ' + str(r.head(d))); sys.exit(1 if p and d.exists() else 0)"
 
 deploy:              ## publish to Cloudflare: data bundle -> R2, app -> Pages (see docs/deploy.md; needs make web first)
 	bash scripts/deploy_cloudflare.sh all

@@ -163,7 +163,7 @@ def layer_entry(la: Layer) -> dict:
 
 def concordance_payload(pairs: dict[str, pl.DataFrame], summaries: dict, row: dict[str, int], semantic: str, thresholds: dict,
                         seed: int = 0) -> dict:
-    out = {"semantic": semantic, "thresholds": thresholds, "layers": {},
+    out = {"ids_digest": _row_digest(row), "semantic": semantic, "thresholds": thresholds, "layers": {},
            "reading": {"A": "high in both", "B": "high semantic, low network", "C": "low semantic, high network", "D": "low in both"}}
     for key, df in pairs.items():
         keep = []
@@ -180,13 +180,18 @@ def concordance_payload(pairs: dict[str, pl.DataFrame], summaries: dict, row: di
     return out
 
 
+def _row_digest(row: dict[str, int]) -> str:
+    """The ordering digest of the disease list that `row` (id -> row number) indexes."""
+    return ordering_digest(sorted(row, key=row.get))
+
+
 def _r4(v):
     return None if v is None or math.isnan(v) else round(v, 4)
 
 
 def atlas_payload(df: pl.DataFrame, row: dict[str, int], meta: dict) -> dict:
     df = df.filter(pl.col("id").is_in(list(row)))
-    return {**meta, "rows": [row[i] for i in df["id"]], "x": [round(float(v), 3) for v in df["x"]],
+    return {"ids_digest": _row_digest(row), **meta, "rows": [row[i] for i in df["id"]], "x": [round(float(v), 3) for v in df["x"]],
             "y": [round(float(v), 3) for v in df["y"]]}
 
 
