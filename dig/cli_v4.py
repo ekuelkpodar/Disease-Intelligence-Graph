@@ -17,6 +17,8 @@
   dig literature index --input docs.jsonl --model M     embed a local document file (id, title, text) as a collection
   dig research retrieve "question" [--model M]  ranked evidence for a question: retrieval only, no generated answer
   dig export web                                write web/public/data/v4 (shippable, non-synthetic artifacts only)
+  dig answer "question" [--limit N]             deterministic answer view (dig-answer/1): evidence, contrary evidence, limits; no model
+  dig jobs list | run NAME [--input k=path] | queue     small read-only jobs; findings wait in a review queue (data/jobs)
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ import argparse
 import json
 from pathlib import Path
 
-COMMANDS = ("embeddings", "vectorstore", "semantic", "similarity", "multimodal", "literature", "research", "benchmark", "export")
+COMMANDS = ("embeddings", "vectorstore", "semantic", "similarity", "multimodal", "literature", "research", "benchmark", "export", "answer", "jobs")
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -77,6 +79,16 @@ def register(sub: argparse._SubParsersAction) -> None:
     _query_args(rr)
     sub.add_parser("benchmark", help="benchmarks").add_subparsers(dest="sub", required=True).add_parser("v4")
     sub.add_parser("export", help="exports").add_subparsers(dest="sub", required=True).add_parser("web")
+    an = sub.add_parser("answer", help="deterministic answer view over retrieval (no model)")
+    an.add_argument("question")
+    an.add_argument("--limit", type=int, default=20)
+    j = sub.add_parser("jobs", help="read-only jobs with an audit log and a review queue").add_subparsers(dest="sub", required=True)
+    j.add_parser("list")
+    jr = j.add_parser("run")
+    jr.add_argument("name")
+    jr.add_argument("--input", action="append", default=[], metavar="NAME=PATH", help="a file the job may read (repeatable)")
+    for p in (jr, j.add_parser("queue")):
+        p.add_argument("--dir", type=Path, default=None, help="audit and queue directory (default data/jobs, local only)")
 
 
 def _query_args(p: argparse.ArgumentParser) -> None:
@@ -131,6 +143,17 @@ def retrieve(query: str, model: str | None, limit: int, types: set[str] | None, 
 
 
 def dispatch(a: argparse.Namespace) -> dict | list:
+    if a.cmd == "answer":
+        from .assist import answer
+        return answer.run(a.question, a.limit)
+    if a.cmd == "jobs":
+        from .jobs import framework, tasks
+        if a.sub == "list":
+            return [{"name": j.name, "description": j.description, "inputs": list(j.inputs), "read_only": j.read_only} for j in tasks.JOBS]
+        if a.sub == "run":
+            files = dict(x.split("=", 1) for x in a.input)
+            return framework.run_job(a.name, tasks.default_context(a.dir, files), a.dir)
+        return {"audit": framework.verify_audit(a.dir), "queue": framework.queue(a.dir)}
     if a.cmd == "embeddings":
         from .embeddings import pipeline
         if a.sub == "status":
