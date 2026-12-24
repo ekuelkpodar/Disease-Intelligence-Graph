@@ -24,6 +24,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
   ".png": "image/png", ".gz": "application/octet-stream" };
 const VIEWS = [
   { name: "similarity_pair", hash: "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0004975", marker: "[data-testid='fused-score']" },
+  { name: "similarity_pair_related", hash: "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0011786", marker: "[data-testid='fused-score']", interact: true },
   { name: "similarity_one_disease", hash: "#/intelligence/similarity?a=MONDO:0004979", marker: "[data-testid='fused-neighbours']" },
   { name: "intelligence_overview", hash: "#/intelligence", marker: "[data-ready='1']" },
 ];
@@ -86,13 +87,13 @@ for (const v of VIEWS) {
     await cdp.send("HeapProfiler.collectGarbage").catch(() => {});
     const heap = (await cdp.send("Runtime.getHeapUsage")).usedSize / 1048576;
     let interaction = null;
-    const weight = page.locator("input[type='range'], input[type='number']").first();
+    const weight = page.locator("input[type='range']:not([disabled])").first();
     const score = page.locator("[data-testid='fused-score']").first();
-    if (v.name === "similarity_pair" && await weight.count() && await score.count()) {
+    if (v.interact && await weight.count() && await score.count()) {
       const before = await score.textContent();
       const t1 = Date.now();
       await weight.focus();
-      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("End");          // the weight goes to its maximum, so the weighted mean changes
       try {
         await page.waitForFunction((b) => document.querySelector("[data-testid='fused-score']")?.textContent !== b, before, { timeout: 5000 });
         interaction = Date.now() - t1;

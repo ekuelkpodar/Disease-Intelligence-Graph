@@ -98,3 +98,191 @@ Data requirements: `data/processed/diseases.parquet`, the embedding collections 
 
 Next executable step: on the data machine `make v4-similarity && make v4-web && make web-audit`, read
 `reports/v4/web_export.json`, then publish with `scripts/deploy_cloudflare.sh data` and the app workflow (needs Ekue's go).
+
+## M2. Benchmark integrity
+
+Status: **implemented, fixture-tested. Not tested on real data** (no assembled graph in the cloud session, so no
+benchmark has run). The leakage audit's static part ran on the real scorer registry.
+
+What changed
+
+- `dig/eval/metrics.py`, `bench.py`, `report.py`: `hits_at_k` is labelled Recall@K and sklearn's score "average
+  precision"; historical field names are kept. Added Precision and Recall at 5, 10 and 25, NDCG, MRR, candidate counts,
+  eligible disease counts and exclusions. The legacy stable-sort ranking stays available beside the tie-aware one.
+- `dig/eval/stats.py`: paired permutation tests; paired differences with intervals against popularity and against the
+  strongest simple baseline on identical candidate pools; macro mean, median and paired mean reported separately;
+  strata by attention, coverage and disease family; shortlist uncertainty; a related-disease sensitivity analysis;
+  unobserved labels kept apart from known negatives; trial failures as a separate sensitivity analysis.
+- `dig/eval/leakage.py` (`python -m dig.eval.leakage`): audit of graph time leaks, ontology relatives, duplicate studies,
+  literature counts, embedding training cut-offs and tuning on test labels.
+- `report.py --compare OLD NEW` compares two benchmark files; `DIG_BENCH_OUT` writes a run to an isolated folder.
+
+Test evidence: `tests/test_ranking_metrics.py`, `tests/test_eval_stats.py` (14), `tests/test_leakage_audit.py` (11), all
+on synthetic data with hand-worked answers. Real registry audit: 46 scorers; both ensembles are contaminated on every
+time split (text scorers among their components); `pathnet` is not cleared; no disease-family or forward evaluation
+exists yet.
+
+Data requirements: `data/processed`, `data/graph`, the `learn` extra for the path model.
+
+Next executable step (data machine): `docs/runbook_bench.md`, starting with
+`DIG_BENCH_OUT=reports/v3/bench_new make bench && python -m dig.eval.report --compare reports/v3/benchmark.json reports/v3/bench_new/benchmark.json`.
+No improvement is claimed for any scorer.
+
+## M3. Evidence provenance and counter-evidence
+
+Status: **implemented, fixture-tested.** The hypothesis dossier export is **tested on real data** (committed
+tables). Claim-level evidence records are **blocked** on the assembled graph.
+
+What changed
+
+- `dig/provenance.py`: `Claim` and `Evidence` records with stable ids (`dig-claim/1`), unknown kept as "unknown",
+  independence groups (two aggregators citing one study count once), conflicts shown in context, retractions,
+  ambiguous mappings and missing URLs. `reconcile_sets` and `ratio_across_sets` refuse to compare denominators of two
+  hypothesis sets without matching ids.
+- `dig/web_dossier.py` (`make web-dossier`): `v3/hypotheses_dossier.json.gz` and, when a graph exists,
+  `v3/evidence.json.gz`. It refuses a dossier that is not shippable; the trial note is the same sentence on every
+  hypothesis, so no trial detail leaves the machine.
+- App: `EvidenceDrawer`, `HypothesisDossier`, the `#/evidence` page, a dossier button on every hypothesis card.
+  "2 of 2 assessed, 2 unavailable" is shown apart from "2 of 4"; a failed trial is described as context, not as proof
+  that a drug does not work; unavailable counter-evidence reads "not assessed".
+
+Test evidence: `tests/test_provenance.py` (52), `tests/test_web_dossier.py` (5, including a planted trial column and a
+negative audit test), `web/e2e/dossier.spec.ts` (19). Real run: 10,320 hypotheses; the two hypothesis sets hold 7,315
+and 9,445, with 6,440 in both. Web audit on the result: clean.
+
+Next executable step (data machine): `make graph && make web-dossier && make web-audit`, then open `#/evidence`.
+
+## M4. Research gaps, layer sensitivity, retrieval
+
+Status: **implemented, fixture-tested, tested on real data** for the v4 layers present here (text, ontology and five
+projection layers). The projection layers' coverage masks are approximate until the graph is available.
+
+What changed
+
+- `dig/v4/gaps.py`, `dig/v4/overlap.py` (`make v4-gaps`, `make v4-overlap`): coverage against publication attention by
+  disease family; layer co-coverage and neighbour overlap on matched populations only; leave-one-layer-out with rank
+  movement; threshold sensitivity; layers that share an input are marked. Constants are fixed at the top of each
+  module. A missing layer is never filled in, and the page says that few papers is not proof of novelty.
+- `dig/v4/retrieval_eval.py` (`make v4-retrieval`): 92 evaluation queries kept apart from a 9-query tuning list; exact
+  search is retained as a system. **The query set was drafted by an AI assistant and has not been reviewed by a domain
+  expert**; the report says so.
+- App: research gaps on `#/attention` (every chart has a table), `#/intelligence/sensitivity`.
+
+Test evidence: `tests/test_gaps_v4.py` (5), `tests/test_overlap_v4.py` (5), `tests/test_retrieval_eval.py` (18),
+`web/e2e/gaps.spec.ts` (21). Real runs: `reports/v4/gaps.md`, `overlap.md`, `retrieval_eval.md` (8 of 9 systems;
+EmbeddingGemma is "Pending model access"). Both pages were opened against the real local files: no error, no outside
+request.
+
+Not available: source diversity and age of evidence (need the graph).
+
+Next executable step: Ekue or a domain expert reviews `tests/fixtures/retrieval_queries.json`; on the data machine
+`make v4-similarity && make v4-gaps && make v4-overlap && make v4-web`.
+
+## M5. Releases and prospective registry
+
+Status: **implemented, fixture-tested.** The validator ran on the local partial bundle. **No release manifest
+exists for a full bundle**, and nothing has been registered prospectively.
+
+What changed
+
+- `dig/release.py` (`make release-manifest`, `make release-validate`): manifest `dig-release/1` with file hashes,
+  validation before anything is emitted, stale-cache detection through `ids_digest`, comparison of two releases. A
+  folder without `meta.json` is "not a complete bundle" unless `--partial` is given; an empty folder exits with an error.
+- `dig/prediction_registry.py` (`make registry-verify`): append-only, hash-chained registry. A reconstruction of past
+  predictions is recorded as retrospective and can never be labelled prospective.
+- The rollback procedure is in the module docstring of `dig/release.py` (`rollback_note()`): it works only if an
+  earlier bundle was kept, and nothing here keeps one automatically.
+
+Test evidence: `tests/test_release.py` and `tests/test_prediction_registry.py` (43 together). Local bundle: NOT VALID without
+`--partial`, VALID FOR THE FILES PRESENT with it.
+
+Next executable step (data machine): `make web && make web-audit && make release-manifest && make release-validate`.
+
+## M6. Portable workspace
+
+Status: **implemented, fixture-tested.** Browser storage only; no real-data dependency.
+
+What changed: `web/src/lib/workspace.ts` (schema `dig-workspace/2`, migration from the first schema, projects,
+annotated comparisons, `dig-workspace-export/1`). Private notes are left out of an export unless the reader ticks a
+box. An import is validated, sanitised and size-bounded; an incompatible file is refused and never overwrites saved
+work. Saved comparisons are marked when the data release has changed. Exports carry only identifiers and scores from
+shippable layers.
+
+Test evidence: `web/e2e/workspace.spec.ts` (10: export then import in a clean browser, old-schema migration, version
+drift, deletion), `web/e2e/workspace_unit.spec.ts` (10).
+
+Compatibility: a workspace saved by the current live site is migrated on first open; the old key is kept as a backup.
+Rollback: the previous app reads its own key, which the migration does not delete.
+
+## M7. Answer view and read-only jobs
+
+Status: **implemented, fixture-tested.** The command-line answer ran on the real v4 layers. Store-backed answers are
+**blocked** on the assembled graph. Optional generation has **never run** (no provider configured, off by default).
+
+What changed
+
+- `dig/assist/` (`python -m dig.cli answer "question"`): fixed rules read the question, resolve names, list evidence
+  for and against with limits, or abstain with a reason (patient, dosing, treatment advice, diagnosis, no entity,
+  insufficient evidence). Retrieved text is cleaned and treated as data. `citations.py` withholds any statement whose
+  reference cannot be verified. `generation.py` is behind `DIG_GENERATION=1` and a server-side key; nothing calls it by
+  default.
+- `dig/jobs/` (`python -m dig.cli jobs list|run|queue`): read-only jobs with an audit record and a review queue. No job
+  can write to the curated graph, send a message or publish.
+- App: `#/intelligence/answer`, the same rules in the browser. The TypeScript and Python records are compared field
+  for field on 26 shared questions (`tests/fixtures/answer_cases.json`, generated from the Python).
+
+Test evidence: `tests/test_assist.py` (36: instructions hidden in documents, invented references, withdrawn
+publications, insufficient evidence), `tests/test_jobs.py` (19), `web/e2e/answer_unit.spec.ts` (57),
+`web/e2e/answer.spec.ts` (9). Opened against the real local files: a comparison, a neighbour list, an ambiguous name
+and a declined treatment question all behaved as designed.
+
+Known differences between browser and Python: the browser knows diseases only (no genes, synonyms or graph links),
+orders neighbours as the Similarity page does, and a reference hash differs when the Python holds an integer where the
+browser holds a float. Each is asserted in the unit spec.
+
+Next executable step (data machine): `make store && python -m dig.cli answer "what is known about asthma?"`.
+
+## M8. Guided entry, measurement, study protocol
+
+Status: **implemented, fixture-tested.** One before/after measurement was taken in the cloud container on the real v4
+files. **No participant has been studied.**
+
+What changed
+
+- `web/src/pages/intelligence/Guide.tsx`: four reasons for visiting (learn, explore, investigate, monitor) on the
+  Intelligence overview, each leading to existing views; a three-step guided comparison; plain-language definitions
+  with the technical statement behind a disclosure. No menu or route was added and every existing link still works.
+- `web/scripts/measure_compare.mjs` and nine new entries in `web/scripts/perf.mjs` (unmeasured on the full bundle).
+- `docs/researcher_study_protocol.md`: a protocol only.
+
+Test evidence: `web/e2e/guide.spec.ts` (8: direct link, reload, keyboard, 320 and 390 px, no bundle, an older release
+without the newer fields, slow responses).
+
+Measurement (`reports/web_performance_comparison.json`; same container, same data, headless Chromium, loopback, five
+runs, median): the comparison view became ready in 890 ms before and 1,377 ms after; it transferred 5.84 MB of data
+in 16 requests before and 7.05 MB in 25 after; the app shell grew from 197 kB to 241 kB; JS heap 63 MB to 68 MB;
+changing a weight took 26 ms before and 27 ms after. The overview did not change (870 ms and 877 ms). **The
+comparison view is slower**, because it now also loads the retained-pair files. It is still inside the 1,000 ms budget
+only on the overview; the pair view is over it in this measurement and needs work. No vector index is loaded by these
+views.
+
+Next executable step: load pair files only for the layers switched on, then re-run
+`node web/scripts/measure_compare.mjs web/dist web/public/data after 5`; on the data machine `npm run perf`.
+
+## Verification on 2026-12-24
+
+| Check | Result |
+|---|---|
+| `make lint` | passed |
+| `make test` | 521 passed, 1 skipped |
+| `cd web && npm run typecheck && npm run build` | passed |
+| 16 fixture browser specs, including `e2e/v4_fixtures.spec.ts` | 261 passed |
+| `git diff --check` | clean |
+| `make web-audit` on the local bundle | clean, but the bundle holds only the v4 files and one v3 file |
+| Web audit and release validator on an empty folder | both exit with an error |
+| Fixture tests and production | every fixture spec fails on any request outside the test server; none was made |
+
+**The release audit is unverified**: no full bundle exists in the cloud session. Baseline failures: none; one
+life-course test failed once in a parallel run and passed in every later run.
+
+Nothing was pushed, deployed or published. No model terms were accepted and no billable resource was created.

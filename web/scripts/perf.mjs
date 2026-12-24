@@ -54,6 +54,17 @@ const VIEWS = [
   ["v4-pair", "#/intelligence/similarity?a=MONDO:0009061&b=MONDO:0005413"],
   ["v4-concordance", "#/intelligence/concordance"],
   ["v4-evaluation", "#/intelligence/evaluation"],
+  // Milestones M1 to M8 (2026-12). Not measured on the full bundle yet; the pair view's before/after on the v4 files
+  // alone is in reports/web_performance_comparison.json (scripts/measure_compare.mjs).
+  ["v4-pair-why", "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0011786&why=1", "[data-testid='why-related'][data-state='ready']"],
+  ["v4-sensitivity", "#/intelligence/sensitivity", "[data-testid='leave-one-out']"],
+  ["v4-sensitivity-one", "#/intelligence/sensitivity?d=MONDO:0004979", "[data-testid='one-result']"],
+  ["v4-answer", "#/intelligence/answer?q=how%20are%20asthma%20and%20Alzheimer%20disease%20related%3F", "[data-testid='answer-record']"],
+  ["v4-guide", "#/intelligence?for=investigate", "[data-testid='guided-comparison']"],
+  ["v4-workspace", "#/intelligence/workspace"],
+  ["attention-gaps", "#/attention", "[data-gaps-ready='1']"],
+  ["hypothesis-dossier", "#/hypotheses?tab=repurposing", "[data-testid='dossier-button']"],
+  ["evidence", "#/evidence"],
 ];
 const BUDGET_MS = 1000;   // docs/v3_plan.md: data rendered within 1,000 ms for every view
 
