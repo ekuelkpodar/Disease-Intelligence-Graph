@@ -5,7 +5,8 @@ import { createReadStream, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { createGzip } from "node:zlib";
 
-const ROOT = new URL("../dist/", import.meta.url).pathname;
+import { resolve } from "node:path";
+const ROOT = process.env.PW_DIST ? resolve(process.env.PW_DIST) + "/" : new URL("../dist/", import.meta.url).pathname;
 const PORT = Number(process.argv[2] ?? process.env.PORT ?? 4174);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".png": "image/png", ".bin": "application/octet-stream", ".ico": "image/x-icon" };

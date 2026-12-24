@@ -7,6 +7,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
+// The test server's origin: port 4174 unless PW_PORT says otherwise (playwright.config.ts).
+const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 4174}`;
+
 const FIXTURES = fileURLToPath(new URL("./fixtures/", import.meta.url));
 
 async function serve(page: Page, absent: string[] = []) {
@@ -23,7 +26,7 @@ const ready = (page: Page) => page.locator("[data-ready='1']").first().waitFor({
 
 test("life-course: rows, headline numbers from the file, the caveat, and no third-party request", async ({ page }) => {
   const outside: string[] = [];
-  page.on("request", (r) => { if (!r.url().startsWith("http://localhost:4174/")) outside.push(r.url()); });
+  page.on("request", (r) => { if (!r.url().startsWith(ORIGIN + "/")) outside.push(r.url()); });
   await serve(page);
   await page.goto("./#/lifecourse");
   await ready(page);

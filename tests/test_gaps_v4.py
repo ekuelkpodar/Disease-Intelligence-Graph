@@ -52,7 +52,7 @@ def test_summary_by_family_and_markdown():
 
 def test_missing_attention_table_is_not_invented():
     p = gaps.gaps_payload(IDS, FAM, _layers(), None)
-    assert p["attention"]["status"] == "not available" and "papers" not in p["attention"]
+    assert p["attention"]["status"] == "not available" and "papers" not in p["attention"] and p["family"] == FAM
     md = gaps.gaps_md(gaps.summary(p))
     assert "Not available: reports/v2/attention.parquet is not part of this build." in md
 

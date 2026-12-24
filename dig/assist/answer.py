@@ -529,8 +529,11 @@ def _compare(out: dict, col: _Collector, ents: list[dict], src: EvidenceSource, 
                                     + (f"{n_off} layer(s) could not be measured and are unassessed." if n_off else "All requested layers were measured."))
     st = rec.get("statements") or {}
     bio_refs = by_class.get("biological", [])
-    if st.get("biological"):
+    if st.get("biological") and bio_refs:
         out["statements"].append({"text": clean(st["biological"], 400), "kind": "observation", "refs": bio_refs})
+    elif st.get("biological"):
+        # no biological layer was measured, so there is no record to cite: this is a limit, not an observation
+        out["limitations"].append(clean(st["biological"], 400))
     if st.get("disagreement"):
         out["statements"].append({"text": clean(st["disagreement"], 400), "kind": "observation",
                                   "refs": by_class.get("text", []) + bio_refs})

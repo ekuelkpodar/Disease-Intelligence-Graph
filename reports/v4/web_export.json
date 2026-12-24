@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T19:36:44+00:00",
+ "generated": "2026-12-24T05:07:33+00:00",
  "files": {
   "v4/diseases.json.gz": 295329,
   "v4/layers/drugs.json.gz": 55063,
@@ -22,10 +22,10 @@
   "v4/atlas_tfidf.json.gz": 161548,
   "v4/concordance.json.gz": 132348,
   "v4/benchmark.json.gz": 19165,
-  "v4/gaps.json.gz": 70770,
-  "v4/overlap.json.gz": 2457,
+  "v4/gaps.json.gz": 69989,
+  "v4/overlap.json.gz": 2514,
   "v4/registry.json.gz": 2376
  },
  "refused": [],
- "bytes": 13541409
+ "bytes": 13540685
 }

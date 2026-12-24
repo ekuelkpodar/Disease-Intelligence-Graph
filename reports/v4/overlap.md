@@ -1,6 +1,6 @@
 # Layer overlap and leave-one-layer-out
 
-Generated from `reports/v4/overlap.json` (2026-12-23T19:36:52+00:00) by `dig/v4/overlap.py`. Do not edit by hand.
+Generated from `reports/v4/overlap.json` (2026-12-24T05:07:43+00:00) by `dig/v4/overlap.py`. Do not edit by hand.
 
 Overlap between layers is not validation: two layers built from the same records agree by construction, and a ranking that does not move when a layer is removed may only mean that the layer covers few of these diseases.
 

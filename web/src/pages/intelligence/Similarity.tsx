@@ -2,12 +2,12 @@
 import { lazy, Suspense, useMemo } from "react";
 import { Empty, ErrorBox, Loading, Panel, useAsync } from "../../components/ui";
 import { downloadCsv } from "../../lib/csv";
-import { fusedNeighboursV2, METHOD, LEGACY_METHOD, type LayerV2, type PairInput } from "../../lib/comparison";
+import { fusedNeighboursV2, METHOD, LEGACY_METHOD, RESEARCH_ONLY, SCALE_NOTE, type LayerV2, type PairInput } from "../../lib/comparison";
 import { fusedNeighbours, layerHas, rankFusion, type LayerData } from "../../lib/multiplex";
 import { parseWeights, weightParam } from "../../components/WhyRelated";
 import { entityHref, href, setParams, useRoute } from "../../lib/router";
 import { CAT } from "../../lib/style";
-import { isSemantic, v4CompareData, type V4Diseases } from "../../lib/v4";
+import { isSemantic, layerRef, releaseOf, v4CompareData, type V4Diseases } from "../../lib/v4";
 
 const WhyRelated = lazy(() => import("../../components/WhyRelated"));
 import { DiseasePicker, LayerEvidence, num, pc, rowOfId, SaveButton, Scroll, TD, TH, type ViewProps, Examples, exampleRows } from "./common";
@@ -127,7 +127,13 @@ export default function Similarity({ reg }: ViewProps) {
         : b >= 0 ? (
           <div className="space-y-2" data-testid="pair-view">
             <div className="flex justify-end"><SaveButton item={{ id: `pair:${d.ids[a]}|${d.ids[b]}|${state.w ?? ""}|${state.off ?? ""}|${state.sem ?? ""}|${state.mode ?? ""}`, kind: "pair",
-              title: `${d.names[a]} and ${d.names[b]}`, href: href("intelligence", "similarity", state), data: { weights: w, method: mode === "legacy" ? LEGACY_METHOD : METHOD } }} /></div>
+              title: `${d.names[a]} and ${d.names[b]}`, href: href("intelligence", "similarity", state), entities: [d.ids[a], d.ids[b]],
+              state: { method: mode === "legacy" ? LEGACY_METHOD : METHOD, weights: w, layersOff: layers.filter((la) => off.has(la.key)).map((la) => la.key), textLayer: sem, filters: { mode } },
+              sources: enabled.map((la) => layerRef(la, reg)), release: releaseOf(reg, all.data!.digest),
+              limitations: [RESEARCH_ONLY, SCALE_NOTE, "The score is not stored: opening the link recomputes it on the release the app then runs.",
+                ...(exploratory ? ["Weights other than 1 were chosen by hand and are not validated."] : []),
+                ...(mode === "legacy" ? ["Under dig-fusion/1 a pair outside both stored neighbour lists is approximated as 0."] : []),
+                ...(reg.synthetic ? ["SYNTHETIC FIXTURE DATA: not a result."] : [])] }} /></div>
             <Suspense fallback={<Loading what="the comparison" />}><WhyRelated a={d.ids[a]} b={d.ids[b]} reg={reg} controls={false} /></Suspense>
           </div>)
         : rrf ? <RankView d={d} layers={enabled} a={a} label={label} state={state} />

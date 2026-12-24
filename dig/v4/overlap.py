@@ -26,6 +26,7 @@ from datetime import UTC, datetime
 import numpy as np
 
 from ..config import REPORTS
+from ..digest import ordering_digest
 from ..multiplex.comparison import METHOD, fuse_measured
 from ..multiplex.layers import Layer, evidence_class
 
@@ -144,7 +145,8 @@ def threshold(layers: list[Layer]) -> list[dict]:
 
 def overlap(layers: list[Layer], synthetic: bool = False, generated: str | None = None, sample: int = SAMPLE) -> dict:
     present = {la.key for la in layers}
-    return {"schema": SCHEMA, "synthetic": synthetic, "generated": generated or datetime.now(UTC).isoformat(timespec="seconds"),
+    return {"schema": SCHEMA, "ids_digest": ordering_digest(layers[0].ids) if layers else None, "synthetic": synthetic,
+            "generated": generated or datetime.now(UTC).isoformat(timespec="seconds"),
             "diseases": len(layers[0].ids) if layers else 0,
             "layers": [{"key": la.key, "label": la.label, "class": evidence_class(la.evidence), "with_data": int(la.has.sum()), "k": la.k}
                        for la in layers],

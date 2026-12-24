@@ -11,6 +11,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
+// The test server's origin: port 4174 unless PW_PORT says otherwise (playwright.config.ts).
+const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 4174}`;
+
 const FIXTURES = fileURLToPath(new URL("./fixtures/", import.meta.url));
 const D = (n: number) => `MONDO:999${String(n + 1).padStart(4, "0")}`;
 const fx = (name: string) => JSON.parse(readFileSync(FIXTURES + name, "utf8"));
@@ -34,7 +37,7 @@ const CLAIMS = /likely therapeutic|likely harmful|efficac|effective|will (help|w
 function watch(page: Page) {
   const errors: string[] = [], outside: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("request", (r) => { const u = r.url(); if (!u.startsWith("http://localhost:4174/") && !u.startsWith("data:") && !u.startsWith("blob:")) outside.push(u); });
+  page.on("request", (r) => { const u = r.url(); if (!u.startsWith(ORIGIN + "/") && !u.startsWith("data:") && !u.startsWith("blob:")) outside.push(u); });
   return { errors, outside };
 }
 

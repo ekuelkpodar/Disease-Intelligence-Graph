@@ -4,6 +4,8 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { DataTable } from "../components/DataTable";
 import { DirectionBadge } from "../components/Direction";
+import { DossierButton, HypothesisDossier } from "../components/HypothesisDossier";
+import { parseDossierKey } from "../lib/dossier";
 import { DIRECTION_CAVEAT, directionExport, directionLabel } from "../lib/direction";
 import { Metric } from "../components/Metric";
 import { PageTabs } from "../components/rows";
@@ -66,6 +68,9 @@ export default function Hypotheses() {
   const lpEval = H.linkPred.eval;
   const dirOf = new Map(H.repurposing.rows.map((r) => [`${r[0]}|${r[2]}`, [r[9] as Direction | undefined, r[10] as number | null, (r[11] as number | null | undefined) ?? null] as const]));
   const whyDir = why ? dirOf.get(why)?.[0] : undefined;
+  // ?dossier=<drug>|<disease> opens the dossier of one hypothesis; names come from the table rows when it is listed there
+  const dossier = parseDossierKey(params.get("dossier"));
+  const dossierRow = dossier ? H.repurposing.rows.find((r) => r[0] === dossier[0] && r[2] === dossier[1]) : undefined;
   const side = whyFrom && whyTo ? (
     <Suspense fallback={<Loading what="path explainer" />}>
       <PathExplainer from={whyFrom} fromKind={whyFrom.startsWith("CHEMBL") ? "drug" : "gene"} disease={whyTo}
@@ -118,6 +123,8 @@ export default function Hypotheses() {
             </div>) },
         ]} />
       </div>
+      {dossier && <HypothesisDossier open drug={dossier[0]} disease={dossier[1]} drugName={dossierRow?.[1] as string | undefined}
+        diseaseName={dossierRow?.[3] as string | undefined} onClose={() => setParams({ dossier: null })} />}
     </div>
   );
 }
@@ -391,6 +398,7 @@ function Card(props: CardProps) {
         <a className="link" href={entityHref(dis, { tab: "treatments", why: drug })}>Why? Network paths →</a>
         {dir?.[0] && dir[0] !== "direction_unknown" && <a className="link" href={`#/hypotheses?tab=repurposing&q=${encodeURIComponent(dn)}&why=${encodeURIComponent(`${drug}|${dis}`)}`}>Direction evidence →</a>}
         <a className="link" href={entityHref(drug, { tab: "safety" })}>Safety record →</a>
+        <DossierButton drug={drug} disease={dis} label={`${dn} → ${disn}`} />
         <CopyMarkdown make={() => cardMarkdown(props)} />
       </div>
     </li>

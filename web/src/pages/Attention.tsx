@@ -1,5 +1,5 @@
 // Research attention vs genetic evidence: a log-log scatter with the fitted line, and a sortable table.
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { DataTable } from "../components/DataTable";
 import { Metric } from "../components/Metric";
 import { ErrorBox, Loading, Panel, useAsync } from "../components/ui";
@@ -7,7 +7,20 @@ import { attention } from "../lib/data";
 import { entityHref, go, href } from "../lib/router";
 import { ACCENT, fmt, INK2 } from "../lib/style";
 
+const ResearchGaps = lazy(() => import("../components/ResearchGaps"));
+
+/** The scatter and table, then the research-gaps view, which loads its own files and so appears even when the
+ *  attention file of this build is missing. */
 export default function Attention() {
+  return (
+    <>
+      <AttentionScatter />
+      <div className="page pt-0"><Suspense fallback={<Loading what="research gaps" />}><ResearchGaps /></Suspense></div>
+    </>
+  );
+}
+
+function AttentionScatter() {
   useEffect(() => { document.title = "Research attention · Disease Intelligence Graph"; }, []);
   const { data, error, retry } = useAsync(attention, []);
   const [hover, setHover] = useState<number | null>(null);
@@ -23,7 +36,7 @@ export default function Attention() {
   const { fit } = data;
   const h = hover !== null ? data.rows[hover] : null;
   return (
-    <div className="page" data-ready="1">
+    <div className="page pb-6" data-ready="1">
       <h1 className="text-2xl font-semibold tracking-tight">Research attention vs genetic evidence</h1>
       <p className="mt-1 max-w-3xl text-sm text-ink2">Papers mentioning each disease (PubTator3) against its number of curated causal and GWAS genes. The line is the
         typical relationship (Spearman ρ = {fit.spearman_papers_genes.toFixed(2)}); diseases far below it get fewer papers than their genetics would suggest.

@@ -1,7 +1,10 @@
 import { ActionCard, Stat, TINTS, useAsync } from "../../components/ui";
 import { href } from "../../lib/router";
+import { ANSWER_VIEW } from "./Answer";
 import { fmt } from "../../lib/style";
 import { API_BASE, v4Diseases } from "../../lib/v4";
+import { GuidedStart } from "./Guide";
+import { SENSITIVITY_VIEW } from "./Sensitivity";
 import { DiseasePicker, Examples, Note, Scroll, StatusBadge, TD, TH, VIEWS, exampleRows, type ViewProps } from "./common";
 
 export default function Hub({ reg }: ViewProps) {
@@ -25,10 +28,13 @@ export default function Hub({ reg }: ViewProps) {
           </div>
         </section>
       )}
+      <GuidedStart d={d} />
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {VIEWS.filter((v) => v.id).map((v, i) => (
           <li key={v.id}><ActionCard to={href("intelligence", v.id)} icon={v.icon} tint={TINTS[i % TINTS.length]} title={v.label} text={v.what} /></li>
         ))}
+        <li><ActionCard to={href("intelligence", SENSITIVITY_VIEW.id)} icon={SENSITIVITY_VIEW.icon} tint={TINTS[(VIEWS.length - 1) % TINTS.length]} title={SENSITIVITY_VIEW.label} text={SENSITIVITY_VIEW.what} /></li>
+        <li><ActionCard to={href("intelligence", ANSWER_VIEW.id)} icon={ANSWER_VIEW.icon} tint={TINTS[VIEWS.length % TINTS.length]} title={ANSWER_VIEW.label} text={ANSWER_VIEW.what} /></li>
       </ul>
       <Note tone="warn">
         <strong>Semantic similarity is not evidence of a biological relationship.</strong> Two diseases whose descriptions read alike may

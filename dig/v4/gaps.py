@@ -71,6 +71,7 @@ def gaps_payload(ids: list[str], family: list[str | None], layers: list[Layer], 
                        "absent_means": la.absent_means, "has": "".join("1" if h else "0" for h in la.has),
                        "with_data": int(la.has.sum())} for la in layers],
            "paper_bins": bin_labels(), "not_available": NOT_AVAILABLE, "reading": READING}
+    out["family"] = family
     if attention is None:
         out["attention"] = {"status": "not available", "reason": "reports/v2/attention.parquet is not part of this build"}
         return out
@@ -89,7 +90,6 @@ def gaps_payload(ids: list[str], family: list[str | None], layers: list[Layer], 
         "notes": ["A count of 0 means no PubTator concept is mapped to this MONDO class: a mapping gap, not a measured zero.",
                   "A shared count belongs to a concept that several MONDO classes map to, so it over-counts each of them.",
                   "Gene counts are curated causal and GWAS (L2G >= 0.5) genes from the v2 attention analysis."]}
-    out["family"] = family
     return out
 
 

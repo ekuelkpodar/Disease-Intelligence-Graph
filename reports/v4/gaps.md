@@ -1,6 +1,6 @@
 # Research gaps: coverage and attention by disease family
 
-Generated from `reports/v4/gaps.json` (2026-12-23T19:36:52+00:00) by `dig/v4/gaps.py`. Do not edit by hand.
+Generated from `reports/v4/gaps.json` (2026-12-24T05:07:43+00:00) by `dig/v4/gaps.py`. Do not edit by hand.
 
 Attention and coverage are different things. Few papers is not proof of novelty, no mapped paper count is not proof that a disease is unstudied, and a layer with data is not evidence strength.
 
