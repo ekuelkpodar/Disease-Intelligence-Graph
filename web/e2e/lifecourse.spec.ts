@@ -41,6 +41,7 @@ test("life-course: rows, headline numbers from the file, the caveat, and no thir
   await expect(page.getByText(/Sex-specific networks: no raw tables/)).toBeVisible();
   await expect(page.getByText(/Genetic share/)).toHaveCount(0);                     // run in the fixture, so not listed
   expect(outside).toEqual([]);
+  await page.waitForTimeout(300);        // the page fades in; a contrast check taken mid-fade fails under load
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 });

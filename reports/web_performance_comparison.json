@@ -1,9 +1,9 @@
 {
- "what": "Same-profile measurement of the disease-comparison views before and after milestones M1 to M8, by web/scripts/measure_compare.mjs. Both builds read the same local v4 data bundle. Cloud container, headless Chromium, loopback, no throttling: compare the two columns with each other, not with a phone or a real network.",
+ "what": "Same-profile measurement of the disease-comparison views: the published app (commit 7c84e04) against the current one, by web/scripts/measure_compare.mjs. Both builds read the same local v4 data bundle. Cloud container, headless Chromium, loopback, no throttling, seven runs: compare the two columns with each other, not with a phone or a real network. in_page_ms is the page's own clock and is the number to compare; ready_ms is the test tool's wait and can lag it.",
  "data_bundle": "web/public/data (v4 files and v3/hypotheses_dossier only; not the full bundle)",
  "before": {
   "label": "baseline-7c84e04",
-  "runs": 5,
+  "runs": 7,
   "viewport": "1280x800",
   "device_scale_factor": 1,
   "cpu_throttling": "none",
@@ -13,10 +13,15 @@
     "status": "measured",
     "url": "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0004975",
     "marker": "[data-testid='fused-score']",
+    "in_page_ms": {
+     "median": 703,
+     "min": 686,
+     "max": 728
+    },
     "ready_ms": {
-     "median": 882,
-     "min": 860,
-     "max": 1389
+     "median": 844,
+     "min": 836,
+     "max": 862
     },
     "transferred_bytes": {
      "app": 197455,
@@ -26,7 +31,7 @@
     "js_heap_mb": 63.4,
     "interaction_ms": {
      "status": "not measured",
-     "reason": "this view has no interaction step in the script, or the score text did not change"
+     "reason": "this view has no interaction step in the script"
     },
     "page_errors": [],
     "hosts_outside_the_test_server": []
@@ -35,10 +40,15 @@
     "status": "measured",
     "url": "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0011786",
     "marker": "[data-testid='fused-score']",
+    "in_page_ms": {
+     "median": 702,
+     "min": 688,
+     "max": 740
+    },
     "ready_ms": {
-     "median": 890,
-     "min": 865,
-     "max": 916
+     "median": 841,
+     "min": 836,
+     "max": 846
     },
     "transferred_bytes": {
      "app": 197455,
@@ -47,8 +57,8 @@
     },
     "js_heap_mb": 63.4,
     "interaction_ms": {
-     "median": 26,
-     "n": 5
+     "median": 19,
+     "n": 7
     },
     "page_errors": [],
     "hosts_outside_the_test_server": []
@@ -57,10 +67,15 @@
     "status": "measured",
     "url": "#/intelligence/similarity?a=MONDO:0004979",
     "marker": "[data-testid='fused-neighbours']",
+    "in_page_ms": {
+     "median": 717,
+     "min": 703,
+     "max": 732
+    },
     "ready_ms": {
-     "median": 914,
-     "min": 862,
-     "max": 927
+     "median": 841,
+     "min": 831,
+     "max": 855
     },
     "transferred_bytes": {
      "app": 197455,
@@ -70,7 +85,7 @@
     "js_heap_mb": 65.5,
     "interaction_ms": {
      "status": "not measured",
-     "reason": "this view has no interaction step in the script, or the score text did not change"
+     "reason": "this view has no interaction step in the script"
     },
     "page_errors": [],
     "hosts_outside_the_test_server": []
@@ -79,10 +94,15 @@
     "status": "measured",
     "url": "#/intelligence",
     "marker": "[data-ready='1']",
+    "in_page_ms": {
+     "median": 367,
+     "min": 363,
+     "max": 371
+    },
     "ready_ms": {
-     "median": 870,
-     "min": 861,
-     "max": 888
+     "median": 834,
+     "min": 825,
+     "max": 855
     },
     "transferred_bytes": {
      "app": 197455,
@@ -92,7 +112,7 @@
     "js_heap_mb": 5.4,
     "interaction_ms": {
      "status": "not measured",
-     "reason": "this view has no interaction step in the script, or the score text did not change"
+     "reason": "this view has no interaction step in the script"
     },
     "page_errors": [],
     "hosts_outside_the_test_server": []
@@ -100,8 +120,8 @@
   }
  },
  "after": {
-  "label": "current-39c3f68",
-  "runs": 5,
+  "label": "current",
+  "runs": 7,
   "viewport": "1280x800",
   "device_scale_factor": 1,
   "cpu_throttling": "none",
@@ -111,20 +131,25 @@
     "status": "measured",
     "url": "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0004975",
     "marker": "[data-testid='fused-score']",
+    "in_page_ms": {
+     "median": 756,
+     "min": 750,
+     "max": 764
+    },
     "ready_ms": {
-     "median": 1389,
-     "min": 1349,
-     "max": 1401
+     "median": 839,
+     "min": 835,
+     "max": 857
     },
     "transferred_bytes": {
-     "app": 241268,
+     "app": 241112,
      "data": 7053768,
      "requests": 25
     },
-    "js_heap_mb": 68.2,
+    "js_heap_mb": 68.1,
     "interaction_ms": {
      "status": "not measured",
-     "reason": "this view has no interaction step in the script, or the score text did not change"
+     "reason": "this view has no interaction step in the script"
     },
     "page_errors": [],
     "hosts_outside_the_test_server": []
@@ -133,20 +158,25 @@
     "status": "measured",
     "url": "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0011786",
     "marker": "[data-testid='fused-score']",
+    "in_page_ms": {
+     "median": 742,
+     "min": 734,
+     "max": 796
+    },
     "ready_ms": {
-     "median": 1377,
-     "min": 1368,
-     "max": 1401
+     "median": 838,
+     "min": 837,
+     "max": 842
     },
     "transferred_bytes": {
-     "app": 241268,
+     "app": 241112,
      "data": 7053768,
      "requests": 25
     },
     "js_heap_mb": 68.1,
     "interaction_ms": {
-     "median": 27,
-     "n": 5
+     "median": 20,
+     "n": 7
     },
     "page_errors": [],
     "hosts_outside_the_test_server": []
@@ -155,20 +185,25 @@
     "status": "measured",
     "url": "#/intelligence/similarity?a=MONDO:0004979",
     "marker": "[data-testid='fused-neighbours']",
+    "in_page_ms": {
+     "median": 759,
+     "min": 740,
+     "max": 772
+    },
     "ready_ms": {
-     "median": 1374,
-     "min": 867,
-     "max": 1400
+     "median": 837,
+     "min": 834,
+     "max": 849
     },
     "transferred_bytes": {
-     "app": 241268,
+     "app": 241112,
      "data": 7053768,
      "requests": 25
     },
     "js_heap_mb": 70.1,
     "interaction_ms": {
      "status": "not measured",
-     "reason": "this view has no interaction step in the script, or the score text did not change"
+     "reason": "this view has no interaction step in the script"
     },
     "page_errors": [],
     "hosts_outside_the_test_server": []
@@ -177,23 +212,227 @@
     "status": "measured",
     "url": "#/intelligence",
     "marker": "[data-ready='1']",
+    "in_page_ms": {
+     "median": 374,
+     "min": 369,
+     "max": 382
+    },
     "ready_ms": {
-     "median": 877,
-     "min": 861,
-     "max": 882
+     "median": 846,
+     "min": 834,
+     "max": 848
     },
     "transferred_bytes": {
-     "app": 241268,
+     "app": 241112,
      "data": 298087,
      "requests": 12
     },
     "js_heap_mb": 5.5,
     "interaction_ms": {
      "status": "not measured",
-     "reason": "this view has no interaction step in the script, or the score text did not change"
+     "reason": "this view has no interaction step in the script"
     },
     "page_errors": [],
     "hosts_outside_the_test_server": []
+   }
+  }
+ },
+ "first_measurement": {
+  "note": "The first measurement of the current app (commit 0453727, five runs, test tool's wait only) showed the pair view at 1,377 ms against 890 ms. About 330 ms of that was real: the explanation panel was loaded lazily inside a Suspense boundary, and React delays the content of a boundary that has shown a fallback by about 300 ms. The panel is now imported directly and the pair files are requested alongside the layer files. The rest was the test tool reporting late.",
+  "before": {
+   "label": "baseline-7c84e04",
+   "runs": 5,
+   "viewport": "1280x800",
+   "device_scale_factor": 1,
+   "cpu_throttling": "none",
+   "network": "loopback, no throttling",
+   "views": {
+    "similarity_pair": {
+     "status": "measured",
+     "url": "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0004975",
+     "marker": "[data-testid='fused-score']",
+     "ready_ms": {
+      "median": 882,
+      "min": 860,
+      "max": 1389
+     },
+     "transferred_bytes": {
+      "app": 197455,
+      "data": 5844932,
+      "requests": 16
+     },
+     "js_heap_mb": 63.4,
+     "interaction_ms": {
+      "status": "not measured",
+      "reason": "this view has no interaction step in the script, or the score text did not change"
+     },
+     "page_errors": [],
+     "hosts_outside_the_test_server": []
+    },
+    "similarity_pair_related": {
+     "status": "measured",
+     "url": "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0011786",
+     "marker": "[data-testid='fused-score']",
+     "ready_ms": {
+      "median": 890,
+      "min": 865,
+      "max": 916
+     },
+     "transferred_bytes": {
+      "app": 197455,
+      "data": 5844932,
+      "requests": 16
+     },
+     "js_heap_mb": 63.4,
+     "interaction_ms": {
+      "median": 26,
+      "n": 5
+     },
+     "page_errors": [],
+     "hosts_outside_the_test_server": []
+    },
+    "similarity_one_disease": {
+     "status": "measured",
+     "url": "#/intelligence/similarity?a=MONDO:0004979",
+     "marker": "[data-testid='fused-neighbours']",
+     "ready_ms": {
+      "median": 914,
+      "min": 862,
+      "max": 927
+     },
+     "transferred_bytes": {
+      "app": 197455,
+      "data": 5844932,
+      "requests": 16
+     },
+     "js_heap_mb": 65.5,
+     "interaction_ms": {
+      "status": "not measured",
+      "reason": "this view has no interaction step in the script, or the score text did not change"
+     },
+     "page_errors": [],
+     "hosts_outside_the_test_server": []
+    },
+    "intelligence_overview": {
+     "status": "measured",
+     "url": "#/intelligence",
+     "marker": "[data-ready='1']",
+     "ready_ms": {
+      "median": 870,
+      "min": 861,
+      "max": 888
+     },
+     "transferred_bytes": {
+      "app": 197455,
+      "data": 298087,
+      "requests": 9
+     },
+     "js_heap_mb": 5.4,
+     "interaction_ms": {
+      "status": "not measured",
+      "reason": "this view has no interaction step in the script, or the score text did not change"
+     },
+     "page_errors": [],
+     "hosts_outside_the_test_server": []
+    }
+   }
+  },
+  "after": {
+   "label": "current-39c3f68",
+   "runs": 5,
+   "viewport": "1280x800",
+   "device_scale_factor": 1,
+   "cpu_throttling": "none",
+   "network": "loopback, no throttling",
+   "views": {
+    "similarity_pair": {
+     "status": "measured",
+     "url": "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0004975",
+     "marker": "[data-testid='fused-score']",
+     "ready_ms": {
+      "median": 1389,
+      "min": 1349,
+      "max": 1401
+     },
+     "transferred_bytes": {
+      "app": 241268,
+      "data": 7053768,
+      "requests": 25
+     },
+     "js_heap_mb": 68.2,
+     "interaction_ms": {
+      "status": "not measured",
+      "reason": "this view has no interaction step in the script, or the score text did not change"
+     },
+     "page_errors": [],
+     "hosts_outside_the_test_server": []
+    },
+    "similarity_pair_related": {
+     "status": "measured",
+     "url": "#/intelligence/similarity?a=MONDO:0004979&b=MONDO:0011786",
+     "marker": "[data-testid='fused-score']",
+     "ready_ms": {
+      "median": 1377,
+      "min": 1368,
+      "max": 1401
+     },
+     "transferred_bytes": {
+      "app": 241268,
+      "data": 7053768,
+      "requests": 25
+     },
+     "js_heap_mb": 68.1,
+     "interaction_ms": {
+      "median": 27,
+      "n": 5
+     },
+     "page_errors": [],
+     "hosts_outside_the_test_server": []
+    },
+    "similarity_one_disease": {
+     "status": "measured",
+     "url": "#/intelligence/similarity?a=MONDO:0004979",
+     "marker": "[data-testid='fused-neighbours']",
+     "ready_ms": {
+      "median": 1374,
+      "min": 867,
+      "max": 1400
+     },
+     "transferred_bytes": {
+      "app": 241268,
+      "data": 7053768,
+      "requests": 25
+     },
+     "js_heap_mb": 70.1,
+     "interaction_ms": {
+      "status": "not measured",
+      "reason": "this view has no interaction step in the script, or the score text did not change"
+     },
+     "page_errors": [],
+     "hosts_outside_the_test_server": []
+    },
+    "intelligence_overview": {
+     "status": "measured",
+     "url": "#/intelligence",
+     "marker": "[data-ready='1']",
+     "ready_ms": {
+      "median": 877,
+      "min": 861,
+      "max": 882
+     },
+     "transferred_bytes": {
+      "app": 241268,
+      "data": 298087,
+      "requests": 12
+     },
+     "js_heap_mb": 5.5,
+     "interaction_ms": {
+      "status": "not measured",
+      "reason": "this view has no interaction step in the script, or the score text did not change"
+     },
+     "page_errors": [],
+     "hosts_outside_the_test_server": []
+    }
    }
   }
  },

@@ -1,15 +1,16 @@
 // Similarity laboratory: every layer stays visible on its own; the fused score is S = Σ w·m·s / Σ w·m with its coverage.
-import { lazy, Suspense, useMemo } from "react";
+import { useMemo } from "react";
 import { Empty, ErrorBox, Loading, Panel, useAsync } from "../../components/ui";
 import { downloadCsv } from "../../lib/csv";
 import { fusedNeighboursV2, METHOD, LEGACY_METHOD, RESEARCH_ONLY, SCALE_NOTE, type LayerV2, type PairInput } from "../../lib/comparison";
 import { fusedNeighbours, layerHas, rankFusion, type LayerData } from "../../lib/multiplex";
-import { parseWeights, weightParam } from "../../components/WhyRelated";
+// Imported directly, not lazily: this page already needs the module for its weights, and a Suspense boundary that
+// shows a fallback delays its content by about 300 ms (React throttles the swap), which made this view slower.
+import WhyRelated, { parseWeights, weightParam } from "../../components/WhyRelated";
 import { entityHref, href, setParams, useRoute } from "../../lib/router";
 import { CAT } from "../../lib/style";
 import { isSemantic, layerRef, releaseOf, v4CompareData, type V4Diseases } from "../../lib/v4";
 
-const WhyRelated = lazy(() => import("../../components/WhyRelated"));
 import { DiseasePicker, LayerEvidence, num, pc, rowOfId, SaveButton, Scroll, TD, TH, type ViewProps, Examples, exampleRows } from "./common";
 
 function Bar({ contributions, layers }: { contributions: Record<string, number | null>; layers: LayerData[] }) {
@@ -134,7 +135,7 @@ export default function Similarity({ reg }: ViewProps) {
                 ...(exploratory ? ["Weights other than 1 were chosen by hand and are not validated."] : []),
                 ...(mode === "legacy" ? ["Under dig-fusion/1 a pair outside both stored neighbour lists is approximated as 0."] : []),
                 ...(reg.synthetic ? ["SYNTHETIC FIXTURE DATA: not a result."] : [])] }} /></div>
-            <Suspense fallback={<Loading what="the comparison" />}><WhyRelated a={d.ids[a]} b={d.ids[b]} reg={reg} controls={false} /></Suspense>
+            <WhyRelated a={d.ids[a]} b={d.ids[b]} reg={reg} controls={false} />
           </div>)
         : rrf ? <RankView d={d} layers={enabled} a={a} label={label} state={state} />
         : <NeighbourView d={d} layers={enabled} a={a} w={w} exploratory={exploratory} state={state} inp={inp} mode={mode} />}

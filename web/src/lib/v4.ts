@@ -87,11 +87,15 @@ export function digestOf(d: V4Diseases): Promise<string | null> {
   return digests.get(d)!;
 }
 export async function v4CompareData(reg: V4Registry, keys: string[]): Promise<CompareData> {
+  // Pair files are requested at the same time as the layer files, from the paths the registry gives, so they do not
+  // wait for the larger layer files to arrive. A layer file that names another path wins (the loader caches by path).
+  const early = keys.map((k) => { const path = reg.layers.find((l) => l.key === k)?.pairsFile ?? null; return path ? v4Pairs(path) : null; });
+  early.forEach((p) => p?.catch(() => {}));       // a failure is reported by the await below, not as an unhandled rejection
   const [d, layers] = await Promise.all([v4Diseases(), Promise.all(keys.map(v4Layer))]);
   const digest = await digestOf(d);
-  const files = await Promise.all(layers.map((la) => {
+  const files = await Promise.all(layers.map((la, i) => {
     const path = la.pairs ?? reg.layers.find((l) => l.key === la.key)?.pairsFile ?? null;
-    return path ? v4Pairs(path) : Promise.resolve(null);
+    return path ? v4Pairs(path) : early[i] ?? Promise.resolve(null);
   }));
   const declared = [d.ids_digest, reg.ids_digest].filter((x): x is string => typeof x === "string");
   const stale = digest !== null && declared.some((x) => x !== digest)

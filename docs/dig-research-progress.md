@@ -258,16 +258,21 @@ What changed
 Test evidence: `web/e2e/guide.spec.ts` (8: direct link, reload, keyboard, 320 and 390 px, no bundle, an older release
 without the newer fields, slow responses).
 
-Measurement (`reports/web_performance_comparison.json`; same container, same data, headless Chromium, loopback, five
-runs, median): the comparison view became ready in 890 ms before and 1,377 ms after; it transferred 5.84 MB of data
-in 16 requests before and 7.05 MB in 25 after; the app shell grew from 197 kB to 241 kB; JS heap 63 MB to 68 MB;
-changing a weight took 26 ms before and 27 ms after. The overview did not change (870 ms and 877 ms). **The
-comparison view is slower**, because it now also loads the retained-pair files. It is still inside the 1,000 ms budget
-only on the overview; the pair view is over it in this measurement and needs work. No vector index is loaded by these
-views.
+Measurement (`reports/web_performance_comparison.json`; same container, same data, headless Chromium, loopback, seven
+runs, median, the page's own clock): the pair comparison shows its score at 742 ms against 702 ms for the published
+app; the one-disease ranking at 759 ms against 717 ms; the overview at 374 ms against 367 ms. The pair view transfers
+7.05 MB of data in 25 requests against 5.84 MB in 16; the app shell is 241 kB against 197 kB; JS heap 68 MB against
+63 MB; changing a weight takes 20 ms against 19 ms. So the new app is about 40 ms slower on these views and loads
+1.2 MB more (the retained-pair files), inside the 1,000 ms budget in this container. No vector index is loaded.
 
-Next executable step: load pair files only for the layers switched on, then re-run
-`node web/scripts/measure_compare.mjs web/dist web/public/data after 5`; on the data machine `npm run perf`.
+A first measurement on 2026-12-24 showed the pair view at 1,377 ms. About 330 ms of that was real and is fixed
+(2026-12-25): the explanation panel sat in a lazy Suspense boundary, and React holds back the content of a boundary
+that has shown a fallback by about 300 ms; it is now imported directly, and pair files are requested alongside the
+layer files. The rest was the test tool reporting late, so the script now records the page's own clock
+(`in_page_ms`). Both measurements are kept in the JSON.
+
+Next executable step: on the data machine `npm run perf` on the full bundle; a phone or a throttled network has not
+been measured.
 
 ## Verification on 2026-12-24
 
