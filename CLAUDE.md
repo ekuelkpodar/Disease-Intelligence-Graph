@@ -162,7 +162,7 @@ v4 adds an embedding and similarity layer beside the graph. Read `docs/v4_progre
 - Don't vendor GPL code (ROBUST, for example). Call it as an external tool and ingest only its outputs.
 - Don't commit generated bundles, raw data, model weights or anything from a local-only source.
 
-## Research milestones M1 to M8 (2026-12-24; local commits on `feature/v4-multimodal-biomedical-intelligence`, not pushed, not deployed)
+## Research milestones M1 to M8 (2026-12-24; branch `feature/v4-multimodal-biomedical-intelligence`, pushed, not deployed)
 
 Read `docs/dig-research-progress.md` first: it is the ledger, with one status per milestone (implemented, fixture-tested, tested on real data, externally validated, blocked, deployed), the test evidence and the next command. Never promote a status without evidence.
 
