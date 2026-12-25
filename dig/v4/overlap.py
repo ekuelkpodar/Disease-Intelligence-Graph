@@ -74,15 +74,17 @@ def neighbour_overlap(layers: list[Layer]) -> list[dict]:
 
 def ranked(layers: list[Layer], i: int) -> list[int]:
     """Rows ranked by the dig-comparison/2 score with equal weights, among diseases stored as a neighbour of `i` in any
-    of `layers`. A candidate with no eligible layer has no score and is not ranked. Ties break by row."""
+    of `layers`. A candidate with no eligible layer has no score and is not ranked. Equal scores are ordered by
+    coverage (more of the layers measured first), then by row: the rule `fusion.fused_neighbours` and the app's
+    `fusedNeighboursV2` use, so this report and the sensitivity page rank the same way."""
     cand = sorted({int(j) for la in layers for j in la.nbr[i] if j >= 0 and j != i})
     classes = {la.key: evidence_class(la.evidence) for la in layers}
     scored = []
     for j in cand:
-        s = fuse_measured({la.key: la.measure(i, j) for la in layers}, {}, classes)["score"]
-        if s is not None:
-            scored.append((-s, j))
-    return [j for _, j in sorted(scored)]
+        f = fuse_measured({la.key: la.measure(i, j) for la in layers}, {}, classes)
+        if f["score"] is not None:
+            scored.append((-f["score"], -f["coverage"], j))
+    return [j for *_, j in sorted(scored)]
 
 
 def leave_one_out(layers: list[Layer], sample: int = SAMPLE, seed: int = SEED) -> dict:

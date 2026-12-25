@@ -291,3 +291,22 @@ been measured.
 life-course test failed once in a parallel run and passed in every later run.
 
 Nothing was pushed, deployed or published. No model terms were accepted and no billable resource was created.
+
+## Follow-ups after the merge (2026-12-25)
+
+Status: **implemented, fixture-tested.** The overlap report was re-run on the real v4 layers.
+
+- **Evidence records on entity pages.** `web/src/components/EntityClaims.tsx`, mounted on the disease, gene and drug
+  pages: the claims that name the entity, each opening the evidence drawer in place, with the open claim in the URL
+  (`?claim=`). It shows nothing when the build has no evidence file, which is every real build so far, and asks for
+  that file once per visit. Tests: three more in `web/e2e/dossier.spec.ts` (22 in the file). Not known: the size of
+  the evidence file on the real graph; the panel loads the whole file, so read its size after `make web-dossier`
+  and split it per entity if it is large.
+- **One ranking rule.** `overlap.ranked` now orders equal scores by coverage and then row, as `fused_neighbours` and
+  the app do. A known-answer test covers it. Re-run on the real layers: every leave-one-layer-out number is unchanged.
+- **Report index.** `reports/v4/README.md` (generated) lists `gaps.md`, `overlap.md` and `retrieval_eval.md` when they
+  exist; `docs/v4_progress.md` points to the retrieval evaluation.
+- Also: `#/evidence` is in the all-routes check of `web/e2e/ux_fixtures.spec.ts`; the registry type declares `gaps`
+  and `overlap`.
+
+Checks: `make lint` passed; `make test` 522 passed, 1 skipped; 16 fixture browser specs, 265 passed.
