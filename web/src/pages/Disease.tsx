@@ -1,3 +1,4 @@
+import { EntityClaims } from "../components/EntityClaims";
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { EvidenceLadder } from "../components/EvidenceLadder";
 import { DataTable } from "../components/DataTable";
@@ -42,6 +43,7 @@ export default function DiseasePage() {
         { key: "cells", label: "Cells & tissues", content: () => <Cells d={d} v={v} /> },
         { key: "evidence", label: <>Evidence & sources <Count n={d.evTotal} /></>, content: () => <EvidenceTab d={d} /> },
       ]} />
+      <EntityClaims id={d.id} name={d.name} />
     </div>
   );
 }

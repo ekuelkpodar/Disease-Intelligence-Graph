@@ -1,3 +1,4 @@
+import { EntityClaims } from "../components/EntityClaims";
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { LayerPanelFallback } from "../components/LayerFallback";
 import { drugLayers } from "../lib/layers";
@@ -61,6 +62,7 @@ export default function DrugPage() {
             <LayerPanel name={d.name} layers={layers} note="Hypotheses and network proximity are predictions, not graph links; they have their own tabs." />
           </Suspense>) },
       ]} />
+      <EntityClaims id={d.id} name={d.name} />
     </div>
   );
 }

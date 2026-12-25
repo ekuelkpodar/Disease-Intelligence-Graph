@@ -63,7 +63,7 @@ Last updated: 2026-12-18. On `main` (merged from `feature/v4-multimodal-biomedic
 | Reproduction of the v2 Map check | partly | same metric and disease list, different text block |
 | Gene, drug, phenotype, pathway retrieval | pending data | needs the graph |
 | Prospective (time-split) evaluation | pending data | and would be contaminated for a model with no cutoff |
-| Free-text, paraphrase and negation tests | pending data | no query set written |
+| Free-text, paraphrase and negation tests | run on real data, query set unreviewed | `reports/v4/retrieval_eval.md` (`make v4-retrieval`): 92 queries drafted by an AI assistant and not yet reviewed by a domain expert; negation is not handled by any system |
 | Leakage audit | done for what was run | `reports/v4/leakage_audit.md` |
 | Resource measurements | done for what was run | CPU only |
 

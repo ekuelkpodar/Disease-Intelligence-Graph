@@ -28,6 +28,8 @@ export interface V4Registry {
   coverage: { network_layers: number; diseases_by_number_of_network_layers_with_data: Record<string, number> } | null;
   participation: { layers: string[]; diseases_with_a_neighbour: number; mean: number | null; share_in_one_layer_only: number | null } | null;
   fusion: string;
+  /** this build carries v4/gaps.json.gz and v4/overlap.json.gz (absent in builds from before those files) */
+  gaps?: boolean; overlap?: boolean;
 }
 export interface V4Diseases { ids_digest?: string; ids: string[]; names: string[]; cats: string[]; cat: number[]; rare: string }
 export interface V4Atlas { model: string; points: number; synthetic?: boolean; method?: unknown; rows: number[]; x: number[]; y: number[] }

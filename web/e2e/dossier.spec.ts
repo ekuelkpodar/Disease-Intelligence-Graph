@@ -440,3 +440,70 @@ for (const width of [320, 390]) {
     expect(w.external()).toEqual([]);
   });
 }
+
+// ------------------------------------------------------------------ evidence records on entity pages
+test("disease page: the claims that name the disease are listed and one opens in the drawer, with the claim in the URL", async ({ page }) => {
+  const w = watch(page);
+  await serve(page);
+  await page.goto("./#/disease/MONDO:9990001");
+  await ready(page);
+  const panel = page.getByTestId("entity-claims");
+  await expect(panel.getByRole("heading", { level: 2 })).toHaveText("Evidence records for test disease alpha");
+  await expect(panel.locator("li[data-claim]")).toHaveCount(CLAIMS.length);        // every fixture claim names this disease
+  await expect(panel.getByTestId("synthetic-banner")).toBeVisible();
+  const id = claimId("two aggregators one study");
+  const button = panel.locator(`li[data-claim='${id}']`).getByRole("button");
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`claim=${id.replace(":", "(:|%3A)")}`));
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toContainText("two aggregators one study");
+  for (const t of MUST_NOT_APPEAR) await expect(drawer).not.toContainText(t);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).not.toHaveURL(/claim=/);
+  await expect(button).toBeFocused();                                               // focus returns to the control that opened it
+  await page.goBack();                                                              // Back reopens: the open claim is history, not hidden state
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("dialog")).toContainText("two aggregators one study");
+  expect(w.errors).toEqual([]);
+  expect(w.external()).toEqual([]);
+});
+
+test("entity pages without a matching claim, or in a build without the evidence file, show no panel and ask for the file once", async ({ page }) => {
+  const w = watch(page);
+  const asked: string[] = [];
+  page.on("request", (q) => { if (q.url().includes(EVIDENCE)) asked.push(q.url()); });
+  await serve(page);
+  await page.goto("./#/disease/MONDO:9990002");                                    // no fixture claim names this disease
+  await ready(page);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByTestId("entity-claims")).toHaveCount(0);
+
+  await serve(page, [EVIDENCE]);
+  asked.length = 0;
+  await page.goto("./#/");
+  await page.reload();
+  await page.goto("./#/disease/MONDO:9990001");
+  await ready(page);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByTestId("entity-claims")).toHaveCount(0);
+  await page.goto("./#/disease/MONDO:9990002");                                    // same visit, another entity: not asked again
+  await expect(page.getByRole("heading", { level: 1, name: /beta/ })).toBeVisible();
+  expect(asked.length).toBe(1);
+  expect(w.errors).toEqual([]);
+});
+
+test("@mobile the evidence panel on a disease page fits 320 px and has no serious accessibility violation", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await serve(page);
+  await page.goto("./#/disease/MONDO:9990001");
+  await ready(page);
+  await page.getByTestId("entity-claims").scrollIntoViewIfNeeded();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  await page.waitForTimeout(300);
+  const r = await new AxeBuilder({ page }).include("[data-testid='entity-claims']").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+});

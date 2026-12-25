@@ -6,6 +6,7 @@ import { DataTable } from "../components/DataTable";
 import { Metric } from "../components/Metric";
 import { PageTabs, rowColumns, rowCsv, scoreKeyOf } from "../components/rows";
 import { TissueBars } from "../components/charts";
+import { EntityClaims } from "../components/EntityClaims";
 import { ErrorBox, Loading, Panel, Pill, Stat, useAsync } from "../components/ui";
 import { entity, vocab, type Gene } from "../lib/data";
 import { entityHref, href, useRoute } from "../lib/router";
@@ -63,6 +64,7 @@ export default function GenePage() {
             <LayerPanel name={g.symbol} layers={layers} note="Module membership and predictions are on the Modules & predictions tab; they are not graph links." />
           </Suspense>) },
       ]} />
+      <EntityClaims id={g.id} name={g.symbol} />
     </div>
   );
 }

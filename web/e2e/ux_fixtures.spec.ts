@@ -41,7 +41,7 @@ function watch(page: Page) {
 const settled = (page: Page) => page.locator("[data-ready='1'], [data-testid='not-found'], [role='alert']").first().waitFor({ timeout: 20_000 });
 
 // Routes with a fixture behind them render; the others must end in a readable message.
-const WITH_DATA = ["#/", "#/disease/MONDO:9990001", "#/disease/MONDO:9990001?tab=genes", "#/disease/MONDO:9990002?layer=genes",
+const WITH_DATA = ["#/", "#/evidence", "#/disease/MONDO:9990001", "#/disease/MONDO:9990001?tab=genes", "#/disease/MONDO:9990002?layer=genes",
   "#/disease/MONDO:9990003", "#/disease/MONDO:9990003?tab=treatments", "#/disease/MONDO:9990003?tab=comorbidity", "#/disease/MONDO:9990003?tab=cells",
   "#/gene/ENSG99910000001", "#/gene/ENSG99910000001?tab=layers", "#/gene/ENSG99910000001?tab=structure", "#/compare",
   "#/compare?ids=MONDO:9990001,MONDO:9990002", "#/hypotheses", "#/hypotheses?tab=genes", "#/methods", "#/tools", "#/lifecourse", "#/lifecourse?code=E11"];

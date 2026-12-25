@@ -65,3 +65,12 @@ def test_report_text_and_declared_shared_input():
     s2 = ov.overlap([*_layers(), path], sample=10)
     assert [x["layers"] for x in s2["shared_input"]] == [["pathways", "genes"]]
     assert "Synthetic fixture data" in ov.overlap_md({**s, "synthetic": True})
+
+
+def test_equal_scores_are_ordered_by_coverage_then_row():
+    # d1 and d2 both score 1.0 against d0. d2 is measured in both layers (coverage 1.0); d1 has no data in layer b, so
+    # that layer is left out for it (coverage 0.5). The better-covered neighbour comes first, as in the app.
+    a = from_edges("a", "A", IDS, [("d0", "d1", 1.0), ("d0", "d2", 1.0)], 3, "curated", outside_table="zero", cutoff=1.0)
+    b = from_edges("b", "B", IDS, [("d0", "d2", 1.0)], 3, "curated", outside_table="zero", cutoff=1.0)
+    assert ov.ranked([a], 0) == [1, 2]                      # same score, same coverage: by row
+    assert ov.ranked([a, b], 0) == [2, 1]
