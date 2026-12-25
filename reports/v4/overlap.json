@@ -1,0 +1,750 @@
+{
+ "schema": "dig-overlap/1",
+ "ids_digest": "eac265a646d590840648a4f2589192b082442a58d3643605427417f15fcfc2ce",
+ "synthetic": false,
+ "generated": "2026-12-24T05:07:43+00:00",
+ "diseases": 22890,
+ "layers": [
+  {
+   "key": "drugs",
+   "label": "Shared approved drugs",
+   "class": "biological",
+   "with_data": 1137,
+   "k": 20
+  },
+  {
+   "key": "genes",
+   "label": "Shared causal genes",
+   "class": "biological",
+   "with_data": 7014,
+   "k": 20
+  },
+  {
+   "key": "gwas",
+   "label": "Shared GWAS genes",
+   "class": "biological",
+   "with_data": 622,
+   "k": 20
+  },
+  {
+   "key": "ontology",
+   "label": "MONDO ancestry",
+   "class": "ontology",
+   "with_data": 22890,
+   "k": 20
+  },
+  {
+   "key": "pathways",
+   "label": "Shared pathways",
+   "class": "biological",
+   "with_data": 8007,
+   "k": 20
+  },
+  {
+   "key": "phenotypes",
+   "label": "Shared phenotypes",
+   "class": "biological",
+   "with_data": 9991,
+   "k": 20
+  },
+  {
+   "key": "semantic_pubmedbert",
+   "label": "Text similarity (pubmedbert)",
+   "class": "text",
+   "with_data": 22890,
+   "k": 20
+  },
+  {
+   "key": "semantic_sapbert",
+   "label": "Text similarity (sapbert)",
+   "class": "text",
+   "with_data": 22890,
+   "k": 20
+  },
+  {
+   "key": "semantic_tfidf",
+   "label": "Text similarity (tfidf)",
+   "class": "text",
+   "with_data": 22890,
+   "k": 20
+  }
+ ],
+ "co_coverage": {
+  "keys": [
+   "drugs",
+   "genes",
+   "gwas",
+   "ontology",
+   "pathways",
+   "phenotypes",
+   "semantic_pubmedbert",
+   "semantic_sapbert",
+   "semantic_tfidf"
+  ],
+  "counts": [
+   [
+    1137,
+    225,
+    280,
+    1137,
+    667,
+    265,
+    1137,
+    1137,
+    1137
+   ],
+   [
+    225,
+    7014,
+    78,
+    7014,
+    5913,
+    5731,
+    7014,
+    7014,
+    7014
+   ],
+   [
+    280,
+    78,
+    622,
+    622,
+    580,
+    73,
+    622,
+    622,
+    622
+   ],
+   [
+    1137,
+    7014,
+    622,
+    22890,
+    8007,
+    9991,
+    22890,
+    22890,
+    22890
+   ],
+   [
+    667,
+    5913,
+    580,
+    8007,
+    8007,
+    5836,
+    8007,
+    8007,
+    8007
+   ],
+   [
+    265,
+    5731,
+    73,
+    9991,
+    5836,
+    9991,
+    9991,
+    9991,
+    9991
+   ],
+   [
+    1137,
+    7014,
+    622,
+    22890,
+    8007,
+    9991,
+    22890,
+    22890,
+    22890
+   ],
+   [
+    1137,
+    7014,
+    622,
+    22890,
+    8007,
+    9991,
+    22890,
+    22890,
+    22890
+   ],
+   [
+    1137,
+    7014,
+    622,
+    22890,
+    8007,
+    9991,
+    22890,
+    22890,
+    22890
+   ]
+  ]
+ },
+ "neighbour_overlap": [
+  {
+   "a": "drugs",
+   "b": "genes",
+   "diseases_in_both": 225,
+   "diseases_compared": 200,
+   "no_matched_neighbour": 25,
+   "mean_jaccard": 0.14881619973164092,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "drugs",
+   "b": "gwas",
+   "diseases_in_both": 280,
+   "diseases_compared": 266,
+   "no_matched_neighbour": 14,
+   "mean_jaccard": 0.09629892350757012,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "drugs",
+   "b": "ontology",
+   "diseases_in_both": 1137,
+   "diseases_compared": 1137,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.08743269666986127,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "drugs",
+   "b": "pathways",
+   "diseases_in_both": 667,
+   "diseases_compared": 657,
+   "no_matched_neighbour": 10,
+   "mean_jaccard": 0.0625373953261677,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "drugs",
+   "b": "phenotypes",
+   "diseases_in_both": 265,
+   "diseases_compared": 224,
+   "no_matched_neighbour": 41,
+   "mean_jaccard": 0.1382794784580499,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "drugs",
+   "b": "semantic_pubmedbert",
+   "diseases_in_both": 1137,
+   "diseases_compared": 1137,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.13552386330422714,
+   "median_jaccard": 0.09090909090909091
+  },
+  {
+   "a": "drugs",
+   "b": "semantic_sapbert",
+   "diseases_in_both": 1137,
+   "diseases_compared": 1137,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.12897832951033092,
+   "median_jaccard": 0.08695652173913043
+  },
+  {
+   "a": "drugs",
+   "b": "semantic_tfidf",
+   "diseases_in_both": 1137,
+   "diseases_compared": 1137,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.039373436971727356,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "genes",
+   "b": "gwas",
+   "diseases_in_both": 78,
+   "diseases_compared": 48,
+   "no_matched_neighbour": 30,
+   "mean_jaccard": 0.09605654761904762,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "genes",
+   "b": "ontology",
+   "diseases_in_both": 7014,
+   "diseases_compared": 7014,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.10694329170887144,
+   "median_jaccard": 0.041666666666666664
+  },
+  {
+   "a": "genes",
+   "b": "pathways",
+   "diseases_in_both": 5913,
+   "diseases_compared": 5913,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.23552097075713632,
+   "median_jaccard": 0.15789473684210525
+  },
+  {
+   "a": "genes",
+   "b": "phenotypes",
+   "diseases_in_both": 5731,
+   "diseases_compared": 5702,
+   "no_matched_neighbour": 29,
+   "mean_jaccard": 0.07192320754170027,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "genes",
+   "b": "semantic_pubmedbert",
+   "diseases_in_both": 7014,
+   "diseases_compared": 7014,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.07338298292566435,
+   "median_jaccard": 0.047619047619047616
+  },
+  {
+   "a": "genes",
+   "b": "semantic_sapbert",
+   "diseases_in_both": 7014,
+   "diseases_compared": 7014,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.07786862036090865,
+   "median_jaccard": 0.05263157894736842
+  },
+  {
+   "a": "genes",
+   "b": "semantic_tfidf",
+   "diseases_in_both": 7014,
+   "diseases_compared": 7014,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.02630475819457835,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "gwas",
+   "b": "ontology",
+   "diseases_in_both": 622,
+   "diseases_compared": 622,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.11862364650167154,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "gwas",
+   "b": "pathways",
+   "diseases_in_both": 580,
+   "diseases_compared": 577,
+   "no_matched_neighbour": 3,
+   "mean_jaccard": 0.3298125504795936,
+   "median_jaccard": 0.25
+  },
+  {
+   "a": "gwas",
+   "b": "phenotypes",
+   "diseases_in_both": 73,
+   "diseases_compared": 43,
+   "no_matched_neighbour": 30,
+   "mean_jaccard": 0.14728682170542634,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "gwas",
+   "b": "semantic_pubmedbert",
+   "diseases_in_both": 622,
+   "diseases_compared": 622,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.19217740261518199,
+   "median_jaccard": 0.07417582417582418
+  },
+  {
+   "a": "gwas",
+   "b": "semantic_sapbert",
+   "diseases_in_both": 622,
+   "diseases_compared": 622,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.18327792282390454,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "gwas",
+   "b": "semantic_tfidf",
+   "diseases_in_both": 622,
+   "diseases_compared": 622,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.0641463150104629,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "ontology",
+   "b": "pathways",
+   "diseases_in_both": 8007,
+   "diseases_compared": 8007,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.06544474612579132,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "ontology",
+   "b": "phenotypes",
+   "diseases_in_both": 9991,
+   "diseases_compared": 9991,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.09853178836673489,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "ontology",
+   "b": "semantic_pubmedbert",
+   "diseases_in_both": 22890,
+   "diseases_compared": 22890,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.16384574254817252,
+   "median_jaccard": 0.1111111111111111
+  },
+  {
+   "a": "ontology",
+   "b": "semantic_sapbert",
+   "diseases_in_both": 22890,
+   "diseases_compared": 22890,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.1597955846605028,
+   "median_jaccard": 0.1111111111111111
+  },
+  {
+   "a": "ontology",
+   "b": "semantic_tfidf",
+   "diseases_in_both": 22890,
+   "diseases_compared": 22890,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.0632093893600287,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "pathways",
+   "b": "phenotypes",
+   "diseases_in_both": 5836,
+   "diseases_compared": 5835,
+   "no_matched_neighbour": 1,
+   "mean_jaccard": 0.05596836586502271,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "pathways",
+   "b": "semantic_pubmedbert",
+   "diseases_in_both": 8007,
+   "diseases_compared": 8007,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.06237424157533206,
+   "median_jaccard": 0.03125
+  },
+  {
+   "a": "pathways",
+   "b": "semantic_sapbert",
+   "diseases_in_both": 8007,
+   "diseases_compared": 8007,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.0644705919537641,
+   "median_jaccard": 0.03225806451612903
+  },
+  {
+   "a": "pathways",
+   "b": "semantic_tfidf",
+   "diseases_in_both": 8007,
+   "diseases_compared": 8007,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.028908586467425505,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "phenotypes",
+   "b": "semantic_pubmedbert",
+   "diseases_in_both": 9991,
+   "diseases_compared": 9991,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.10755464730017639,
+   "median_jaccard": 0.0625
+  },
+  {
+   "a": "phenotypes",
+   "b": "semantic_sapbert",
+   "diseases_in_both": 9991,
+   "diseases_compared": 9991,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.10567277758692138,
+   "median_jaccard": 0.0625
+  },
+  {
+   "a": "phenotypes",
+   "b": "semantic_tfidf",
+   "diseases_in_both": 9991,
+   "diseases_compared": 9991,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.05491541907182784,
+   "median_jaccard": 0.0
+  },
+  {
+   "a": "semantic_pubmedbert",
+   "b": "semantic_sapbert",
+   "diseases_in_both": 22890,
+   "diseases_compared": 22890,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.32861659155632467,
+   "median_jaccard": 0.2903225806451613
+  },
+  {
+   "a": "semantic_pubmedbert",
+   "b": "semantic_tfidf",
+   "diseases_in_both": 22890,
+   "diseases_compared": 22890,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.14222891741882807,
+   "median_jaccard": 0.08108108108108109
+  },
+  {
+   "a": "semantic_sapbert",
+   "b": "semantic_tfidf",
+   "diseases_in_both": 22890,
+   "diseases_compared": 22890,
+   "no_matched_neighbour": 0,
+   "mean_jaccard": 0.11365235713212059,
+   "median_jaccard": 0.05263157894736842
+  }
+ ],
+ "leave_one_out": {
+  "status": "computed",
+  "method": "dig-comparison/2",
+  "weights": "equal",
+  "k": 10,
+  "seed": 0,
+  "eligible_diseases": 8681,
+  "sampled": 300,
+  "layers": [
+   "drugs",
+   "genes",
+   "gwas",
+   "pathways",
+   "phenotypes"
+  ],
+  "rows": [
+   {
+    "removed": "drugs",
+    "diseases": 30,
+    "mean_top_overlap": 0.43315501148318486,
+    "share_top1_changed": 0.4666666666666667,
+    "median_rank_move": 0.0,
+    "top_entries_no_longer_ranked": 128,
+    "top_entries_followed": 293
+   },
+   {
+    "removed": "genes",
+    "diseases": 218,
+    "mean_top_overlap": 0.6503253502571821,
+    "share_top1_changed": 0.4541284403669725,
+    "median_rank_move": 2.0,
+    "top_entries_no_longer_ranked": 202,
+    "top_entries_followed": 2107
+   },
+   {
+    "removed": "gwas",
+    "diseases": 30,
+    "mean_top_overlap": 0.8183649683649684,
+    "share_top1_changed": 0.26666666666666666,
+    "median_rank_move": 1.0,
+    "top_entries_no_longer_ranked": 4,
+    "top_entries_followed": 291
+   },
+   {
+    "removed": "pathways",
+    "diseases": 265,
+    "mean_top_overlap": 0.4436423913204099,
+    "share_top1_changed": 0.5849056603773585,
+    "median_rank_move": 2.0,
+    "top_entries_no_longer_ranked": 1002,
+    "top_entries_followed": 2611
+   },
+   {
+    "removed": "phenotypes",
+    "diseases": 226,
+    "mean_top_overlap": 0.4221241752857345,
+    "share_top1_changed": 0.6902654867256637,
+    "median_rank_move": 2.0,
+    "top_entries_no_longer_ranked": 929,
+    "top_entries_followed": 2211
+   }
+  ],
+  "population": "a row counts the sampled diseases that have data in the removed layer and in at least one other biological layer; the same diseases are ranked with and without it"
+ },
+ "threshold": [
+  {
+   "layer": "drugs",
+   "status": "computed",
+   "measure": "shared items",
+   "source_cutoff": 1.0,
+   "rows": [
+    {
+     "threshold": 1,
+     "pairs": 13001,
+     "diseases": 1137
+    },
+    {
+     "threshold": 2,
+     "pairs": 5057,
+     "diseases": 645
+    },
+    {
+     "threshold": 3,
+     "pairs": 3179,
+     "diseases": 461
+    },
+    {
+     "threshold": 5,
+     "pairs": 1394,
+     "diseases": 293
+    }
+   ]
+  },
+  {
+   "layer": "genes",
+   "status": "computed",
+   "measure": "shared items",
+   "source_cutoff": 1.0,
+   "rows": [
+    {
+     "threshold": 1,
+     "pairs": 19850,
+     "diseases": 7014
+    },
+    {
+     "threshold": 2,
+     "pairs": 972,
+     "diseases": 574
+    },
+    {
+     "threshold": 3,
+     "pairs": 375,
+     "diseases": 261
+    },
+    {
+     "threshold": 5,
+     "pairs": 99,
+     "diseases": 95
+    }
+   ]
+  },
+  {
+   "layer": "gwas",
+   "status": "computed",
+   "measure": "IDF-cosine",
+   "source_cutoff": 0.3,
+   "rows": [
+    {
+     "threshold": 0.3,
+     "pairs": 814,
+     "diseases": 622
+    },
+    {
+     "threshold": 0.4,
+     "pairs": 419,
+     "diseases": 435
+    },
+    {
+     "threshold": 0.5,
+     "pairs": 259,
+     "diseases": 313
+    },
+    {
+     "threshold": 0.6,
+     "pairs": 142,
+     "diseases": 207
+    },
+    {
+     "threshold": 0.7,
+     "pairs": 99,
+     "diseases": 152
+    }
+   ]
+  },
+  {
+   "layer": "pathways",
+   "status": "computed",
+   "measure": "IDF-cosine",
+   "source_cutoff": 0.3,
+   "rows": [
+    {
+     "threshold": 0.3,
+     "pairs": 154808,
+     "diseases": 8007
+    },
+    {
+     "threshold": 0.4,
+     "pairs": 98958,
+     "diseases": 7891
+    },
+    {
+     "threshold": 0.5,
+     "pairs": 68190,
+     "diseases": 7615
+    },
+    {
+     "threshold": 0.6,
+     "pairs": 49429,
+     "diseases": 7232
+    },
+    {
+     "threshold": 0.7,
+     "pairs": 35831,
+     "diseases": 6784
+    }
+   ]
+  },
+  {
+   "layer": "phenotypes",
+   "status": "computed",
+   "measure": "IDF-cosine",
+   "source_cutoff": 0.3,
+   "rows": [
+    {
+     "threshold": 0.3,
+     "pairs": 130892,
+     "diseases": 9991
+    },
+    {
+     "threshold": 0.4,
+     "pairs": 45780,
+     "diseases": 7536
+    },
+    {
+     "threshold": 0.5,
+     "pairs": 21054,
+     "diseases": 4815
+    },
+    {
+     "threshold": 0.6,
+     "pairs": 11201,
+     "diseases": 2923
+    },
+    {
+     "threshold": 0.7,
+     "pairs": 6546,
+     "diseases": 1839
+    }
+   ]
+  }
+ ],
+ "shared_input": [
+  {
+   "layers": [
+    "pathways",
+    "genes"
+   ],
+   "why": "the pathway layer is the Reactome pathways of the disease's curated genes"
+  },
+  {
+   "layers": [
+    "pathways",
+    "gwas"
+   ],
+   "why": "the pathway layer also uses the disease's GWAS genes"
+  }
+ ],
+ "reading": "Overlap between layers is not validation: two layers built from the same records agree by construction, and a ranking that does not move when a layer is removed may only mean that the layer covers few of these diseases."
+}

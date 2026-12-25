@@ -10,6 +10,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
+// The test server's origin: port 4174 unless PW_PORT says otherwise (playwright.config.ts).
+const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 4174}`;
+
 const FIXTURES = fileURLToPath(new URL("./fixtures/", import.meta.url));
 // a three-entry search index (the shared fixture is empty); ids match the entity fixtures
 const SEARCH = { d: { ids: ["MONDO:9990001", "MONDO:9990002"], names: ["test disease alpha", "test disease beta"], syn: [["TDA"], []], cat: [0, 0], rare: [0, 0], core: [1, 1] },
@@ -32,7 +35,7 @@ function watch(page: Page) {
   const errors: string[] = [], external: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/404|Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  page.on("request", (q) => { if (!/^(http:\/\/localhost:4174|data:|blob:)/.test(q.url())) external.push(q.url()); });
+  page.on("request", (q) => { if (!(q.url().startsWith(ORIGIN) || /^(data:|blob:)/.test(q.url()))) external.push(q.url()); });
   return { errors, external };
 }
 const settled = (page: Page) => page.locator("[data-ready='1'], [data-testid='not-found'], [role='alert']").first().waitFor({ timeout: 20_000 });
@@ -230,7 +233,7 @@ for (const [label, width, height] of SIZES) {
     const w = watch(page);
     await serve(page);
     for (const r of TOUCH_ROUTES) {
-      await page.goto("http://localhost:4174/" + r);
+      await page.goto(ORIGIN + "/" + r);
       await settled(page);
       await page.waitForTimeout(400);
       const m = await page.evaluate(() => {
@@ -260,7 +263,7 @@ test("navigation: the Menu button is used up to tablet width and the full bar fr
     const ctx = await browser.newContext({ viewport: { width, height: 800 } });
     const page = await ctx.newPage();
     await serve(page);
-    await page.goto("http://localhost:4174/#/tools");
+    await page.goto(ORIGIN + "/#/tools");
     await settled(page);
     await expect(page.getByRole("button", { name: "Menu" }), `Menu at ${width}`).toBeVisible({ visible: menu });
     await expect(page.locator("header nav").first().getByRole("link", { name: "Hypotheses" }), `bar at ${width}`).toBeVisible({ visible: !menu });
@@ -272,7 +275,7 @@ test("touch: small controls have a finger-sized hit area and a wide table says t
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await serve(page);
-  await page.goto("http://localhost:4174/#/hypotheses?tab=repurposing");
+  await page.goto(ORIGIN + "/#/hypotheses?tab=repurposing");
   await settled(page);
   // hit area = the control's box plus its ::after overlay
   const hit = (sel: string) => page.locator(sel).first().evaluate((e) => {
@@ -302,7 +305,7 @@ test("touch: charts keep readable labels and scroll sideways instead of shrinkin
   const page = await ctx.newPage();
   await serve(page);
   for (const [r, name] of [["#/disease/MONDO:9990003?tab=cells", /Tissue expression chart/], ["#/lifecourse", /Communities by age group/]] as [string, RegExp][]) {
-    await page.goto("http://localhost:4174/" + r);
+    await page.goto(ORIGIN + "/" + r);
     await settled(page);
     const region = page.getByRole("group", { name });
     await expect(region).toBeVisible();
@@ -319,7 +322,7 @@ test("the Evidence key floats on a wide screen and sits in the page on a phone, 
     const ctx = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: !floating, isMobile: !floating });
     const page = await ctx.newPage();
     await serve(page);
-    await page.goto("http://localhost:4174/#/disease/MONDO:9990003");
+    await page.goto(ORIGIN + "/#/disease/MONDO:9990003");
     await settled(page);
     const key = page.getByRole("complementary", { name: "Evidence key" });
     await expect(key).toBeAttached();
@@ -341,7 +344,7 @@ test("touch: a status pill in the hypotheses table stays on one line", async ({ 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await serve(page);
-  await page.goto("http://localhost:4174/#/hypotheses?tab=repurposing");
+  await page.goto(ORIGIN + "/#/hypotheses?tab=repurposing");
   await settled(page);
   const pill = page.locator("td").getByText("approved for a related disease");
   await expect(pill).toHaveCount(1);

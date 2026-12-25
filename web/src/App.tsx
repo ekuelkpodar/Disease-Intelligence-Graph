@@ -26,6 +26,7 @@ const pages: Record<Page, React.LazyExoticComponent<() => React.JSX.Element>> = 
   attention: lazy(() => import("./pages/Attention")),
   lifecourse: lazy(() => import("./pages/LifeCourse")),
   intelligence: lazy(() => import("./pages/Intelligence")),
+  evidence: lazy(() => import("./pages/Evidence")),
 };
 
 const NAV: { page: Page; label: string; icon: LucideIcon }[] = [

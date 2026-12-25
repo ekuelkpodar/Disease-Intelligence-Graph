@@ -28,5 +28,7 @@ reports/v2/drug_proximity_full.parquet
 # v4: embedding collections, similarity layers and the atlas are rebuilt locally (make v4-embeddings, v4-similarity)
 data/embeddings/
 data/v4/
+data/jobs/
+data/literature/
 .env
 web/.env.local

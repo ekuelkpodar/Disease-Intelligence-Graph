@@ -161,3 +161,18 @@ v4 adds an embedding and similarity layer beside the graph. Read `docs/v4_progre
 - Resource budget: the build machine is an 8 GB laptop. Prefer CPU-friendly methods and streaming, and say so when a choice was made for that reason.
 - Don't vendor GPL code (ROBUST, for example). Call it as an external tool and ingest only its outputs.
 - Don't commit generated bundles, raw data, model weights or anything from a local-only source.
+
+## Research milestones M1 to M8 (2026-12-24; branch `feature/v4-multimodal-biomedical-intelligence`, pushed, not deployed)
+
+Read `docs/dig-research-progress.md` first: it is the ledger, with one status per milestone (implemented, fixture-tested, tested on real data, externally validated, blocked, deployed), the test evidence and the next command. Never promote a status without evidence.
+
+- **Comparison** (`dig-comparison/2`, `web/src/lib/comparison.ts`, `dig/multiplex/`): a layer that could not be measured is left out with its reason, never scored 0; `dig-fusion/1` stays available as `mode=legacy`.
+- **Benchmark** (`dig/eval/stats.py`, `leakage.py`, `docs/runbook_bench.md`): new metrics, permutation tests, strata, leakage audit. No benchmark has run with them. Both ensembles are contaminated on time splits (text scorers among their components) and must not support a prospective claim.
+- **Evidence** (`dig/provenance.py`, `dig/web_dossier.py`, `#/evidence`, the dossier on hypothesis cards): claim-level records need the graph and do not exist yet. The trials note in a dossier must stay identical for every hypothesis.
+- **Gaps and sensitivity** (`dig/v4/gaps.py`, `overlap.py`, `retrieval_eval.py`): constants fixed in the modules. The retrieval query set is unreviewed by a domain expert; say so wherever its numbers are quoted.
+- **Releases** (`dig/release.py`, `dig/prediction_registry.py`): a folder without `meta.json` is not a release; the registry is append-only and a reconstruction is never "prospective". No full-bundle manifest exists.
+- **Workspace** (`web/src/lib/workspace.ts`, `dig-workspace/2`): notes are left out of exports by default; an import never overwrites.
+- **Answers** (`dig/assist/`, `dig/jobs/`, `web/src/lib/answer.ts`): rule-based, no model. A statement without a verifiable reference is withheld; an uncited caution belongs in limitations. Generation is off unless `DIG_GENERATION=1` and has never run. If `dig/assist/answer.py` changes, regenerate `tests/fixtures/answer_cases.json` from the Python and re-run `web/e2e/answer_unit.spec.ts`.
+- **Guide** (`web/src/pages/intelligence/Guide.tsx`): entry points only; it must not add routes or menus.
+- **Measured** (`reports/web_performance_comparison.json`, cloud container, v4 files only, the page's own clock): the pair comparison view shows its score about 40 ms later than the published app (742 ms against 702 ms) and loads 1.2 MB more. A first measurement showed 1,377 ms; the cause was a lazy `Suspense` boundary around `WhyRelated` on the Similarity page (React holds back a boundary that showed a fallback by about 300 ms), fixed on 2026-12-25. Do not wrap a component in `lazy` when the page already imports its module. Compare `in_page_ms`, not `ready_ms`. Not measured on the full bundle, a phone or a throttled network.
+- Browser specs read the port from `PW_PORT` and the test server a build folder from `PW_DIST`, so two builds can be tested side by side.

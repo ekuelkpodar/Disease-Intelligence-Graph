@@ -62,21 +62,27 @@ def _default_collection(entity_type: str, model: str, root: Path | None):
     return store.find(entity_type, model, templates.get(entity_type, None).name, root=root)
 
 
-@lru_cache(maxsize=1)
-def layers():
+@lru_cache(maxsize=2)
+def layers(exact: bool = False):
+    """`exact=True` also restores what can recompute a pair outside the top-k lists (dig/v4/similarity.py, `reattach`)."""
     from . import similarity
-    return similarity.load_all()
+    return similarity.load_all(exact=exact)
 
 
 def compare(a: str, b: str, weights: dict[str, float] | None = None, semantic: str | None = None) -> dict:
-    """Per-layer and fused similarity of two diseases. Only one semantic layer takes part (never two models at once)."""
-    ids, las = layers()
+    """Per-layer and fused similarity of two diseases. Only one semantic layer takes part (never two models at once).
+    The top-level keys are the first published rule (dig-fusion/1) and are kept as they were; `comparison` holds the
+    same pair under dig-comparison/2 (dig/multiplex/comparison.py), with every exclusion and its reason."""
+    from ..multiplex import comparison
+    ids, las = layers(True)
     row = {x: i for i, x in enumerate(ids)}
     for x in (a, b):
         if x not in row:
             raise KeyError(f"{x} is not a disease in this build")
     las = _one_semantic(las, semantic)
     out = fusion.compare(las, row[a], row[b], weights)
+    out["method"] = comparison.LEGACY_METHOD
+    out["comparison"] = comparison.compare_pair(las, row[a], row[b], weights)
     out["evidence"] = {la.key: la.evidence for la in las}
     out["note"] = "Text similarity is not evidence of a biological relationship; a missing layer is not a zero."
     return out

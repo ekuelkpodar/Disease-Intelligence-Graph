@@ -1,4 +1,4 @@
-import { Apple, BarChart3, FlaskConical, GitCompareArrows, HeartPulse, Map as MapIcon, Network, type LucideIcon } from "lucide-react";
+import { Apple, BarChart3, FileSearch, FlaskConical, GitCompareArrows, HeartPulse, Map as MapIcon, Network, type LucideIcon } from "lucide-react";
 import { useEffect } from "react";
 import { ActionCard, TINTS } from "../components/ui";
 import { href, type Page } from "../lib/router";
@@ -30,6 +30,9 @@ export default function Tools() {
         {TOOLS.map((t, i) => (
           <li key={t.page}><ActionCard to={href(t.page)} icon={ICONS[t.page] ?? FlaskConical} tint={TINTS[i % TINTS.length]} title={t.title} text={t.what} foot={t.how || undefined} /></li>
         ))}
+        <li><ActionCard to="#/evidence" icon={FileSearch} tint={TINTS[TOOLS.length % TINTS.length]} title="Evidence records"
+          text="For one claim at a time: the records behind it, how many independent studies they really are, where sources disagree and what was retracted."
+          foot="Claim-level provenance · repeated citations counted once" /></li>
       </ul>
     </div>
   );

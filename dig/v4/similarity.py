@@ -28,11 +28,12 @@ import numpy as np
 import polars as pl
 
 from ..config import DATA, REPORTS
+from ..digest import ordering_digest
 from ..embeddings import store
 from ..embeddings.registry import SPECS
 from ..multiplex import concordance as cc
 from ..multiplex import metrics
-from ..multiplex.layers import Layer, from_edges, from_sets, from_vectors
+from ..multiplex.layers import Layer, from_edges, from_sets, from_vectors, vector_exact
 from . import truth
 
 K = 20
@@ -49,6 +50,11 @@ PROJECTIONS = {
     "drugs": ("drugs", "Shared approved drugs", "curated", "number of shared curated TREATED_BY drugs"),
     "pathways": ("pathways", "Shared pathways", "curated", "cosine of Reactome pathway profiles of the diseases' genes"),
 }
+# What a pair of two covered diseases outside a v1 projection table means (dig/netsci/diseasome.py, `project`):
+# genes and drugs are count layers and the table holds every pair with a count >= 1, so such a pair shares nothing
+# (a measured zero); the other tables kept pairs with an IDF-cosine >= COS_MIN = 0.3, so such a pair is below 0.3.
+SHARE_LAYERS = ("genes", "drugs")
+PROJECTION_CUTOFF = 0.3
 OUT = DATA / "v4"
 NETSCI = REPORTS / "netsci"
 
@@ -64,6 +70,8 @@ def semantic_layer(ids: list[str], model: str, root: Path | None = None) -> Laye
 
 
 def ontology_layer(ids: list[str]) -> Layer:
+    """Jaccard of filtered ancestor sets. The layer keeps its feature matrix (`features`), so the exporter can ship
+    the sets and the browser can compute the exact value of a pair outside both top-k lists."""
     anc = truth.ancestors(truth.parents())
     n_desc: dict[str, int] = {}
     for a in anc.values():
@@ -80,9 +88,11 @@ def projection_layer(ids: list[str], key: str, src: Path | None = None) -> Layer
     if not p.exists():
         raise FileNotFoundError(f"{p.name} is missing (make analyze)")
     e = pl.read_parquet(p)
+    share = key in SHARE_LAYERS
     return from_edges(key, label, ids, list(e.select("a", "b", "weight").iter_rows()), K, evidence,
                       {"source": f"reports/netsci/{p.name}", "weight": what, "pairs_in_table": e.height,
-                       "availability": "diseases that appear in the table"})
+                       "availability": "diseases that appear in the table"},
+                      outside_table="zero" if share else "below_cutoff", cutoff=1.0 if share else PROJECTION_CUTOFF)
 
 
 def build_layers(root: Path | None = None, log=print) -> tuple[list[str], list[Layer], list[dict]]:
@@ -106,24 +116,60 @@ def build_layers(root: Path | None = None, log=print) -> tuple[list[str], list[L
     return ids, layers, pending
 
 
+_SUMMARY_KEYS = ("key", "label", "evidence", "k", "diseases_with_data", "diseases", "pairs", "absent_means", "outside_table",
+                 "cutoff", "table_pairs", "ids_digest")
+
+
 def save(la: Layer, out: Path) -> None:
+    """The layer's arrays, its full pair table when it has one, and the digest of the disease order it was built on."""
     out.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(out / f"{la.key}.npz", nbr=la.nbr, raw=la.raw, has=la.has)
-    (out / f"{la.key}.json").write_text(json.dumps(la.summary(), indent=1))
+    arrays = {"nbr": la.nbr, "raw": la.raw, "has": la.has}
+    if la.table is not None:
+        keys = sorted(la.table)
+        arrays |= {"ti": np.array([a for a, _ in keys], dtype=np.int32), "tj": np.array([b for _, b in keys], dtype=np.int32),
+                   "tw": np.array([la.table[x] for x in keys], dtype=np.float32)}
+    np.savez_compressed(out / f"{la.key}.npz", **arrays)
+    (out / f"{la.key}.json").write_text(json.dumps({**la.summary(), "ids_digest": ordering_digest(la.ids)}, indent=1))
 
 
 def load(ids: list[str], key: str, out: Path | None = None) -> Layer:
+    """A saved layer. A file written before the pair contract has no digest, table or coverage meaning: it loads with
+    the legacy reading (absent = unknown for a projection, nothing recomputable). A file whose digest does not match
+    `ids` is refused: its rows would name other diseases."""
     out = out or OUT / "layers"
     z = np.load(out / f"{key}.npz")
     s = json.loads((out / f"{key}.json").read_text())
-    prov = {k: v for k, v in s.items() if k not in ("key", "label", "evidence", "k", "diseases_with_data", "diseases", "pairs")}
-    return Layer(key, s["label"], s["evidence"], ids, z["nbr"], z["raw"], z["has"], prov)
+    if s.get("ids_digest") not in (None, ordering_digest(ids)):
+        raise ValueError(f"{key}: built on a different disease order (digest {s['ids_digest'][:12]}); rebuild with `make v4-similarity`")
+    prov = {k: v for k, v in s.items() if k not in _SUMMARY_KEYS}
+    table = {(int(a), int(b)): float(w) for a, b, w in zip(z["ti"], z["tj"], z["tw"], strict=True)} if "ti" in z.files else None
+    legacy_projection = "absent_means" not in s and key in PROJECTIONS
+    return Layer(key, s["label"], s["evidence"], ids, z["nbr"], z["raw"], z["has"], prov,
+                 absent_means=s.get("absent_means", "unknown" if legacy_projection else "absent"), table=table,
+                 outside_table=s.get("outside_table", "unknown"), cutoff=s.get("cutoff"))
 
 
-def load_all(out: Path | None = None) -> tuple[list[str], list[Layer]]:
+def reattach(la: Layer, root: Path | None = None) -> Layer:
+    """Give a loaded layer back what `save` does not store: the exact callback of a vector layer (from its embedding
+    collection) and the feature matrix and exact Jaccard of the ontology layer (rebuilt from MONDO). A layer whose
+    source is not on this machine is returned unchanged, so its pairs outside the top-k lists stay `not_computed`."""
+    if la.key.startswith("semantic_"):
+        try:
+            col = store.find("disease", la.key.removeprefix("semantic_"), TEMPLATE, root=root)
+        except FileNotFoundError:
+            return la
+        la.exact = vector_exact(la.ids, col.ids(), col.vectors())
+    elif la.key == "ontology":
+        fresh = ontology_layer(la.ids)
+        la.exact, la.features = fresh.exact, fresh.features
+    return la
+
+
+def load_all(out: Path | None = None, exact: bool = False) -> tuple[list[str], list[Layer]]:
     out = out or OUT / "layers"
     ids = truth.diseases()["id"].to_list()
-    return ids, [load(ids, p.stem, out) for p in sorted(out.glob("*.json"))]
+    layers = [load(ids, p.stem, out) for p in sorted(out.glob("*.json"))]
+    return ids, [reattach(la) for la in layers] if exact else layers
 
 
 def run(log=print) -> dict:

@@ -3,7 +3,8 @@ import { Bookmark, ChartNoAxesCombined, Database, GitCompareArrows, Home, Layers
 import { useId, useState, type ReactNode } from "react";
 import { EvidenceBadge, Pill } from "../../components/ui";
 import { EVIDENCE_STYLE } from "../../lib/style";
-import { EVIDENCE_TEXT, inWorkspace, matchDiseases, removeWork, saveWork, useWorkspace, type V4Diseases, type V4Registry, type WorkItem } from "../../lib/v4";
+import { EVIDENCE_TEXT, inWorkspace, matchDiseases, removeWork, saveWork, useWorkspaceStore, type V4Diseases, type V4Registry } from "../../lib/v4";
+import type { NewItem } from "../../lib/workspace";
 
 export interface ViewProps { reg: V4Registry }
 export const VIEWS: { id: string | null; label: string; what: string; icon: LucideIcon }[] = [
@@ -85,14 +86,22 @@ export function DiseasePicker({ d, label, value, onPick, placeholder }: {
   );
 }
 
-export function SaveButton({ item, children }: { item: Omit<WorkItem, "saved">; children?: ReactNode }) {
-  useWorkspace();
+/** Saves into the current workspace project. `item` may carry the entities, settings, layer references, release and
+ *  limitations of the view; what is not given is read from the link and the loaded registry. */
+export function SaveButton({ item, children }: { item: NewItem; children?: ReactNode }) {
+  const store = useWorkspaceStore();
+  const [failed, setFailed] = useState<string | null>(null);
   const on = inWorkspace(item.id);
+  const click = () => { const r = on ? removeWork(item.id) : saveWork(item); setFailed(r.ok ? null : r.reason); };
   return (
-    <button type="button" aria-pressed={on} onClick={() => (on ? removeWork(item.id) : saveWork(item))}
-      className={`shrink-0 rounded-md border px-2 py-1 text-xs transition-colors ${on ? "border-accent bg-accent/10 text-ink" : "border-line text-ink2 hover:border-accent hover:text-accent"}`}>
-      {on ? "Saved to workspace ✓" : children ?? "Save to workspace"}
-    </button>
+    <span className="inline-flex shrink-0 flex-wrap items-center justify-end gap-2">
+      {failed && <span role="status" className="text-xs text-red-900">{failed}</span>}
+      <button type="button" aria-pressed={on} onClick={click} disabled={store.readOnly}
+        title={store.readOnly ? "The workspace in this browser was written by a newer version of the app and is read-only here." : undefined}
+        className={`shrink-0 rounded-md border px-2 py-1 text-xs transition-colors disabled:opacity-50 ${on ? "border-accent bg-accent/10 text-ink" : "border-line text-ink2 hover:border-accent hover:text-accent"}`}>
+        {on ? "Saved to workspace ✓" : children ?? "Save to workspace"}
+      </button>
+    </span>
   );
 }
 

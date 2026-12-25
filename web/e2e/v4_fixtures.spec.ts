@@ -4,11 +4,16 @@
 //   genes       data for rows 0,1,2,4,8,9    pairs 0-1 (0.75), 1-2 (0.5), 4-9 (0.5), 8-9 (1.0)
 //   phenotypes  data for rows 0,3,4,5,6,8    pairs 0-3 (1.0), 4-5 (0.75), 5-6 (0.5), 0-8 (0.25)
 // (row n is MONDO:99900<n+1>; scores are percentiles). S = Σ w·m·s / Σ w·m, coverage = Σ w·m / Σ w.
+// The similarity tests below that carry `mode=legacy&off=ontology` hold the first published rule (dig-fusion/1) to the
+// numbers it gave before dig-comparison/2 and the ontology fixture layer existed; e2e/comparison.spec.ts tests the new rule.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+
+// The test server's origin: port 4174 unless PW_PORT says otherwise (playwright.config.ts).
+const ORIGIN = `http://localhost:${process.env.PW_PORT ?? 4174}`;
 
 const FIXTURES = fileURLToPath(new URL("./fixtures/", import.meta.url));
 const D = (n: number) => `MONDO:999${String(n + 1).padStart(4, "0")}`;
@@ -34,7 +39,7 @@ const overflow = (page: Page) => page.evaluate(() => document.documentElement.sc
 function watch(page: Page) {
   const errors: string[] = [], outside: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("request", (r) => { const u = r.url(); if (!u.startsWith("http://localhost:4174/") && !u.startsWith("data:") && !u.startsWith("blob:")) outside.push(u); });
+  page.on("request", (r) => { const u = r.url(); if (!u.startsWith(ORIGIN + "/") && !u.startsWith("data:") && !u.startsWith("blob:")) outside.push(u); });
   return { errors, outside };
 }
 
@@ -89,7 +94,7 @@ test("registry file absent: the section ends in a message, not a spinner; an unk
 
 test("similarity laboratory: fused neighbours keep missing layers apart from zero and show coverage", async ({ page }) => {
   await serve(page);
-  await page.goto(`./#/intelligence/similarity?a=${D(0)}&sem=none`);
+  await page.goto(`./#/intelligence/similarity?a=${D(0)}&sem=none&mode=legacy&off=ontology`);
   await ready(page);
   const row = (n: number) => page.locator(`[data-testid='fused-neighbours'] tr[data-row='${D(n)}']`);
   const cell = (n: number, c: string) => row(n).locator(`[data-cell='${c}']`);
@@ -125,7 +130,7 @@ test("similarity laboratory: fused neighbours keep missing layers apart from zer
 
 test("similarity laboratory: a pair layer by layer, insufficient evidence, one text layer at a time, rank fusion", async ({ page }) => {
   await serve(page);
-  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(1)}&sem=none`);
+  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(1)}&sem=none&mode=legacy&off=ontology`);
   await ready(page);
   await expect(page.getByTestId("fused-score")).toHaveText("0.750");
   await expect(page.getByTestId("coverage")).toHaveText("50%");
@@ -134,7 +139,7 @@ test("similarity laboratory: a pair layer by layer, insufficient evidence, one t
   await expect(layer("phenotypes").locator("[data-status]")).toHaveText("no data");
   await expect(layer("genes").locator("[data-status]")).toHaveText("in a top-k list");
   // no enabled layer has data for both diseases: no score, and the page says it is not zero
-  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(10)}&sem=none`);
+  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(10)}&sem=none&mode=legacy&off=ontology`);
   await expect(page.getByTestId("fused-score")).toHaveText("insufficient evidence");
   await expect(page.getByTestId("coverage")).toHaveText("0%");
   await expect(page.getByText("This is missing evidence, not zero similarity.")).toBeVisible();
@@ -143,13 +148,13 @@ test("similarity laboratory: a pair layer by layer, insufficient evidence, one t
   await expect(page).toHaveURL(/sem=semantic_fixture/);
   await expect(layer("semantic_fixture")).toContainText("text similarity, not evidence");
   await expect(page.getByTestId("layers-available")).toHaveText("1 of 3");
-  await expect(page.getByRole("radio")).toHaveCount(2);            // the fixture has one text layer, plus "none"
+  await expect(page.locator("input[name='sem']")).toHaveCount(2);     // the fixture has one text layer, plus "none"
   // 0-8 with both network layers: genes below top-k
-  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(8)}&sem=none`);
+  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(8)}&sem=none&mode=legacy&off=ontology`);
   await expect(layer("genes").locator("[data-status]")).toHaveText("below top-k (approximated as 0)");
   await expect(page.getByTestId("fused-score")).toHaveText("0.125");
   // rank fusion: row 3 is first in phenotypes (1/61), row 1 first in genes (1/61), row 8 second in phenotypes (1/62)
-  await page.goto(`./#/intelligence/similarity?a=${D(0)}&sem=none&rrf=1`);
+  await page.goto(`./#/intelligence/similarity?a=${D(0)}&sem=none&rrf=1&mode=legacy&off=ontology`);
   const rr = page.locator("[data-testid='rank-fusion'] tbody tr");
   await expect(rr).toHaveCount(3);
   await expect(rr.nth(0)).toContainText("0.0164");
@@ -255,7 +260,7 @@ test("registry: models, collections, layers and pending layers with reasons", as
 
 test("workspace: a saved comparison survives a reload and can be removed", async ({ page }) => {
   await serve(page);
-  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(1)}&sem=none`);
+  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(1)}&sem=none&mode=legacy&off=ontology`);
   await ready(page);
   await page.getByRole("button", { name: "Save to workspace" }).click();
   await expect(page.getByRole("button", { name: "Saved to workspace ✓" })).toBeVisible();
@@ -293,7 +298,7 @@ test("phone: the menu reaches the section and the views fit a 390px screen @mobi
 
 test("phone: weights and the layer table stay usable, the pair view shows no-data plainly @mobile", async ({ page }) => {
   await serve(page);
-  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(1)}&sem=none`);
+  await page.goto(`./#/intelligence/similarity?a=${D(0)}&b=${D(1)}&sem=none&mode=legacy&off=ontology`);
   await ready(page);
   await expect(page.getByTestId("fused-score")).toHaveText("0.750");
   await expect(page.getByRole("group", { name: /Layer by layer comparison/ })).toBeVisible();

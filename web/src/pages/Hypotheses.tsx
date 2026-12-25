@@ -4,6 +4,9 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { DataTable } from "../components/DataTable";
 import { DirectionBadge } from "../components/Direction";
+import { DossierButton, HypothesisDossier } from "../components/HypothesisDossier";
+import { parseDossierKey } from "../lib/dossier";
+import { DIRECTION_CAVEAT, directionExport, directionLabel } from "../lib/direction";
 import { Metric } from "../components/Metric";
 import { PageTabs } from "../components/rows";
 import { Empty, ErrorBox, Loading, Pill, Stat, useAsync } from "../components/ui";
@@ -34,7 +37,7 @@ export default function Hypotheses() {
     { id: "t", header: "Targets", accessorFn: (r) => r[6], cell: (c) => <>{c.row.original[6] as number}{c.row.original[6] === 1 && <span className="text-ink2"> (fragile)</span>}</> },
     { id: "status", header: "Validation status", accessorFn: (r) => (r[7] ? "in trials" : r[8] ? "approved for related disease" : "untested"),
       cell: (c) => c.row.original[7] ? <Pill tone="good">in clinical trials</Pill> : c.row.original[8] ? <span className="whitespace-nowrap"><Pill>approved for a related disease</Pill></span> : <Pill tone="warn">untested</Pill> },
-    { id: "dir", header: H?.repurposing.signedValidated === false ? "Direction (v3, exploratory)" : "Direction (v3)", accessorFn: (r) => (r[9] as string | undefined)?.replace("_", " ") ?? "direction unknown",
+    { id: "dir", header: H?.repurposing.signedValidated === false ? "Direction (v3, exploratory)" : "Direction (v3)", accessorFn: (r) => directionLabel(r[9] as string | undefined),
       cell: (c) => <DirectionBadge d={c.row.original[9] as Direction | undefined} score={c.row.original[10] as number | null} /> },
     { id: "nnet", header: "Networks", accessorFn: (r) => r[11] ?? null,
       cell: (c) => c.row.original[11] == null ? <span className="text-ink2">–</span> : <span title="Interactomes (of 4) on which the drug is proximal, z ≤ −2">{c.row.original[11] as number}/4</span> },
@@ -65,6 +68,9 @@ export default function Hypotheses() {
   const lpEval = H.linkPred.eval;
   const dirOf = new Map(H.repurposing.rows.map((r) => [`${r[0]}|${r[2]}`, [r[9] as Direction | undefined, r[10] as number | null, (r[11] as number | null | undefined) ?? null] as const]));
   const whyDir = why ? dirOf.get(why)?.[0] : undefined;
+  // ?dossier=<drug>|<disease> opens the dossier of one hypothesis; names come from the table rows when it is listed there
+  const dossier = parseDossierKey(params.get("dossier"));
+  const dossierRow = dossier ? H.repurposing.rows.find((r) => r[0] === dossier[0] && r[2] === dossier[1]) : undefined;
   const side = whyFrom && whyTo ? (
     <Suspense fallback={<Loading what="path explainer" />}>
       <PathExplainer from={whyFrom} fromKind={whyFrom.startsWith("CHEMBL") ? "drug" : "gene"} disease={whyTo}
@@ -117,6 +123,8 @@ export default function Hypotheses() {
             </div>) },
         ]} />
       </div>
+      {dossier && <HypothesisDossier open drug={dossier[0]} disease={dossier[1]} drugName={dossierRow?.[1] as string | undefined}
+        diseaseName={dossierRow?.[3] as string | undefined} onClose={() => setParams({ dossier: null })} />}
     </div>
   );
 }
@@ -234,11 +242,11 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={few} onChange={(e) => setFew(e.target.checked)} />≤ 5 targets (easier to interpret)</label>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={trials} onChange={(e) => setTrials(e.target.checked)} />already in trials</label>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" className="shrink-0" checked={clean} onChange={(e) => setClean(e.target.checked)} />
-          <span>hide hypotheses with counter-evidence <span className="text-ink2">({ens ? "harmful direction or contraindication" : "harmful direction"})</span></span></label>
-        <label className="inline-flex items-center gap-1.5">Direction
+          <span>hide hypotheses with counter-evidence <span className="text-ink2">({ens ? "risk-raising signed paths or a contraindication" : "risk-raising signed paths"})</span></span></label>
+        <label className="inline-flex items-center gap-1.5" title={DIRECTION_CAVEAT}>Signed-path direction
           <select value={dir} onChange={(e) => setDir(e.target.value as "" | Direction)} className={sel}>
-            <option value="">any</option><option value="likely_therapeutic">likely therapeutic</option>
-            <option value="likely_harmful">likely harmful</option><option value="direction_unknown">unknown</option>
+            <option value="">any</option><option value="likely_therapeutic">risk-lowering (model)</option>
+            <option value="likely_harmful">risk-raising (model)</option><option value="direction_unknown">unresolved</option>
           </select></label>
         <label className="inline-flex items-center gap-1.5">Sort by
           <select value={sort} onChange={(e) => setSortBy(e.target.value as Sort)} className={sel}>
@@ -271,7 +279,7 @@ function cardMarkdown({ r, dir, ens, e, nv, dirExploratory }: CardProps): string
     `- Drug: ${dn} (${drug})`, `- Disease: ${disn} (${dis})`,
     `- Proximity z with off-targets: ${zf.toFixed(2)}; mechanism targets only: ${zm.toFixed(2)}${zm > -2 ? " (not proximal)" : ""}`,
     `- Targets: ${nm} mechanism, ${nf} with off-targets`,
-    `- Direction of effect${dirExploratory ? " (exploratory)" : ""}: ${d.replace(/_/g, " ")}${dir?.[1] != null && d !== "direction_unknown" ? ` (signed consistency ${dir[1] > 0 ? "+" : ""}${dir[1].toFixed(2)})` : ""}`,
+    `- Direction of effect${dirExploratory ? " (exploratory)" : ""}: ${directionExport(d)}${dir?.[1] != null && d !== "direction_unknown" ? `, signed consistency ${dir[1] > 0 ? "+" : ""}${dir[1].toFixed(2)}` : ""}. ${DIRECTION_CAVEAT}`,
     `- Status: ${inTrials ? "in clinical trials" : "untested"}`];
   if (ens && e) {
     const set = setLabel(e);
@@ -281,10 +289,10 @@ function cardMarkdown({ r, dir, ens, e, nv, dirExploratory }: CardProps): string
   const rob = [dir?.[2] != null ? `proximal on ${dir[2]} of ${NETWORKS} networks` : null,
     e?.nAgree != null ? `${e.nAgree}${ens?.nComponents != null ? ` of ${ens.nComponents}` : ""} ensemble components rank the drug in the top 10%${e.agree.length ? ` (${e.agree.join(", ")})` : ""}` : null].filter(Boolean);
   if (rob.length) L.push(`- Robustness: ${rob.join("; ")}`);
-  const against = [d === "likely_harmful" ? "direction of effect: likely harmful" : null,
+  const against = [d === "likely_harmful" ? "signed paths point in the risk-raising direction (model output; did not predict held-out outcomes)" : null,
     e?.contra ? `contraindicated for the disease or its lineage (text-mined, MeDIC)${e.contraNames.length ? `: ${e.contraNames.map(([id, n]) => `${n} (${id})`).join(", ")}` : ""}` : null,
     e?.safetyEvents ? `${fmt(e.safetyEvents)} target safety liabilities${e.safetyExamples.length ? ` (e.g. ${e.safetyExamples.join(", ")})` : ""}` : null].filter(Boolean);
-  L.push(`- Counter-evidence: ${against.length ? against.join("; ") : e ? "none of the checked kinds recorded (not evidence of safety or benefit)" : "direction only was checked; no harmful direction"}`);
+  L.push(`- Counter-evidence: ${against.length ? against.join("; ") : e ? "none of the checked kinds recorded (not evidence of safety or benefit)" : "only the signed-path direction was checked; it is not risk-raising (not evidence of safety or benefit)"}`);
   if (nv) L.push(`- How novel (paper counts; a description, not a score): ${noveltyText(nv)}`);
   L.push(`- Trial failures: ${TRIALS_NOTE}`);
   L.push(`- Safety record: ${safetyText(sf)}`);
@@ -353,7 +361,7 @@ function Card(props: CardProps) {
       {ens && <div className="mt-3 rounded-lg bg-panel px-3 py-2 text-xs" data-testid="counter-evidence">
         <div className="font-medium">Counter-evidence</div>
         <ul className="mt-0.5 list-disc space-y-0.5 pl-4">
-          {harmful && <li>Direction of effect: likely harmful (signed paths push risk genes the risk-increasing way).</li>}
+          {harmful && <li data-testid="direction-counter">Signed paths point in the risk-raising direction: in the network model the drug pushes genetic risk genes the risk-increasing way. A model output that did not predict held-out outcomes.</li>}
           {e?.contra && <li>Contraindicated for the disease or its MONDO lineage (text-mined, MeDIC){e.contraNames.length > 0 && <>:{" "}
             {e.contraNames.map(([id, name], i) => <span key={id}>{i > 0 && ", "}{linkable(id) ? <a className="link" href={entityHref(id)}>{name}</a> : name}</span>)}</>}.</li>}
           {!!e?.safetyEvents && <li>{fmt(e.safetyEvents)} target safety {e.safetyEvents === 1 ? "liability" : "liabilities"} (Open Targets){e.safetyExamples.length > 0 && <>, e.g. {e.safetyExamples.join(", ")}</>}.</li>}
@@ -390,6 +398,7 @@ function Card(props: CardProps) {
         <a className="link" href={entityHref(dis, { tab: "treatments", why: drug })}>Why? Network paths →</a>
         {dir?.[0] && dir[0] !== "direction_unknown" && <a className="link" href={`#/hypotheses?tab=repurposing&q=${encodeURIComponent(dn)}&why=${encodeURIComponent(`${drug}|${dis}`)}`}>Direction evidence →</a>}
         <a className="link" href={entityHref(drug, { tab: "safety" })}>Safety record →</a>
+        <DossierButton drug={drug} disease={dis} label={`${dn} → ${disn}`} />
         <CopyMarkdown make={() => cardMarkdown(props)} />
       </div>
     </li>

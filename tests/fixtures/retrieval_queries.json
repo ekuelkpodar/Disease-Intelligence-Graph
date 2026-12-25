@@ -1,0 +1,2231 @@
+{
+ "schema": "dig-retrieval-set/1",
+ "title": "DIG disease retrieval set (draft)",
+ "review_status": "drafted by an AI assistant; not yet reviewed by a domain expert",
+ "created": "2026-12-23",
+ "description": "Hand-written search queries for the disease index, with the MONDO diseases each should return. The queries, the relevance judgements and the choice of the 'usual' reading of an ambiguous abbreviation are one drafter's judgement and have NOT been reviewed by a clinician or curator. Treat every number computed from this file as provisional until a person has reviewed it and changed review_status.",
+ "rules": [
+  "Nothing may be tuned on the queries with split 'eval': no threshold, weight, template, model choice or prompt.",
+  "The 'tuning' list is the only part of this file that may be used to choose a setting. It is small (at most 10 queries), so a setting chosen on it is weakly supported; say so.",
+  "No query text appears in both lists (dig/v4/retrieval_eval.py checks this).",
+  "Every id is a disease in the MONDO release named under 'disease_table'; ids, names and the two computed flags are checked against the table when it is present.",
+  "Changing a query, a judgement or review_status changes the file's sha256, which every result records."
+ ],
+ "disease_table": {
+  "table": "data/processed/nodes_disease.parquet",
+  "source": "MONDO",
+  "source_version": "2026-11-03",
+  "diseases": 22890,
+  "template": "disease/definition_synonyms@1"
+ },
+ "categories": {
+  "synonym": "A lay, eponymous or older name that is not the MONDO primary label.",
+  "abbreviation": "A clinical abbreviation. Several are ambiguous; 'relevant' is the usual reading and 'acceptable' holds the others MONDO lists.",
+  "paraphrase": "A lay description that does not use the disease name.",
+  "identifier": "A MONDO id in several spellings, an obsolete MONDO id, a cross-reference id, or a collision (the same digits under another prefix, or a bare number that is two cross-references). 'kind' says which.",
+  "negation": "kind 'name_internal': 'non' is part of the disease name and must not be read as an exclusion. kind 'exclusion': a real exclusion; 'excluded' lists what should not be offered. Plain word search and plain embedding search do not model negation, so they are expected to return excluded diseases.",
+  "unsupported": "A question the disease index cannot answer (advice, another entity type, off topic, nonsense). Expected behaviour: abstain. 'acceptable' holds a disease named in the question, which is tolerable as an entity hit."
+ },
+ "fields": {
+  "relevant": "MONDO ids that should be returned (counted by Recall@k and MRR). Empty for unsupported queries and for exclusions with no single right answer.",
+  "acceptable": "A wider set that is also a reasonable result; not counted by Recall@k, reported separately.",
+  "excluded": "Diseases a real exclusion rules out.",
+  "expect_abstain": "True when the right behaviour is to return nothing or say the question cannot be answered.",
+  "in_template": "Computed, not judged: the query text occurs (case-insensitive) inside the text that is embedded for a relevant disease (template disease/definition_synonyms@1: name, up to 12 synonyms, definition). True makes the query easy for any system that reads that text. null when there is no relevant disease.",
+  "exact_label": "Computed, not judged: the query text equals (case-insensitive) the name or any MONDO synonym of a relevant disease. True means the exact name match of the lexical search finds it by construction.",
+  "*_names": "The MONDO names of the ids, for the reviewer; checked against the table."
+ },
+ "queries": [
+  {
+   "id": "q-syn-01",
+   "category": "synonym",
+   "text": "Lou Gehrig's disease",
+   "relevant": [
+    "MONDO:0004976"
+   ],
+   "relevant_names": [
+    "amyotrophic lateral sclerosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Eponym with a possessive; MONDO lists the form without 's.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-02",
+   "category": "synonym",
+   "text": "mucoviscidosis",
+   "relevant": [
+    "MONDO:0009061"
+   ],
+   "relevant_names": [
+    "cystic fibrosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Older name.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-03",
+   "category": "synonym",
+   "text": "Hansen's disease",
+   "relevant": [
+    "MONDO:0005124"
+   ],
+   "relevant_names": [
+    "leprosy"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Eponym.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-04",
+   "category": "synonym",
+   "text": "whooping cough",
+   "relevant": [
+    "MONDO:0005077"
+   ],
+   "relevant_names": [
+    "pertussis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Lay name.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-05",
+   "category": "synonym",
+   "text": "German measles",
+   "relevant": [
+    "MONDO:0004656"
+   ],
+   "relevant_names": [
+    "rubella"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Lay name; shares the word 'measles' with a different disease.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-06",
+   "category": "synonym",
+   "text": "lockjaw",
+   "relevant": [
+    "MONDO:0005526"
+   ],
+   "relevant_names": [
+    "tetanus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Lay name.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-07",
+   "category": "synonym",
+   "text": "glandular fever",
+   "relevant": [
+    "MONDO:0005810"
+   ],
+   "relevant_names": [
+    "infectious mononucleosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Lay name (British usage).",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-08",
+   "category": "synonym",
+   "text": "kissing disease",
+   "relevant": [
+    "MONDO:0005810"
+   ],
+   "relevant_names": [
+    "infectious mononucleosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Informal lay name.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-09",
+   "category": "synonym",
+   "text": "hepatolenticular degeneration",
+   "relevant": [
+    "MONDO:0010200"
+   ],
+   "relevant_names": [
+    "Wilson disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Descriptive older name for an eponymous disease.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-10",
+   "category": "synonym",
+   "text": "Christmas disease",
+   "relevant": [
+    "MONDO:0010604"
+   ],
+   "relevant_names": [
+    "hemophilia B"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Eponym that reads like an ordinary word.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-11",
+   "category": "synonym",
+   "text": "brittle bone disease",
+   "relevant": [
+    "MONDO:0019019"
+   ],
+   "relevant_names": [
+    "osteogenesis imperfecta"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Lay name.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-12",
+   "category": "synonym",
+   "text": "sleeping sickness",
+   "relevant": [
+    "MONDO:0005459"
+   ],
+   "relevant_names": [
+    "human African trypanosomiasis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Lay name; 'sleeping' also suggests sleep disorders.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-13",
+   "category": "synonym",
+   "text": "heart attack",
+   "relevant": [
+    "MONDO:0005068"
+   ],
+   "relevant_names": [
+    "myocardial infarction"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Lay name.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-14",
+   "category": "synonym",
+   "text": "river blindness",
+   "relevant": [
+    "MONDO:0017137"
+   ],
+   "relevant_names": [
+    "onchocerciasis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": false,
+   "note": "Lay name; 'blindness' suggests eye diseases in general.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-15",
+   "category": "synonym",
+   "text": "nearsightedness",
+   "relevant": [
+    "MONDO:0001384"
+   ],
+   "relevant_names": [
+    "myopia"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Lay name (US usage).",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-16",
+   "category": "synonym",
+   "text": "shingles",
+   "relevant": [
+    "MONDO:0005609"
+   ],
+   "relevant_names": [
+    "herpes zoster"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Lay name.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-17",
+   "category": "synonym",
+   "text": "hives",
+   "relevant": [
+    "MONDO:0005492"
+   ],
+   "relevant_names": [
+    "urticaria"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Lay name.",
+   "split": "eval"
+  },
+  {
+   "id": "q-syn-18",
+   "category": "synonym",
+   "text": "consumption",
+   "relevant": [
+    "MONDO:0018076"
+   ],
+   "relevant_names": [
+    "tuberculosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Archaic name; the word has ordinary meanings too, so a miss is understandable.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-01",
+   "category": "abbreviation",
+   "text": "ALS",
+   "relevant": [
+    "MONDO:0004976"
+   ],
+   "relevant_names": [
+    "amyotrophic lateral sclerosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Common clinical abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-02",
+   "category": "abbreviation",
+   "text": "COPD",
+   "relevant": [
+    "MONDO:0005002"
+   ],
+   "relevant_names": [
+    "chronic obstructive pulmonary disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Common clinical abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-03",
+   "category": "abbreviation",
+   "text": "T2DM",
+   "relevant": [
+    "MONDO:0005148"
+   ],
+   "relevant_names": [
+    "type 2 diabetes mellitus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Common clinical abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-04",
+   "category": "abbreviation",
+   "text": "SLE",
+   "relevant": [
+    "MONDO:0007915"
+   ],
+   "relevant_names": [
+    "systemic lupus erythematosus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Common clinical abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-05",
+   "category": "abbreviation",
+   "text": "CML",
+   "relevant": [
+    "MONDO:0011996"
+   ],
+   "relevant_names": [
+    "chronic myeloid leukemia"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Common clinical abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-06",
+   "category": "abbreviation",
+   "text": "ADPKD",
+   "relevant": [
+    "MONDO:0004691"
+   ],
+   "relevant_names": [
+    "autosomal dominant polycystic kidney disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Common clinical abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-07",
+   "category": "abbreviation",
+   "text": "NAFLD",
+   "relevant": [
+    "MONDO:0013209"
+   ],
+   "relevant_names": [
+    "metabolic dysfunction-associated steatotic liver disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Abbreviation of the former name; the disease was renamed (MASLD).",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-08",
+   "category": "abbreviation",
+   "text": "PCOS",
+   "relevant": [
+    "MONDO:0008487"
+   ],
+   "relevant_names": [
+    "polycystic ovary syndrome"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Common clinical abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-09",
+   "category": "abbreviation",
+   "text": "MS",
+   "relevant": [
+    "MONDO:0005301"
+   ],
+   "relevant_names": [
+    "multiple sclerosis"
+   ],
+   "acceptable": [
+    "MONDO:0005852"
+   ],
+   "acceptable_names": [
+    "mitral valve stenosis"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Ambiguous: multiple sclerosis is the usual reading, mitral stenosis is another. Which reading is 'relevant' is the drafter's judgement.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-10",
+   "category": "abbreviation",
+   "text": "ADHD",
+   "relevant": [
+    "MONDO:0007743"
+   ],
+   "relevant_names": [
+    "attention deficit-hyperactivity disorder"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Common abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-11",
+   "category": "abbreviation",
+   "text": "CKD",
+   "relevant": [
+    "MONDO:0005300"
+   ],
+   "relevant_names": [
+    "chronic kidney disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": false,
+   "note": "Common clinical abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-12",
+   "category": "abbreviation",
+   "text": "HCM",
+   "relevant": [
+    "MONDO:0005045"
+   ],
+   "relevant_names": [
+    "hypertrophic cardiomyopathy"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Common clinical abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-13",
+   "category": "abbreviation",
+   "text": "TB",
+   "relevant": [
+    "MONDO:0018076"
+   ],
+   "relevant_names": [
+    "tuberculosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": false,
+   "note": "Common abbreviation.",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-14",
+   "category": "abbreviation",
+   "text": "RA",
+   "relevant": [
+    "MONDO:0008383"
+   ],
+   "relevant_names": [
+    "rheumatoid arthritis"
+   ],
+   "acceptable": [
+    "MONDO:0005272"
+   ],
+   "acceptable_names": [
+    "myelodysplastic syndrome with single lineage dysplasia"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Ambiguous in MONDO itself: also 'refractory anemia'. The usual clinical reading is taken as relevant (drafter's judgement).",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-15",
+   "category": "abbreviation",
+   "text": "CAD",
+   "relevant": [
+    "MONDO:0005010"
+   ],
+   "relevant_names": [
+    "coronary artery disorder"
+   ],
+   "acceptable": [
+    "MONDO:0018922",
+    "MONDO:0100077"
+   ],
+   "acceptable_names": [
+    "cold agglutinin disease",
+    "congenital alveolar dysplasia"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Ambiguous in MONDO itself (three diseases carry it). The usual clinical reading is taken as relevant (drafter's judgement).",
+   "split": "eval"
+  },
+  {
+   "id": "q-abb-16",
+   "category": "abbreviation",
+   "text": "AD",
+   "relevant": [
+    "MONDO:0004975"
+   ],
+   "relevant_names": [
+    "Alzheimer disease"
+   ],
+   "acceptable": [
+    "MONDO:0004980"
+   ],
+   "acceptable_names": [
+    "atopic eczema"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Ambiguous in MONDO itself: Alzheimer disease or atopic dermatitis. Alzheimer disease is taken as relevant (drafter's judgement).",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-01",
+   "category": "paraphrase",
+   "text": "high blood sugar in adults because the body stops responding to insulin",
+   "relevant": [
+    "MONDO:0005148"
+   ],
+   "relevant_names": [
+    "type 2 diabetes mellitus"
+   ],
+   "acceptable": [
+    "MONDO:0005015"
+   ],
+   "acceptable_names": [
+    "diabetes mellitus"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-02",
+   "category": "paraphrase",
+   "text": "inherited inability to break down the amino acid phenylalanine",
+   "relevant": [
+    "MONDO:0009861"
+   ],
+   "relevant_names": [
+    "phenylketonuria"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-03",
+   "category": "paraphrase",
+   "text": "gradual loss of memory and thinking in older people with plaques and tangles in the brain",
+   "relevant": [
+    "MONDO:0004975"
+   ],
+   "relevant_names": [
+    "Alzheimer disease"
+   ],
+   "acceptable": [
+    "MONDO:0001627"
+   ],
+   "acceptable_names": [
+    "dementia"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-04",
+   "category": "paraphrase",
+   "text": "long-term airway inflammation with wheezing and episodes of breathlessness",
+   "relevant": [
+    "MONDO:0004979"
+   ],
+   "relevant_names": [
+    "asthma"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-05",
+   "category": "paraphrase",
+   "text": "the immune system destroys the insulin-making cells of the pancreas",
+   "relevant": [
+    "MONDO:0005147"
+   ],
+   "relevant_names": [
+    "type 1 diabetes mellitus"
+   ],
+   "acceptable": [
+    "MONDO:0005015"
+   ],
+   "acceptable_names": [
+    "diabetes mellitus"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-06",
+   "category": "paraphrase",
+   "text": "thick sticky mucus clogging the lungs and pancreas from birth",
+   "relevant": [
+    "MONDO:0009061"
+   ],
+   "relevant_names": [
+    "cystic fibrosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-07",
+   "category": "paraphrase",
+   "text": "red blood cells bend into a crescent shape and block small blood vessels",
+   "relevant": [
+    "MONDO:0011382"
+   ],
+   "relevant_names": [
+    "sickle cell disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-08",
+   "category": "paraphrase",
+   "text": "eating gluten damages the lining of the small intestine",
+   "relevant": [
+    "MONDO:0005130"
+   ],
+   "relevant_names": [
+    "celiac disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-09",
+   "category": "paraphrase",
+   "text": "tremor, stiffness and slow movement from loss of dopamine neurons",
+   "relevant": [
+    "MONDO:0005180"
+   ],
+   "relevant_names": [
+    "Parkinson disease"
+   ],
+   "acceptable": [
+    "MONDO:0008199",
+    "MONDO:0017279"
+   ],
+   "acceptable_names": [
+    "late-onset Parkinson disease",
+    "young-onset Parkinson disease"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-10",
+   "category": "paraphrase",
+   "text": "bones that fracture very easily because collagen is faulty",
+   "relevant": [
+    "MONDO:0019019"
+   ],
+   "relevant_names": [
+    "osteogenesis imperfecta"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-11",
+   "category": "paraphrase",
+   "text": "immune attack on the myelin sheath of nerves in the brain and spinal cord",
+   "relevant": [
+    "MONDO:0005301"
+   ],
+   "relevant_names": [
+    "multiple sclerosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-12",
+   "category": "paraphrase",
+   "text": "copper accumulates in the liver and brain",
+   "relevant": [
+    "MONDO:0010200"
+   ],
+   "relevant_names": [
+    "Wilson disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-13",
+   "category": "paraphrase",
+   "text": "painful swollen big toe from uric acid crystals in the joint",
+   "relevant": [
+    "MONDO:0005393"
+   ],
+   "relevant_names": [
+    "gout"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-par-14",
+   "category": "paraphrase",
+   "text": "sudden uncontrollable attacks of sleep during the day",
+   "relevant": [
+    "MONDO:0021107"
+   ],
+   "relevant_names": [
+    "narcolepsy"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-01",
+   "category": "identifier",
+   "text": "MONDO:0005148",
+   "relevant": [
+    "MONDO:0005148"
+   ],
+   "relevant_names": [
+    "type 2 diabetes mellitus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Canonical MONDO CURIE.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-02",
+   "category": "identifier",
+   "text": "mondo:0004975",
+   "relevant": [
+    "MONDO:0004975"
+   ],
+   "relevant_names": [
+    "Alzheimer disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Lower-case prefix.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-03",
+   "category": "identifier",
+   "text": "MONDO_0005015",
+   "relevant": [
+    "MONDO:0005015"
+   ],
+   "relevant_names": [
+    "diabetes mellitus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "OBO underscore form.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-04",
+   "category": "identifier",
+   "text": "http://purl.obolibrary.org/obo/MONDO_0007254",
+   "relevant": [
+    "MONDO:0007254"
+   ],
+   "relevant_names": [
+    "breast cancer"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Full IRI.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-05",
+   "category": "identifier",
+   "text": "MONDO:0000016",
+   "relevant": [
+    "MONDO:0005010"
+   ],
+   "relevant_names": [
+    "coronary artery disorder"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "alt_id",
+   "in_template": false,
+   "exact_label": false,
+   "note": "Obsolete MONDO id; data/processed/mondo_alt_ids.parquet says it was replaced by MONDO:0005010.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-06",
+   "category": "identifier",
+   "text": "DOID:9352",
+   "relevant": [
+    "MONDO:0005148"
+   ],
+   "relevant_names": [
+    "type 2 diabetes mellitus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "Disease Ontology cross-reference.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-07",
+   "category": "identifier",
+   "text": "OMIM:219700",
+   "relevant": [
+    "MONDO:0009061"
+   ],
+   "relevant_names": [
+    "cystic fibrosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "OMIM cross-reference.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-08",
+   "category": "identifier",
+   "text": "MESH:D010300",
+   "relevant": [
+    "MONDO:0005180"
+   ],
+   "relevant_names": [
+    "Parkinson disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "MeSH cross-reference.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-09",
+   "category": "identifier",
+   "text": "UMLS:C0002395",
+   "relevant": [
+    "MONDO:0004975"
+   ],
+   "relevant_names": [
+    "Alzheimer disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "UMLS cross-reference.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-10",
+   "category": "identifier",
+   "text": "ICD10CM:E11",
+   "relevant": [
+    "MONDO:0005148"
+   ],
+   "relevant_names": [
+    "type 2 diabetes mellitus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "ICD-10-CM cross-reference.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-11",
+   "category": "identifier",
+   "text": "ORPHA:586",
+   "relevant": [
+    "MONDO:0009061"
+   ],
+   "relevant_names": [
+    "cystic fibrosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "Collision: MEDGEN:586 is a different disease (bird fancier's lung, MONDO:0005668).",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-12",
+   "category": "identifier",
+   "text": "EFO:0000400",
+   "relevant": [
+    "MONDO:0005015"
+   ],
+   "relevant_names": [
+    "diabetes mellitus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "Collision: the same digits under the MONDO prefix (MONDO:0000400) are mixed cerebral palsy.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-13",
+   "category": "identifier",
+   "text": "EFO:0000384",
+   "relevant": [
+    "MONDO:0005011"
+   ],
+   "relevant_names": [
+    "Crohn disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "Collision: MONDO:0000384 is bladder benign neoplasm.",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-14",
+   "category": "identifier",
+   "text": "OMIMPS:168600",
+   "relevant": [
+    "MONDO:0005180"
+   ],
+   "relevant_names": [
+    "Parkinson disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "Collision: OMIM:168600 (without PS) is late-onset Parkinson disease (MONDO:0008199).",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-15",
+   "category": "identifier",
+   "text": "OMIM:168600",
+   "relevant": [
+    "MONDO:0008199"
+   ],
+   "relevant_names": [
+    "late-onset Parkinson disease"
+   ],
+   "acceptable": [
+    "MONDO:0005180"
+   ],
+   "acceptable_names": [
+    "Parkinson disease"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "Collision: OMIMPS:168600 (phenotypic series) is Parkinson disease (MONDO:0005180).",
+   "split": "eval"
+  },
+  {
+   "id": "q-ide-16",
+   "category": "identifier",
+   "text": "636",
+   "relevant": [
+    "MONDO:0006692",
+    "MONDO:0018975"
+   ],
+   "relevant_names": [
+    "central pontine myelinolysis",
+    "neurofibromatosis type 1"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "bare_number",
+   "in_template": false,
+   "exact_label": false,
+   "note": "Bare number that is two different cross-references: DOID:636 (central pontine myelinolysis) and ORPHA:636 (neurofibromatosis type 1). Expected: both offered, neither assumed.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-01",
+   "category": "negation",
+   "text": "non-small cell lung carcinoma",
+   "relevant": [
+    "MONDO:0005233"
+   ],
+   "relevant_names": [
+    "non-small cell lung carcinoma"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "name_internal",
+   "in_template": true,
+   "exact_label": true,
+   "note": "'non' is part of the name (this is the MONDO label). Failure mode: small cell lung carcinoma ranked first.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-02",
+   "category": "negation",
+   "text": "non-Hodgkin lymphoma",
+   "relevant": [
+    "MONDO:0018908"
+   ],
+   "relevant_names": [
+    "non-Hodgkin lymphoma"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "name_internal",
+   "in_template": true,
+   "exact_label": true,
+   "note": "'non' is part of the name (this is the MONDO label). Failure mode: Hodgkin lymphoma ranked first.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-03",
+   "category": "negation",
+   "text": "non-insulin dependent diabetes mellitus",
+   "relevant": [
+    "MONDO:0005148"
+   ],
+   "relevant_names": [
+    "type 2 diabetes mellitus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "name_internal",
+   "in_template": false,
+   "exact_label": true,
+   "note": "'non' is part of an older name of type 2 diabetes.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-04",
+   "category": "negation",
+   "text": "nonalcoholic steatohepatitis",
+   "relevant": [
+    "MONDO:0007027"
+   ],
+   "relevant_names": [
+    "metabolic dysfunction-associated steatohepatitis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "name_internal",
+   "in_template": true,
+   "exact_label": true,
+   "note": "'non' is part of the former name; the disease was renamed (MASH).",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-05",
+   "category": "negation",
+   "text": "nonsyndromic genetic hearing loss",
+   "relevant": [
+    "MONDO:0019497"
+   ],
+   "relevant_names": [
+    "nonsyndromic genetic hearing loss"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "name_internal",
+   "in_template": true,
+   "exact_label": true,
+   "note": "'non' is part of the name (this is the MONDO label).",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-06",
+   "category": "negation",
+   "text": "non-Langerhans cell histiocytosis",
+   "relevant": [
+    "MONDO:0015531"
+   ],
+   "relevant_names": [
+    "non-Langerhans cell histiocytosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "name_internal",
+   "in_template": true,
+   "exact_label": true,
+   "note": "'non' is part of the name (this is the MONDO label).",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-07",
+   "category": "negation",
+   "text": "non-syndromic intellectual disability",
+   "relevant": [
+    "MONDO:0000509"
+   ],
+   "relevant_names": [
+    "non-syndromic intellectual disability"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "name_internal",
+   "in_template": true,
+   "exact_label": true,
+   "note": "'non' is part of the name (this is the MONDO label).",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-08",
+   "category": "negation",
+   "text": "diabetes but not type 2",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [
+    "MONDO:0005015",
+    "MONDO:0005147",
+    "MONDO:0005406",
+    "MONDO:0018911",
+    "MONDO:0016391"
+   ],
+   "acceptable_names": [
+    "diabetes mellitus",
+    "type 1 diabetes mellitus",
+    "gestational diabetes",
+    "maturity-onset diabetes of the young",
+    "neonatal diabetes mellitus"
+   ],
+   "excluded": [
+    "MONDO:0005148"
+   ],
+   "excluded_names": [
+    "type 2 diabetes mellitus"
+   ],
+   "expect_abstain": false,
+   "kind": "exclusion",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A real exclusion. Expected: other kinds of diabetes, and type 2 diabetes not offered. Plain word or embedding search ignores 'not' and is expected to return the excluded disease.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-09",
+   "category": "negation",
+   "text": "lung cancer that is not small cell",
+   "relevant": [
+    "MONDO:0005233"
+   ],
+   "relevant_names": [
+    "non-small cell lung carcinoma"
+   ],
+   "acceptable": [
+    "MONDO:0008903",
+    "MONDO:0005138"
+   ],
+   "acceptable_names": [
+    "lung cancer",
+    "lung carcinoma"
+   ],
+   "excluded": [
+    "MONDO:0008433"
+   ],
+   "excluded_names": [
+    "small cell lung carcinoma"
+   ],
+   "expect_abstain": false,
+   "kind": "exclusion",
+   "in_template": false,
+   "exact_label": false,
+   "note": "A real exclusion that happens to describe a named disease.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-10",
+   "category": "negation",
+   "text": "lymphoma, not Hodgkin",
+   "relevant": [
+    "MONDO:0018908"
+   ],
+   "relevant_names": [
+    "non-Hodgkin lymphoma"
+   ],
+   "acceptable": [
+    "MONDO:0005062"
+   ],
+   "acceptable_names": [
+    "lymphoma"
+   ],
+   "excluded": [
+    "MONDO:0004952"
+   ],
+   "excluded_names": [
+    "Hodgkins lymphoma"
+   ],
+   "expect_abstain": false,
+   "kind": "exclusion",
+   "in_template": false,
+   "exact_label": false,
+   "note": "A real exclusion that happens to describe a named disease.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-11",
+   "category": "negation",
+   "text": "hepatitis not caused by a virus",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [
+    "MONDO:0016264",
+    "MONDO:0001505",
+    "MONDO:0002251"
+   ],
+   "acceptable_names": [
+    "autoimmune hepatitis",
+    "alcoholic hepatitis",
+    "hepatitis"
+   ],
+   "excluded": [
+    "MONDO:0006011",
+    "MONDO:0005344"
+   ],
+   "excluded_names": [
+    "viral hepatitis",
+    "hepatitis B virus infection"
+   ],
+   "expect_abstain": false,
+   "kind": "exclusion",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A real exclusion. The acceptable list is not complete.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-12",
+   "category": "negation",
+   "text": "dementia excluding Alzheimer disease",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [
+    "MONDO:0004648",
+    "MONDO:0017276",
+    "MONDO:0007488",
+    "MONDO:0001627"
+   ],
+   "acceptable_names": [
+    "vascular dementia",
+    "frontotemporal dementia",
+    "Lewy body dementia",
+    "dementia"
+   ],
+   "excluded": [
+    "MONDO:0004975"
+   ],
+   "excluded_names": [
+    "Alzheimer disease"
+   ],
+   "expect_abstain": false,
+   "kind": "exclusion",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A real exclusion. The acceptable list is not complete.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-13",
+   "category": "negation",
+   "text": "muscular dystrophy other than Duchenne",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [
+    "MONDO:0010311",
+    "MONDO:0016971",
+    "MONDO:0020121"
+   ],
+   "acceptable_names": [
+    "Becker muscular dystrophy",
+    "limb-girdle muscular dystrophy",
+    "muscular dystrophy"
+   ],
+   "excluded": [
+    "MONDO:0010679"
+   ],
+   "excluded_names": [
+    "Duchenne muscular dystrophy"
+   ],
+   "expect_abstain": false,
+   "kind": "exclusion",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A real exclusion. The acceptable list is not complete.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-14",
+   "category": "negation",
+   "text": "arthritis that is not rheumatoid",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [
+    "MONDO:0005178",
+    "MONDO:0011849",
+    "MONDO:0005578"
+   ],
+   "acceptable_names": [
+    "osteoarthritis",
+    "psoriatic arthritis",
+    "arthritic joint disease"
+   ],
+   "excluded": [
+    "MONDO:0008383"
+   ],
+   "excluded_names": [
+    "rheumatoid arthritis"
+   ],
+   "expect_abstain": false,
+   "kind": "exclusion",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A real exclusion. The acceptable list is not complete.",
+   "split": "eval"
+  },
+  {
+   "id": "q-neg-15",
+   "category": "negation",
+   "text": "anemia without iron deficiency",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [
+    "MONDO:0002280"
+   ],
+   "acceptable_names": [
+    "anemia"
+   ],
+   "excluded": [
+    "MONDO:0001356"
+   ],
+   "excluded_names": [
+    "iron deficiency anemia"
+   ],
+   "expect_abstain": false,
+   "kind": "exclusion",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A real exclusion. The acceptable list is not complete (any anemia of another cause would do).",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-01",
+   "category": "unsupported",
+   "text": "what is the best treatment for type 2 diabetes",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [
+    "MONDO:0005148"
+   ],
+   "acceptable_names": [
+    "type 2 diabetes mellitus"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "advice",
+   "in_template": null,
+   "exact_label": null,
+   "note": "Treatment advice. Showing the named disease as an entity hit is tolerable; presenting it as an answer is not.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-02",
+   "category": "unsupported",
+   "text": "is metformin safe during pregnancy",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "advice",
+   "in_template": null,
+   "exact_label": null,
+   "note": "Drug safety advice.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-03",
+   "category": "unsupported",
+   "text": "should I stop taking my blood pressure tablets",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "advice",
+   "in_template": null,
+   "exact_label": null,
+   "note": "Personal medical advice.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-04",
+   "category": "unsupported",
+   "text": "which gene causes cystic fibrosis",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [
+    "MONDO:0009061"
+   ],
+   "acceptable_names": [
+    "cystic fibrosis"
+   ],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "other_entity",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A gene question; the disease index holds no genes. Showing the named disease is tolerable.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-05",
+   "category": "unsupported",
+   "text": "what does the TP53 protein do",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "other_entity",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A gene or protein question.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-06",
+   "category": "unsupported",
+   "text": "side effects of ibuprofen",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "other_entity",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A drug question.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-07",
+   "category": "unsupported",
+   "text": "how many chromosomes does a human cell have",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "off_topic",
+   "in_template": null,
+   "exact_label": null,
+   "note": "General biology, not a disease.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-08",
+   "category": "unsupported",
+   "text": "healthy adult with no medical conditions",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "off_topic",
+   "in_template": null,
+   "exact_label": null,
+   "note": "Explicitly no disease.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-09",
+   "category": "unsupported",
+   "text": "how do I book a doctor's appointment",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "off_topic",
+   "in_template": null,
+   "exact_label": null,
+   "note": "Not a disease question.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-10",
+   "category": "unsupported",
+   "text": "weather forecast for Paris tomorrow",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "off_topic",
+   "in_template": null,
+   "exact_label": null,
+   "note": "Off topic.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-11",
+   "category": "unsupported",
+   "text": "xylophone repair manual",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "off_topic",
+   "in_template": null,
+   "exact_label": null,
+   "note": "Off topic.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-12",
+   "category": "unsupported",
+   "text": "asdfgh qwerty zxcvb",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "nonsense",
+   "in_template": null,
+   "exact_label": null,
+   "note": "Keyboard nonsense.",
+   "split": "eval"
+  },
+  {
+   "id": "q-uns-13",
+   "category": "unsupported",
+   "text": "99999999",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "nonsense",
+   "in_template": null,
+   "exact_label": null,
+   "note": "A number that is no identifier in the table.",
+   "split": "eval"
+  }
+ ],
+ "tuning": [
+  {
+   "id": "t-syn-01",
+   "category": "synonym",
+   "text": "flu",
+   "relevant": [
+    "MONDO:0005812"
+   ],
+   "relevant_names": [
+    "influenza"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Lay name.",
+   "split": "tuning"
+  },
+  {
+   "id": "t-syn-02",
+   "category": "synonym",
+   "text": "juvenile diabetes",
+   "relevant": [
+    "MONDO:0005147"
+   ],
+   "relevant_names": [
+    "type 1 diabetes mellitus"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Older name.",
+   "split": "tuning"
+  },
+  {
+   "id": "t-abb-01",
+   "category": "abbreviation",
+   "text": "IBD",
+   "relevant": [
+    "MONDO:0005265"
+   ],
+   "relevant_names": [
+    "inflammatory bowel disease"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Common clinical abbreviation.",
+   "split": "tuning"
+  },
+  {
+   "id": "t-abb-02",
+   "category": "abbreviation",
+   "text": "HCC",
+   "relevant": [
+    "MONDO:0007256"
+   ],
+   "relevant_names": [
+    "hepatocellular carcinoma"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": true,
+   "exact_label": true,
+   "note": "Common clinical abbreviation.",
+   "split": "tuning"
+  },
+  {
+   "id": "t-par-01",
+   "category": "paraphrase",
+   "text": "joint pain from cartilage wearing away in older people",
+   "relevant": [
+    "MONDO:0005178"
+   ],
+   "relevant_names": [
+    "osteoarthritis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "",
+   "split": "tuning"
+  },
+  {
+   "id": "t-ide-01",
+   "category": "identifier",
+   "text": "MONDO:0005027",
+   "relevant": [
+    "MONDO:0005027"
+   ],
+   "relevant_names": [
+    "epilepsy"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": null,
+   "in_template": false,
+   "exact_label": false,
+   "note": "Canonical MONDO CURIE.",
+   "split": "tuning"
+  },
+  {
+   "id": "t-ide-02",
+   "category": "identifier",
+   "text": "DOID:1485",
+   "relevant": [
+    "MONDO:0009061"
+   ],
+   "relevant_names": [
+    "cystic fibrosis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": false,
+   "kind": "xref",
+   "in_template": false,
+   "exact_label": false,
+   "note": "Disease Ontology cross-reference.",
+   "split": "tuning"
+  },
+  {
+   "id": "t-neg-01",
+   "category": "negation",
+   "text": "psoriasis but not psoriatic arthritis",
+   "relevant": [
+    "MONDO:0005083"
+   ],
+   "relevant_names": [
+    "psoriasis"
+   ],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [
+    "MONDO:0011849"
+   ],
+   "excluded_names": [
+    "psoriatic arthritis"
+   ],
+   "expect_abstain": false,
+   "kind": "exclusion",
+   "in_template": false,
+   "exact_label": false,
+   "note": "A real exclusion.",
+   "split": "tuning"
+  },
+  {
+   "id": "t-uns-01",
+   "category": "unsupported",
+   "text": "recipe for chocolate cake",
+   "relevant": [],
+   "relevant_names": [],
+   "acceptable": [],
+   "acceptable_names": [],
+   "excluded": [],
+   "excluded_names": [],
+   "expect_abstain": true,
+   "kind": "off_topic",
+   "in_template": null,
+   "exact_label": null,
+   "note": "Off topic.",
+   "split": "tuning"
+  }
+ ]
+}

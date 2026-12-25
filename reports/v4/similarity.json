@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T08:37:59+00:00",
+ "generated": "2026-12-23T19:07:32+00:00",
  "k": 20,
  "diseases": 22890,
  "layers": [
@@ -11,6 +11,10 @@
    "diseases_with_data": 22890,
    "diseases": 22890,
    "pairs": 332855,
+   "absent_means": "absent",
+   "outside_table": "unknown",
+   "cutoff": null,
+   "table_pairs": null,
    "measure": "cosine",
    "normalisation": "percentile",
    "model_id": "NeuML/pubmedbert-base-embeddings",
@@ -28,6 +32,10 @@
    "diseases_with_data": 22890,
    "diseases": 22890,
    "pairs": 330735,
+   "absent_means": "absent",
+   "outside_table": "unknown",
+   "cutoff": null,
+   "table_pairs": null,
    "measure": "cosine",
    "normalisation": "percentile",
    "model_id": "cambridgeltl/SapBERT-from-PubMedBERT-fulltext",
@@ -45,6 +53,10 @@
    "diseases_with_data": 22890,
    "diseases": 22890,
    "pairs": 347996,
+   "absent_means": "absent",
+   "outside_table": "unknown",
+   "cutoff": null,
+   "table_pairs": null,
    "measure": "cosine",
    "normalisation": "percentile",
    "model_id": "dig/tfidf-svd",
@@ -62,6 +74,10 @@
    "diseases_with_data": 22890,
    "diseases": 22890,
    "pairs": 168100,
+   "absent_means": "absent",
+   "outside_table": "unknown",
+   "cutoff": null,
+   "table_pairs": null,
    "measure": "Jaccard",
    "normalisation": "percentile",
    "min_shared": 2,
@@ -76,6 +92,10 @@
    "diseases_with_data": 7014,
    "diseases": 22890,
    "pairs": 19570,
+   "absent_means": "unknown",
+   "outside_table": "zero",
+   "cutoff": 1.0,
+   "table_pairs": 19850,
    "measure": "edge weight",
    "normalisation": "percentile",
    "source": "reports/netsci/projection_genes.parquet",
@@ -91,6 +111,10 @@
    "diseases_with_data": 622,
    "diseases": 22890,
    "pairs": 814,
+   "absent_means": "unknown",
+   "outside_table": "below_cutoff",
+   "cutoff": 0.3,
+   "table_pairs": 814,
    "measure": "edge weight",
    "normalisation": "percentile",
    "source": "reports/netsci/projection_gwas.parquet",
@@ -106,6 +130,10 @@
    "diseases_with_data": 9991,
    "diseases": 22890,
    "pairs": 83949,
+   "absent_means": "unknown",
+   "outside_table": "below_cutoff",
+   "cutoff": 0.3,
+   "table_pairs": 130892,
    "measure": "edge weight",
    "normalisation": "percentile",
    "source": "reports/netsci/projection_symptoms.parquet",
@@ -121,6 +149,10 @@
    "diseases_with_data": 1137,
    "diseases": 22890,
    "pairs": 9036,
+   "absent_means": "unknown",
+   "outside_table": "zero",
+   "cutoff": 1.0,
+   "table_pairs": 13001,
    "measure": "edge weight",
    "normalisation": "percentile",
    "source": "reports/netsci/projection_drugs.parquet",
@@ -136,6 +168,10 @@
    "diseases_with_data": 8007,
    "diseases": 22890,
    "pairs": 84705,
+   "absent_means": "unknown",
+   "outside_table": "below_cutoff",
+   "cutoff": 0.3,
+   "table_pairs": 154808,
    "measure": "edge weight",
    "normalisation": "percentile",
    "source": "reports/netsci/projection_pathways.parquet",
@@ -493,6 +529,7 @@
      "C": 38591,
      "D": 242334
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 71635,
      "semantic": 261220,
@@ -506,11 +543,12 @@
     "pairs": 81874,
     "diseases_with_both": 7014,
     "by_quadrant": {
-     "A": 4796,
-     "B": 35779,
-     "C": 14774,
-     "D": 26525
+     "A": 4804,
+     "B": 35771,
+     "C": 14785,
+     "D": 26514
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 5011,
      "semantic": 57304,
@@ -518,7 +556,7 @@
      "background": 5000
     },
     "background_spearman": null,
-    "approximate_pairs": 62304
+    "approximate_pairs": 0
    },
    "gwas": {
     "pairs": 6721,
@@ -529,6 +567,7 @@
      "C": 308,
      "D": 5845
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 260,
      "semantic": 907,
@@ -536,61 +575,64 @@
      "background": 5000
     },
     "background_spearman": null,
-    "approximate_pairs": 5907
+    "approximate_pairs": 0
    },
    "phenotypes": {
     "pairs": 176515,
     "diseases_with_both": 9991,
     "by_quadrant": {
-     "A": 15593,
-     "B": 52131,
-     "C": 22810,
-     "D": 85981
+     "A": 17928,
+     "B": 49796,
+     "C": 22888,
+     "D": 85903
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 17566,
      "semantic": 87566,
      "network": 66383,
      "background": 5000
     },
-    "background_spearman": null,
-    "approximate_pairs": 92566
+    "background_spearman": 0.03484187550843493,
+    "approximate_pairs": 0
    },
    "drugs": {
     "pairs": 15904,
     "diseases_with_both": 1137,
     "by_quadrant": {
-     "A": 684,
-     "B": 656,
-     "C": 8352,
-     "D": 6212
+     "A": 723,
+     "B": 617,
+     "C": 8411,
+     "D": 6153
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 1107,
      "semantic": 1868,
      "network": 7929,
      "background": 5000
     },
-    "background_spearman": null,
-    "approximate_pairs": 6868
+    "background_spearman": 0.03743960076773139,
+    "approximate_pairs": 0
    },
    "pathways": {
     "pairs": 149141,
     "diseases_with_both": 8007,
     "by_quadrant": {
-     "A": 5604,
-     "B": 34408,
-     "C": 31928,
-     "D": 77201
+     "A": 6131,
+     "B": 33881,
+     "C": 32011,
+     "D": 77118
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 8365,
      "semantic": 59436,
      "network": 76340,
      "background": 5000
     },
-    "background_spearman": null,
-    "approximate_pairs": 64436
+    "background_spearman": 0.015906165585671827,
+    "approximate_pairs": 0
    }
   },
   "semantic_sapbert": {
@@ -603,6 +645,7 @@
      "C": 43688,
      "D": 239148
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 68947,
      "semantic": 261788,
@@ -616,11 +659,12 @@
     "pairs": 79091,
     "diseases_with_both": 7014,
     "by_quadrant": {
-     "A": 4753,
-     "B": 36367,
-     "C": 14817,
-     "D": 23154
+     "A": 4763,
+     "B": 36357,
+     "C": 14825,
+     "D": 23146
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 5173,
      "semantic": 54521,
@@ -628,7 +672,7 @@
      "background": 5000
     },
     "background_spearman": null,
-    "approximate_pairs": 59521
+    "approximate_pairs": 0
    },
    "gwas": {
     "pairs": 6610,
@@ -639,6 +683,7 @@
      "C": 343,
      "D": 5943
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 255,
      "semantic": 796,
@@ -646,61 +691,64 @@
      "background": 5000
     },
     "background_spearman": null,
-    "approximate_pairs": 5796
+    "approximate_pairs": 0
    },
    "phenotypes": {
     "pairs": 176706,
     "diseases_with_both": 9991,
     "by_quadrant": {
-     "A": 13698,
-     "B": 60167,
-     "C": 24705,
-     "D": 78136
+     "A": 15834,
+     "B": 58031,
+     "C": 24810,
+     "D": 78031
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 17396,
      "semantic": 87757,
      "network": 66553,
      "background": 5000
     },
-    "background_spearman": null,
-    "approximate_pairs": 92757
+    "background_spearman": 0.0414827091282148,
+    "approximate_pairs": 0
    },
    "drugs": {
     "pairs": 15569,
     "diseases_with_both": 1137,
     "by_quadrant": {
-     "A": 474,
-     "B": 322,
-     "C": 8562,
-     "D": 6211
+     "A": 497,
+     "B": 299,
+     "C": 8626,
+     "D": 6147
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 1002,
      "semantic": 1533,
      "network": 8034,
      "background": 5000
     },
-    "background_spearman": null,
-    "approximate_pairs": 6533
+    "background_spearman": 0.03699167720663066,
+    "approximate_pairs": 0
    },
    "pathways": {
     "pairs": 145700,
     "diseases_with_both": 8007,
     "by_quadrant": {
-     "A": 5758,
-     "B": 35941,
-     "C": 31774,
-     "D": 72227
+     "A": 6188,
+     "B": 35511,
+     "C": 31908,
+     "D": 72093
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 8602,
      "semantic": 55995,
      "network": 76103,
      "background": 5000
     },
-    "background_spearman": null,
-    "approximate_pairs": 60995
+    "background_spearman": 0.0032481122510092577,
+    "approximate_pairs": 0
    }
   },
   "semantic_tfidf": {
@@ -713,6 +761,7 @@
      "C": 58342,
      "D": 265780
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 33794,
      "semantic": 314202,
@@ -726,11 +775,12 @@
     "pairs": 81929,
     "diseases_with_both": 7014,
     "by_quadrant": {
-     "A": 1313,
-     "B": 31617,
-     "C": 18257,
-     "D": 30742
+     "A": 1315,
+     "B": 31615,
+     "C": 18263,
+     "D": 30736
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 2091,
      "semantic": 57359,
@@ -738,7 +788,7 @@
      "background": 5000
     },
     "background_spearman": null,
-    "approximate_pairs": 62359
+    "approximate_pairs": 0
    },
    "gwas": {
     "pairs": 6804,
@@ -749,6 +799,7 @@
      "C": 371,
      "D": 5809
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 95,
      "semantic": 990,
@@ -756,61 +807,64 @@
      "background": 5000
     },
     "background_spearman": null,
-    "approximate_pairs": 5990
+    "approximate_pairs": 0
    },
    "phenotypes": {
     "pairs": 181130,
     "diseases_with_both": 9991,
     "by_quadrant": {
-     "A": 9134,
-     "B": 45225,
-     "C": 29269,
-     "D": 97502
+     "A": 11194,
+     "B": 43165,
+     "C": 29430,
+     "D": 97341
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 10897,
      "semantic": 92181,
      "network": 73052,
      "background": 5000
     },
-    "background_spearman": null,
-    "approximate_pairs": 97181
+    "background_spearman": 0.05560461455662563,
+    "approximate_pairs": 0
    },
    "drugs": {
     "pairs": 16262,
     "diseases_with_both": 1137,
     "by_quadrant": {
-     "A": 305,
-     "B": 964,
-     "C": 8731,
-     "D": 6262
+     "A": 323,
+     "B": 946,
+     "C": 8807,
+     "D": 6186
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 411,
      "semantic": 2226,
      "network": 8625,
      "background": 5000
     },
-    "background_spearman": null,
-    "approximate_pairs": 7226
+    "background_spearman": 0.016743945015118368,
+    "approximate_pairs": 0
    },
    "pathways": {
     "pairs": 148947,
     "diseases_with_both": 8007,
     "by_quadrant": {
-     "A": 3050,
-     "B": 29378,
-     "C": 34482,
-     "D": 82037
+     "A": 3432,
+     "B": 28996,
+     "C": 34533,
+     "D": 81986
     },
+    "unresolved_pairs": 0,
     "by_origin": {
      "both": 4392,
      "semantic": 59242,
      "network": 80313,
      "background": 5000
     },
-    "background_spearman": null,
-    "approximate_pairs": 64242
+    "background_spearman": 0.007309178923612763,
+    "approximate_pairs": 0
    }
   }
  },

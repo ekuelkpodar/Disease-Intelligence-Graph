@@ -1,0 +1,1 @@
+{"schema":"dig-pairs/1","ids_digest":"af82aec8ea820c216dfccdc616135ad49b3e8ff4507b2c76024837a9e2825a85","key":"genes","synthetic":true,"kind":"table","outside_table":"zero","cutoff":1.0,"indptr":[0,1,2,2,2,3,3,3,3,4,4,4,4],"nbr":[1,2,9,9],"w":[2.0,1.0,1.0,3.0]}

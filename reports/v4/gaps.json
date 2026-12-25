@@ -1,0 +1,599 @@
+{
+ "schema": "dig-gaps/1",
+ "generated": "2026-12-24T05:07:43+00:00",
+ "synthetic": false,
+ "diseases": 22890,
+ "biological_layers": [
+  "drugs",
+  "genes",
+  "gwas",
+  "pathways",
+  "phenotypes"
+ ],
+ "layers": [
+  {
+   "key": "drugs",
+   "label": "Shared approved drugs",
+   "evidence": "curated",
+   "class": "biological",
+   "absent_means": "unknown",
+   "with_data": 1137
+  },
+  {
+   "key": "genes",
+   "label": "Shared causal genes",
+   "evidence": "curated",
+   "class": "biological",
+   "absent_means": "unknown",
+   "with_data": 7014
+  },
+  {
+   "key": "gwas",
+   "label": "Shared GWAS genes",
+   "evidence": "statistical",
+   "class": "biological",
+   "absent_means": "unknown",
+   "with_data": 622
+  },
+  {
+   "key": "ontology",
+   "label": "MONDO ancestry",
+   "evidence": "ontology",
+   "class": "ontology",
+   "absent_means": "absent",
+   "with_data": 22890
+  },
+  {
+   "key": "pathways",
+   "label": "Shared pathways",
+   "evidence": "curated",
+   "class": "biological",
+   "absent_means": "unknown",
+   "with_data": 8007
+  },
+  {
+   "key": "phenotypes",
+   "label": "Shared phenotypes",
+   "evidence": "mixed",
+   "class": "biological",
+   "absent_means": "unknown",
+   "with_data": 9991
+  },
+  {
+   "key": "semantic_pubmedbert",
+   "label": "Text similarity (pubmedbert)",
+   "evidence": "semantic_similarity",
+   "class": "text",
+   "absent_means": "absent",
+   "with_data": 22890
+  },
+  {
+   "key": "semantic_sapbert",
+   "label": "Text similarity (sapbert)",
+   "evidence": "semantic_similarity",
+   "class": "text",
+   "absent_means": "absent",
+   "with_data": 22890
+  },
+  {
+   "key": "semantic_tfidf",
+   "label": "Text similarity (tfidf)",
+   "evidence": "semantic_similarity",
+   "class": "text",
+   "absent_means": "absent",
+   "with_data": 22890
+  }
+ ],
+ "attention": {
+  "status": "available",
+  "source": "PubTator3 disease annotations (NCBI), MeSH/OMIM mapped to MONDO",
+  "denominators": {
+   "diseases": 22890,
+   "with_a_mapped_count": 8790,
+   "no_mapped_count": 14100,
+   "not_in_attention_table": 0,
+   "count_shared_with_another_disease": 0
+  },
+  "notes": [
+   "A count of 0 means no PubTator concept is mapped to this MONDO class: a mapping gap, not a measured zero.",
+   "A shared count belongs to a concept that several MONDO classes map to, so it over-counts each of them.",
+   "Gene counts are curated causal and GWAS (L2G >= 0.5) genes from the v2 attention analysis."
+  ]
+ },
+ "by_number_of_biological_layers": {
+  "0": 10167,
+  "1": 4042,
+  "2": 3526,
+  "3": 4964,
+  "4": 170,
+  "5": 21
+ },
+ "families": [
+  {
+   "family": "auditory_ent",
+   "diseases": 329,
+   "with_no_biological_layer": 89,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 5,
+    "genes": 147,
+    "gwas": 15,
+    "ontology": 329,
+    "pathways": 136,
+    "phenotypes": 216,
+    "semantic_pubmedbert": 329,
+    "semantic_sapbert": 329,
+    "semantic_tfidf": 329
+   },
+   "no_mapped_paper_count": 157,
+   "median_papers_among_counted": 89.0
+  },
+  {
+   "family": "breast",
+   "diseases": 25,
+   "with_no_biological_layer": 17,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 2,
+    "genes": 2,
+    "gwas": 0,
+    "ontology": 25,
+    "pathways": 5,
+    "phenotypes": 4,
+    "semantic_pubmedbert": 25,
+    "semantic_sapbert": 25,
+    "semantic_tfidf": 25
+   },
+   "no_mapped_paper_count": 19,
+   "median_papers_among_counted": 8210.0
+  },
+  {
+   "family": "cancer_or_benign_tumor",
+   "diseases": 4697,
+   "with_no_biological_layer": 3755,
+   "with_all_biological_layers": 13,
+   "by_layer": {
+    "drugs": 272,
+    "genes": 400,
+    "gwas": 167,
+    "ontology": 4697,
+    "pathways": 592,
+    "phenotypes": 500,
+    "semantic_pubmedbert": 4697,
+    "semantic_sapbert": 4697,
+    "semantic_tfidf": 4697
+   },
+   "no_mapped_paper_count": 3962,
+   "median_papers_among_counted": 3882.0
+  },
+  {
+   "family": "cardiovascular",
+   "diseases": 1142,
+   "with_no_biological_layer": 449,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 77,
+    "genes": 420,
+    "gwas": 48,
+    "ontology": 1142,
+    "pathways": 478,
+    "phenotypes": 519,
+    "semantic_pubmedbert": 1142,
+    "semantic_sapbert": 1142,
+    "semantic_tfidf": 1142
+   },
+   "no_mapped_paper_count": 642,
+   "median_papers_among_counted": 1092.5
+  },
+  {
+   "family": "connective_tissue",
+   "diseases": 89,
+   "with_no_biological_layer": 30,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 3,
+    "genes": 37,
+    "gwas": 0,
+    "ontology": 89,
+    "pathways": 41,
+    "phenotypes": 31,
+    "semantic_pubmedbert": 89,
+    "semantic_sapbert": 89,
+    "semantic_tfidf": 89
+   },
+   "no_mapped_paper_count": 62,
+   "median_papers_among_counted": 2392.0
+  },
+  {
+   "family": "developmental",
+   "diseases": 656,
+   "with_no_biological_layer": 118,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 2,
+    "genes": 231,
+    "gwas": 0,
+    "ontology": 656,
+    "pathways": 222,
+    "phenotypes": 492,
+    "semantic_pubmedbert": 656,
+    "semantic_sapbert": 656,
+    "semantic_tfidf": 656
+   },
+   "no_mapped_paper_count": 358,
+   "median_papers_among_counted": 85.5
+  },
+  {
+   "family": "digestive",
+   "diseases": 277,
+   "with_no_biological_layer": 144,
+   "with_all_biological_layers": 1,
+   "by_layer": {
+    "drugs": 25,
+    "genes": 44,
+    "gwas": 17,
+    "ontology": 277,
+    "pathways": 84,
+    "phenotypes": 83,
+    "semantic_pubmedbert": 277,
+    "semantic_sapbert": 277,
+    "semantic_tfidf": 277
+   },
+   "no_mapped_paper_count": 149,
+   "median_papers_among_counted": 5932.0
+  },
+  {
+   "family": "endocrine",
+   "diseases": 764,
+   "with_no_biological_layer": 224,
+   "with_all_biological_layers": 1,
+   "by_layer": {
+    "drugs": 64,
+    "genes": 316,
+    "gwas": 41,
+    "ontology": 764,
+    "pathways": 375,
+    "phenotypes": 424,
+    "semantic_pubmedbert": 764,
+    "semantic_sapbert": 764,
+    "semantic_tfidf": 764
+   },
+   "no_mapped_paper_count": 418,
+   "median_papers_among_counted": 755.5
+  },
+  {
+   "family": "genetic_other",
+   "diseases": 1804,
+   "with_no_biological_layer": 765,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 4,
+    "genes": 335,
+    "gwas": 5,
+    "ontology": 1804,
+    "pathways": 390,
+    "phenotypes": 962,
+    "semantic_pubmedbert": 1804,
+    "semantic_sapbert": 1804,
+    "semantic_tfidf": 1804
+   },
+   "no_mapped_paper_count": 984,
+   "median_papers_among_counted": 103.0
+  },
+  {
+   "family": "hematologic",
+   "diseases": 386,
+   "with_no_biological_layer": 109,
+   "with_all_biological_layers": 1,
+   "by_layer": {
+    "drugs": 27,
+    "genes": 202,
+    "gwas": 12,
+    "ontology": 386,
+    "pathways": 235,
+    "phenotypes": 201,
+    "semantic_pubmedbert": 386,
+    "semantic_sapbert": 386,
+    "semantic_tfidf": 386
+   },
+   "no_mapped_paper_count": 203,
+   "median_papers_among_counted": 561.0
+  },
+  {
+   "family": "immune",
+   "diseases": 883,
+   "with_no_biological_layer": 303,
+   "with_all_biological_layers": 1,
+   "by_layer": {
+    "drugs": 67,
+    "genes": 286,
+    "gwas": 23,
+    "ontology": 883,
+    "pathways": 414,
+    "phenotypes": 456,
+    "semantic_pubmedbert": 883,
+    "semantic_sapbert": 883,
+    "semantic_tfidf": 883
+   },
+   "no_mapped_paper_count": 531,
+   "median_papers_among_counted": 883.0
+  },
+  {
+   "family": "infectious",
+   "diseases": 1064,
+   "with_no_biological_layer": 780,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 170,
+    "genes": 9,
+    "gwas": 34,
+    "ontology": 1064,
+    "pathways": 95,
+    "phenotypes": 110,
+    "semantic_pubmedbert": 1064,
+    "semantic_sapbert": 1064,
+    "semantic_tfidf": 1064
+   },
+   "no_mapped_paper_count": 517,
+   "median_papers_among_counted": 4112.0
+  },
+  {
+   "family": "integumentary",
+   "diseases": 765,
+   "with_no_biological_layer": 248,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 31,
+    "genes": 275,
+    "gwas": 24,
+    "ontology": 765,
+    "pathways": 322,
+    "phenotypes": 429,
+    "semantic_pubmedbert": 765,
+    "semantic_sapbert": 765,
+    "semantic_tfidf": 765
+   },
+   "no_mapped_paper_count": 405,
+   "median_papers_among_counted": 324.0
+  },
+  {
+   "family": "metabolic",
+   "diseases": 1379,
+   "with_no_biological_layer": 314,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 72,
+    "genes": 686,
+    "gwas": 22,
+    "ontology": 1379,
+    "pathways": 899,
+    "phenotypes": 851,
+    "semantic_pubmedbert": 1379,
+    "semantic_sapbert": 1379,
+    "semantic_tfidf": 1379
+   },
+   "no_mapped_paper_count": 789,
+   "median_papers_among_counted": 452.5
+  },
+  {
+   "family": "mouth",
+   "diseases": 33,
+   "with_no_biological_layer": 24,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 1,
+    "genes": 0,
+    "gwas": 2,
+    "ontology": 33,
+    "pathways": 3,
+    "phenotypes": 3,
+    "semantic_pubmedbert": 33,
+    "semantic_sapbert": 33,
+    "semantic_tfidf": 33
+   },
+   "no_mapped_paper_count": 9,
+   "median_papers_among_counted": 3286.5
+  },
+  {
+   "family": "musculoskeletal",
+   "diseases": 1494,
+   "with_no_biological_layer": 451,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 40,
+    "genes": 610,
+    "gwas": 34,
+    "ontology": 1494,
+    "pathways": 641,
+    "phenotypes": 871,
+    "semantic_pubmedbert": 1494,
+    "semantic_sapbert": 1494,
+    "semantic_tfidf": 1494
+   },
+   "no_mapped_paper_count": 748,
+   "median_papers_among_counted": 232.5
+  },
+  {
+   "family": "nervous_system",
+   "diseases": 4346,
+   "with_no_biological_layer": 1087,
+   "with_all_biological_layers": 2,
+   "by_layer": {
+    "drugs": 116,
+    "genes": 2300,
+    "gwas": 45,
+    "ontology": 4346,
+    "pathways": 2269,
+    "phenotypes": 2721,
+    "semantic_pubmedbert": 4346,
+    "semantic_sapbert": 4346,
+    "semantic_tfidf": 4346
+   },
+   "no_mapped_paper_count": 2525,
+   "median_papers_among_counted": 136.0
+  },
+  {
+   "family": "nutritional",
+   "diseases": 24,
+   "with_no_biological_layer": 14,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 6,
+    "genes": 1,
+    "gwas": 5,
+    "ontology": 24,
+    "pathways": 6,
+    "phenotypes": 0,
+    "semantic_pubmedbert": 24,
+    "semantic_sapbert": 24,
+    "semantic_tfidf": 24
+   },
+   "no_mapped_paper_count": 6,
+   "median_papers_among_counted": 6082.5
+  },
+  {
+   "family": "other",
+   "diseases": 164,
+   "with_no_biological_layer": 128,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 11,
+    "genes": 5,
+    "gwas": 7,
+    "ontology": 164,
+    "pathways": 17,
+    "phenotypes": 15,
+    "semantic_pubmedbert": 164,
+    "semantic_sapbert": 164,
+    "semantic_tfidf": 164
+   },
+   "no_mapped_paper_count": 126,
+   "median_papers_among_counted": 8269.0
+  },
+  {
+   "family": "psychiatric",
+   "diseases": 269,
+   "with_no_biological_layer": 178,
+   "with_all_biological_layers": 1,
+   "by_layer": {
+    "drugs": 39,
+    "genes": 11,
+    "gwas": 29,
+    "ontology": 269,
+    "pathways": 61,
+    "phenotypes": 33,
+    "semantic_pubmedbert": 269,
+    "semantic_sapbert": 269,
+    "semantic_tfidf": 269
+   },
+   "no_mapped_paper_count": 126,
+   "median_papers_among_counted": 8016.0
+  },
+  {
+   "family": "reproductive",
+   "diseases": 338,
+   "with_no_biological_layer": 126,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 17,
+    "genes": 87,
+    "gwas": 15,
+    "ontology": 338,
+    "pathways": 88,
+    "phenotypes": 166,
+    "semantic_pubmedbert": 338,
+    "semantic_sapbert": 338,
+    "semantic_tfidf": 338
+   },
+   "no_mapped_paper_count": 231,
+   "median_papers_among_counted": 2454.0
+  },
+  {
+   "family": "respiratory",
+   "diseases": 401,
+   "with_no_biological_layer": 170,
+   "with_all_biological_layers": 1,
+   "by_layer": {
+    "drugs": 31,
+    "genes": 115,
+    "gwas": 28,
+    "ontology": 401,
+    "pathways": 115,
+    "phenotypes": 179,
+    "semantic_pubmedbert": 401,
+    "semantic_sapbert": 401,
+    "semantic_tfidf": 401
+   },
+   "no_mapped_paper_count": 220,
+   "median_papers_among_counted": 1720.0
+  },
+  {
+   "family": "syndromic",
+   "diseases": 525,
+   "with_no_biological_layer": 197,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 7,
+    "genes": 163,
+    "gwas": 0,
+    "ontology": 525,
+    "pathways": 163,
+    "phenotypes": 290,
+    "semantic_pubmedbert": 525,
+    "semantic_sapbert": 525,
+    "semantic_tfidf": 525
+   },
+   "no_mapped_paper_count": 303,
+   "median_papers_among_counted": 79.0
+  },
+  {
+   "family": "urinary",
+   "diseases": 390,
+   "with_no_biological_layer": 138,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 21,
+    "genes": 153,
+    "gwas": 14,
+    "ontology": 390,
+    "pathways": 173,
+    "phenotypes": 196,
+    "semantic_pubmedbert": 390,
+    "semantic_sapbert": 390,
+    "semantic_tfidf": 390
+   },
+   "no_mapped_paper_count": 233,
+   "median_papers_among_counted": 1254.0
+  },
+  {
+   "family": "visual",
+   "diseases": 646,
+   "with_no_biological_layer": 309,
+   "with_all_biological_layers": 0,
+   "by_layer": {
+    "drugs": 27,
+    "genes": 179,
+    "gwas": 35,
+    "ontology": 646,
+    "pathways": 183,
+    "phenotypes": 239,
+    "semantic_pubmedbert": 646,
+    "semantic_sapbert": 646,
+    "semantic_tfidf": 646
+   },
+   "no_mapped_paper_count": 377,
+   "median_papers_among_counted": 356.0
+  }
+ ],
+ "not_available": [
+  {
+   "what": "source diversity by database",
+   "reason": "needs the per-edge sources of the assembled graph, which this build did not have; the number of biological layers with data is shown instead and is a weaker thing"
+  },
+  {
+   "what": "age of evidence",
+   "reason": "the similarity layers carry no observation or publication dates, so nothing can be said about how old the evidence is"
+  }
+ ],
+ "reading": "Attention and coverage are different things. Few papers is not proof of novelty, no mapped paper count is not proof that a disease is unstudied, and a layer with data is not evidence strength."
+}

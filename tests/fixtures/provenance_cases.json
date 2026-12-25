@@ -1,0 +1,108 @@
+{
+ "synthetic": true,
+ "about": "Synthetic cases for dig-claim/1, read by tests/test_provenance.py. Every identifier, source name, effect and trial here is invented: none is a real record, paper, study or result. Evidence records are given without claim_id; the test adds the id of the case's claim.",
+ "claims": {
+  "gene": {"subject": "MONDO:9990001", "predicate": "ASSOCIATED_WITH_GENE", "object": "ENSG99900000001", "context": {}},
+  "gene_tissue": {"subject": "MONDO:9990001", "predicate": "ASSOCIATED_WITH_GENE", "object": "ENSG99900000001", "context": {"tissue": "UBERON:9990001"}}
+ },
+ "cases": {
+  "two_aggregators_one_study": {
+   "claim": "gene",
+   "evidence": [
+    {"evidence_type": "curated", "original_source": "Synthetic Journal Study", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-1", "publications": ["PMID: 99990001"], "source_url": "https://example.org/a/1"},
+    {"evidence_type": "curated", "original_source": "Synthetic Journal Study", "aggregator_chain": ["Synthetic DB B", "Synthetic DB A"], "record_id": "B-7", "publications": ["https://pubmed.ncbi.nlm.nih.gov/99990001/"], "source_url": "https://example.org/b/7"}
+   ],
+   "expect": {"records": 2, "independent_groups": 1, "groups_with_unknown_basis": 0, "repeated_citations": 1, "text": "2 records, 1 independent study, 0 of unknown basis"}
+  },
+  "five_records_two_studies_one_unknown": {
+   "claim": "gene",
+   "evidence": [
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-1", "publications": ["99990001"]},
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB B"], "record_id": "B-1", "publications": ["PMID:99990001", "doi:10.0000/SYNTHETIC.1"]},
+    {"evidence_type": "text_mined", "aggregator_chain": ["Synthetic DB C"], "record_id": "C-1", "publications": ["https://doi.org/10.0000/synthetic.1"]},
+    {"evidence_type": "statistical", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-2", "study_ids": ["synth-study-2"]},
+    {"evidence_type": "statistical", "aggregator_chain": ["Synthetic DB C"], "record_id": "C-2"}
+   ],
+   "expect": {"records": 5, "independent_groups": 2, "groups_with_unknown_basis": 1, "repeated_citations": 2, "text": "5 records, 2 independent studies, 1 of unknown basis"}
+  },
+  "disagree_different_populations": {
+   "claim": "gene",
+   "evidence": [
+    {"evidence_type": "statistical", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-3", "publications": ["PMID:99990003"], "population": "synthetic population X", "tissue": "blood", "measurement": "odds ratio", "effect": {"value": 1.4, "unit": "odds ratio", "direction": "increase"}, "uncertainty": {"kind": "ci95", "lo": 1.1, "hi": 1.8}},
+    {"evidence_type": "statistical", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-4", "publications": ["PMID:99990004"], "population": "synthetic population Y", "tissue": "blood", "measurement": "odds ratio", "effect": {"value": 0.7, "unit": "odds ratio", "direction": "decrease"}, "uncertainty": {"kind": "ci95", "lo": 0.5, "hi": 0.9}}
+   ],
+   "expect": {"kind": "different_contexts", "same_context": false, "differs_in": ["population"]}
+  },
+  "disagree_same_population": {
+   "claim": "gene",
+   "evidence": [
+    {"evidence_type": "statistical", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-3", "publications": ["PMID:99990003"], "population": "synthetic population X", "tissue": "blood", "measurement": "odds ratio", "effect": {"value": 1.4, "unit": "odds ratio", "direction": "increase"}},
+    {"evidence_type": "statistical", "aggregator_chain": ["Synthetic DB B"], "record_id": "B-5", "publications": ["PMID:99990005"], "population": "synthetic population X", "tissue": "blood", "measurement": "odds ratio", "effect": {"value": 0.7, "unit": "odds ratio", "direction": "decrease"}}
+   ],
+   "expect": {"kind": "contradiction", "same_context": true, "differs_in": []}
+  },
+  "disagree_context_unknown": {
+   "claim": "gene",
+   "evidence": [
+    {"evidence_type": "statistical", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-3", "publications": ["PMID:99990003"], "population": "synthetic population X", "effect": {"direction": "increase"}},
+    {"evidence_type": "statistical", "aggregator_chain": ["Synthetic DB B"], "record_id": "B-5", "publications": ["PMID:99990005"], "effect": {"direction": "decrease"}}
+   ],
+   "expect": {"kind": "context_unknown", "same_context": "unknown", "differs_in": []}
+  },
+  "retraction": {
+   "claim": "gene",
+   "evidence": [
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-6", "publications": ["PMID:99990006"], "review_status": "retracted"},
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB B"], "record_id": "B-6", "publications": ["PMID:99990006"], "review_status": "reviewed"},
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB B"], "record_id": "B-8", "publications": ["PMID:99990008"], "review_status": "reviewed"},
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB C"], "record_id": "C-9", "publications": ["PMID:99990009"], "review_status": "withdrawn"}
+   ],
+   "expect": {"records_listed": 4, "records": 1, "independent_groups": 1, "retracted_reasons": {"A-6": "record", "B-6": "same_study_retracted", "C-9": "record"}}
+  },
+  "ambiguous_mapping_and_missing_url": {
+   "claim": "gene",
+   "evidence": [
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-10", "publications": ["PMID:99990010"], "mapping_justification": "semapv:UnspecifiedMatching", "mapping_ambiguous": true, "source_url": "https://example.org/a/10"},
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB B"], "record_id": "B-11", "publications": ["PMID:99990011"], "mapping_justification": "semapv:ManualMappingCuration", "mapping_ambiguous": false},
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB C"], "record_id": "C-12", "publications": ["PMID:99990012"]}
+   ],
+   "expect": {"ambiguous_mappings": 1, "mappings_unknown": 1, "missing_source_url": 2}
+  },
+  "local_only": {
+   "claim": "gene",
+   "evidence": [
+    {"evidence_type": "curated", "aggregator_chain": ["Synthetic DB A"], "record_id": "A-13", "publications": ["PMID:99990013"]},
+    {"evidence_type": "curated", "aggregator_chain": ["CTD"], "record_id": "SYNTHETIC-LOCAL-ROW-14", "publications": ["PMID:99990014"]},
+    {"evidence_type": "statistical", "original_source": "FinnGen", "aggregator_chain": ["Synthetic DB B", "FinnGen"], "record_id": "SYNTHETIC-LOCAL-ROW-15", "study_ids": ["SYNTHETIC-LOCAL-STUDY-15"]}
+   ],
+   "expect": {"records": 1, "local_only_withheld": 2, "must_not_appear": ["SYNTHETIC-LOCAL-ROW-14", "SYNTHETIC-LOCAL-ROW-15", "SYNTHETIC-LOCAL-STUDY-15", "99990014", "CTD", "FinnGen"]}
+  }
+ },
+ "hypotheses": {
+  "two_of_two_two_unavailable": {
+   "disease": "MONDO:9990002", "drug": "CHEMBL99900001", "disease_name": "synthetic disease", "drug_name": "SYNTHETIC DRUG",
+   "n_targets": 3, "d_c": 1.0, "z": -4.2, "approved": false, "approved_in_lineage": true, "in_trials": false,
+   "label": "hypothesis, not a recommendation", "method": "Guney 2016 network proximity (closest, z vs degree-matched null)",
+   "z_string": -4.5, "z_huri": null, "z_bioplex": -3.1, "z_consensus": null,
+   "n_networks_tested": 2, "n_networks_supporting": 2, "direction_label": "direction_unknown",
+   "trials_failed_efficacy": 1, "trial_ids": ["NCT99999001"], "an_unexpected_column": "SYNTHETIC-SHOULD-NOT-BE-ECHOED"
+  },
+  "two_of_four": {
+   "disease": "MONDO:9990003", "drug": "CHEMBL99900002", "disease_name": "another synthetic disease", "drug_name": "SYNTHETIC DRUG 2",
+   "n_targets": 5, "z": -3.3, "approved_in_lineage": false, "in_trials": true,
+   "method": "Guney 2016 network proximity (closest, z vs degree-matched null)",
+   "z_string": -3.5, "z_huri": -0.2, "z_bioplex": -2.9, "z_consensus": 0.4,
+   "n_networks_tested": 4, "n_networks_supporting": 2, "direction_label": "likely_harmful",
+   "contraindicated_in_lineage": false, "contraindications": [], "target_safety_events": 0, "target_safety_examples": []
+  }
+ },
+ "novelty": {
+  "two_of_two_two_unavailable": {"drug": "CHEMBL99900001", "disease": "MONDO:9990002", "n_targets": 3, "n_targets_with_papers": 3, "target_papers_median": 120.0, "target_pct_median": 0.9, "least_studied_target": "ENSG99900000002", "least_studied_papers": 40, "least_studied_pct": 0.6, "n_targets_understudied": 0, "disease_papers": 0, "disease_pct": null}
+ },
+ "trials": {
+  "two_of_two_two_unavailable": {
+   "trials_failed_efficacy": 1, "trials_stopped_safety": 0, "trial_ids": ["NCT99999001"],
+   "stop_reasons": [{"trial_id": "NCT99999001", "category": "efficacy", "reason": "SYNTHETIC STOP REASON: futility at interim analysis", "phase": 2, "condition": "MONDO:9990009", "population": "synthetic adults"}]
+  }
+ }
+}

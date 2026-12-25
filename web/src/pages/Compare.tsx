@@ -12,6 +12,8 @@ import { diseaseGeneBasis, geneSymbols } from "../lib/genes";
 import { entityHref, href, pageOf, setParams, useRoute } from "../lib/router";
 import { CAT, divColor, fmt, pct } from "../lib/style";
 
+const WhyRelated = lazy(() => import("../components/WhyRelated"));
+
 const SigmaView = lazy(() => import("../components/SigmaView"));
 const MAX = 4;
 
@@ -54,6 +56,9 @@ export default function Compare() {
         Add at least two {ids.length ? `${kind}s` : "diseases or drugs"} to compare.</Empty>}
       {mixed && ids.length > 1 && <Empty>Compare works on diseases or on drugs, not a mix. Remove one to continue.</Empty>}
       {error ? <ErrorBox error={error} retry={retry} what="one of the selected entities" /> : null}
+      {ids.length === 2 && !mixed && kind === "disease" && (
+        <Suspense fallback={<Loading what="the comparison" />}><WhyRelated a={ids[0]} b={ids[1]} defaultOpen={false} /></Suspense>
+      )}
       {ids.length > 1 && !mixed && !data && !error && <Loading what="comparison" />}
       {ids.length > 1 && !mixed && data && (kind === "disease" ? <Diseases ds={data as Disease[]} /> : <Drugs ds={data as Drug[]} />)}
     </div>
