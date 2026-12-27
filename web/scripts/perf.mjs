@@ -68,14 +68,19 @@ const VIEWS = [
 ];
 const BUDGET_MS = 1000;   // docs/v3_plan.md: data rendered within 1,000 ms for every view
 
-const browser = await chromium.launch();
+// PW_CHROMIUM_PATH: an already-installed Chromium, as in playwright.config.ts and measure_compare.mjs
+const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 const results = {};
 for (const [name, hash, marker] of VIEWS) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
+  // A data file the build does not carry (an older bundle, or an optional file) is answered 404 and the view says so:
+  // that is recorded as missing_data, not as an error. Any other failed request or console error is an error.
+  const missing = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("response", (r) => { if (r.status() === 404 && r.url().includes("/data/")) missing.push(r.url().split("/data/")[1]); });
+  page.on("console", (m) => { if (m.type() === "error" && !(/status of 404/.test(m.text()) && m.location().url.includes("/data/"))) errors.push(m.text()); });
   const t0 = Date.now();
   await page.goto(BASE + hash, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("[data-ready='1']", { timeout: 60000 }).catch(() => errors.push("data-ready timeout"));
@@ -96,7 +101,7 @@ for (const [name, hash, marker] of VIEWS) {
   const dataFiles = res.filter((r) => r.name.includes("/data/")).map((r) => r.name.split("/data/")[1]);
   await page.screenshot({ path: `${OUT}/${name}.png` });
   results[name] = { url: hash, first_contentful_paint_ms: fcp && Math.round(fcp), data_rendered_ms: ready,
-    ...(marker ? { marker, view_rendered_ms: view } : {}), full_load_ms: full, bytes_decoded: bytes, data_files: dataFiles, errors };
+    ...(marker ? { marker, view_rendered_ms: view } : {}), full_load_ms: full, bytes_decoded: bytes, data_files: dataFiles, missing_data: missing, errors };
   console.log(name, JSON.stringify(results[name]));
   await ctx.close();
 }
@@ -104,7 +109,10 @@ await browser.close();
 const overBudget = Object.entries(results)
   .filter(([, r]) => Math.max(r.data_rendered_ms, r.view_rendered_ms ?? 0) > BUDGET_MS || r.errors.length).map(([n]) => n);
 console.log(overBudget.length ? `over budget or with errors: ${overBudget.join(", ")}` : `all ${VIEWS.length} views within ${BUDGET_MS} ms`);
-writeFileSync("../reports/web_performance.json", JSON.stringify({
+// PERF_OUT and PERF_NOTE: write a measurement taken somewhere other than the data machine to its own file, with a
+// line saying where and on what data, instead of over the record in reports/web_performance.json.
+writeFileSync(process.env.PERF_OUT ?? "../reports/web_performance.json", JSON.stringify({
+  ...(process.env.PERF_NOTE ? { context: process.env.PERF_NOTE } : {}),
   measured: new Date().toISOString(), base: BASE, mode: "scripts/serve.mjs (production build, gzip), cold context per page",
   note: "data_rendered = until the view marks data-ready; full_load = network idle; view_rendered = until the view's own marker is shown",
   budget_ms: BUDGET_MS, over_budget_or_errors: overBudget, views: results }, null, 2));
