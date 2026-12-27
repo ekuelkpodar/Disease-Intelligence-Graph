@@ -66,7 +66,7 @@ test("hypotheses: v3 direction badge and signed path", async ({ page }) => {
   await page.goto("./#/hypotheses?tab=repurposing&why=" + encodeURIComponent("CHEMBL900|MONDO:0037871"));
   await ready(page);
   await expect(page.getByRole("columnheader", { name: /Direction \(v3/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /^Direction of effect/ })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: /^Direction on signed paths/ })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/net effect: MET activity/)).toBeVisible();
 });
 

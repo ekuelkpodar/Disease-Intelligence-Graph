@@ -310,3 +310,24 @@ Status: **implemented, fixture-tested.** The overlap report was re-run on the re
   and `overlap`.
 
 Checks: `make lint` passed; `make test` 522 passed, 1 skipped; 16 fixture browser specs, 265 passed.
+
+## The merged app against the live data (2026-12-27, cloud container)
+
+Status: **tested on real data** for the app's existing views; the new views that need files the live bucket lacks are
+still fixture-tested only. Nothing was deployed and the bucket was only read.
+
+The app from `main` was served locally with every data request answered from the live bucket (the 2026-12-03 bundle
+with the 2026-12-18 v4 files) through a caching proxy.
+
+- **Bundle-backed browser specs** (`pages`, `search`, `map`, `v2`, `a11y`, `mobile`, `stories`): 64 of 64 pass. One
+  test was stale (it looked for a panel heading renamed in M1) and was updated; no app defect was found.
+- **Files the live bundle lacks**, each answered by a plain message in the app: `v3/evidence`, `v3/hypotheses_dossier`,
+  `v3/hypotheses_ensemble`, `v3/hypotheses_novelty`, `v3/lifecourse`, `v4/gaps`, `v4/overlap`.
+- **First timing of all 49 views**: `reports/web_performance_live_data.json`. One run per view, warm local cache, so
+  no network time to the bucket; not comparable with `reports/web_performance.json` from the data machine. Read the
+  file for the numbers. Five views could not show their marker because their file is missing.
+- `web/scripts/perf.mjs` now records a missing data file as `missing_data` instead of an error, takes `PERF_OUT` and
+  `PERF_NOTE`, and uses `PW_CHROMIUM_PATH`. The page has an inline icon (the host answered `/favicon.ico` with the
+  app's HTML).
+
+Not done by this: a run on the data machine, a full new bundle, a real phone, a throttled network.
