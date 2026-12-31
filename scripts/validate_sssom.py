@@ -48,10 +48,10 @@ def main(out: Path = OUT) -> int:
                 failed |= problems > 0
             except NotImplementedError:
                 checks[t.name] = "not implemented in this version of the tool"
-            except Exception as e:                                            # a validation failure raised by the tool
+            except (ValueError, TypeError, KeyError, RuntimeError) as e:      # a validation failure raised by the tool
                 checks[t.name] = f"failed: {type(e).__name__}"
                 failed = True
-        record["files"][path.name] = {"digest": content_digest(path), "rows_parsed": int(len(msdf.df)), "checks": checks}
+        record["files"][path.name] = {"digest": content_digest(path), "rows_parsed": len(msdf.df), "checks": checks}
         print(path.name, checks)
     (out / "sssom_py.json").write_text(json.dumps(record, indent=2) + "\n")
     return 1 if failed else 0

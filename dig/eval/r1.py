@@ -32,7 +32,8 @@ Not done here, and why:
                              proximity permutations have been run for all pairs on the data machine.
   edge-prior permutation     within one disease the degree-preserving edge prior is a monotone function of the
                              candidate's degree, so as a scorer it ranks exactly like popularity. It belongs in a
-                             pair-level (not per-disease) evaluation, which the harness does not have yet.
+                             pair-level (not per-disease) evaluation: that is `dig/eval/pairs.py`, written and
+                             tested on synthetic splits, first run with the next `make bench`.
 """
 from __future__ import annotations
 
