@@ -184,7 +184,8 @@ def benchmark_payload(bench: dict, describe: dict[str, str] | None = None) -> di
             n = (nov.get(r["scorer"]) or {}).get("new") or {}
             if n.get("diseases"):       # roadmap R1: candidates with no training label, where popularity is at chance
                 rows[-1]["new"] = [n["diseases"], _r(n["median_auroc"], 3), _r(n["ci"][0], 3), _r(n["ci"][1], 3),
-                                   bool(nov[r["scorer"]].get("above_chance_on_new"))]
+                                   "too_few" if nov[r["scorer"]].get("too_few_diseases_on_new")
+                                   else "above" if nov[r["scorer"]].get("above_chance_on_new") else "not_above"]
             v = ((few.get(r["scorer"]) or {}).get("few") or {}).get("vs_reference")
             if v:                       # roadmap R1 item 3: paired difference against popularity among little-studied candidates
                 rows[-1]["few"] = [v["diseases"], _r(v["median_diff"], 3), _r(v["ci"][0], 3), _r(v["ci"][1], 3),

@@ -216,7 +216,8 @@ R1_SCORERS = [L3(), Heat(), MultiplexRWR(), DWPC(False), DWPC(True), GeneClassif
 
 def novelty_strata(split: Split, scores: dict[str, np.ndarray]) -> dict:
     """scores: scorer name -> D x C matrix. Per scorer and stratum: diseases evaluated, median AUROC with a
-    bootstrap CI, and whether the CI excludes 0.5 on the "new" stratum."""
+    bootstrap CI, and whether the CI excludes 0.5 on the "new" stratum. "Above chance" is declared only on at least
+    MIN_AHEAD diseases (the same minimum as the studied strata); below that the stratum is marked too small."""
     pops = {f: popularity_vector(split, f) for f in split.by_fold()}
     per: dict[str, dict[str, list[float]]] = {n: {"new": [], "known": []} for n in scores}
     for i, d in enumerate(split.diseases):
@@ -243,7 +244,9 @@ def novelty_strata(split: Split, scores: dict[str, np.ndarray]) -> dict:
             lo, hi = M.bootstrap_ci(np.array(v))
             out[name][stratum] = {"diseases": len(v), "median_auroc": float(np.median(v)), "ci": [lo, hi]}
         new = out[name]["new"]
-        out[name]["above_chance_on_new"] = bool(new.get("diseases") and new["ci"][0] > 0.5)
+        n_new = new.get("diseases", 0)
+        out[name]["too_few_diseases_on_new"] = bool(0 < n_new < MIN_AHEAD)
+        out[name]["above_chance_on_new"] = bool(n_new >= MIN_AHEAD and new["ci"][0] > 0.5)
     return out
 
 

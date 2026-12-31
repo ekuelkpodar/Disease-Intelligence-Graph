@@ -236,12 +236,12 @@ test("methods: results on new and little-studied candidates appear only when the
     const d = JSON.parse(readFileSync(FIXTURES + "v3__benchmark.json", "utf8"));
     const s = d.splits.find((x: { key: string }) => x.key === "zero_shot_disease");
     const pick = (name: string) => s.rows.find((r: { scorer: string }) => r.scorer === name);
-    pick("popularity").new = [40, 0.5, 0.5, 0.5, false];
-    pick("rwr").new = [38, 0.612, 0.55, 0.66, true];
+    pick("popularity").new = [40, 0.5, 0.5, 0.5, "not_above"];
+    pick("rwr").new = [38, 0.612, 0.55, 0.66, "above"];
     pick("rwr").few = [30, 0.041, 0.01, 0.07, "ahead"];
-    pick("proximity_closest").new = [35, 0.52, 0.48, 0.56, false];
+    pick("proximity_closest").new = [35, 0.52, 0.48, 0.56, "not_above"];
     pick("proximity_closest").few = [4, 0.2, 0.1, 0.3, "too_few"];
-    pick("node2vec").new = [38, 0.7, 0.65, 0.75, true];                 // leaky in the real file: never a win
+    pick("node2vec").new = [38, 0.7, 0.65, 0.75, "above"];                 // leaky in the real file: never a win
     pick("node2vec").few = [30, 0.1, 0.05, 0.15, "ahead"];
     s.connectivity = { sets: 200, mostly: 150, fully: 20 };
     s.minAhead = 10;
@@ -251,7 +251,7 @@ test("methods: results on new and little-studied candidates appear only when the
   await ready(page);
   const beyond = zero.getByTestId("bench-beyond");
   await expect(beyond).toContainText("Among drugs with no known link at training time");
-  await expect(beyond).toContainText("1 of 2 non-leaky scorers are above chance");
+  await expect(beyond).toContainText("1 of the 2 non-leaky scorers that could be judged is above chance");
   await expect(beyond).toContainText("1 of the 1 non-leaky scorers that could be judged is ahead of popularity (a scorer needs at least 10 diseases to be judged)");
   await expect(beyond).toContainText("not comparable");
   await expect(zero.getByTestId("bench-connectivity")).toContainText("Of 200 evaluated disease gene sets, 150 (75%) have at least half");
@@ -271,12 +271,15 @@ test("methods: results on new and little-studied candidates appear only when the
     const d = JSON.parse(readFileSync(FIXTURES + "v3__benchmark.json", "utf8"));
     const s = d.splits.find((x: { key: string }) => x.key === "zero_shot_disease");
     s.rows.find((r: { scorer: string }) => r.scorer === "rwr").few = [4, 0.2, 0.1, 0.3, "too_few"];
+    s.rows.find((r: { scorer: string }) => r.scorer === "rwr").new = [3, 0.9, 0.8, 1.0, "too_few"];
     s.minAhead = 10;
     return route.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(Buffer.from(JSON.stringify(d))) });
   });
   await page.reload();
   await ready(page);
-  await expect(zero.getByTestId("bench-beyond")).toContainText("no non-leaky scorer had enough diseases to judge");
+  await expect(zero.getByTestId("bench-beyond")).toContainText("scores exactly 0.5, no non-leaky scorer had enough diseases to judge");
+  await expect(zero.getByTestId("bench-beyond")).toContainText("(few known links at training time), no non-leaky scorer had enough diseases to judge");
+  await expect(zero.locator("[data-scorer='rwr'] [data-col='new']")).toContainText("too few diseases to say");
   await expect(zero.getByTestId("bench-beyond")).not.toContainText("above chance");
   // the other split carries none of it and stays as it was
   await expect(page.locator("#v3-benchmark [data-split='time_split_genes'] [data-col='new']")).toHaveCount(0);

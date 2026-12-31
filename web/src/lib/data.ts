@@ -329,8 +329,8 @@ export type Verdict = "beats" | "worse" | "same" | "baseline";
 export interface BenchRow {
   scorer: string; kind: string; leaky: boolean; median: number; ci: [number, number]; delta: number | null;
   dci: [number, number] | null; share: number | null; coverage: number; auprc: number; hits: number; verdict: Verdict; about: string | null;
-  /** among candidates with no training label (popularity is at chance there): diseases, median AUROC, CI low, CI high, interval above 0.5 */
-  new?: [number, number, number, number, boolean];
+  /** among candidates with no training label (popularity is at chance there): diseases, median AUROC, CI low, CI high, verdict */
+  new?: [number, number, number, number, "above" | "not_above" | "too_few"];
   /** among little-studied candidates, paired difference against popularity: diseases, median difference, CI low, CI high, verdict */
   few?: [number, number, number, number, "ahead" | "not_ahead" | "too_few"];
 }

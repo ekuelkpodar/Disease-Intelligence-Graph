@@ -604,10 +604,12 @@ def pair_level(s: dict) -> str:
 
 def novelty(s: dict) -> str:
     """Roadmap R1: AUROC among candidates with no training label ("new") and with at least one ("known")."""
+    from .r1 import MIN_AHEAD
     cand = "genes" if s["task"] == "gene" else "drugs"
     intro = (f"**New versus known {cand}.** \"New\" {cand} have no training label in the disease's fold, so popularity "
              "cannot tell them apart and scores exactly 0.5 among them. A method counts as doing more than rediscovery "
-             "only if its interval on the new candidates is above 0.5.\n")
+             "only if its interval on the new candidates is above 0.5, on at least "
+             f"{MIN_AHEAD} diseases.\n")
     out = [intro,
            "| Scorer | New: diseases | New: median AUROC (95% CI) | Above chance on new? | Known: diseases | Known: median AUROC (95% CI) |",
            "|---|---|---|---|---|---|"]
@@ -616,7 +618,7 @@ def novelty(s: dict) -> str:
         return (str(x["diseases"]), f"{_f(x['median_auroc'])} {_ci(x['ci'])}") if x.get("diseases") else ("0", "–")
     for name, r in sorted(s["novelty"].items(), key=lambda kv: -(kv[1]["new"].get("median_auroc") or 0)):
         (n1, a1), (n2, a2) = cell(r["new"]), cell(r["known"])
-        out.append(f"| {name} | {n1} | {a1} | {'yes' if r['above_chance_on_new'] else 'no'} | {n2} | {a2} |")
+        out.append(f"| {name} | {n1} | {a1} | {'too few diseases' if r.get('too_few_diseases_on_new') else 'yes' if r['above_chance_on_new'] else 'no'} | {n2} | {a2} |")
     c = s.get("connectivity")
     if c and c.get("sets"):
         out.append(f"\nOf {c['sets']:,} evaluated disease gene sets, {c['mostly_connected']:,} "

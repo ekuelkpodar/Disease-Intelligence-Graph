@@ -270,8 +270,8 @@ function BenchTable({ s }: { s: BenchSplit }) {
   const th = "px-2 py-1.5";
   // roadmap R1: shown only when the benchmark file carries them (a file from before 2026-12-31 does not)
   const hasNew = s.rows.some((r) => r.new), hasFew = s.rows.some((r) => r.few);
-  const newJudged = valid.filter((r) => r.new), fewJudged = valid.filter((r) => r.few && r.few[4] !== "too_few");
-  const newWins = newJudged.filter((r) => r.new![4]), fewWins = fewJudged.filter((r) => r.few![4] === "ahead");
+  const newJudged = valid.filter((r) => r.new && r.new[4] !== "too_few"), fewJudged = valid.filter((r) => r.few && r.few[4] !== "too_few");
+  const newWins = newJudged.filter((r) => r.new![4] === "above"), fewWins = fewJudged.filter((r) => r.few![4] === "ahead");
   const cand = s.task === "gene" ? "genes" : "drugs";
   return (
     <section aria-labelledby={`bench-${s.key}`} className="rounded-lg border border-line" data-split={s.key}>
@@ -284,9 +284,9 @@ function BenchTable({ s }: { s: BenchSplit }) {
             {full.length < wins.length && <> ({fmt(full.length)} of them scoring every candidate)</>}.</>}</p>
         {(hasNew || hasFew) && <p className="mt-1 text-sm" data-testid="bench-beyond">
           {hasNew && <>Among {cand} with no known link at training time, where popularity cannot tell candidates apart and scores exactly 0.5,{" "}
-            <b>{newJudged.length === 0 ? "no non-leaky scorer could be evaluated"
-              : newWins.length === 0 ? `none of the ${fmt(newJudged.length)} non-leaky scorers evaluated is above chance`
-              : `${fmt(newWins.length)} of ${fmt(newJudged.length)} non-leaky scorers are above chance`}</b>.{" "}</>}
+            <b>{newJudged.length === 0 ? "no non-leaky scorer had enough diseases to judge"
+              : newWins.length === 0 ? `none of the ${fmt(newJudged.length)} non-leaky scorers that could be judged is above chance`
+              : `${fmt(newWins.length)} of the ${fmt(newJudged.length)} non-leaky scorers that could be judged ${newWins.length === 1 ? "is" : "are"} above chance`}</b>.{" "}</>}
           {hasFew && <>Among little-studied {cand} (few known links at training time),{" "}
             <b>{fewJudged.length === 0 ? "no non-leaky scorer had enough diseases to judge"
               : fewWins.length === 0 ? `none of the ${fmt(fewJudged.length)} non-leaky scorers that could be judged is ahead of popularity`
@@ -320,7 +320,7 @@ function BenchTable({ s }: { s: BenchSplit }) {
               <td className={th}><VerdictPill r={r} /></td>
               {hasNew && <td className={`${th} tabular whitespace-nowrap`} data-col="new">{!r.new ? <span className="text-ink2">not evaluable</span>
                 : <>{r.new[1].toFixed(3)} <span className="text-ink2">({r.new[2].toFixed(3)} to {r.new[3].toFixed(3)}; {fmt(r.new[0])} diseases)</span>
-                  {r.verdict !== "baseline" && <span className="block">{r.leaky ? "leaky: not a valid comparison" : r.new[4] ? "above chance" : "not above chance"}</span>}</>}</td>}
+                  {r.verdict !== "baseline" && <span className="block">{r.leaky ? "leaky: not a valid comparison" : r.new[4] === "above" ? "above chance" : r.new[4] === "too_few" ? "too few diseases to say" : "not above chance"}</span>}</>}</td>}
               {hasFew && <td className={`${th} tabular whitespace-nowrap`} data-col="few">{!r.few ? <span className="text-ink2">{r.verdict === "baseline" ? "–" : "not evaluable"}</span>
                 : <>{signed(r.few[1])} <span className="text-ink2">({signed(r.few[2])} to {signed(r.few[3])}; {fmt(r.few[0])} diseases)</span>
                   <span className="block">{r.leaky ? "leaky: not a valid comparison" : r.few[4] === "ahead" ? "ahead" : r.few[4] === "too_few" ? "too few diseases to say" : "not ahead"}</span></>}</td>}

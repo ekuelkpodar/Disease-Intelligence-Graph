@@ -66,6 +66,8 @@ def test_benchmark_payload_verdicts():
     s = bench["splits"]["zero_shot_disease"]
     s["novelty"] = {"popularity": {"new": {"diseases": 40, "median_auroc": 0.5, "ci": [0.5, 0.5]}, "above_chance_on_new": False},
                     "a": {"new": {"diseases": 38, "median_auroc": 0.61234, "ci": [0.55, 0.66]}, "above_chance_on_new": True},
+                    "b@huri": {"new": {"diseases": 3, "median_auroc": 0.9, "ci": [0.8, 1.0]}, "above_chance_on_new": False,
+                               "too_few_diseases_on_new": True},
                     "c": {"new": {"diseases": 0}, "above_chance_on_new": False}}
     s["studied"] = {"min_diseases_ahead": 10, "scorers": {
         "a": {"few": {"diseases": 30, "vs_reference": {"diseases": 30, "median_diff": 0.0412, "ci": [0.01, 0.07], "ahead": True, "too_few_diseases": False}}},
@@ -74,7 +76,8 @@ def test_benchmark_payload_verdicts():
     s["connectivity"] = {"sets": 3, "mostly_connected": 2, "fully_connected": 1, "share_mostly_connected": 2 / 3, "share_fully_connected": 1 / 3}
     out = W.benchmark_payload(bench)["splits"][0]
     by = {r["scorer"]: r for r in out["rows"]}
-    assert by["a"]["new"] == [38, 0.612, 0.55, 0.66, True] and by["popularity"]["new"] == [40, 0.5, 0.5, 0.5, False] and "new" not in by["c"]
+    assert by["a"]["new"] == [38, 0.612, 0.55, 0.66, "above"] and by["popularity"]["new"] == [40, 0.5, 0.5, 0.5, "not_above"]
+    assert by["b@huri"]["new"] == [3, 0.9, 0.8, 1.0, "too_few"] and "new" not in by["c"]
     assert by["a"]["few"] == [30, 0.041, 0.01, 0.07, "ahead"] and by["b@huri"]["few"][4] == "too_few"
     assert "few" not in by["c"] and "few" not in by["popularity"]
     assert out["connectivity"] == {"sets": 3, "mostly": 2, "fully": 1} and out["minAhead"] == 10

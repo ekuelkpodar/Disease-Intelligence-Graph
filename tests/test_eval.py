@@ -183,7 +183,14 @@ def test_novelty_strata_popularity_is_chance_on_new_candidates():
     r = novelty_strata(spl, {"pop": pop[None, :], "oracle": oracle[None, :]})
     assert r["pop"]["new"]["median_auroc"] == pytest.approx(0.5) and r["pop"]["above_chance_on_new"] is False
     assert r["oracle"]["new"] == {"diseases": 1, "median_auroc": 1.0, "ci": [1.0, 1.0]}
-    assert r["oracle"]["above_chance_on_new"] is True
+    # one disease is too few to call it: the verdict needs MIN_AHEAD diseases
+    assert r["oracle"]["above_chance_on_new"] is False and r["oracle"]["too_few_diseases_on_new"] is True
+    many = [f"D{i}" for i in range(10)]
+    spl10 = Split(name="toy", task="drug", candidates=list("abcdefghijkl"), diseases=many, seeds={d: np.array([0]) for d in many},
+                  test={d: {0, 6} for d in many}, exclude={d: set() for d in many}, folds={d: "f" for d in many}, fold_train={"f": train})
+    r10 = novelty_strata(spl10, {"pop": np.tile(pop, (10, 1)), "oracle": np.tile(oracle, (10, 1))})
+    assert r10["oracle"]["new"]["diseases"] == 10 and r10["oracle"]["above_chance_on_new"] is True
+    assert r10["oracle"]["too_few_diseases_on_new"] is False and r10["pop"]["above_chance_on_new"] is False
     assert r["pop"]["known"]["median_auroc"] == pytest.approx(0.9)      # candidate 0 ties with 1 above four others
     # a stratum without both a positive and a negative is skipped, not scored
     spl.test = {"D": {0}}
@@ -408,6 +415,8 @@ def test_novelty_report_section_is_generated_from_the_numbers():
                           "share_mostly_connected": 0.7, "share_fully_connected": 0.2}}
     md = novelty(s)
     assert "| m | 4 | 0.610" in md and "| yes | 0 | – |" in md and "7 (70%)" in md and "2 (20%)" in md
+    s["novelty"]["m"] |= {"above_chance_on_new": False, "too_few_diseases_on_new": True}
+    assert "| too few diseases | 0 | – |" in novelty(s)
 
 
 def test_multiplex_rwr_two_identical_layers_analytic():
