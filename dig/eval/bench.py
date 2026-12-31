@@ -580,6 +580,10 @@ def run(split_names: list[str] | None = None, scorer_names: list[str] | None = N
         if ev:
             res[k]["evidence_2021"] = ev
         res[k]["novelty"] = novelty_strata(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
+        from .registry import REGISTRY
+        sa = getattr(REGISTRY.get("proximity_similarity_adjusted"), "meta", {}).get(k)
+        if sa:
+            res[k]["similarity_adjusted"] = sa
         from .r1 import level_strata, studied_strata
         res[k]["studied"] = studied_strata(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
         lv = development_levels() if sp.task == "gene" else None

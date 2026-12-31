@@ -670,6 +670,20 @@ def studied(s: dict) -> str:
     return "\n".join(out)
 
 
+def similarity_adjusted(s: dict) -> str:
+    """Roadmap R1: what the SAveRUNNER re-implementation built on this split."""
+    m = s["similarity_adjusted"]
+    if not m.get("network_pairs"):
+        return ("**Similarity-adjusted proximity.** No drug-disease pair reached z <= "
+                f"{m['z_max']}, so nothing was adjusted and the scorer ranks exactly like closest proximity.")
+    return (f"**Similarity-adjusted proximity.** Of {m['pairs']:,} scored drug-disease pairs, {m['network_pairs']:,} are "
+            f"proximal (z <= {m['z_max']}) and form {m['clusters']:,} clusters (largest: {m['largest_cluster']:,} drugs and "
+            f"diseases; quality score {m['qc_min']:.2f} to {m['qc_max']:.2f}). {m['pairs_adjusted']:,} pairs lie inside one "
+            "cluster and were raised. The method follows Fiscon et al. 2021 with the details the paper leaves open fixed "
+            "in `dig/eval/r1.py`, and it uses this harness's proximity z (drug targets randomised, 100 sets), not the "
+            "paper's (both sets, 1,000), so it is a re-implementation, not a reproduction.")
+
+
 def evidence_2021(s: dict) -> str:
     """Roadmap R2: what the scorers frozen at the 2021 release actually read."""
     intro = ("**Evidence frozen at the split date.** The `ot2021_*` scorers read only the Open Targets 21.09 release, so "
@@ -729,6 +743,8 @@ def render(b: dict) -> str:
             parts.append(phase5(s) + "\n")
         if s.get("novelty"):
             parts.append(novelty(s) + "\n")
+        if s.get("similarity_adjusted"):
+            parts.append(similarity_adjusted(s) + "\n")
         if s.get("studied"):
             parts.append(studied(s) + "\n")
         if s.get("pair_level"):

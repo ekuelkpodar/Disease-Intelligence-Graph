@@ -391,3 +391,7 @@ pathway step says "missing file" until `make v3-enrichment-map` and `make web` r
   sentence about gene count ignored the sign of the correlation; a tested disease with nothing enriched was shown as
   a missing file; a kept q could be displayed as equal to its threshold; the chart's export file was named after a
   pathway. The walk-through now also says that steps 2 and 3 use a different gene set from step 1.
+- R1 item 1 (similarity-adjusted proximity): **implemented, synthetic tests only** (3 known-answer tests on the
+  function, 1 on the report section). The scorer class has never run.
+- With this build and the live data (read-only), the 64 data-backed browser specs pass.
+

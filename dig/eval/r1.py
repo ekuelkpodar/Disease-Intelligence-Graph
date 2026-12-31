@@ -25,11 +25,15 @@ Benchmark additions:
                       popularity cannot tell apart. This is the test of whether a method does more than rediscover.
   connected_share     share of gene sets whose largest connected component covers at least half of the set.
 
+  similarity_adjusted proximity re-weighted by clusters of the predicted drug-disease network (SAveRUNNER, Fiscon
+                      et al., PLoS Comput Biol 2021, doi:10.1371/journal.pcbi.1008686; Methods read on 2026-12-31).
+                      The paper leaves several details unstated; each choice made here is listed in the function's
+                      docstring and none was tried against a split. The scorer (`proximity_similarity_adjusted` in
+                      dig/eval/methods.py) reuses the harness's proximity z, which randomises the drug's targets
+                      only, 100 times; the paper randomises both sets 1,000 times.
+
 Not done here, and why:
   diffusion state distance   needs a dense N x N matrix (about 2.6 GB at 18,000 genes): too large for the 8 GB laptop.
-  similarity-adjusted proximity (SAveRUNNER)   it re-weights proximity by clusters of the predicted drug-disease
-                             network, so it needs significance for every drug-disease pair first; left until the
-                             proximity permutations have been run for all pairs on the data machine.
   edge-prior permutation     within one disease the degree-preserving edge prior is a monotone function of the
                              candidate's degree, so as a scorer it ranks exactly like popularity. It belongs in a
                              pair-level (not per-disease) evaluation: that is `dig/eval/pairs.py`, written and
@@ -241,6 +245,70 @@ def novelty_strata(split: Split, scores: dict[str, np.ndarray]) -> dict:
         new = out[name]["new"]
         out[name]["above_chance_on_new"] = bool(new.get("diseases") and new["ci"][0] > 0.5)
     return out
+
+
+SA_Z = -1.65          # a drug-disease pair is "proximal" at z <= this (the paper's threshold)
+SA_C = 10.0           # steepness of the final sigmoid (the paper's value); its midpoint is max(x) / 2
+
+
+def similarity_adjusted(p: np.ndarray, z: np.ndarray, z_max: float = SA_Z, c: float = SA_C) -> tuple[np.ndarray, dict]:
+    """SAveRUNNER's adjusted and normalised similarity for a diseases x drugs matrix.
+
+    p   closest proximity (smaller is closer); z   its z-score (smaller is more significant).
+    As the paper states it:
+      similarity = (max(p) - p) / max(p)
+      network    = bipartite drug-disease graph of the pairs with z <= z_max
+      clusters   = greedy optimisation of modularity on that network
+      QC         = W_in / (W_in + W_out + P) per cluster
+      adjusted   = (1 + QC) * similarity for a pair in one cluster, similarity otherwise
+      score      = 1 / (1 + exp(-c * (adjusted - d))), c = 10, d = max(adjusted) / 2
+    Not stated in the paper, chosen here once and not tuned:
+      max(p) and max(adjusted) are taken over every pair with a finite p;
+      the clustering is networkx's greedy modularity, weighted by similarity;
+      W_in and W_out are sums of similarity over the network's edges; P = nodes in the cluster / nodes in the network;
+      "a pair in one cluster" is any drug and disease that fall in the same cluster, whether or not the pair itself
+      is an edge (so a non-proximal pair inside a cluster is raised too: that is the method's way of proposing it);
+      the paper outputs proximal pairs only; a benchmark needs every candidate ranked, so every pair gets a score;
+      a pair with no finite p (no path, or a drug with no target in the network) scores 0.
+    Returns the score matrix and a summary (pairs in the network, clusters, their sizes and QC range)."""
+    import networkx as nx
+    p = np.asarray(p, dtype=float)
+    z = np.asarray(z, dtype=float)
+    ok = np.isfinite(p)
+    out = np.zeros_like(p)
+    info: dict = {"pairs": int(ok.sum()), "network_pairs": 0, "clusters": 0, "pairs_adjusted": 0, "z_max": z_max, "c": c}
+    if not ok.any() or p[ok].max() <= 0:
+        return out, info | {"note": "no finite, positive proximity: nothing to score"}
+    m = p[ok].max()
+    sim = np.where(ok, (m - np.where(ok, p, m)) / m, 0.0)
+    edge = ok & np.isfinite(z) & (z <= z_max)
+    adj = sim.copy()
+    if edge.any():
+        G = nx.Graph()
+        ii, jj = np.nonzero(edge)
+        G.add_weighted_edges_from((("d", int(i)), ("c", int(j)), float(sim[i, j])) for i, j in zip(ii, jj))
+        comms = nx.community.greedy_modularity_communities(G, weight="weight")
+        of = {n: k for k, cset in enumerate(comms) for n in cset}
+        w_in = np.zeros(len(comms))
+        w_out = np.zeros(len(comms))
+        for a, b, w in G.edges(data="weight"):
+            if of[a] == of[b]:
+                w_in[of[a]] += w
+            else:
+                w_out[of[a]] += w
+                w_out[of[b]] += w
+        size = np.array([len(cset) for cset in comms], dtype=float)
+        den = w_in + w_out + size / G.number_of_nodes()
+        qc = np.divide(w_in, den, out=np.zeros_like(w_in), where=den > 0)
+        cd = np.array([of.get(("d", i), -1) for i in range(p.shape[0])])
+        cc = np.array([of.get(("c", j), -2) for j in range(p.shape[1])])
+        same = ok & (cd[:, None] == cc[None, :])
+        adj = np.where(same, (1 + qc[np.clip(cd, 0, None)])[:, None] * sim, sim)
+        info |= {"network_pairs": int(edge.sum()), "clusters": len(comms), "pairs_adjusted": int(same.sum()),
+                 "largest_cluster": int(size.max()), "qc_min": float(qc.min()), "qc_max": float(qc.max())}
+    d = adj[ok].max() / 2
+    out[ok] = 1.0 / (1.0 + np.exp(-c * (adj[ok] - d)))
+    return out, info
 
 
 STUDIED = ("few", "many")

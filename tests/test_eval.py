@@ -190,6 +190,70 @@ def test_novelty_strata_popularity_is_chance_on_new_candidates():
     assert novelty_strata(spl, {"oracle": oracle[None, :]})["oracle"]["new"] == {"diseases": 0}
 
 
+def _sig(x):
+    return 1 / (1 + math.exp(-x))
+
+
+def test_similarity_adjusted_known_answer_two_clusters():
+    from dig.eval.r1 import similarity_adjusted
+    # 2 diseases x 3 drugs. Proximal pairs (z <= -1.65): (d0, c0) and (d1, c2): two clusters of two nodes; c1 in none.
+    p = np.array([[1.0, 2.0, 4.0], [4.0, 2.0, 1.0]])
+    z = np.array([[-3.0, -1.0, 0.0], [0.0, -1.64, -1.65]])
+    S, info = similarity_adjusted(p, z)
+    # similarity = (4 - p) / 4 = .75, .5, 0. Per cluster W_in = .75, W_out = 0, P = 2 / 4: QC = .75 / 1.25 = .6
+    # adjusted (d0, c0) = 1.6 * .75 = 1.2; the others keep their similarity; midpoint = 1.2 / 2 = .6; c = 10
+    want = np.array([[_sig(6), _sig(-1), _sig(-6)], [_sig(-6), _sig(-1), _sig(6)]])
+    assert S == pytest.approx(want)
+    assert info["network_pairs"] == 2 and info["clusters"] == 2 and info["pairs_adjusted"] == 2
+    assert info["qc_min"] == pytest.approx(0.6) and info["qc_max"] == pytest.approx(0.6)
+
+
+def test_similarity_adjusted_raises_a_non_proximal_pair_inside_a_cluster_and_only_that():
+    from dig.eval.r1 import similarity_adjusted
+    # Two separate blocks of 2 diseases x 2 drugs. In each, three pairs are proximal (p = 1) and the fourth
+    # (d1, c1) and (d3, c3) is not an edge (p = 1.5, z = 0) but lies inside the block's cluster. Across blocks p = 2.
+    p = np.full((4, 4), 2.0)
+    z = np.zeros((4, 4))
+    for o in (0, 2):
+        p[o:o + 2, o:o + 2] = [[1.0, 1.0], [1.0, 1.5]]
+        z[o:o + 2, o:o + 2] = [[-2.0, -2.0], [-2.0, 0.0]]
+    S, info = similarity_adjusted(p, z)
+    # similarity: .5 on the edges, .25 on the inside non-edge, 0 across. Per cluster W_in = 1.5, W_out = 0, P = 4 / 8:
+    # QC = .75. adjusted: .875 on the edges, .4375 inside (raised from .25), 0 across (unchanged). midpoint .4375
+    assert info["network_pairs"] == 6 and info["clusters"] == 2 and info["pairs_adjusted"] == 8
+    block = np.array([[_sig(4.375), _sig(4.375)], [_sig(4.375), _sig(0.0)]])
+    want = np.full((4, 4), _sig(-4.375))
+    want[0:2, 0:2] = want[2:4, 2:4] = block
+    assert S == pytest.approx(want)
+
+
+def test_similarity_adjusted_without_proximal_pairs_is_the_plain_similarity_and_missing_scores_zero():
+    from dig.eval.r1 import similarity_adjusted
+    p = np.array([[1.0, 3.0, np.inf, 4.0]])
+    S, info = similarity_adjusted(p, np.zeros((1, 4)))
+    # similarity .75, .25, -, 0; midpoint .375
+    assert S[0] == pytest.approx([_sig(3.75), _sig(-1.25), 0.0, _sig(-3.75)]) and info["network_pairs"] == 0
+    assert np.all(np.diff(S[0][[3, 1, 0]]) > 0)                         # closer is always higher
+    S, info = similarity_adjusted(np.full((2, 2), np.inf), np.zeros((2, 2)))
+    assert not S.any() and "note" in info
+    # ranking within a disease is unchanged by the sigmoid: same order as -p when nothing is adjusted
+    rng = np.random.default_rng(0)
+    p = rng.integers(1, 6, size=(3, 8)).astype(float)
+    S, _ = similarity_adjusted(p, np.zeros((3, 8)))
+    for i in range(3):
+        assert np.array_equal(np.argsort(-S[i], kind="stable"), np.argsort(p[i], kind="stable"))
+
+
+def test_similarity_adjusted_report_section_is_generated_from_the_numbers():
+    from dig.eval.report import similarity_adjusted as section
+    m = {"pairs": 12000, "network_pairs": 800, "clusters": 9, "pairs_adjusted": 2400, "largest_cluster": 310,
+         "qc_min": 0.41, "qc_max": 0.93, "z_max": -1.65, "c": 10.0}
+    md = section({"similarity_adjusted": m})
+    assert "Of 12,000 scored" in md and "800 are proximal (z <= -1.65) and form 9 clusters" in md
+    assert "0.41 to 0.93" in md and "2,400 pairs" in md and "not a reproduction" in md
+    assert "ranks exactly like closest proximity" in section({"similarity_adjusted": {"pairs": 5, "network_pairs": 0, "z_max": -1.65}})
+
+
 def _studied_toy():
     # 20 drugs. Training labels: 0-4 have one each ("few"), 5-9 have three each ("many"), 10-19 none.
     train = {f"o{j}": set(range(10)) if j == 0 else set(range(5, 10)) for j in range(3)}
