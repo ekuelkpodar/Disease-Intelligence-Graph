@@ -51,6 +51,9 @@ Items from `docs/roadmap_after_v3.md` that needed no new data and no decision. S
   themes" panel) and a "Walk-through" tab on every disease page, with asthma and COPD as worked examples. The
   enrichment analysis **has never run on real data** (it needs the graph); the walk-through reads existing files.
 - **R5**: eight sources recorded as `candidate`; no licence page could be read, nothing downloaded.
+- **App, from committed tables**: the walk-through and the module panel show the Phase 1 module test on each protein
+  network (`modules` in the v3 disease file). The Methods page shows the benchmark's results on new and little-studied
+  candidates and the share of connected gene sets, but only once a benchmark run carries them. Fixture-tested.
 
 ## v3 (in progress)
 

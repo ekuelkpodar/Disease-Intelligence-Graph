@@ -78,23 +78,27 @@ test("walk-through: the module test on each network is shown from the file, with
   await page.goto("./#/disease/MONDO:9990003?tab=walkthrough");
   await ready(page);
   const n = page.getByTestId("walk-networks");
-  await expect(n).toContainText("The same test on each of the 3 networks it could be run on: more connected than chance on 1 of 3, and on 1 of 3 when the random gene sets are also matched");
-  await expect(n.locator("tbody tr")).toHaveCount(3);
+  await expect(n).toContainText("The same test on each of the 4 networks it could be run on: more connected than chance on 1 of 4, and on 2 of 4 when the random gene sets are also matched");
+  await expect(n.locator("tbody tr")).toHaveCount(4);
+  // values that three decimals would print as the threshold get more digits: "no" at 0.0504, "yes" at 0.0496
+  await expect(n.locator("[data-net='consensus']")).toContainText("0.0504");
+  await expect(n.locator("[data-net='consensus']")).toContainText("yes (z 2.20, FDR 0.0496)");
+  await expect(n.locator("[data-net='consensus']")).toHaveAttribute("data-significant", "0");
   await expect(n.locator("[data-net='string']")).toHaveAttribute("data-significant", "1");
-  await expect(n.locator("[data-net='string']")).toContainText("6.2");
+  await expect(n.locator("[data-net='string']")).toContainText("6.21");
   await expect(n.locator("[data-net='string']")).toContainText("<0.001");
-  await expect(n.locator("[data-net='string']")).toContainText("yes (z 3.6, FDR <0.001)");
+  await expect(n.locator("[data-net='string']")).toContainText("yes (z 3.58, FDR <0.001)");
   await expect(n.locator("[data-net='huri']")).toHaveAttribute("data-significant", "0");          // FDR 0.069 is not below 0.05
   await expect(n.locator("[data-net='huri']")).toContainText("0.069");
-  await expect(n.locator("[data-net='huri']")).toContainText("no (z 2.3, FDR 0.145)");
-  await expect(n.locator("[data-net='bioplex']")).toContainText("-0.7");
+  await expect(n.locator("[data-net='huri']")).toContainText("no (z 2.33, FDR 0.145)");
+  await expect(n.locator("[data-net='bioplex']")).toContainText("-0.69");
   // the same table sits under the module panel on the Genes tab when the disease has a tested module
   await page.unrouteAll();
   await serve(page, tested(6.23, 0.0024, 21));
   await page.goto("./#/disease/MONDO:9990003?tab=genes");
   await page.reload();
   await ready(page);
-  await expect(page.getByTestId("walk-networks").locator("tbody tr")).toHaveCount(3);
+  await expect(page.getByTestId("walk-networks").locator("tbody tr")).toHaveCount(4);
   await page.unrouteAll();
   await serve(page);
   // a disease whose file has no per-network rows shows no table

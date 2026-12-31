@@ -255,3 +255,5 @@ def test_module_rows_copies_the_table_in_a_fixed_order_and_never_rounds_fdr_to_z
                                       ["huri", "degree", 50, 4, 0.46, 0.478]]}
     z = module_rows(df.with_columns(pl.lit(0.0).alias("fdr")))["D1"][0][5]
     assert z > 0
+    # 0.04996 would round to 0.05 and stop being "below 0.05": it is kept as it is
+    assert module_rows(df.with_columns(pl.lit(0.04996).alias("fdr")))["D1"][0][5] == 0.04996

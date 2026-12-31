@@ -36,10 +36,10 @@ export function ModuleByNetwork({ n, beside = true }: { n: NetworkStep; beside?:
                 <th scope="row" className="px-2 py-1 text-left font-normal">{networkName(r.network)}</th>
                 <td className="px-2 py-1 text-right tabular-nums">{fmt(r.genes)}</td>
                 <td className="px-2 py-1 text-right tabular-nums">{fmt(r.lcc)}</td>
-                <td className="px-2 py-1 text-right tabular-nums">{r.z.toFixed(1)}</td>
+                <td className="px-2 py-1 text-right tabular-nums">{r.z.toFixed(2)}</td>
                 <td className="px-2 py-1 text-right tabular-nums">{fdrCell(r.fdr)}</td>
                 <td className="px-2 py-1">{r.significant ? "yes" : "no"}</td>
-                <td className="px-2 py-1">{r.literature ? `${r.literature.significant ? "yes" : "no"} (z ${r.literature.z.toFixed(1)}, FDR ${fdrCell(r.literature.fdr)})` : "not run"}</td>
+                <td className="px-2 py-1">{r.literature ? `${r.literature.significant ? "yes" : "no"} (z ${r.literature.z.toFixed(2)}, FDR ${fdrCell(r.literature.fdr)})` : "not run"}</td>
               </tr>
             ))}
           </tbody>

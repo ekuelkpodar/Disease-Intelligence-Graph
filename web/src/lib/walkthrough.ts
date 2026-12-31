@@ -69,4 +69,6 @@ export function hypStep(d: Disease): HypStep {
 }
 
 export const fdrText = (f: number) => (f < 0.001 ? "below 0.001" : f.toFixed(3));
-export const fdrCell = (f: number) => (f < 0.001 ? "<0.001" : f.toFixed(3));
+/** FDR for a table cell. A value that three decimals would show as the threshold itself gets more digits, so a
+ *  "yes" is never printed beside "0.050". */
+export const fdrCell = (f: number) => (f < 0.001 ? "<0.001" : Math.abs(f - MODULE_FDR) < 0.0005 ? f.toPrecision(3) : f.toFixed(3));

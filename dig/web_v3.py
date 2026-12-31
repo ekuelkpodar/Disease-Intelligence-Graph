@@ -360,13 +360,17 @@ def module_rows(df: pl.DataFrame) -> dict[str, list[list]]:
     """Per disease, the module test on each network (v3 Phase 1, reports/v3/modules_by_network.parquet), copied
     without recomputing: [network, null, genes in the network, largest connected group, z, FDR], in the fixed order
     of MODULE_NETWORKS and MODULE_NULLS. A network on which the disease was not tested has no row. The FDR is kept
-    to three significant digits and never rounded to 0."""
+    to three significant digits, never rounded to 0, and left unrounded if rounding would move it across 0.05 (the
+    report's threshold, which the app applies to this value)."""
     order = {(n, u): i for i, (n, u) in enumerate((n, u) for n in MODULE_NETWORKS for u in MODULE_NULLS)}
     out: dict[str, list[list]] = {}
     for r in df.iter_rows(named=True):
         if (r["network"], r["null"]) in order:
-            out.setdefault(r["disease"], []).append(
-                [r["network"], r["null"], int(r["n_genes"]), int(r["lcc"]), _r(r["z"], 2), float(f"{max(r['fdr'], 5e-324):.3g}")])
+            raw = max(r["fdr"], 5e-324)
+            fdr = float(f"{raw:.3g}")
+            if (fdr < 0.05) != (raw < 0.05):
+                fdr = raw
+            out.setdefault(r["disease"], []).append([r["network"], r["null"], int(r["n_genes"]), int(r["lcc"]), _r(r["z"], 2), fdr])
     for rows in out.values():
         rows.sort(key=lambda x: order[(x[0], x[1])])
     return out

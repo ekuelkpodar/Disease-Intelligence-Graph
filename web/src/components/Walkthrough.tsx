@@ -27,7 +27,9 @@ function Step({ n, title, children, caveat, more }: { n: number; title: string; 
 export function Walkthrough({ d }: { d: Disease }) {
   // wrapped so that "still loading" (data null) and "no file" (file null) are told apart
   const { data: enr, error } = useAsync(() => v3Enrichment(d.id).then((file) => ({ file })), [d.id]);
-  const { data: v3 } = useAsync(() => v3Disease(d.id), [d.id]);
+  // wrapped so that "still loading" (null) differs from "loaded, no file" ({ v: null })
+  const { data: v3w, error: v3e } = useAsync(() => v3Disease(d.id).then((v) => ({ v })), [d.id]);
+  const v3 = v3w?.v ?? null, v3Ready = v3w !== null || v3e != null;
   const g = geneStep(d), m = moduleVerdict(d), dr = drugStep(d), h = hypStep(d), nets = networkStep(v3);
   const p = enr ? pathwayStep(enr.file) : null;
   const pathways: "loading" | "error" | "absent" | "ready" = error ? "error" : !enr ? "loading" : p === null ? "absent" : "ready";
@@ -52,7 +54,7 @@ export function Walkthrough({ d }: { d: Disease }) {
             the answer also changed with the network used. A module is a pattern in a map of known interactions, not a mechanism. Steps 2 and 3
             use curated and GWAS genes only and include the genes of the disease's subtypes, so their gene counts differ from step 1.</>}
           more={tab(d, "genes", "See the module")}>
-          {m.kind === "none" && <p data-module="none">{nets ? "The main module view of this build has no result for it."
+          {m.kind === "none" && v3Ready && <p data-module="none">{nets ? "The main module view of this build has no result for it."
             : "None of its genes is in the protein interaction network, so there is nothing to test."}</p>}
           {m.kind === "untested" && <p data-module="untested">Not tested ({fmt(m.genes)} genes in the network): {m.reason}.</p>}
           {(m.kind === "significant" || m.kind === "not_significant") && <p data-module={m.kind}>
