@@ -407,3 +407,10 @@ pathway step says "missing file" until `make v3-enrichment-map` and `make web` r
 - Methods page: columns and sentences for the R1 results (new candidates, little-studied candidates, connected gene
   sets). **Fixture-tested** with synthetic values injected in the test; they stay hidden until a benchmark run carries
   the fields.
+- Pathway enrichment map: `run()` now has an end-to-end known-answer test on a toy graph. Still **never run on real
+  data**.
+- An independent review of this pass found three wording defects in the new app text (a "too few diseases" case read
+  as a negative finding, a leaky scorer labelled "above chance", an FDR printed as 0.050 beside "yes"); all fixed with
+  tests.
+- Checks at the end of the pass: 576 Python tests, 279 fixture browser tests, and the 64 data-backed browser tests
+  against the live data (read-only).
