@@ -56,6 +56,7 @@ const Count = ({ n }: { n?: number }) => (n ? <span className="ml-1 rounded-full
 
 function Header({ d }: { d: Disease }) {
   const [allSyn, setAllSyn] = useState(false);
+  const [moreHead, setMoreHead] = useState(false);       // phone only: the full definition and identifier line
   return (
     <section className="mb-4 grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div>
@@ -67,11 +68,13 @@ function Header({ d }: { d: Disease }) {
           <span>{d.id}</span><Pill>{pretty(d.cat)}</Pill>{d.rare && <Pill>rare</Pill>}
           {d.nChildren > 0 && <span>· {fmt(d.nChildren)} subtypes</span>}
         </div>
-        <p className="mt-2 max-w-prose text-sm leading-relaxed">{d.def ?? <i className="text-ink2">MONDO has no definition for this disease.</i>}</p>
+        <p className={`mt-2 max-w-prose text-sm leading-relaxed ${moreHead ? "" : "max-sm:line-clamp-4"}`} data-testid="disease-def">{d.def ?? <i className="text-ink2">MONDO has no definition for this disease.</i>}</p>
+        {((d.def?.length ?? 0) > 200 || d.xrefs.length > 0) && <button type="button" className="link mt-1 text-xs sm:hidden" aria-expanded={moreHead}
+          onClick={() => setMoreHead(!moreHead)}>{moreHead ? "Show less" : "Show the full description and identifiers"}</button>}
         {d.syn.length > 0 && <p className="mt-2 text-xs text-ink2"><span className="font-medium text-ink">Also known as: </span>
           {(allSyn ? d.syn : d.syn.slice(0, 8)).join(" · ")}
           {d.syn.length > 8 && <button type="button" className="link ml-1" onClick={() => setAllSyn(!allSyn)}>{allSyn ? "fewer" : `+${d.syn.length - 8} more`}</button>}</p>}
-        <p className="mt-1 text-[11px] text-ink2">{d.xrefs.join(" · ")}</p>
+        {d.xrefs.length > 0 && <p className={`mt-1 text-[11px] text-ink2 ${moreHead ? "" : "max-sm:hidden"}`}>{d.xrefs.join(" · ")}</p>}
       </div>
       <div className="card p-3.5">
         <h2 className="mb-2 text-sm font-semibold">Evidence fingerprint</h2>

@@ -34,7 +34,7 @@ export function DiseaseGlance({ d, v }: { d: Disease; v: Vocab }) {
   return (
     <section aria-labelledby="glance-h" className="card p-4" data-testid="glance">
       <h2 id="glance-h" className="text-base font-semibold">At a glance</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="quiet-links mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Cell title="Top genes" more={tab("genes", "All genes")}>
           {genes.length ? genes.map((g) => (
             <p key={g[0]} className="flex items-center justify-between gap-2">

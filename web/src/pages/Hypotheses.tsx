@@ -9,7 +9,7 @@ import { parseDossierKey } from "../lib/dossier";
 import { DIRECTION_CAVEAT, directionExport, directionLabel } from "../lib/direction";
 import { Metric } from "../components/Metric";
 import { PageTabs } from "../components/rows";
-import { Empty, ErrorBox, Loading, Pill, Stat, useAsync } from "../components/ui";
+import { ErrorBox, Loading, Pill, Stat, useAsync } from "../components/ui";
 import { ensembleIndex, hypotheses, hypothesesFull, noveltyIndex, v2Summary, v3Ensemble, v3Novelty, type Direction, type Ensemble, type EnsembleMeta, type EnsemblePath, type EnsembleRow, type HypFull, type NoveltyRow } from "../lib/data";
 import { entityHref, setParams, useRoute } from "../lib/router";
 import { fmt, pct, predLabel } from "../lib/style";
@@ -76,10 +76,16 @@ export default function Hypotheses() {
       <PathExplainer from={whyFrom} fromKind={whyFrom.startsWith("CHEMBL") ? "drug" : "gene"} disease={whyTo}
         direction={whyDir} signed={why ? H.repurposing.signed?.[why] : undefined} validated={H.repurposing.signedValidated} />
     </Suspense>
-  ) : <Empty>Choose “why?” on any row to see the protein-network routes behind it.</Empty>;
+  ) : null;
+  // the table takes the full width until a row is opened; the explainer then sits beside it on a wide screen
   const layout = (table: React.ReactNode) => (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-      <div className="min-w-0 rounded-lg border border-line">{table}</div><div className="min-w-0">{side}</div>
+    <div className={side ? "grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : ""}>
+      <div className="min-w-0">
+        {!side && <p className="mb-2 text-sm text-ink2" data-testid="why-hint">Choose <span className="rounded border border-line px-1.5 py-0.5 text-xs">why?</span> on
+          any row to see the protein-network routes behind it.</p>}
+        <div className="card overflow-hidden">{table}</div>
+      </div>
+      {side && <div className="min-w-0 xl:sticky xl:top-[calc(var(--header-h)+3.5rem)] xl:self-start">{side}</div>}
     </div>
   );
   return (
