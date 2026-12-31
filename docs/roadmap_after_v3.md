@@ -80,6 +80,9 @@ where any gain actually is.
 
 Cost: CPU only; diffusion on the consensus network needs sparse solvers and streaming, not dense matrices.
 
+Status, 2026-12-31: item 5 (the plain statistic) is computed by the benchmark (`connectivity`) and the Methods page
+shows it, with the new-candidate and little-studied results, once a benchmark run carries them.
+
 Status, 2026-12-31: similarity-adjusted proximity (item 1) is written as the scorer `proximity_similarity_adjusted`
 (`similarity_adjusted` in `dig/eval/r1.py`), from the Methods of Fiscon et al. 2021. The paper leaves several details
 open; the choices are listed in the function and were not tried against a split. Synthetic tests only.

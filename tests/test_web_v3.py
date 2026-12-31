@@ -62,6 +62,22 @@ def test_benchmark_payload_verdicts():
     assert out["title"] == "Zero-shot diseases"
     assert [r["verdict"] for r in out["rows"]] == ["baseline", "beats", "worse", "same"]
     assert out["rows"][2]["about"] == "about b" and out["rows"][2]["coverage"] == 0.4 and out["rows"][0]["median"] == 0.612
+    assert all("new" not in r and "few" not in r for r in out["rows"]) and "connectivity" not in out      # an older benchmark file
+    s = bench["splits"]["zero_shot_disease"]
+    s["novelty"] = {"popularity": {"new": {"diseases": 40, "median_auroc": 0.5, "ci": [0.5, 0.5]}, "above_chance_on_new": False},
+                    "a": {"new": {"diseases": 38, "median_auroc": 0.61234, "ci": [0.55, 0.66]}, "above_chance_on_new": True},
+                    "c": {"new": {"diseases": 0}, "above_chance_on_new": False}}
+    s["studied"] = {"min_diseases_ahead": 10, "scorers": {
+        "a": {"few": {"diseases": 30, "vs_reference": {"diseases": 30, "median_diff": 0.0412, "ci": [0.01, 0.07], "ahead": True, "too_few_diseases": False}}},
+        "b@huri": {"few": {"diseases": 4, "vs_reference": {"diseases": 4, "median_diff": 0.2, "ci": [0.1, 0.3], "ahead": False, "too_few_diseases": True}}},
+        "c": {"few": {"diseases": 0}}, "popularity": {"few": {"diseases": 30}}}}
+    s["connectivity"] = {"sets": 3, "mostly_connected": 2, "fully_connected": 1, "share_mostly_connected": 2 / 3, "share_fully_connected": 1 / 3}
+    out = W.benchmark_payload(bench)["splits"][0]
+    by = {r["scorer"]: r for r in out["rows"]}
+    assert by["a"]["new"] == [38, 0.612, 0.55, 0.66, True] and by["popularity"]["new"] == [40, 0.5, 0.5, 0.5, False] and "new" not in by["c"]
+    assert by["a"]["few"] == [30, 0.041, 0.01, 0.07, "ahead"] and by["b@huri"]["few"][4] == "too_few"
+    assert "few" not in by["c"] and "few" not in by["popularity"]
+    assert out["connectivity"] == {"sets": 3, "mostly": 2, "fully": 1} and out["minAhead"] == 10
 
 
 def test_canonical_uniprot_keeps_only_one_to_one():

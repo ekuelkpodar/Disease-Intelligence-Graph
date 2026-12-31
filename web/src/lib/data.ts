@@ -329,8 +329,14 @@ export type Verdict = "beats" | "worse" | "same" | "baseline";
 export interface BenchRow {
   scorer: string; kind: string; leaky: boolean; median: number; ci: [number, number]; delta: number | null;
   dci: [number, number] | null; share: number | null; coverage: number; auprc: number; hits: number; verdict: Verdict; about: string | null;
+  /** among candidates with no training label (popularity is at chance there): diseases, median AUROC, CI low, CI high, interval above 0.5 */
+  new?: [number, number, number, number, boolean];
+  /** among little-studied candidates, paired difference against popularity: diseases, median difference, CI low, CI high, verdict */
+  few?: [number, number, number, number, "ahead" | "not_ahead" | "too_few"];
 }
-export interface BenchSplit { key: string; title: string; task: string; k: number; diseases: number; candidates: number; positives: number; rows: BenchRow[] }
+export interface BenchSplit { key: string; title: string; task: string; k: number; diseases: number; candidates: number; positives: number; rows: BenchRow[];
+  /** disease gene sets with at least half (mostly) or all (fully) of their genes in one connected piece of the interactome */
+  connectivity?: { sets: number; mostly: number; fully: number }; minAhead?: number }
 export const v3Benchmark = () => optional<{ splits: BenchSplit[] }>("v3/benchmark.json.gz");
 
 // ------------------------------------------------------------------ v3 Phase 6 (dig/web_v3.py lifecourse), optional

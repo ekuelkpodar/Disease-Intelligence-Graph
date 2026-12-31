@@ -268,6 +268,10 @@ function BenchTable({ s }: { s: BenchSplit }) {
   const wins = valid.filter((r) => r.verdict === "beats");
   const full = wins.filter((r) => r.coverage >= 0.999);
   const th = "px-2 py-1.5";
+  // roadmap R1: shown only when the benchmark file carries them (a file from before 2026-12-31 does not)
+  const hasNew = s.rows.some((r) => r.new), hasFew = s.rows.some((r) => r.few);
+  const newWins = valid.filter((r) => r.new?.[4]), fewWins = valid.filter((r) => r.few?.[4] === "ahead");
+  const cand = s.task === "gene" ? "genes" : "drugs";
   return (
     <section aria-labelledby={`bench-${s.key}`} className="rounded-lg border border-line" data-split={s.key}>
       <div className="px-3 pt-3">
@@ -277,14 +281,26 @@ function BenchTable({ s }: { s: BenchSplit }) {
           ? <><b>No non-leaky scorer beats popularity on this split</b> ({fmt(valid.length)} compared).</>
           : <><b>{fmt(wins.length)} of {fmt(valid.length)} non-leaky scorers beat popularity on this split</b>
             {full.length < wins.length && <> ({fmt(full.length)} of them scoring every candidate)</>}.</>}</p>
+        {(hasNew || hasFew) && <p className="mt-1 text-sm" data-testid="bench-beyond">
+          {hasNew && <>Among {cand} with no known link at training time, where popularity cannot tell candidates apart and scores exactly 0.5,{" "}
+            <b>{newWins.length === 0 ? "no non-leaky scorer is above chance" : `${fmt(newWins.length)} of ${fmt(valid.filter((r) => r.new).length)} non-leaky scorers are above chance`}</b>.{" "}</>}
+          {hasFew && <>Among little-studied {cand} (few known links at training time),{" "}
+            <b>{fewWins.length === 0 ? "no non-leaky scorer is ahead of popularity" : `${fmt(fewWins.length)} non-leaky ${fewWins.length === 1 ? "scorer is" : "scorers are"} ahead of popularity`}</b>
+            {s.minAhead != null && <> (a scorer needs at least {s.minAhead} diseases to count)</>}.{" "}</>}
+          These rows cover fewer diseases than the main columns and are not comparable with them.</p>}
+        {s.connectivity && <p className="mt-1 text-xs text-ink2" data-testid="bench-connectivity">Of {fmt(s.connectivity.sets)} evaluated disease gene sets,
+          {" "}{fmt(s.connectivity.mostly)} ({pct(s.connectivity.mostly / s.connectivity.sets)}) have at least half of their genes in one connected piece of
+          the protein network and {fmt(s.connectivity.fully)} ({pct(s.connectivity.fully / s.connectivity.sets)}) are fully connected.</p>}
       </div>
       <div className="mt-2 overflow-x-auto" tabIndex={0} role="group" aria-label={`${s.title}: leaderboard, scroll sideways on small screens`}>
-        <table className="w-full min-w-[860px] text-left text-xs">
+        <table className={`w-full text-left text-xs ${hasNew || hasFew ? "min-w-[1180px]" : "min-w-[860px]"}`}>
           <caption className="sr-only">{s.title}: every scorer against the popularity baseline</caption>
           <thead className="bg-panel text-ink2"><tr>
             <th scope="col" className={th}>Scorer</th><th scope="col" className={th}>What it is</th>
             <th scope="col" className={th}>Median AUROC (95% CI)</th><th scope="col" className={th}>Δ vs popularity (95% CI)</th>
-            <th scope="col" className={th}>Diseases won</th><th scope="col" className={th}>Verdict</th></tr></thead>
+            <th scope="col" className={th}>Diseases won</th><th scope="col" className={th}>Verdict</th>
+            {hasNew && <th scope="col" className={th}>New {cand} only: AUROC (95% CI)</th>}
+            {hasFew && <th scope="col" className={th}>Little-studied {cand}: Δ vs popularity (95% CI)</th>}</tr></thead>
           <tbody>{s.rows.map((r) => (
             <tr key={r.scorer} className="border-t border-line align-top" data-scorer={r.scorer}>
               <th scope="row" className={`${th} font-medium`}><span className="whitespace-nowrap">{r.scorer}</span>
@@ -297,6 +313,12 @@ function BenchTable({ s }: { s: BenchSplit }) {
                 : <>{signed(r.delta)}{r.dci && <span className="text-ink2"> ({signed(r.dci[0])} to {signed(r.dci[1])})</span>}</>}</td>
               <td className={`${th} tabular`}>{r.share == null ? <span className="text-ink2">–</span> : pct(r.share)}</td>
               <td className={th}><VerdictPill r={r} /></td>
+              {hasNew && <td className={`${th} tabular whitespace-nowrap`} data-col="new">{!r.new ? <span className="text-ink2">not evaluable</span>
+                : <>{r.new[1].toFixed(3)} <span className="text-ink2">({r.new[2].toFixed(3)} to {r.new[3].toFixed(3)}; {fmt(r.new[0])} diseases)</span>
+                  {r.verdict !== "baseline" && <span className="block">{r.new[4] ? "above chance" : "not above chance"}</span>}</>}</td>}
+              {hasFew && <td className={`${th} tabular whitespace-nowrap`} data-col="few">{!r.few ? <span className="text-ink2">{r.verdict === "baseline" ? "–" : "not evaluable"}</span>
+                : <>{signed(r.few[1])} <span className="text-ink2">({signed(r.few[2])} to {signed(r.few[3])}; {fmt(r.few[0])} diseases)</span>
+                  <span className="block">{r.few[4] === "ahead" ? "ahead" : r.few[4] === "too_few" ? "too few diseases to say" : "not ahead"}</span></>}</td>}
             </tr>))}</tbody>
         </table>
       </div>

@@ -170,6 +170,8 @@ def benchmark_payload(bench: dict, describe: dict[str, str] | None = None) -> di
     splits = []
     for k, s in bench["splits"].items():
         rows = []
+        nov = s.get("novelty") or {}
+        few = ((s.get("studied") or {}).get("scorers")) or {}
         for r in s["leaderboard"]:
             ci = r.get("delta_vs_popularity_ci")
             verdict = "baseline" if ci is None else "beats" if ci[0] > 0 else "worse" if ci[1] < 0 else "same"
@@ -179,8 +181,22 @@ def benchmark_payload(bench: dict, describe: dict[str, str] | None = None) -> di
                          "share": _r(r.get("beats_popularity_share"), 2), "coverage": _r(r.get("mean_coverage", 1), 2),
                          "auprc": _r(r["mean_auprc"], 3), "hits": _r(r["mean_hits_k"], 3), "verdict": verdict,
                          "about": describe.get(r["scorer"].split("@")[0])})
-        splits.append({"key": k, "title": SHORT.get(k, k), "task": s["task"], "k": s["k"], "diseases": s["diseases"],
-                       "candidates": s["candidates"], "positives": s["positives"], "rows": rows})
+            n = (nov.get(r["scorer"]) or {}).get("new") or {}
+            if n.get("diseases"):       # roadmap R1: candidates with no training label, where popularity is at chance
+                rows[-1]["new"] = [n["diseases"], _r(n["median_auroc"], 3), _r(n["ci"][0], 3), _r(n["ci"][1], 3),
+                                   bool(nov[r["scorer"]].get("above_chance_on_new"))]
+            v = ((few.get(r["scorer"]) or {}).get("few") or {}).get("vs_reference")
+            if v:                       # roadmap R1 item 3: paired difference against popularity among little-studied candidates
+                rows[-1]["few"] = [v["diseases"], _r(v["median_diff"], 3), _r(v["ci"][0], 3), _r(v["ci"][1], 3),
+                                   "too_few" if v.get("too_few_diseases") else "ahead" if v["ahead"] else "not_ahead"]
+        split = {"key": k, "title": SHORT.get(k, k), "task": s["task"], "k": s["k"], "diseases": s["diseases"],
+                 "candidates": s["candidates"], "positives": s["positives"], "rows": rows}
+        c = s.get("connectivity") or {}
+        if c.get("sets"):               # roadmap R1 item 5
+            split["connectivity"] = {"sets": c["sets"], "mostly": c["mostly_connected"], "fully": c["fully_connected"]}
+        if (s.get("studied") or {}).get("min_diseases_ahead"):
+            split["minAhead"] = s["studied"]["min_diseases_ahead"]
+        splits.append(split)
     return {"splits": splits}
 
 
