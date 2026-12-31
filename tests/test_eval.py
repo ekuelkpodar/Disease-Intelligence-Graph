@@ -244,6 +244,52 @@ def test_similarity_adjusted_without_proximal_pairs_is_the_plain_similarity_and_
         assert np.array_equal(np.argsort(-S[i], kind="stable"), np.argsort(p[i], kind="stable"))
 
 
+def test_studied_strata_declares_ahead_only_on_enough_diseases_and_flags_a_missing_reference():
+    from dig.eval.r1 import MIN_AHEAD, studied_strata
+    spl, pop = _studied_toy()
+    n = MIN_AHEAD
+    ds = [f"D{i}" for i in range(n)]
+    spl.diseases, spl.seeds = ds, {d: np.array([0]) for d in ds}
+    spl.test, spl.exclude, spl.folds = {d: {0, 5} for d in ds}, {d: set() for d in ds}, {d: "f" for d in ds}
+    oracle = np.zeros(20)
+    oracle[[0, 5]] = 1.0
+    P, O = np.tile(pop, (n, 1)), np.tile(oracle, (n, 1))
+    r = studied_strata(spl, {"popularity": P, "oracle": O})
+    assert r["reference_run"] is True and r["min_diseases_ahead"] == n
+    assert r["scorers"]["oracle"]["few"]["vs_reference"] == {"diseases": n, "median_diff": 0.5, "ci": [0.5, 0.5], "ahead": True,
+                                                             "too_few_diseases": False}
+    r = studied_strata(spl, {"oracle": O})
+    assert r["reference_run"] is False and "vs_reference" not in r["scorers"]["oracle"]["few"]
+
+
+def test_similarity_adjusted_network_without_weight_does_not_crash():
+    from dig.eval.r1 import similarity_adjusted
+    # the only proximal pair sits at the largest distance: its similarity, the edge weight, is 0
+    S, info = similarity_adjusted(np.array([[4.0, 2.0], [2.0, 1.0]]), np.array([[-3.0, 0.0], [0.0, 0.0]]))
+    assert info["network_pairs"] == 1 and info["clusters"] == 0 and "zero total weight" in info["note"]
+    assert S == pytest.approx(np.array([[_sig(-3.75), _sig(1.25)], [_sig(1.25), _sig(3.75)]]))     # plain similarity, midpoint .375
+    # a z stored as float32 at the threshold still counts as proximal
+    _, info = similarity_adjusted(np.array([[1.0, 2.0]]), np.array([[np.float32(-1.65), 0.0]], dtype=np.float32))
+    assert info["network_pairs"] == 1
+
+
+def test_similarity_adjusted_scorer_un_negates_the_cached_proximity_scores(monkeypatch):
+    from dig.eval import registry
+    from dig.eval.methods import SimilarityAdjustedProximity
+    from dig.eval.r1 import similarity_adjusted
+    p = np.array([[1.0, 2.0, 4.0], [4.0, 2.0, 1.0]])
+    z = np.array([[-3.0, -1.0, 0.0], [0.0, -1.0, -3.0]])
+    stored = {"proximity_closest": -p, "proximity_z": -z}               # the harness stores "higher is better"
+    monkeypatch.setattr(registry, "cached_score", lambda scorer, split: stored[scorer.name].astype(np.float32))
+    spl = Split(name="toy", task="drug", candidates=list("abc"), diseases=["D0", "D1"], seeds={}, test={}, exclude={},
+                folds={}, fold_train={})
+    sc = SimilarityAdjustedProximity()
+    S = sc.score(spl)
+    assert S == pytest.approx(similarity_adjusted(p, z)[0], abs=1e-6)
+    assert S[0].argmax() == 0 and S[1].argmax() == 2                    # the closest, significant drug ranks first
+    assert sc.meta["toy"]["network_pairs"] == 2                         # the two pairs at z = -3, not the ones at z = 0
+
+
 def test_similarity_adjusted_report_section_is_generated_from_the_numbers():
     from dig.eval.report import similarity_adjusted as section
     m = {"pairs": 12000, "network_pairs": 800, "clusters": 9, "pairs_adjusted": 2400, "largest_cluster": 310,
@@ -285,7 +331,9 @@ def test_studied_strata_known_answer():
     assert sc["popularity"]["few"]["median_auroc"] == pytest.approx(0.5) and "vs_reference" not in sc["popularity"]["few"]
     for g in ("few", "many"):
         assert sc["oracle"][g]["median_auroc"] == 1.0 and sc["worst"][g]["median_auroc"] == 0.0
-        assert sc["oracle"][g]["vs_reference"] == {"diseases": 1, "median_diff": 0.5, "ci": [0.5, 0.5], "ahead": True}
+        # one disease: the difference is reported, but nothing is declared "ahead" on fewer than MIN_AHEAD diseases
+        assert sc["oracle"][g]["vs_reference"] == {"diseases": 1, "median_diff": 0.5, "ci": [0.5, 0.5], "ahead": False,
+                                                   "too_few_diseases": True}
         assert sc["worst"][g]["vs_reference"]["median_diff"] == -0.5 and sc["worst"][g]["vs_reference"]["ahead"] is False
 
 
@@ -326,12 +374,15 @@ def test_studied_report_section_is_generated_from_the_numbers():
                                        "many": cell | {"vs_reference": {"diseases": 7, "median_diff": -0.02, "ci": [-0.05, 0.01], "ahead": False}}}}},
          "development_level": {"status": "not run", "reason": "table missing"}}
     md = studied(s)
-    assert "among the little-studied (few): m." in md
+    assert "among the little-studied (few), on at least 1 diseases: m." in md
     assert "| m | few | 7 | 0.610 0.550–0.700 | +0.040 [+0.010, +0.080] over 6 | yes |" in md
     assert "| m | many | 7 | 0.610 0.550–0.700 | -0.020 [-0.050, +0.010] over 7 | no |" in md
     assert "| popularity | many | 0 | – | – | – |" in md and "not run (table missing)" in md
     s["studied"]["scorers"]["m"]["few"]["vs_reference"]["ahead"] = False
-    assert "(few): none." in studied(s)
+    assert "diseases: none." in studied(s)
+    s["studied"]["scorers"]["m"]["few"]["vs_reference"] |= {"too_few_diseases": True}
+    assert "over 6 | too few diseases |" in studied(s)
+    assert "popularity was not among the scorers of this run" in studied({**s, "studied": s["studied"] | {"reference_run": False}})
     s["development_level"] = {"reference": "popularity", "leaky_on_time_split": True, "candidates_without_level": 3,
                               "candidates": {"Tdark": 10, "Tclin": 1200}, "scorers": {"m": {"Tdark": cell, "Tclin": {"diseases": 0}}}}
     md = studied(s)

@@ -247,6 +247,7 @@ def novelty_strata(split: Split, scores: dict[str, np.ndarray]) -> dict:
     return out
 
 
+MIN_AHEAD = 10        # "ahead of the reference" is only declared on at least this many diseases
 SA_Z = -1.65          # a drug-disease pair is "proximal" at z <= this (the paper's threshold)
 SA_C = 10.0           # steepness of the final sigmoid (the paper's value); its midpoint is max(x) / 2
 
@@ -281,9 +282,12 @@ def similarity_adjusted(p: np.ndarray, z: np.ndarray, z_max: float = SA_Z, c: fl
         return out, info | {"note": "no finite, positive proximity: nothing to score"}
     m = p[ok].max()
     sim = np.where(ok, (m - np.where(ok, p, m)) / m, 0.0)
-    edge = ok & np.isfinite(z) & (z <= z_max)
+    edge = ok & np.isfinite(z) & (z <= z_max + 1e-6)      # tolerance: cached scores are float32
     adj = sim.copy()
-    if edge.any():
+    if edge.any() and sim[edge].sum() <= 0:
+        # every proximal pair sits at the largest distance, so the network has no weight and modularity is undefined
+        info |= {"network_pairs": int(edge.sum()), "note": "the proximal-pair network has zero total weight: nothing adjusted"}
+    elif edge.any():
         G = nx.Graph()
         ii, jj = np.nonzero(edge)
         G.add_weighted_edges_from((("d", int(i)), ("c", int(j)), float(sim[i, j])) for i, j in zip(ii, jj))
@@ -334,7 +338,7 @@ def _by_group(split: Split, scores: dict[str, np.ndarray], group_of, names: tupl
     """Shared by `studied_strata` and `level_strata`. `group_of(fold)` gives one label per candidate. Per scorer
     and group: diseases evaluated, median AUROC with a bootstrap CI and, when the reference scorer is present, the
     median paired difference against it over the diseases both were evaluated on, with a CI and whether that
-    interval is above 0."""
+    interval is above 0. "Ahead" needs at least MIN_AHEAD diseases: on one disease a bootstrap interval is a point."""
     labs = {f: group_of(f) for f in split.by_fold()}
     per: dict[str, dict[str, dict[str, float]]] = {n: {g: {} for g in names} for n in scores}
     for i, d in enumerate(split.diseases):
@@ -368,7 +372,8 @@ def _by_group(split: Split, scores: dict[str, np.ndarray], group_of, names: tupl
                 diff = np.array([v[d] - ref[d] for d in both])
                 dlo, dhi = M.bootstrap_ci(diff)
                 cell["vs_reference"] = {"diseases": len(both), "median_diff": float(np.median(diff)), "ci": [dlo, dhi],
-                                        "ahead": bool(dlo > 0)}
+                                        "ahead": bool(dlo > 0 and len(both) >= MIN_AHEAD),
+                                        "too_few_diseases": len(both) < MIN_AHEAD}
             out[name][g] = cell
     return out
 
@@ -390,7 +395,7 @@ def studied_strata(split: Split, scores: dict[str, np.ndarray], reference: str =
     res = _by_group(split, scores, group_of, STUDIED, reference)
     return {"measure": "training labels of the candidate in the disease's fold", "frozen_at_split": True,
             "rule": "candidates with at least one training label, cut at their median count; ties go to \"few\"",
-            "reference": reference, "cut_by_fold": cuts, "candidates_by_fold": sizes, "min_stratum": MIN_STRATUM,
+            "reference": reference, "reference_run": reference in scores, "min_diseases_ahead": MIN_AHEAD, "cut_by_fold": cuts, "candidates_by_fold": sizes, "min_stratum": MIN_STRATUM,
             "scorers": res}
 
 
@@ -402,7 +407,8 @@ def level_strata(split: Split, scores: dict[str, np.ndarray], levels: dict[str, 
     predicted): `leaky_on_time_split` says so and the report must repeat it."""
     lab = np.array([levels.get(c, "") if levels.get(c) in TDL_ORDER else "" for c in split.candidates], dtype=object)
     res = _by_group(split, scores, lambda fold: lab, TDL_ORDER, reference)
-    return {"measure": "target development level", "reference": reference, "min_stratum": MIN_STRATUM,
+    return {"measure": "target development level", "reference": reference, "reference_run": reference in scores,
+            "min_diseases_ahead": MIN_AHEAD, "min_stratum": MIN_STRATUM,
             "candidates": {g: int((lab == g).sum()) for g in TDL_ORDER}, "candidates_without_level": int((lab == "").sum()),
             "leaky_on_time_split": bool(current_data), "scorers": res}
 

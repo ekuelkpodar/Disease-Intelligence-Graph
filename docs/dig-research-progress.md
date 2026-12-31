@@ -394,4 +394,6 @@ pathway step says "missing file" until `make v3-enrichment-map` and `make web` r
 - R1 item 1 (similarity-adjusted proximity): **implemented, synthetic tests only** (3 known-answer tests on the
   function, 1 on the report section). The scorer class has never run.
 - With this build and the live data (read-only), the 64 data-backed browser specs pass.
-
+- A second independent review, of the benchmark additions, found three defects, fixed with tests: a crash when
+  every proximal pair sits at the largest distance; "ahead of popularity" declared on a single disease (now needs
+  10); a run without popularity reported as "none ahead".

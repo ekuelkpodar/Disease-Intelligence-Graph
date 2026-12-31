@@ -184,7 +184,6 @@ class SimilarityAdjustedProximity(Scorer):
         from .registry import REGISTRY, cached_score
         p = -np.asarray(cached_score(REGISTRY["proximity_closest"], split), dtype=float)
         z = -np.asarray(cached_score(REGISTRY["proximity_z"], split), dtype=float)
-        p = np.where(np.asarray(target_matrix(split).sum(1)).ravel()[None, :] > 0, p, np.inf)   # no target in the network
         S, self.meta[split.name] = similarity_adjusted(p, z)
         return S
 

@@ -638,8 +638,8 @@ def _group_table(res: dict, groups: tuple[str, ...], reference: str) -> list[str
                 continue
             v = x.get("vs_reference")
             diff = f"{v['median_diff']:+.3f} [{v['ci'][0]:+.3f}, {v['ci'][1]:+.3f}] over {v['diseases']}" if v else "–"
-            out.append(f"| {name} | {g} | {x['diseases']} | {_f(x['median_auroc'])} {_ci(x['ci'])} | {diff} | "
-                       f"{('yes' if v['ahead'] else 'no') if v else '–'} |")
+            verdict = "–" if not v else "too few diseases" if v.get("too_few_diseases") else "yes" if v["ahead"] else "no"
+            out.append(f"| {name} | {g} | {x['diseases']} | {_f(x['median_auroc'])} {_ci(x['ci'])} | {diff} | {verdict} |")
     return out
 
 
@@ -651,8 +651,12 @@ def studied(s: dict) -> str:
     ahead = sorted(n for n, r in b["scorers"].items() if (r.get("few", {}).get("vs_reference") or {}).get("ahead"))
     out = [(f"**Little-studied versus well-studied {cand}.** How studied a candidate is = {b['measure']}, counted in the "
            f"training data only, so it is fixed at the split date. Rule: {b['rule']}. A method that is ahead of {ref} only "
-           f"among well-studied {cand} has not beaten popularity in any useful sense. Scorers whose interval is above "
-           f"{ref} among the little-studied ({'few'}): {', '.join(ahead) if ahead else 'none'}. A group needs at least "
+           f"among well-studied {cand} has not beaten popularity in any useful sense. "
+           + (f"Scorers whose interval is above {ref} among the little-studied (few), on at least "
+              f"{b.get('min_diseases_ahead', 1)} diseases: {', '.join(ahead) if ahead else 'none'}. "
+              if b.get("reference_run", True) else
+              f"{ref} was not among the scorers of this run, so no scorer could be compared with it here. ")
+           + "A group needs at least "
            f"{b['min_stratum']} ranked candidates with a positive and a negative for a disease to count, so the groups "
            "cover different diseases and their rows are not comparable with the main table.\n")]
     out += _group_table(b["scorers"], ("few", "many"), ref)
