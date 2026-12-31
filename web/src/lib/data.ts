@@ -354,4 +354,14 @@ export interface LifecourseReplication {
   /** community id -> [pairs listed, of those reproduced, status, passes the stricter test] */
   by_community: Record<string, [number, number, ReplicationStatus, boolean]>;
 }
+/** Roadmap R9 item 2. nodes: [pathway id, name, genes in the pathway, disease genes in it, expected by chance, q,
+ *  group of overlapping pathways, disease gene names]; links: [node, node, overlap coefficient]. `pathways` is the
+ *  number enriched in all; the file draws the strongest ones. */
+export interface Enrichment {
+  rules: { min_size: number; max_size: number; min_overlap: number; q_max: number; min_coef: number };
+  genes: number | null; pathways: number; groups: number | null;
+  nodes: [string, string, number, number, number, number, number, string[]][];
+  links: [number, number, number][];
+}
+export const v3Enrichment = (id: string) => optional<Enrichment>(`v3/enrichment/${fileOf(id)}.json.gz`);
 export const v3Lifecourse = () => optional<Lifecourse>("v3/lifecourse.json.gz");

@@ -286,6 +286,40 @@ def lifecourse() -> int:
               lifecourse_payload(comm, json.loads(sp.read_text()), code_names(comm["icd"].unique().to_list()), mondo, rep))
 
 
+ENRICH_TOP = 40                       # pathways drawn per disease; the file says how many there are in all
+
+
+def enrichment_payload(rows: list[dict], links: list[dict], per: dict, rules: dict, top: int = ENRICH_TOP) -> dict:
+    """One disease's enrichment map (roadmap R9 item 2). rows: that disease's rows of enrichment_map.parquet,
+    strongest first; links: its rows of enrichment_map_edges.parquet. nodes: [pathway id, name, genes in the
+    pathway, disease genes in it, expected by chance, q, group, disease gene names]. links: [node index, node index,
+    overlap coefficient] among the nodes shown. Nothing is recomputed."""
+    rows = sorted(rows, key=lambda r: (r["q"], -r["overlap"], r["pathway"]))
+    shown = rows[:top]
+    pos = {r["pathway"]: i for i, r in enumerate(shown)}
+    return {"rules": rules, "genes": per.get("genes_in_universe"), "pathways": len(rows), "groups": per.get("clusters"),
+            "nodes": [[r["pathway"], r.get("name") or r["pathway"], r["size"], r["overlap"], _r(r["expected"], 2), float(f"{r['q']:.2g}"),
+                       r["cluster"], list(r.get("gene_names") or r["genes"])] for r in shown],
+            "links": [[pos[x["a"]], pos[x["b"]], _r(x["coef"], 2)] for x in links if x["a"] in pos and x["b"] in pos]}
+
+
+def enrichment() -> tuple[int, int]:
+    """v3/enrichment/<disease>.json.gz for every disease with an enriched pathway. Returns (files, bytes)."""
+    rp, lp, sp = (REPORTS / "v3" / n for n in ("enrichment_map.parquet", "enrichment_map_edges.parquet", "enrichment_map.json"))
+    if not (rp.exists() and lp.exists() and sp.exists()):
+        return 0, 0
+    s = json.loads(sp.read_text())
+    links: dict[str, list[dict]] = {}
+    for x in pl.read_parquet(lp).iter_rows(named=True):
+        links.setdefault(x["disease"], []).append(x)
+    files = size = 0
+    for (d,), x in pl.read_parquet(rp).group_by("disease"):
+        size += _w(V3OUT / "enrichment" / f"{fname(d)}.json.gz",
+                   enrichment_payload(x.to_dicts(), links.get(d, []), s["per_disease"].get(d, {}), s["rules"]))
+        files += 1
+    return files, size
+
+
 def run() -> dict:
     t0 = time.time()
     names = dict(pl.read_parquet(RAW / "open_targets" / "biosample" / "*.parquet", columns=["biosampleId", "biosampleName"]).iter_rows())
@@ -331,6 +365,7 @@ def run() -> dict:
     out = {"v3_disease_files": len(rec), "v3_disease_bytes": size, "v3_hypotheses_ensemble_bytes": hypotheses_ensemble(),
            "v3_benchmark_bytes": benchmark(), "v3_lifecourse_bytes": lifecourse(),
            "v3_hypotheses_novelty_bytes": hypotheses_novelty(),
+           "v3_enrichment": dict(zip(("files", "bytes"), enrichment(), strict=True)),
            "seconds": round(time.time() - t0, 1)}
     print(json.dumps(out))
     return out

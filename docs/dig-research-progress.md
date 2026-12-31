@@ -364,3 +364,12 @@ An independent review of this pass's analysis code (2026-12-31) found no wrong m
 report's "which layers it follows" table mostly reflected layer density (now shown with its ceiling), that one value
 in the JSON had been written outside the module (now computed by `same_fused`), and several tests that would have
 passed on broken code (added). Not re-verified by that review: the fused and diffused AUROCs themselves.
+
+### R9 item 2, pathway enrichment map (2026-12-31, second pass)
+
+Status: **fixture-tested**. `dig/v3/enrichment_map.py` (7 known-answer tests), the export `enrichment()` in
+`dig/web_v3.py` (1 test), the panel `web/src/components/EnrichmentMap.tsx` (`web/e2e/enrichment.spec.ts`, 4 tests on a
+synthetic fixture). Never run on real data: it needs `data/graph`. Next commands on the data machine:
+`make v3-enrichment-map`, read `reports/v3/enrichment_map.md` (above all the rank correlation between enriched
+pathways and gene count), then `make web`. The R5 licence pages were tried again through a second route and are
+still unreachable from the cloud session.

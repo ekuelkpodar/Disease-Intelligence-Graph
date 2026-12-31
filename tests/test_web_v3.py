@@ -188,3 +188,17 @@ def test_novelty_payload_is_an_allow_list_and_drops_an_empty_level_column():
     assert out["meta"] == {"hasTdl": False, "hypotheses": 2, "medPct": 0.412, "allAboveMedian": 0, "withTargetPapers": 1}
     with_tdl = W.novelty_payload(df.with_columns(pl.Series("tdl_counts", [[0, 0, 0, 2], None], dtype=pl.List(pl.Int64))), {})
     assert with_tdl["cols"][-1] == "tdl" and with_tdl["rows"][0][-1] == [0, 0, 0, 2] and with_tdl["meta"] == {"hasTdl": True}
+
+
+def test_enrichment_payload_orders_caps_and_reindexes_links():
+    """Three enriched pathways, cap of two: the two strongest are drawn, the link to the third is dropped, the
+    kept link points at the right node positions, and the total still says three."""
+    rows = [{"pathway": "R:3", "name": "third", "size": 20, "overlap": 3, "expected": 0.5, "q": 0.04, "cluster": 1, "genes": ["g9"]},
+            {"pathway": "R:1", "name": "first", "size": 10, "overlap": 8, "expected": 0.8, "q": 1.234e-9, "cluster": 0,
+             "genes": ["g1", "g2"], "gene_names": ["AAA", "BBB"]},
+            {"pathway": "R:2", "name": None, "size": 12, "overlap": 5, "expected": 0.96, "q": 0.001, "cluster": 0, "genes": ["g1"]}]
+    links = [{"a": "R:1", "b": "R:2", "coef": 0.6666, "shared": 4}, {"a": "R:2", "b": "R:3", "coef": 0.5, "shared": 3}]
+    p = W.enrichment_payload(rows, links, {"genes_in_universe": 30, "clusters": 2}, {"q_max": 0.05}, top=2)
+    assert p["pathways"] == 3 and p["genes"] == 30 and p["groups"] == 2 and p["rules"] == {"q_max": 0.05}
+    assert p["nodes"] == [["R:1", "first", 10, 8, 0.8, 1.2e-9, 0, ["AAA", "BBB"]], ["R:2", "R:2", 12, 5, 0.96, 0.001, 0, ["g1"]]]
+    assert p["links"] == [[0, 1, 0.67]]

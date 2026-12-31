@@ -16,6 +16,7 @@ import { EVIDENCE_STYLE, fmt, pct, predLabel, pretty } from "../lib/style";
 import { diseaseLayers } from "../lib/layers";
 import { LayerPanelFallback } from "../components/LayerFallback";
 import { visit } from "../lib/trail";
+import { EnrichmentMap } from "../components/EnrichmentMap";
 import { CellTypes, ComorbidityTab, EndoPanel, FoodsPanel, HypFullPanel, useV2, V2Facts } from "../components/V2Disease";
 
 const ModuleGraph = lazy(() => import("../components/ModuleGraph").then((m) => ({ default: m.ModuleGraph })));
@@ -178,7 +179,7 @@ function Genes({ d }: { d: Disease }) {
         <DataTable data={rows} columns={cols} caption={`Genes linked to ${d.name}`} toolbar={chips} csv={rowCsv(`${d.id}_genes`)}
           placeholder="Filter genes" empty="No genes match the filters." />
       </Panel>
-      <div className="space-y-3">
+      <div className="min-w-0 space-y-3">
         {m?.tested ? (
           <>
             {m.z !== undefined && (
@@ -195,6 +196,7 @@ function Genes({ d }: { d: Disease }) {
           </>
         ) : <Empty>{m ? `No module view: ${m.reason}.` : "This disease has no genes in the protein interactome, so there is no module."}</Empty>}
         <GenesV2 id={d.id} />
+        <EnrichmentMap id={d.id} name={d.name} />
       </div>
     </div>
   );

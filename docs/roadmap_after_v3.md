@@ -292,6 +292,10 @@ Baumbach (NeDRex), Silverman and Weiss (COPD and asthma as worked examples), Sch
 4. Perf budgets for the views added in v3 (still open from the v3 next steps).
    Status, 2026-12-04: eight entries added to `web/scripts/perf.mjs`; not measured (needs the bundle).
 
+Status, 2026-12-31: item 2 is written (`dig/v3/enrichment_map.py`, `make v3-enrichment-map`; the "Pathway themes" panel on
+the disease page's Genes tab). Tested on synthetic sets and a synthetic fixture only: it needs the graph, so it has
+never run on real data and no real disease has a file yet.
+
 Status, 2026-12-04: item 3 is built (`dig/v3/novelty.py`, `make v3-novelty`, `reports/v3/novelty.md`, the "How novel?"
 row on the hypothesis card) and run on the committed tables for paper counts. Development levels are not in the
 committed run: they need `gene_tdl.parquet` from the data machine. It describes targets and diseases, not the

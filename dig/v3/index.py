@@ -827,7 +827,7 @@ V3_REPORTS = [("benchmark", "0 and 5", "Benchmark: every scorer on every split")
               ("novelty", "R9", "How novel is each hypothesis?"),
               ("metabolite_links", "R4", "Specific metabolite-disease links from colocalisation"),
               ("comorbidity_replication", "R7", "Austrian comorbidity pairs checked against Denmark"),
-              ("fusion_r6", "R6", "Fusing the disease-disease layers")]
+              ("fusion_r6", "R6", "Fusing the disease-disease layers"), ("enrichment_map", "R9", "Pathway enrichment map per disease")]
 
 
 def _first_finding(md: str) -> str:
@@ -1290,3 +1290,52 @@ ceiling is the highest share possible, and the last column is the share as a fra
 - Nothing here enters the graph, the store or `predictions/`. A fused similarity is not a link.
 """)
 
+
+def enrichment_map_md(s: dict | None = None) -> None:
+    """Roadmap R9 item 2: pathway enrichment map per disease (reports/v3/enrichment_map.md)."""
+    s = s or load_json("enrichment_map")
+    r = s["rules"]
+
+    def num(v, f=".0f"):
+        return "not available" if v is None else format(v, f)
+    share = s["diseases_with_a_pathway"] / s["diseases"] if s["diseases"] else None
+    rho = s["pathways_vs_genes_spearman"]
+    attention = ("The number of enriched pathways could not be compared with the number of disease genes." if rho is None else
+                 f"The number of enriched pathways follows the number of disease genes with a rank correlation of {rho:+.2f}: "
+                 "a disease with more known genes gets more enriched pathways, whatever its biology.")
+    top = sorted(s["per_disease"].items(), key=lambda kv: (-kv[1]["pathways"], kv[0]))[:10]
+    rows = "\n".join(f"| {d} | {v['genes_in_universe']:,} | {v['pathways']:,} | {v['clusters']:,} |" for d, v in top)
+    write_md("enrichment_map", f"""
+# Pathway enrichment map per disease (roadmap R9)
+
+Numbers are read from `enrichment_map.json`. Every rule is fixed in `dig/v3/enrichment_map.py`.
+
+**Finding.** Of {s['diseases']:,} diseases with a tested module, {s['diseases_with_a_pathway']:,} ({num(share, '.0%')}) have at least one
+enriched Reactome pathway; among those the median is {num(s['median_pathways'])} pathways, which fall into a median of
+{num(s['median_clusters'])} groups of overlapping pathways. {attention} This is a reading aid for a disease's genes, not a
+result about mechanism.
+
+**Method.** Disease genes are the curated and GWAS (L2G >= 0.5) genes, read through the shippable-edge filter and
+inherited up the disease hierarchy. The universe is the {s['universe_genes']:,} genes with at least one pathway;
+{num(s['genes_outside_universe_share'], '.0%')} of disease-gene links fall outside it and are left out. Each of the
+{s['pathways_tested']:,} pathways with {r['min_size']} to {r['max_size']} genes (of {s['pathways']:,}) is tested for each disease with a
+one-sided hypergeometric test, corrected within the disease (Benjamini-Hochberg). A pathway is kept at q < {r['q_max']}
+with at least {r['min_overlap']} disease genes. Two kept pathways are linked when the smaller one shares at least
+{r['min_coef']:.0%} of its genes with the other. In total {s['enrichment_rows']:,} disease-pathway rows and {s['links']:,} links.
+
+Diseases with the most enriched pathways:
+
+| Disease | Genes in the universe | Enriched pathways | Groups |
+|---|---|---|---|
+{rows}
+
+**Caveats.**
+- Pathway annotation follows research attention, and so do known disease genes. Enrichment is partly both having
+  been studied.
+- The test assumes genes are annotated independently; pathways overlap and are nested, so the q-values are not
+  independent across pathways.
+- Genes inherited from child diseases make a parent disease's list long, and long lists enrich more pathways.
+- Reactome only, lowest-level pathways. No other pathway source was tried.
+- The link threshold is this module's choice and was not checked against the published tool's defaults.
+- Evidence type: statistical. Nothing here enters the graph, the store or `predictions/`.
+""")
