@@ -196,4 +196,3 @@ def test_same_fused_compares_the_two_runs():
     assert fr.same_fused(first, {"layers": {"x": {"auroc": {"fused": 0.7}}}})
     assert not fr.same_fused(first, {"layers": {"x": {"auroc": {"fused": 0.71}}}})
     assert not fr.same_fused(first, {"layers": {"y": {"auroc": {"fused": 0.7}}}})
-

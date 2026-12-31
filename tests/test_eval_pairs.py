@@ -127,4 +127,3 @@ def test_stratified_auroc_weights_bins_by_their_positives():
     out = pv.stratified_auroc(s, y, prior, n_bins=2, min_pos=5)
     assert out["bins_used"] == 2 and out["positives_in_used_bins"] == 15
     assert abs(out["auroc"] - 5 / 15) < 1e-12
-
