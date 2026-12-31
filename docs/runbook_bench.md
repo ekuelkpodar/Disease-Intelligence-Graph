@@ -178,6 +178,15 @@ different interactome, a changed cache.
 8. **`phase5`**: stacker weights, calibration (cross-fitted, so optimistic), conformal coverage, path-model settings,
    and the trial-failure analysis (known negatives; a separate analysis that enters no other number).
 9. **`New versus known`** candidates: popularity is exactly 0.5 among candidates with no training label.
+10. **`Little-studied versus well-studied`** candidates (`studied` in the JSON; added 2026-12-31, first numbers come
+    from this run). The row that matters is a scorer's paired difference against popularity in the "few" group. A
+    scorer is called ahead only on at least 10 diseases. The development-level table under it uses today's levels,
+    so on a time split it is description, not a prospective test; it is "not run" without `gene_tdl.parquet`.
+11. **`pair_level`**: each scorer against a degree-preserving edge prior, pooled and inside bins of the prior. Only
+    the prior's ordering is used (the paper that gives its closed form calls it poorly calibrated).
+12. **`Similarity-adjusted proximity`** (`similarity_adjusted`): how many pairs were proximal, how many clusters, how
+    many pairs were raised. If no pair was proximal the scorer ranks exactly like closest proximity. Its clustering
+    step has never been timed on the real pair network: note how long it took.
 
 Kinds of evaluation are never pooled: a result on the zero-shot split is not a prospective result, and the report
 has no number averaged over splits.

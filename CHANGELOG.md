@@ -33,6 +33,25 @@ with the manual workflow `.github/workflows/deploy-app.yml`.
   assembled graph).
 - Answer-writing assistant, literature corpus, image module, Qdrant and pgvector, learned fusion, hosted backend.
 
+## Roadmap after v3 (in progress; first part merged into `main` on 2026-12-31, the rest on the feature branch)
+
+Items from `docs/roadmap_after_v3.md` that needed no new data and no decision. Status of each is in
+`docs/dig-research-progress.md`. Nothing here is deployed, and nothing enters the graph, the store or `predictions/`.
+
+### Added
+- **R6, fusing the disease-disease layers** (`dig/v3/fusion_r6.py`, `make r6-fusion`, `reports/v3/fusion_r6.md`): run
+  on the committed projections. Fusion beats a plain average and a degree baseline on held-out layers, but a
+  follow-up check shows the gain is mostly diffusion; the report states both.
+- **R1, benchmark**: pair-level evaluation against a degree-preserving edge prior (`dig/eval/pairs.py`); results
+  among little-studied and well-studied candidates, and by development level (`studied_strata`, `level_strata`);
+  a similarity-adjusted proximity scorer (a re-implementation of SAveRUNNER). **None has run on real data.**
+- **R7 in the app**: the life-course page shows the second-country (Danish) check with its caveats.
+- **R8**: the ICD-10 to MONDO mapping file validated with sssom-py; 317 exact matches confirmed.
+- **R9**: a pathway enrichment map per disease (`dig/v3/enrichment_map.py`, `make v3-enrichment-map`, the "Pathway
+  themes" panel) and a "Walk-through" tab on every disease page, with asthma and COPD as worked examples. The
+  enrichment analysis **has never run on real data** (it needs the graph); the walk-through reads existing files.
+- **R5**: eight sources recorded as `candidate`; no licence page could be read, nothing downloaded.
+
 ## v3 (in progress)
 
 Goal: predictions that measurably beat the popularity baseline on prospective and zero-shot holdouts, reported
