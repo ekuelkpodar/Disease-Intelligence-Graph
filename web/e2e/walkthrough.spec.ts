@@ -36,7 +36,8 @@ test("walk-through: five steps with the files' numbers, and a caveat on every st
   await expect(w.locator("[data-caveat]")).toHaveCount(5);
   await expect(step(page, 1)).toContainText("1 curated, 5 statistical, 14 text-mined and 0 predicted gene links recorded for this disease itself.");
   await expect(step(page, 1).locator("p a").first()).toHaveText("TESTGENE1");            // curated first, as in the summary strip
-  await expect(step(page, 2).locator("[data-module='none']")).toContainText("None of its genes is in the protein interaction network");
+  await expect(step(page, 2).locator("[data-module='none']")).toHaveText("The main module view of this build has no result for it.");
+  await expect(page.getByTestId("walk-networks")).not.toContainText("separate run from the figure above");
   await expect(step(page, 3)).toContainText("4 Reactome pathways hold more of its genes than chance, in 2 groups of overlapping pathways. Strongest: Synthetic pathway three; Synthetic pathway one; Synthetic pathway six.");
   await expect(step(page, 4)).toContainText("0 approved drugs, 0 in trials and 0 contraindicated.");
   const h = step(page, 5);
@@ -87,11 +88,21 @@ test("walk-through: the module test on each network is shown from the file, with
   await expect(n.locator("[data-net='huri']")).toContainText("0.069");
   await expect(n.locator("[data-net='huri']")).toContainText("no (z 2.3, FDR 0.145)");
   await expect(n.locator("[data-net='bioplex']")).toContainText("-0.7");
+  // the same table sits under the module panel on the Genes tab when the disease has a tested module
+  await page.unrouteAll();
+  await serve(page, tested(6.23, 0.0024, 21));
+  await page.goto("./#/disease/MONDO:9990003?tab=genes");
+  await page.reload();
+  await ready(page);
+  await expect(page.getByTestId("walk-networks").locator("tbody tr")).toHaveCount(3);
+  await page.unrouteAll();
+  await serve(page);
   // a disease whose file has no per-network rows shows no table
   await page.goto("./#/disease/MONDO:9990001?tab=walkthrough");
   await ready(page);
   await expect(page.getByTestId("walkthrough")).toBeVisible();
   await expect(page.getByTestId("walk-networks")).toHaveCount(0);
+  await expect(step(page, 2).locator("[data-module='none']")).toContainText("None of its genes is in the protein interaction network");
 });
 
 test("walk-through: a missing pathway file and an empty hypothesis list are said plainly", async ({ page }) => {

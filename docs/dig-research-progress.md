@@ -404,4 +404,3 @@ pathway step says "missing file" until `make v3-enrichment-map` and `make web` r
   in both the JSON and the markdown.
 - Walk-through step 2 shows the module test per network: **fixture-tested**; the export function is tested and was
   read once on the committed table (1,116 diseases have rows). Needs `make web` for the real files.
-

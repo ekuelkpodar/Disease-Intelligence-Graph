@@ -3,11 +3,10 @@
 // The caveats are part of the view: do not shorten a step to its numbers.
 import type { ReactNode } from "react";
 import { v3Disease, v3Enrichment, type Disease } from "../lib/data";
-import { networkName } from "../lib/dossier";
+import { ModuleByNetwork } from "./ModuleByNetwork";
 import { entityHref, href } from "../lib/router";
 import { fmt } from "../lib/style";
-import { drugStep, EXAMPLES, fdrCell, fdrText, geneStep, hypStep, MODULE_FDR, moduleVerdict, networkStep, pathwayStep,
-  type NetworkStep } from "../lib/walkthrough";
+import { drugStep, EXAMPLES, fdrText, geneStep, hypStep, MODULE_FDR, moduleVerdict, networkStep, pathwayStep } from "../lib/walkthrough";
 import { Pill, useAsync } from "./ui";
 
 const tab = (d: Disease, t: string, text: string) => <a className="link" href={href("disease", d.id, { tab: t })}>{text} →</a>;
@@ -22,41 +21,6 @@ function Step({ n, title, children, caveat, more }: { n: number; title: string; 
       <p className="mt-2 text-sm text-ink2" data-caveat><span className="font-medium text-ink">Caveat. </span>{caveat}</p>
       {more && <p className="mt-1.5 text-sm">{more}</p>}
     </li>
-  );
-}
-
-function Networks({ n }: { n: NetworkStep }) {
-  const total = n.rows.length;
-  return (
-    <div className="mt-2" data-testid="walk-networks">
-      <p><span className="font-medium">The same test on {total === 1 ? "the one network" : `each of the ${total} networks`} it could be run on:</span>{" "}
-        more connected than chance on {n.significant} of {total}
-        {n.significantLiterature !== null && <>, and on {n.significantLiterature} of {total} when the random gene sets are also matched on how
-        much each gene has been studied</>}. This is a separate run from the figure above, so its numbers differ a little.</p>
-      <div className="mt-1.5 overflow-x-auto rounded-lg border border-line" tabIndex={0} role="group" aria-label="Module test by protein network">
-        <table className="w-full min-w-[520px] text-sm">
-          <thead className="text-left text-xs text-ink2">
-            <tr><th className="px-2 py-1.5 font-medium">Network</th><th className="px-2 py-1.5 text-right font-medium">Genes in it</th>
-              <th className="px-2 py-1.5 text-right font-medium">Largest group</th><th className="px-2 py-1.5 text-right font-medium">z</th>
-              <th className="px-2 py-1.5 text-right font-medium">FDR</th><th className="px-2 py-1.5 font-medium">Module?</th>
-              <th className="px-2 py-1.5 font-medium">Matched on study too?</th></tr>
-          </thead>
-          <tbody>
-            {n.rows.map((r) => (
-              <tr key={r.network} className="border-t border-line" data-net={r.network} data-significant={r.significant ? "1" : "0"}>
-                <th scope="row" className="px-2 py-1 text-left font-normal">{networkName(r.network)}</th>
-                <td className="px-2 py-1 text-right tabular-nums">{fmt(r.genes)}</td>
-                <td className="px-2 py-1 text-right tabular-nums">{fmt(r.lcc)}</td>
-                <td className="px-2 py-1 text-right tabular-nums">{r.z.toFixed(1)}</td>
-                <td className="px-2 py-1 text-right tabular-nums">{fdrCell(r.fdr)}</td>
-                <td className="px-2 py-1">{r.significant ? "yes" : "no"}</td>
-                <td className="px-2 py-1">{r.literature ? `${r.literature.significant ? "yes" : "no"} (z ${r.literature.z.toFixed(1)}, FDR ${fdrCell(r.literature.fdr)})` : "not run"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
   );
 }
 
@@ -88,7 +52,8 @@ export function Walkthrough({ d }: { d: Disease }) {
             the answer also changed with the network used. A module is a pattern in a map of known interactions, not a mechanism. Steps 2 and 3
             use curated and GWAS genes only and include the genes of the disease's subtypes, so their gene counts differ from step 1.</>}
           more={tab(d, "genes", "See the module")}>
-          {m.kind === "none" && <p data-module="none">None of its genes is in the protein interaction network, so there is nothing to test.</p>}
+          {m.kind === "none" && <p data-module="none">{nets ? "The main module view of this build has no result for it."
+            : "None of its genes is in the protein interaction network, so there is nothing to test."}</p>}
           {m.kind === "untested" && <p data-module="untested">Not tested ({fmt(m.genes)} genes in the network): {m.reason}.</p>}
           {(m.kind === "significant" || m.kind === "not_significant") && <p data-module={m.kind}>
             Of {fmt(m.genes)} genes in the network, the largest connected group has {fmt(m.lcc)}{m.random !== null && <>; random gene sets of the same
@@ -96,7 +61,7 @@ export function Walkthrough({ d }: { d: Disease }) {
             {m.kind === "significant" ? <><Pill>module</Pill> The genes are more connected than chance at FDR below {MODULE_FDR}.</>
               : <><Pill tone="warn">no module</Pill> That is not more connected than chance at FDR below {MODULE_FDR}. The disease's genes do not form
                 a module in this network, and the steps below should be read with that in mind.</>}</p>}
-          {nets && <Networks n={nets} />}
+          {nets && <ModuleByNetwork n={nets} beside={m.kind === "significant" || m.kind === "not_significant"} />}
         </Step>
 
         <Step n={3} title="Which pathways do the genes fall into?"

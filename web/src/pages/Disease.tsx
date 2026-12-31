@@ -17,6 +17,7 @@ import { diseaseLayers } from "../lib/layers";
 import { LayerPanelFallback } from "../components/LayerFallback";
 import { visit } from "../lib/trail";
 import { EnrichmentMap } from "../components/EnrichmentMap";
+import { ModuleNetworks } from "../components/ModuleByNetwork";
 import { Walkthrough } from "../components/Walkthrough";
 import { CellTypes, ComorbidityTab, EndoPanel, FoodsPanel, HypFullPanel, useV2, V2Facts } from "../components/V2Disease";
 
@@ -193,6 +194,7 @@ function Genes({ d }: { d: Disease }) {
               </div>
             )}
             <Suspense fallback={<Loading what="network view" />}><ModuleGraph m={m} name={d.id.replace(":", "_")} /></Suspense>
+            <ModuleNetworks id={d.id} />
             <p className="text-xs text-ink2">{m.diamondRun ? <>Orange nodes are <Metric k="diamond">DIAMOnD candidates</Metric>: genes predicted to join the module, not known disease genes.</>
               : "DIAMOnD module expansion was run for 10 showcase diseases only; none shown here."}</p>
           </>
