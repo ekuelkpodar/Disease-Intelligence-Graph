@@ -29,7 +29,12 @@ test("pathway map: the file's pathways, links and numbers are drawn, with the ca
   await ready(page);
   const map = page.getByTestId("enrichment-map");
   await expect(map).toBeVisible();
-  await expect(page.getByText("4 Reactome pathways hold more of this disease's genes than chance, in 2 groups of overlapping pathways.")).toBeVisible();
+  const panel = page.locator("section", { has: map });
+  await expect(panel).toContainText("4 Reactome pathways hold more of this disease's genes than");
+  await expect(panel).toContainText("in 2 groups of overlapping pathways.");
+  await panel.getByRole("button", { name: /Enriched pathway/ }).click();               // the glossary entry explains "chance" and q
+  await expect(page.getByText("well-studied genes have more pathway annotations")).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(map.locator("svg [data-node]")).toHaveCount(4);
   await expect(map.locator("svg [data-link]")).toHaveCount(2);
   // groups from the file: three and one together, six and four together

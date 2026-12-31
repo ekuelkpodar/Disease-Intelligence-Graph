@@ -7,6 +7,7 @@ import { groups, heightFor, place, qText, type Placed } from "../lib/enrichment"
 import { entityHref } from "../lib/router";
 import { usePins } from "../lib/selection";
 import { CAT, fmt, INK, INK2, OTHER, pct } from "../lib/style";
+import { Metric } from "./Metric";
 import { ErrorBox, Panel, useAsync } from "./ui";
 
 const W = 720, LABELS = 8;
@@ -31,7 +32,8 @@ function PathwayMap({ d, id, name }: { d: Enrichment; id: string; name: string }
   const r = d.rules;
   return (
     <Panel title="Pathway themes" name={`${id.replace(":", "_")}_pathways`} svg
-      subtitle={<>{fmt(d.pathways)} Reactome {d.pathways === 1 ? "pathway holds" : "pathways hold"} more of this disease's genes than chance
+      subtitle={<>{fmt(d.pathways)} Reactome {d.pathways === 1 ? "pathway holds" : "pathways hold"} more of this disease's genes than{" "}
+        <Metric k="pathwayEnrichment">chance</Metric>
         {d.groups != null && <>, in {fmt(d.groups)} {d.groups === 1 ? "group" : "groups"} of overlapping pathways</>}.
         {d.pathways > d.nodes.length && <> The {d.nodes.length} strongest are drawn.</>}</>}>
       <div data-testid="enrichment-map" className="px-4 py-3">
