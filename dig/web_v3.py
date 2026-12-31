@@ -207,8 +207,29 @@ def _longest_run(present: list[bool]) -> int:
     return best
 
 
+def replication_block(rep: dict) -> dict:
+    """Roadmap R7 for the life-course page: the second-country check, copied from comorbidity_replication.json.
+    Nothing is recomputed. by_community: community id -> [pairs listed in Denmark, of those reproduced, status,
+    passes the stricter test]; status is "reproduced", "not_reproduced" or "not_testable" (too few listed pairs)."""
+    w, c = rep["pairs"]["westergaard"], rep["communities"]
+    a, o = w["all_significant"], w["danish_pairs_not_austrian"]
+    by = {}
+    for r in c["rows"]:
+        status = "not_testable" if not r.get("testable") else "reproduced" if r.get("is_reproduced") else "not_reproduced"
+        strict = bool(r.get("testable") and r.get("strict") and r["strict"].get("q") is not None and r["strict"]["q"] < c["q_max"])
+        by[str(r["community"])] = [r["listed"], r["reproduced"], status, strict]
+    return {"country": "Denmark", "source": rep["sources"]["westergaard"],
+            "pairs": {"austrian": a["pairs"], "listed": a["listed"], "reproduced": a["reproduced"],
+                      "share": _r(a["reproduced_share_of_listed"], 3), "not_listed_share": _r(a["not_listed"] / a["pairs"], 3),
+                      "comparison_share": _r(o["reproduced_share_of_listed"], 3), "odds_ratio": _r(w["austrian_vs_not"]["odds_ratio"], 2),
+                      "size_rank_correlation": _r(w["size_rank_correlation"]["spearman"], 2)},
+            "communities": {"all": c["communities"], "testable": c["testable"], "reproduced": c["reproduced"],
+                            "reproduced_strict": c["reproduced_strict"], "min_listed": c["min_listed"]},
+            "by_community": by, "not_done": list(rep.get("not_done", []))}
+
+
 def lifecourse_payload(comm: pl.DataFrame, stats: dict, names: dict[str, str] | None = None,
-                       mondo: dict[str, str] | None = None) -> dict:
+                       mondo: dict[str, str] | None = None, replication: dict | None = None) -> dict:
     """Life-course view. `comm` has one row per (icd, age, community) state node; `stats` is trajectories.json.
     codes: [icd, label, MONDO id of an exact cross-reference or null, community per age layer (-1 = the code has no
     comorbidity link in that layer)]. communities: those with >= min_codes distinct codes, largest first, with the
@@ -235,7 +256,8 @@ def lifecourse_payload(comm: pl.DataFrame, stats: dict, names: dict[str, str] | 
         run = _longest_run([n > 0 for n in per_age[c]])
         comms.append({"id": c, "codes": len(members[c]), "per_age": per_age[c], "run": run, "trajectory": run >= min_span})
     ml = stats["multilayer"]
-    return {"source": stats["source"], "ages": ages, "omega": stats["omega"], "min_codes": min_codes, "min_span": min_span,
+    extra = {"replication": replication_block(replication)} if replication else {}
+    return {**extra, "source": stats["source"], "ages": ages, "omega": stats["omega"], "min_codes": min_codes, "min_span": min_span,
             "stats": {"codes": ml["codes"], "state_nodes": ml["state_nodes"], "communities": ml["communities"],
                       "reported": ml["communities_reported"], "trajectories": ml["trajectories"],
                       "changing": _r(ml["codes_in_more_than_one_community"], 3), "seed_ari": _r(ml["seed_ari_mean"], 2),
@@ -258,8 +280,10 @@ def lifecourse() -> int:
     if mp.exists():
         for icd, m in pl.read_parquet(mp).filter(pl.col("match") == "exact").sort("icd", "mondo").select("icd", "mondo").iter_rows():
             mondo.setdefault(icd, m)
+    rp = REPORTS / "v3" / "comorbidity_replication.json"
+    rep = json.loads(rp.read_text()) if rp.exists() else None
     return _w(V3OUT / "lifecourse.json.gz",
-              lifecourse_payload(comm, json.loads(sp.read_text()), code_names(comm["icd"].unique().to_list()), mondo))
+              lifecourse_payload(comm, json.loads(sp.read_text()), code_names(comm["icd"].unique().to_list()), mondo, rep))
 
 
 def run() -> dict:

@@ -146,6 +146,33 @@ def test_lifecourse_payload_known_answer():
     assert W._longest_run([True, False, True, True, False]) == 2
 
 
+def _replication():
+    """Synthetic second-country report in the shape of comorbidity_replication.json."""
+    counts = lambda rep, lis, pairs: {"reproduced": rep, "listed": lis, "pairs": pairs, "not_listed": pairs - lis,
+                                      "reproduced_share_of_listed": rep / lis}
+    return {"sources": {"westergaard": "synthetic table"}, "not_done": ["age layers"],
+            "pairs": {"westergaard": {"all_significant": counts(30, 40, 100), "danish_pairs_not_austrian": counts(20, 40, 40),
+                                      "austrian_vs_not": {"odds_ratio": 3.0}, "size_rank_correlation": {"spearman": 0.456}}},
+            "communities": {"communities": 3, "testable": 2, "reproduced": 1, "reproduced_strict": 0, "min_listed": 10, "q_max": 0.05,
+                            "rows": [{"community": 1, "listed": 20, "reproduced": 18, "testable": True, "is_reproduced": True,
+                                      "strict": {"q": 0.4}},
+                                     {"community": 2, "listed": 15, "reproduced": 6, "testable": True, "is_reproduced": False,
+                                      "strict": {"q": 0.01}},
+                                     {"community": 9, "listed": 0, "reproduced": 0, "testable": False}]}}
+
+
+def test_lifecourse_replication_block_copies_the_report_and_is_optional():
+    comm, stats = _lifecourse_inputs()
+    assert "replication" not in W.lifecourse_payload(comm, stats)                   # no report, no block
+    r = W.lifecourse_payload(comm, stats, replication=_replication())["replication"]
+    assert r["country"] == "Denmark" and r["source"] == "synthetic table" and r["not_done"] == ["age layers"]
+    assert r["pairs"] == {"austrian": 100, "listed": 40, "reproduced": 30, "share": 0.75, "not_listed_share": 0.6,
+                          "comparison_share": 0.5, "odds_ratio": 3.0, "size_rank_correlation": 0.46}
+    assert r["communities"] == {"all": 3, "testable": 2, "reproduced": 1, "reproduced_strict": 0, "min_listed": 10}
+    assert r["by_community"] == {"1": [20, 18, "reproduced", False], "2": [15, 6, "not_reproduced", True],
+                                 "9": [0, 0, "not_testable", False]}
+
+
 def test_novelty_payload_is_an_allow_list_and_drops_an_empty_level_column():
     df = pl.DataFrame({"drug": ["CHEMBL1", "CHEMBL2"], "disease": ["MONDO:1", "MONDO:2"], "n_targets": [2, 1], "n_targets_with_papers": [2, 0],
                        "target_papers_median": [30.0, None], "target_pct_median": [0.41234, None], "least_studied_target": ["ENSG1", None],

@@ -91,3 +91,37 @@ test("life-course: a bundle without the file says so and the Tools page links to
   await page.goto("./#/tools");
   await expect(page.getByRole("link", { name: /Life-course comorbidity/ })).toHaveAttribute("href", "#/lifecourse");
 });
+
+test("life-course: the second-country check is shown with its caveats, per community and never as more than it is", async ({ page }) => {
+  await serve(page);
+  await page.goto("./#/lifecourse");
+  await ready(page);
+  const sec = page.getByTestId("second-country");
+  await expect(sec.getByRole("heading", { level: 2 })).toHaveText("Seen in a second country?");
+  await expect(sec).toContainText("Of 100 significant pairs here, 40 are listed in that table and 30 of those (75%) are also raised there");
+  await expect(sec).toContainText("Of 2 communities with enough listed pairs to test (out of 3), 1 are reproduced, and 0 pass a stricter test");
+  for (const caveat of ["60% of the pairs are not listed", "The comparison rate is high: 50%", "odds ratio 3", "no age strata",
+    "The two statistics differ", "It is one country", "Not done: age layers"]) await expect(sec).toContainText(caveat);
+  await expect(page.getByTestId("community-replication")).toHaveCount(0);            // nothing per community until one is selected
+  await page.goto("./#/lifecourse?c=1");
+  const one = page.getByTestId("community-replication");
+  await expect(one).toHaveAttribute("data-status", "reproduced");
+  await expect(one).toContainText("18 of 20 listed code pairs are also raised there");
+  await expect(one).toContainText("It does not pass the stricter test");
+  await page.goto("./#/lifecourse?c=2");
+  await expect(one).toHaveAttribute("data-status", "not_reproduced");
+  await expect(one).toContainText("6 of 15 listed code pairs");
+  await expect(one).toContainText("not above the reference");
+});
+
+test("life-course: a file without the second-country block shows no such section", async ({ page }) => {
+  const body = JSON.parse(readFileSync(FIXTURES + "v3__lifecourse.json", "utf8"));
+  delete body.replication;
+  await serve(page);
+  await page.route("**/data/v3/lifecourse.json.gz", (route) => route.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(JSON.stringify(body)) }));
+  await page.goto("./#/lifecourse?c=1");
+  await ready(page);
+  await expect(page.getByTestId("community-detail")).toBeVisible();
+  await expect(page.getByTestId("second-country")).toHaveCount(0);
+  await expect(page.getByTestId("community-replication")).toHaveCount(0);
+});
