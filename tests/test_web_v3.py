@@ -153,7 +153,7 @@ def _replication():
     return {"sources": {"westergaard": "synthetic table"}, "not_done": ["age layers"],
             "pairs": {"westergaard": {"all_significant": counts(30, 40, 100), "danish_pairs_not_austrian": counts(20, 40, 40),
                                       "austrian_vs_not": {"odds_ratio": 3.0}, "size_rank_correlation": {"spearman": 0.456}}},
-            "communities": {"communities": 3, "testable": 2, "reproduced": 1, "reproduced_strict": 0, "min_listed": 10, "q_max": 0.05,
+            "communities": {"communities": 3, "testable": 2, "reproduced": 1, "reproduced_strict": 1, "min_listed": 10, "q_max": 0.05,
                             "rows": [{"community": 1, "listed": 20, "reproduced": 18, "testable": True, "is_reproduced": True,
                                       "strict": {"q": 0.4}},
                                      {"community": 2, "listed": 15, "reproduced": 6, "testable": True, "is_reproduced": False,
@@ -168,7 +168,8 @@ def test_lifecourse_replication_block_copies_the_report_and_is_optional():
     assert r["country"] == "Denmark" and r["source"] == "synthetic table" and r["not_done"] == ["age layers"]
     assert r["pairs"] == {"austrian": 100, "listed": 40, "reproduced": 30, "share": 0.75, "not_listed_share": 0.6,
                           "comparison_share": 0.5, "odds_ratio": 3.0, "size_rank_correlation": 0.46}
-    assert r["communities"] == {"all": 3, "testable": 2, "reproduced": 1, "reproduced_strict": 0, "min_listed": 10}
+    assert r["communities"] == {"all": 3, "testable": 2, "reproduced": 1, "reproduced_strict": 1, "min_listed": 10}
+    assert sum(v[3] for v in r["by_community"].values()) == r["communities"]["reproduced_strict"]   # flags agree with the count
     assert r["by_community"] == {"1": [20, 18, "reproduced", False], "2": [15, 6, "not_reproduced", True],
                                  "9": [0, 0, "not_testable", False]}
 

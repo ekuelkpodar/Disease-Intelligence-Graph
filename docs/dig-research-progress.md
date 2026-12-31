@@ -338,7 +338,7 @@ Branch `feature/v4-multimodal-biomedical-intelligence`. Nothing was merged or de
 
 | Item | Status | Evidence |
 |---|---|---|
-| R6 fusion of the disease-disease layers | **tested on real data** (committed projections) | `reports/v3/fusion_r6.md`; 11 known-answer tests |
+| R6 fusion of the disease-disease layers | **tested on real data** (committed projections) | `reports/v3/fusion_r6.md`; 16 known-answer tests |
 | R1 pair-level evaluation with an edge prior | **fixture-tested** | `tests/test_eval_pairs.py` (8); first numbers come from `make bench` |
 | R8.1 SSSOM validation and exact matches | **tested on real data** for the ICD-10 file | `reports/mappings/README.md`, `sssom_py.json` |
 | R8.3 CX2 read by the ndex2 client | **fixture-tested** (toy graph) | `tests/test_ndex.py`, skipped without ndex2 |
@@ -359,3 +359,8 @@ Branch `feature/v4-multimodal-biomedical-intelligence`. Nothing was merged or de
 
 Next commands: `make bench` on the data machine (first pair-level numbers); `make web` (life-course file with the
 second-country block); a browser check of the eight R5 licence pages.
+
+An independent review of this pass's analysis code (2026-12-31) found no wrong maths. It found that the fusion
+report's "which layers it follows" table mostly reflected layer density (now shown with its ceiling), that one value
+in the JSON had been written outside the module (now computed by `same_fused`), and several tests that would have
+passed on broken code (added). Not re-verified by that review: the fused and diffused AUROCs themselves.

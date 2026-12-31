@@ -1208,8 +1208,9 @@ average as one view. {match}
         dcaveat = ("- The plain average scores every pair with no direct link in another layer as zero, while fusion spreads\n"
                    "  similarity through shared neighbours. So the gain may come from diffusion of any kind, not from this fusion\n"
                    "  method in particular; a simple diffused average was not compared.")
-    follows = "\n".join(f"| {n} | {x['diseases']:,} | {'not available' if x['mean_share_of_fused_top_k'] is None else format(x['mean_share_of_fused_top_k'], '.0%')} |"
-                        for n, x in s["fused_follows"].items())
+    pc = lambda x: "not available" if x is None else format(x, ".0%")
+    follows = "\n".join(f"| {n} | {x['diseases']:,} | {pc(x['mean_share_of_fused_top_k'])} | {pc(x.get('mean_ceiling'))} "
+                        f"| {pc(x.get('share_of_ceiling'))} |" for n, x in s["fused_follows"].items())
     layer_rows = "\n".join(f"| {n} | {x['edges']:,} | {x['diseases_with_a_link']:,} |" for n, x in u["layers"].items())
     if p6 and p6.get("spearman") is not None:
         direction = ("Layers that Phase 6 found closer also predict each other's links better" if p6["spearman"] < 0 else
@@ -1266,11 +1267,13 @@ Differences are shown with a 95% interval from a paired bootstrap over the sampl
 ![Fusion of the disease-disease layers](../figures/v3_fusion_r6.png)
 
 {dsection}
-**Which layers the fused network follows.** With all layers fused, the share of a disease's {par['k']} strongest fused
-neighbours that are also its neighbours in a given layer, averaged over diseases with a link in that layer:
+**How much of each layer is in the fused network.** With all layers fused, the share of a disease's {par['k']} strongest
+fused neighbours that are also its neighbours in a given layer, averaged over diseases with a link in that layer. A
+disease with few neighbours in a layer cannot score high, so the share mostly reflects how dense the layer is. The
+ceiling is the highest share possible, and the last column is the share as a fraction of that ceiling.
 
-| Layer | Diseases | Share of fused top {par['k']} |
-|---|---|---|
+| Layer | Diseases | Share of fused top {par['k']} | Ceiling | Share of the ceiling |
+|---|---|---|---|---|
 {follows}
 
 **Against Phase 6.** {phase6}

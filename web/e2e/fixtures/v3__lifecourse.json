@@ -140,7 +140,7 @@
    "all": 3,
    "testable": 2,
    "reproduced": 1,
-   "reproduced_strict": 0,
+   "reproduced_strict": 1,
    "min_listed": 10
   },
   "by_community": {

@@ -56,17 +56,19 @@ average as one view. The fused AUROCs in this check equal those of the first run
 | pathways | 20,000 | 0.737 | 0.744 | -0.006 (-0.008 to -0.004) | no |
 | diagnostics | 20,000 | 0.660 | 0.668 | -0.008 (-0.011 to -0.005) | no |
 
-**Which layers the fused network follows.** With all layers fused, the share of a disease's 20 strongest fused
-neighbours that are also its neighbours in a given layer, averaged over diseases with a link in that layer:
+**How much of each layer is in the fused network.** With all layers fused, the share of a disease's 20 strongest
+fused neighbours that are also its neighbours in a given layer, averaged over diseases with a link in that layer. A
+disease with few neighbours in a layer cannot score high, so the share mostly reflects how dense the layer is. The
+ceiling is the highest share possible, and the last column is the share as a fraction of that ceiling.
 
-| Layer | Diseases | Share of fused top 20 |
-|---|---|---|
-| genes | 4,786 | 16% |
-| gwas | 233 | 8% |
-| symptoms | 5,765 | 24% |
-| drugs | 523 | 19% |
-| pathways | 5,874 | 50% |
-| diagnostics | 3,790 | 29% |
+| Layer | Diseases | Share of fused top 20 | Ceiling | Share of the ceiling |
+|---|---|---|---|---|
+| genes | 4,786 | 16% | 21% | 73% |
+| gwas | 233 | 8% | 10% | 87% |
+| symptoms | 5,765 | 24% | 57% | 42% |
+| drugs | 523 | 19% | 44% | 42% |
+| pathways | 5,874 | 50% | 78% | 63% |
+| diagnostics | 3,790 | 29% | 82% | 35% |
 
 **Against Phase 6.** Layers that Phase 6 found closer also predict each other's links better: the rank correlation between the Phase 6 Jensen-Shannon distance and the mean AUROC of one layer for the other's links is -0.76 over 15 layer pairs (p = 0.000907; 15 points, so a weak test). Inside the group Phase 6 called redundant (genes + symptoms + pathways + diagnostics) the mean cross-prediction is 0.567, outside it 0.542. The two analyses do not use the same diseases or weights: Phase 6 used unweighted layers on 10,176 diseases, this one weighted layers on 6,329.
 

@@ -297,27 +297,39 @@
  "fused_follows": {
   "genes": {
    "diseases": 4786,
-   "mean_share_of_fused_top_k": 0.15636230672795653
+   "mean_share_of_fused_top_k": 0.15636230672795653,
+   "mean_ceiling": 0.21429168407856244,
+   "share_of_ceiling": 0.7296704368174728
   },
   "gwas": {
    "diseases": 233,
-   "mean_share_of_fused_top_k": 0.08283261802575109
+   "mean_share_of_fused_top_k": 0.08283261802575109,
+   "mean_ceiling": 0.09570815450643778,
+   "share_of_ceiling": 0.8654708520179373
   },
   "symptoms": {
    "diseases": 5765,
-   "mean_share_of_fused_top_k": 0.24127493495229832
+   "mean_share_of_fused_top_k": 0.24127493495229832,
+   "mean_ceiling": 0.5704770164787512,
+   "share_of_ceiling": 0.422935417173437
   },
   "drugs": {
    "diseases": 523,
-   "mean_share_of_fused_top_k": 0.18709369024856595
+   "mean_share_of_fused_top_k": 0.18709369024856595,
+   "mean_ceiling": 0.4436902485659656,
+   "share_of_ceiling": 0.4216763628528334
   },
   "pathways": {
    "diseases": 5874,
-   "mean_share_of_fused_top_k": 0.49636533878106903
+   "mean_share_of_fused_top_k": 0.49636533878106903,
+   "mean_ceiling": 0.7838866189989786,
+   "share_of_ceiling": 0.6332106286173458
   },
   "diagnostics": {
    "diseases": 3790,
-   "mean_share_of_fused_top_k": 0.28616094986807394
+   "mean_share_of_fused_top_k": 0.28616094986807394,
+   "mean_ceiling": 0.8213588390501319,
+   "share_of_ceiling": 0.3483994281951205
   }
  },
  "phase6": {

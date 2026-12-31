@@ -586,14 +586,16 @@ def pair_level(s: dict) -> str:
            f"{100 * p['share_of_positives_with_zero_prior']:.0f}% of the held-out links have a prior of 0 (the disease or the "
            f"{cand} has no training label). \"At equal prior\" is a scorer's AUROC inside {p['n_bins']} bins of the prior, "
            "weighted by positives: near 0.5 means the scorer adds nothing to degree. Scores are rank percentiles within "
-           "each disease, so this column measures ranking within a disease at equal prior. The prior is a closed-form "
+           "each disease, so this column measures ranking within a disease at equal prior. The bins are rebuilt on the pairs "
+           "each scorer covers, so two scorers with different coverage are not compared on the same bins. The prior is a closed-form "
              "approximation (Zietz et al. 2024), which that paper reports as ranking pairs well but being poorly calibrated; only its ordering is used.\n")
     out = [intro, "| Scorer | Pairs covered | Pooled AUROC | Prior on the same pairs | AUROC at equal prior | Bins used |",
            "|---|---|---|---|---|---|"]
     rows = sorted(p["scorers"].items(), key=lambda kv: -(kv[1].get("auroc_at_equal_prior") or 0))
     for name, r in rows:
         if "pooled_auroc" not in r:
-            out.append(f"| {name} | {r['pairs']:,} | not available | – | – | – |")
+            cov = f"{100 * r['coverage']:.0f}%" if r.get("coverage") is not None else f"{r['pairs']:,} pairs"
+            out.append(f"| {name} | {cov} | not available | – | – | – |")
             continue
         eq = "not available" if r["auroc_at_equal_prior"] is None else _f(r["auroc_at_equal_prior"])
         out.append(f"| {name} | {100 * r['coverage']:.0f}% | {_f(r['pooled_auroc'])} | {_f(r['prior_auroc_same_pairs'])} | {eq} | {r['prior_bins_used']} |")

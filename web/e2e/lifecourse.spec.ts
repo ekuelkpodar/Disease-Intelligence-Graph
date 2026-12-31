@@ -99,7 +99,7 @@ test("life-course: the second-country check is shown with its caveats, per commu
   const sec = page.getByTestId("second-country");
   await expect(sec.getByRole("heading", { level: 2 })).toHaveText("Seen in a second country?");
   await expect(sec).toContainText("Of 100 significant pairs here, 40 are listed in that table and 30 of those (75%) are also raised there");
-  await expect(sec).toContainText("Of 2 communities with enough listed pairs to test (out of 3), 1 are reproduced, and 0 pass a stricter test");
+  await expect(sec).toContainText("Of 2 communities with enough listed pairs to test (out of 3), 1 are reproduced, and 1 pass a stricter test");
   for (const caveat of ["60% of the pairs are not listed", "The comparison rate is high: 50%", "odds ratio 3", "no age strata",
     "The two statistics differ", "It is one country", "Not done: age layers"]) await expect(sec).toContainText(caveat);
   await expect(page.getByTestId("community-replication")).toHaveCount(0);            // nothing per community until one is selected

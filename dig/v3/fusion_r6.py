@@ -248,7 +248,9 @@ def against_phase6(cross: dict[str, float], js: dict[str, float], groups: list[l
 
 def layer_share(fused: np.ndarray, layers: dict[str, sp.csr_matrix], k: int = K) -> dict:
     """For each layer: among diseases with a link in it, the mean share of a disease's k strongest fused neighbours
-    that are also its neighbours in that layer. Shows which layers the fused network mostly follows."""
+    that are also its neighbours in that layer. A disease with d neighbours in the layer cannot score above
+    min(d, k) / k, so the mean of that ceiling is reported beside the share, and their ratio: the raw share mostly
+    reflects how dense a layer is, the ratio how much of what was possible the fused network took."""
     F = np.array(fused, dtype=np.float32)
     np.fill_diagonal(F, -1)
     top = np.argpartition(-F, min(k, F.shape[0] - 1) - 1, axis=1)[:, :k]
@@ -257,7 +259,11 @@ def layer_share(fused: np.ndarray, layers: dict[str, sp.csr_matrix], k: int = K)
         A = sp.csr_matrix(A)
         has = np.flatnonzero(np.asarray((A > 0).sum(1)).ravel() > 0)
         hit = [np.isin(top[i], A.indices[A.indptr[i]:A.indptr[i + 1]]).mean() for i in has]
-        out[name] = {"diseases": len(has), "mean_share_of_fused_top_k": float(np.mean(hit)) if hit else None}
+        kk = top.shape[1]
+        cap = [min(A.indptr[i + 1] - A.indptr[i], kk) / kk for i in has]
+        share, ceiling = (float(np.mean(hit)), float(np.mean(cap))) if hit else (None, None)
+        out[name] = {"diseases": len(has), "mean_share_of_fused_top_k": share, "mean_ceiling": ceiling,
+                     "share_of_ceiling": (share / ceiling) if ceiling else None}
     return out
 
 
@@ -306,6 +312,11 @@ def diffuse(A: np.ndarray, k: int = K, t: int = T) -> np.ndarray:
     return P
 
 
+def same_fused(first: dict, check: dict) -> bool:
+    """True when the follow-up check reproduced the first run's fused AUROC on every held-out layer."""
+    return all(h in first and abs(first[h]["auroc"]["fused"] - r["auroc"]["fused"]) < 1e-9 for h, r in check["layers"].items())
+
+
 def diffusion_check(layers: dict[str, sp.csr_matrix], k: int = K, t: int = T, n_pairs: int = N_PAIRS, n_boot: int = N_BOOT,
                     seed: int = SEED, log=lambda *_: None) -> dict:
     """Leave one layer out again, comparing the fused network with the diffused plain average (see the docstring)."""
@@ -346,6 +357,7 @@ def summarise(layers: dict[str, sp.csr_matrix], info: dict, phase6: dict | None,
         s["phase6"] = {"universe_diseases": phase6.get("diseases"), "redundant_groups": phase6.get("redundant_groups"),
                        **against_phase6(loo["cross_prediction"], phase6.get("js_distance", {}), phase6.get("redundant_groups", []))}
     s["diffusion_check"] = diffusion_check(layers, log=log, **kw)
+    s["diffusion_check"]["fused_auroc_matches_first_run"] = same_fused(s["leave_one_out"], s["diffusion_check"])
     s["seconds"] = round(time.time() - t0, 1)
     return s
 
