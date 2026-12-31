@@ -15,4 +15,6 @@ The MONDO equivalence index was not available for this run, so no ICD-10 row is 
 Prefix check against Bioregistry: 15 of 15 identifier prefixes found.
 Not found: none. Known to Bioregistry only as a synonym of another prefix: ICD10WHO, OMIMPS, SCTID. URI prefix differs: none.
 
-Limits: `mondo_xref` holds only one-to-one equivalences, so it is a subset of MONDO's own mappings. Every row has justification `semapv:UnspecifiedMatching` and no confidence. The files were not validated with sssom-py.
+Limits: `mondo_xref` holds only one-to-one equivalences, so it is a subset of MONDO's own mappings. Every row has justification `semapv:UnspecifiedMatching` and no confidence.
+
+Validation with sssom-py 0.4.23 (`scripts/validate_sssom.py`): `icd10_mondo.sssom.tsv` passes 3 of 3 checks (JsonSchema, PrefixMapCompleteness, StrictCurieFormat); the tool does not implement Shacl, Sparql. That checks the file format and the prefix table, not whether any mapping is right.

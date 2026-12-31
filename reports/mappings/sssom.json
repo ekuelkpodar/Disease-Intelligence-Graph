@@ -194,5 +194,22 @@
         ]
       }
     }
+  },
+  "sssom_py": {
+    "record": true,
+    "tool": "sssom-py",
+    "version": "0.4.23",
+    "files": {
+      "icd10_mondo.sssom.tsv": {
+        "current": true,
+        "checks": {
+          "JsonSchema": "passed",
+          "Shacl": "not implemented in this version of the tool",
+          "Sparql": "not implemented in this version of the tool",
+          "PrefixMapCompleteness": "passed",
+          "StrictCurieFormat": "passed"
+        }
+      }
+    }
   }
 }

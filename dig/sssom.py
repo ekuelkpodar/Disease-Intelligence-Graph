@@ -40,11 +40,13 @@ this table is a link, not always a term IRI.
 
 Not covered: gene, drug, phenotype and metabolite identifier maps (they come from the sources' own id columns, not from
 a mapping table), and the FinnGen endpoint map, which is local only and must never be written here.
-The files were not validated with sssom-py (not a project dependency); `check()` tests the structure only.
+sssom-py is not a project dependency. `scripts/validate_sssom.py` runs it in any environment that has it and writes
+`reports/mappings/sssom_py.json`; the README quotes that record only while each file's digest still matches.
 """
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 
@@ -205,6 +207,58 @@ def bioregistry_check(registry: dict, prefix_map: dict[str, str] = PREFIX_MAP) -
             "prefixes": out}
 
 
+def content_digest(path: Path) -> str:
+    """SHA-256 of an SSSOM file without its `#mapping_date` line (which changes on every run)."""
+    h = hashlib.sha256()
+    for line in path.read_bytes().splitlines(keepends=True):
+        if not line.startswith(b"#mapping_date"):
+            h.update(line)
+    return h.hexdigest()
+
+
+def sssom_py_status(out: Path, names: list[str]) -> dict:
+    """What `scripts/validate_sssom.py` recorded, per written file: `current` only when the digest still matches."""
+    f = out / "sssom_py.json"
+    if not f.exists():
+        return {"record": False, "files": {}}
+    rec = json.loads(f.read_text())
+    files = {}
+    for n in names:
+        r = rec.get("files", {}).get(n)
+        files[n] = (None if r is None else
+                    {"current": (out / n).exists() and r.get("digest") == content_digest(out / n), "checks": r.get("checks", {})})
+    return {"record": True, "tool": rec.get("tool"), "version": rec.get("version"), "files": files}
+
+
+def validation_sentence(v: dict | None) -> str:
+    if not v or not v.get("record"):
+        return "The files were not validated with sssom-py (`scripts/validate_sssom.py`)."
+    parts = []
+    for n, r in v["files"].items():
+        if r is None:
+            parts.append(f"`{n}` was not validated")
+        elif not r["current"]:
+            parts.append(f"`{n}` changed after it was validated, so it counts as not validated")
+        else:
+            ran = {k: c for k, c in r["checks"].items() if not c.startswith("not implemented")}
+            bad = {k: c for k, c in ran.items() if c != "passed"}
+            skipped = [k for k in r["checks"] if k not in ran]
+            parts.append(f"`{n}` " + (f"passes {len(ran)} of {len(ran)} checks ({', '.join(ran)})" if not bad else
+                                      "fails: " + ", ".join(f"{k} ({c})" for k, c in bad.items()))
+                         + (f"; the tool does not implement {', '.join(skipped)}" if skipped else ""))
+    return (f"Validation with {v.get('tool')} {v.get('version')} (`scripts/validate_sssom.py`): " + "; ".join(parts) +
+            ". That checks the file format and the prefix table, not whether any mapping is right.")
+
+
+def refresh_readme(out: Path = OUT) -> dict:
+    """Rewrite the README from sssom.json and the current validation record, without regenerating the mapping files."""
+    s = json.loads((out / "sssom.json").read_text())
+    s["sssom_py"] = sssom_py_status(out, [n for n, f in s["files"].items() if "skipped" not in f])
+    (out / "sssom.json").write_text(json.dumps(s, indent=2) + "\n")
+    (out / "README.md").write_text(readme(s))
+    return s
+
+
 def _labels() -> tuple[dict[str, str], str]:
     nodes = PROCESSED / "nodes_disease.parquet"
     if nodes.exists():
@@ -241,7 +295,7 @@ def readme(s: dict) -> str:
               (f"Not found: {', '.join(b['not_found']) or 'none'}. Known to Bioregistry only as a synonym of another prefix: "
               f"{', '.join(b['different_spelling']) or 'none'}. URI prefix differs: {', '.join(b['different_uri_prefix']) or 'none'}.")]
     L += ["", ("Limits: `mondo_xref` holds only one-to-one equivalences, so it is a subset of MONDO's own mappings. "
-          "Every row has justification `semapv:UnspecifiedMatching` and no confidence. The files were not validated with sssom-py.")]
+          "Every row has justification `semapv:UnspecifiedMatching` and no confidence."), "", validation_sentence(s.get("sssom_py"))]
     return "\n".join(L) + "\n"
 
 
@@ -286,6 +340,7 @@ def run(out: Path = OUT) -> dict:
 
     s = {"generated": today, "labels_from": labels_from, "files": files,
          "bioregistry": bioregistry_check(json.loads(REGISTRY.read_text(encoding="utf-8"))) if REGISTRY.exists() else None}
+    s["sssom_py"] = sssom_py_status(out, [n for n, f in files.items() if "skipped" not in f])
     (out / "sssom.json").write_text(json.dumps(s, indent=2) + "\n")
     (out / "README.md").write_text(readme(s))
     return s
