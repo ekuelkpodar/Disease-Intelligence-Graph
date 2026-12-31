@@ -1,0 +1,17 @@
+{
+  "tool": "sssom-py",
+  "version": "0.4.23",
+  "files": {
+    "icd10_mondo.sssom.tsv": {
+      "digest": "44fd78ed071e005623eb0a6eab0ea42390a84619603067148adbbdc2293d42c1",
+      "rows_parsed": 1297,
+      "checks": {
+        "JsonSchema": "passed",
+        "Shacl": "not implemented in this version of the tool",
+        "Sparql": "not implemented in this version of the tool",
+        "PrefixMapCompleteness": "passed",
+        "StrictCurieFormat": "passed"
+      }
+    }
+  }
+}

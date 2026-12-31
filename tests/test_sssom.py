@@ -94,3 +94,41 @@ def test_readme_says_when_the_registry_check_did_not_run():
         "mondo_xref.sssom.tsv": {"skipped": "needs data"}}}
     text = sssom.readme(s)
     assert "not run" in text and "not written" in text and "no ICD-10 row is written as `skos:exactMatch`" in text
+
+
+def test_validation_record_counts_only_while_the_file_is_unchanged(tmp_path):
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    from dig import sssom as sm
+    spec = importlib.util.spec_from_file_location("validate_sssom", Path(__file__).parents[1] / "scripts" / "validate_sssom.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)                      # importable without sssom-py: the tool is imported inside main()
+    f = tmp_path / "a.sssom.tsv"
+    f.write_text('#mapping_date: "2026-01-01"\n#license: "x"\nsubject_id\tobject_id\nA:1\tB:1\n')
+    d = sm.content_digest(f)
+    assert d == script.content_digest(f)                 # the script and the module must hash alike
+    f.write_text('#mapping_date: "2027-05-05"\n#license: "x"\nsubject_id\tobject_id\nA:1\tB:1\n')
+    assert sm.content_digest(f) == d                     # a new date alone does not undo a validation
+    assert "not validated" in sm.validation_sentence(sm.sssom_py_status(tmp_path, ["a.sssom.tsv"]))   # no record yet
+    (tmp_path / "sssom_py.json").write_text(json.dumps({"tool": "sssom-py", "version": "9.9", "files": {"a.sssom.tsv": {
+        "digest": d, "checks": {"JsonSchema": "passed", "Shacl": "not implemented in this version of the tool"}}}}))
+    v = sm.sssom_py_status(tmp_path, ["a.sssom.tsv", "b.sssom.tsv"])
+    text = sm.validation_sentence(v)
+    assert v["files"]["a.sssom.tsv"]["current"] and "passes 1 of 1 checks (JsonSchema)" in text
+    assert "does not implement Shacl" in text and "`b.sssom.tsv` was not validated" in text
+    assert "not whether any mapping is right" in text
+    f.write_text(f.read_text() + "A:2\tB:2\n")           # a row added after validation
+    text = sm.validation_sentence(sm.sssom_py_status(tmp_path, ["a.sssom.tsv"]))
+    assert "changed after it was validated" in text and "passes" not in text
+
+
+def test_a_held_file_is_reported_with_its_size_and_not_written():
+    from dig import sssom as sm
+    assert "mondo_xref.sssom.tsv" in sm.HELD                  # held until its publication is decided
+    text = sm.readme({"generated": "2026-12-31", "labels_from": "x", "bioregistry": None, "files": {
+        "icd10_mondo.sssom.tsv": {"rows": 2, "subjects": 1, "objects": 2, "by_predicate": {"skos:exactMatch": 2}, "equivalence_index_used": True},
+        "mondo_xref.sssom.tsv": {"skipped": "held, not written: " + sm.HELD["mondo_xref.sssom.tsv"], "rows_if_written": 1234}}})
+    assert "| `mondo_xref.sssom.tsv` | not written |" in text and "It would hold 1,234 rows." in text
+    assert "needs Ekue's decision" in text

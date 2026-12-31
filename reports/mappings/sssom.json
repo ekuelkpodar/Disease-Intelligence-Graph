@@ -1,13 +1,14 @@
 {
-  "generated": "2026-12-04",
-  "labels_from": "reports/v2/attention.parquet",
+  "generated": "2026-12-31",
+  "labels_from": "data/processed/nodes_disease.parquet",
   "files": {
     "icd10_mondo.sssom.tsv": {
       "rows": 1297,
       "subjects": 682,
       "objects": 1296,
       "by_predicate": {
-        "oboInOwl:hasDbXref": 331,
+        "oboInOwl:hasDbXref": 14,
+        "skos:exactMatch": 317,
         "skos:narrowMatch": 966
       },
       "subject_prefixes": {
@@ -16,10 +17,26 @@
       "object_prefixes": {
         "MONDO": 1297
       },
-      "equivalence_index_used": false
+      "equivalence_index_used": true
     },
     "mondo_xref.sssom.tsv": {
-      "skipped": "needs data/processed/xref_index.parquet (run on the data machine)"
+      "skipped": "held, not written: about 18 MB, and it lists SNOMED CT and UMLS identifiers; publishing it needs Ekue's decision",
+      "rows_if_written": 104558,
+      "object_prefixes_if_written": {
+        "DOID": 11480,
+        "EFO": 2349,
+        "ICD10CM": 2041,
+        "ICD10WHO": 203,
+        "ICD11": 4420,
+        "MEDGEN": 21151,
+        "MESH": 7730,
+        "NCIT": 7072,
+        "OMIM": 9345,
+        "OMIMPS": 591,
+        "ORPHA": 8282,
+        "SCTID": 8743,
+        "UMLS": 21151
+      }
     },
     "efo_mondo_ot.sssom.tsv": {
       "skipped": "needs data/processed/xref_bridge_ot.parquet (run on the data machine)"
@@ -192,6 +209,23 @@
         "bioregistry_uri_prefixes": [
           "https://uts.nlm.nih.gov/uts/umls/concept/"
         ]
+      }
+    }
+  },
+  "sssom_py": {
+    "record": true,
+    "tool": "sssom-py",
+    "version": "0.4.23",
+    "files": {
+      "icd10_mondo.sssom.tsv": {
+        "current": true,
+        "checks": {
+          "JsonSchema": "passed",
+          "Shacl": "not implemented in this version of the tool",
+          "Sparql": "not implemented in this version of the tool",
+          "PrefixMapCompleteness": "passed",
+          "StrictCurieFormat": "passed"
+        }
       }
     }
   }

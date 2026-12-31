@@ -1,0 +1,553 @@
+{
+ "schema": "dig-fusion-r6/1",
+ "method": "similarity network fusion (Wang et al. 2014), leave one layer out",
+ "parameters": {
+  "k": 20,
+  "t": 20,
+  "pairs": 20000,
+  "bootstrap": 200,
+  "seed": 0,
+  "min_layers": 3,
+  "pass_layers": 4,
+  "settings_tried": 1
+ },
+ "universe": {
+  "layers": {
+   "genes": {
+    "edges": 11511,
+    "diseases_with_a_link": 4786
+   },
+   "gwas": {
+    "edges": 223,
+    "diseases_with_a_link": 233
+   },
+   "symptoms": {
+    "edges": 51908,
+    "diseases_with_a_link": 5765
+   },
+   "drugs": {
+    "edges": 3440,
+    "diseases_with_a_link": 523
+   },
+   "pathways": {
+    "edges": 88883,
+    "diseases_with_a_link": 5874
+   },
+   "diagnostics": {
+    "edges": 241369,
+    "diseases_with_a_link": 3790
+   }
+  },
+  "too_small": [
+   "epigenome"
+  ],
+  "diseases": 6329,
+  "min_layers": 3
+ },
+ "leave_one_out": {
+  "genes": {
+   "diseases": 4786,
+   "links_sampled": 11511,
+   "non_links_sampled": 11511,
+   "auroc": {
+    "fused": 0.9589445896900798,
+    "average": 0.877834541723738,
+    "degree": 0.5340831707654644
+   },
+   "auroc_single": {
+    "gwas": 0.5002606202762575,
+    "symptoms": 0.6056180027638746,
+    "drugs": 0.503431500304057,
+    "pathways": 0.8546671289350234,
+    "diagnostics": 0.5417323679492803
+   },
+   "best_single": "pathways",
+   "share_of_links_with_a_score": {
+    "fused": 1.0,
+    "average": 0.7627486751802623,
+    "degree": 1.0
+   },
+   "fused_minus_average": {
+    "mean": 0.0811100479663418,
+    "low": 0.07721289230991014,
+    "high": 0.08417033229730493
+   },
+   "fused_minus_degree": {
+    "mean": 0.4248614189246154,
+    "low": 0.41742870881131927,
+    "high": 0.4313758467998652
+   },
+   "fused_beats_both": true
+  },
+  "gwas": {
+   "diseases": 233,
+   "links_sampled": 223,
+   "non_links_sampled": 223,
+   "auroc": {
+    "fused": 0.9210923203764403,
+    "average": 0.924892919624364,
+    "degree": 0.5703513040680488
+   },
+   "auroc_single": {
+    "genes": 0.5112308713225683,
+    "symptoms": 0.5134529147982063,
+    "drugs": 0.6897886545074303,
+    "pathways": 0.9173922660821653,
+    "diagnostics": 0.5112107623318386
+   },
+   "best_single": "pathways",
+   "share_of_links_with_a_score": {
+    "fused": 1.0,
+    "average": 0.8834080717488789,
+    "degree": 1.0
+   },
+   "fused_minus_average": {
+    "mean": -0.0038005992479237527,
+    "low": -0.024158941462727995,
+    "high": 0.01594441874962303
+   },
+   "fused_minus_degree": {
+    "mean": 0.3507410163083915,
+    "low": 0.29559738784210415,
+    "high": 0.40025940598041393
+   },
+   "fused_beats_both": false
+  },
+  "symptoms": {
+   "diseases": 5765,
+   "links_sampled": 20000,
+   "non_links_sampled": 20000,
+   "auroc": {
+    "fused": 0.8103350425,
+    "average": 0.64367194625,
+    "degree": 0.48551206625
+   },
+   "auroc_single": {
+    "genes": 0.52414799,
+    "gwas": 0.50005,
+    "drugs": 0.500475,
+    "pathways": 0.5579810375,
+    "diagnostics": 0.59454267
+   },
+   "best_single": "diagnostics",
+   "share_of_links_with_a_score": {
+    "fused": 0.9938,
+    "average": 0.3002,
+    "degree": 0.996
+   },
+   "fused_minus_average": {
+    "mean": 0.16666309624999998,
+    "low": 0.16158383175000007,
+    "high": 0.17087482581250008
+   },
+   "fused_minus_degree": {
+    "mean": 0.32482297625,
+    "low": 0.31737181575,
+    "high": 0.33127258606250004
+   },
+   "fused_beats_both": true
+  },
+  "drugs": {
+   "diseases": 523,
+   "links_sampled": 3440,
+   "non_links_sampled": 3440,
+   "auroc": {
+    "fused": 0.715965471200649,
+    "average": 0.5736765227825852,
+    "degree": 0.5585627366143862
+   },
+   "auroc_single": {
+    "genes": 0.5107524760005409,
+    "gwas": 0.5129346099242834,
+    "symptoms": 0.5071220930232558,
+    "pathways": 0.5648603975121688,
+    "diagnostics": 0.5055238896024878
+   },
+   "best_single": "pathways",
+   "share_of_links_with_a_score": {
+    "fused": 0.9994186046511628,
+    "average": 0.16598837209302325,
+    "degree": 0.9994186046511628
+   },
+   "fused_minus_average": {
+    "mean": 0.14228894841806383,
+    "low": 0.1296338909968226,
+    "high": 0.1536854370183207
+   },
+   "fused_minus_degree": {
+    "mean": 0.15740273458626286,
+    "low": 0.14103600658295032,
+    "high": 0.17446529796511628
+   },
+   "fused_beats_both": true
+  },
+  "pathways": {
+   "diseases": 5874,
+   "links_sampled": 20000,
+   "non_links_sampled": 20000,
+   "auroc": {
+    "fused": 0.7374416675,
+    "average": 0.58011546625,
+    "degree": 0.53862023875
+   },
+   "auroc_single": {
+    "genes": 0.5461982325,
+    "gwas": 0.501325,
+    "symptoms": 0.53391268875,
+    "drugs": 0.50295009875,
+    "diagnostics": 0.51783977375
+   },
+   "best_single": "genes",
+   "share_of_links_with_a_score": {
+    "fused": 0.9973,
+    "average": 0.17135,
+    "degree": 0.9973
+   },
+   "fused_minus_average": {
+    "mean": 0.15732620124999996,
+    "low": 0.15244267309375,
+    "high": 0.16252820393750003
+   },
+   "fused_minus_degree": {
+    "mean": 0.19882142874999997,
+    "low": 0.19214157515625005,
+    "high": 0.20593493925000003
+   },
+   "fused_beats_both": true
+  },
+  "diagnostics": {
+   "diseases": 3790,
+   "links_sampled": 20000,
+   "non_links_sampled": 20000,
+   "auroc": {
+    "fused": 0.66039992625,
+    "average": 0.52425973,
+    "degree": 0.5390355275
+   },
+   "auroc_single": {
+    "genes": 0.5018500225,
+    "gwas": 0.50005,
+    "symptoms": 0.5210858925,
+    "drugs": 0.5000249975,
+    "pathways": 0.5058842775
+   },
+   "best_single": "symptoms",
+   "share_of_links_with_a_score": {
+    "fused": 0.9938,
+    "average": 0.0537,
+    "degree": 0.9938
+   },
+   "fused_minus_average": {
+    "mean": 0.13614019624999996,
+    "low": 0.13088040490624994,
+    "high": 0.14100403625
+   },
+   "fused_minus_degree": {
+    "mean": 0.12136439875000005,
+    "low": 0.11275389940625005,
+    "high": 0.12877440481250002
+   },
+   "fused_beats_both": true
+  }
+ },
+ "cross_prediction": {
+  "gwas->genes": 0.5002606202762575,
+  "symptoms->genes": 0.6056180027638746,
+  "drugs->genes": 0.503431500304057,
+  "pathways->genes": 0.8546671289350234,
+  "diagnostics->genes": 0.5417323679492803,
+  "genes->gwas": 0.5112308713225683,
+  "symptoms->gwas": 0.5134529147982063,
+  "drugs->gwas": 0.6897886545074303,
+  "pathways->gwas": 0.9173922660821653,
+  "diagnostics->gwas": 0.5112107623318386,
+  "genes->symptoms": 0.52414799,
+  "gwas->symptoms": 0.50005,
+  "drugs->symptoms": 0.500475,
+  "pathways->symptoms": 0.5579810375,
+  "diagnostics->symptoms": 0.59454267,
+  "genes->drugs": 0.5107524760005409,
+  "gwas->drugs": 0.5129346099242834,
+  "symptoms->drugs": 0.5071220930232558,
+  "pathways->drugs": 0.5648603975121688,
+  "diagnostics->drugs": 0.5055238896024878,
+  "genes->pathways": 0.5461982325,
+  "gwas->pathways": 0.501325,
+  "symptoms->pathways": 0.53391268875,
+  "drugs->pathways": 0.50295009875,
+  "diagnostics->pathways": 0.51783977375,
+  "genes->diagnostics": 0.5018500225,
+  "gwas->diagnostics": 0.50005,
+  "symptoms->diagnostics": 0.5210858925,
+  "drugs->diagnostics": 0.5000249975,
+  "pathways->diagnostics": 0.5058842775
+ },
+ "verdict": {
+  "layers_where_fused_beats_average_and_degree": [
+   "genes",
+   "symptoms",
+   "drugs",
+   "pathways",
+   "diagnostics"
+  ],
+  "needed": 4,
+  "of": 6,
+  "fusion_adds_something": true
+ },
+ "fused_follows": {
+  "genes": {
+   "diseases": 4786,
+   "mean_share_of_fused_top_k": 0.15636230672795653,
+   "mean_ceiling": 0.21429168407856244,
+   "share_of_ceiling": 0.7296704368174728
+  },
+  "gwas": {
+   "diseases": 233,
+   "mean_share_of_fused_top_k": 0.08283261802575109,
+   "mean_ceiling": 0.09570815450643778,
+   "share_of_ceiling": 0.8654708520179373
+  },
+  "symptoms": {
+   "diseases": 5765,
+   "mean_share_of_fused_top_k": 0.24127493495229832,
+   "mean_ceiling": 0.5704770164787512,
+   "share_of_ceiling": 0.422935417173437
+  },
+  "drugs": {
+   "diseases": 523,
+   "mean_share_of_fused_top_k": 0.18709369024856595,
+   "mean_ceiling": 0.4436902485659656,
+   "share_of_ceiling": 0.4216763628528334
+  },
+  "pathways": {
+   "diseases": 5874,
+   "mean_share_of_fused_top_k": 0.49636533878106903,
+   "mean_ceiling": 0.7838866189989786,
+   "share_of_ceiling": 0.6332106286173458
+  },
+  "diagnostics": {
+   "diseases": 3790,
+   "mean_share_of_fused_top_k": 0.28616094986807394,
+   "mean_ceiling": 0.8213588390501319,
+   "share_of_ceiling": 0.3483994281951205
+  }
+ },
+ "phase6": {
+  "universe_diseases": 10176,
+  "redundant_groups": [
+   [
+    "genes",
+    "symptoms",
+    "pathways",
+    "diagnostics"
+   ]
+  ],
+  "pairs": [
+   {
+    "a": "genes",
+    "b": "gwas",
+    "js_distance": 0.9818887474969104,
+    "cross_auroc": 0.5057457457994129,
+    "same_phase6_group": false
+   },
+   {
+    "a": "genes",
+    "b": "symptoms",
+    "js_distance": 0.7348035759833728,
+    "cross_auroc": 0.5648829963819373,
+    "same_phase6_group": true
+   },
+   {
+    "a": "genes",
+    "b": "drugs",
+    "js_distance": 0.9592814652548867,
+    "cross_auroc": 0.507091988152299,
+    "same_phase6_group": false
+   },
+   {
+    "a": "genes",
+    "b": "pathways",
+    "js_distance": 0.5837971322773559,
+    "cross_auroc": 0.7004326807175116,
+    "same_phase6_group": true
+   },
+   {
+    "a": "genes",
+    "b": "diagnostics",
+    "js_distance": 0.8615677613033745,
+    "cross_auroc": 0.5217911952246401,
+    "same_phase6_group": true
+   },
+   {
+    "a": "gwas",
+    "b": "symptoms",
+    "js_distance": 0.9958650861262134,
+    "cross_auroc": 0.5067514573991032,
+    "same_phase6_group": false
+   },
+   {
+    "a": "gwas",
+    "b": "drugs",
+    "js_distance": 0.8396324014646367,
+    "cross_auroc": 0.6013616322158568,
+    "same_phase6_group": false
+   },
+   {
+    "a": "gwas",
+    "b": "pathways",
+    "js_distance": 0.9195392486902847,
+    "cross_auroc": 0.7093586330410826,
+    "same_phase6_group": false
+   },
+   {
+    "a": "gwas",
+    "b": "diagnostics",
+    "js_distance": 0.9980576757445805,
+    "cross_auroc": 0.5056303811659193,
+    "same_phase6_group": false
+   },
+   {
+    "a": "symptoms",
+    "b": "drugs",
+    "js_distance": 0.9862225367995738,
+    "cross_auroc": 0.5037985465116279,
+    "same_phase6_group": false
+   },
+   {
+    "a": "symptoms",
+    "b": "pathways",
+    "js_distance": 0.6809897316100915,
+    "cross_auroc": 0.545946863125,
+    "same_phase6_group": true
+   },
+   {
+    "a": "symptoms",
+    "b": "diagnostics",
+    "js_distance": 0.7808734784951881,
+    "cross_auroc": 0.55781428125,
+    "same_phase6_group": true
+   },
+   {
+    "a": "drugs",
+    "b": "pathways",
+    "js_distance": 0.9103850653851423,
+    "cross_auroc": 0.5339052481310844,
+    "same_phase6_group": false
+   },
+   {
+    "a": "drugs",
+    "b": "diagnostics",
+    "js_distance": 0.9923837479224895,
+    "cross_auroc": 0.5027744435512439,
+    "same_phase6_group": false
+   },
+   {
+    "a": "pathways",
+    "b": "diagnostics",
+    "js_distance": 0.8226050089766431,
+    "cross_auroc": 0.5118620256249999,
+    "same_phase6_group": true
+   }
+  ],
+  "n_pairs": 15,
+  "spearman": -0.7642857142857141,
+  "p_value": 0.0009073101116849783,
+  "inside_group_mean": 0.5671216737206813,
+  "outside_group_mean": 0.54182423066307
+ },
+ "seconds": 936.4,
+ "diffusion_check": {
+  "added": "2026-12-31, after the first results were read",
+  "analyses_run": 2,
+  "layers": {
+   "genes": {
+    "links_sampled": 11511,
+    "auroc": {
+     "fused": 0.9589445896900798,
+     "diffused_average": 0.9522224423679801
+    },
+    "fused_minus_diffused_average": {
+     "mean": 0.006722147322099636,
+     "low": 0.005212216661673941,
+     "high": 0.007953360302358449
+    },
+    "fused_beats_diffused_average": true
+   },
+   "gwas": {
+    "links_sampled": 223,
+    "auroc": {
+     "fused": 0.9210923203764403,
+     "diffused_average": 0.9154416939813791
+    },
+    "fused_minus_diffused_average": {
+     "mean": 0.005650626395061198,
+     "low": -0.0056476100464516975,
+     "high": 0.01663566530595834
+    },
+    "fused_beats_diffused_average": false
+   },
+   "symptoms": {
+    "links_sampled": 20000,
+    "auroc": {
+     "fused": 0.8103350425,
+     "diffused_average": 0.7855271175
+    },
+    "fused_minus_diffused_average": {
+     "mean": 0.024807924999999953,
+     "low": 0.02224362462500007,
+     "high": 0.0270170505625
+    },
+    "fused_beats_diffused_average": true
+   },
+   "drugs": {
+    "links_sampled": 3440,
+    "auroc": {
+     "fused": 0.715965471200649,
+     "diffused_average": 0.7182087023391022
+    },
+    "fused_minus_diffused_average": {
+     "mean": -0.00224323113845315,
+     "low": -0.00824374873242296,
+     "high": 0.0023819758991346857
+    },
+    "fused_beats_diffused_average": false
+   },
+   "pathways": {
+    "links_sampled": 20000,
+    "auroc": {
+     "fused": 0.7374416675,
+     "diffused_average": 0.743809895
+    },
+    "fused_minus_diffused_average": {
+     "mean": -0.006368227500000101,
+     "low": -0.008483816625000062,
+     "high": -0.004245980531249921
+    },
+    "fused_beats_diffused_average": false
+   },
+   "diagnostics": {
+    "links_sampled": 20000,
+    "auroc": {
+     "fused": 0.66039992625,
+     "diffused_average": 0.66835785875
+    },
+    "fused_minus_diffused_average": {
+     "mean": -0.007957932499999987,
+     "low": -0.010811170031250036,
+     "high": -0.005230297625000088
+    },
+    "fused_beats_diffused_average": false
+   }
+  },
+  "verdict": {
+   "layers_where_fused_beats_diffused_average": [
+    "genes",
+    "symptoms"
+   ],
+   "needed": 4,
+   "of": 6,
+   "fusion_is_more_than_diffusion": false
+  },
+  "fused_auroc_matches_first_run": true
+ }
+}

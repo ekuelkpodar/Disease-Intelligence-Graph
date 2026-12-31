@@ -122,5 +122,49 @@
     9
    ]
   ]
- ]
+ ],
+ "replication": {
+  "country": "Denmark",
+  "source": "synthetic table",
+  "pairs": {
+   "austrian": 100,
+   "listed": 40,
+   "reproduced": 30,
+   "share": 0.75,
+   "not_listed_share": 0.6,
+   "comparison_share": 0.5,
+   "odds_ratio": 3.0,
+   "size_rank_correlation": 0.46
+  },
+  "communities": {
+   "all": 3,
+   "testable": 2,
+   "reproduced": 1,
+   "reproduced_strict": 1,
+   "min_listed": 10
+  },
+  "by_community": {
+   "1": [
+    20,
+    18,
+    "reproduced",
+    false
+   ],
+   "2": [
+    15,
+    6,
+    "not_reproduced",
+    true
+   ],
+   "9": [
+    0,
+    0,
+    "not_testable",
+    false
+   ]
+  },
+  "not_done": [
+   "age layers"
+  ]
+ }
 }

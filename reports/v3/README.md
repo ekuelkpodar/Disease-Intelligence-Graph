@@ -71,6 +71,10 @@ A knowledge graph anchored on the MONDO Disease Ontology: **231,968 nodes** (134
 
 **Finding, pairs.** Of 12,568 significant Austrian pairs, 4,841 are listed in the Westergaard table and 3,897 of 4,841 (80%) of those are reproduced; 67 point the opposite way. For the backbone the figure is 676 of 781 (87%). That is higher than among listed Danish pairs over the same codes that are not Austrian comorbidity pairs (5,366 of 7,991 (67%); odds ratio 2.0, Fisher exact p = 5.7e-62). Most Danish pairs that are listed at all have a relative risk above 1, so the comparison rate is high and the gain is 13 percentage points. 61% of the Austrian pairs are not listed in Denmark and are not tested here. Across the 4,584 Austrian pairs with a Danish estimate, the rank correlation between the Austrian odds ratio and the Danish relative risk is 0.61.
 
+### Phase R6: [Fusing the disease-disease layers](fusion_r6.md)
+
+**Finding.** **Fusing the layers ranks held-out links better than a plain average, but not better than simply diffusing that average.** Fusion adds something by the rule set beforehand: on 5 of 6 held-out layers (genes, symptoms, drugs, pathways, diagnostics) the fused network ranks the held-out links better than both the plain average and the degree baseline (4 were needed). The fused network is above the degree baseline on every held-out layer. A follow-up check, added after these results were read, asked whether that is more than diffusion: against the same diffusion applied to the plain average, fusion is ahead on 2 of 6 held-out layers (genes, symptoms); 4 were needed, so by that rule **the gain is not shown to be more than diffusion** (the table below has each layer).
+
 ## Not generated yet
 
 - Hypotheses with uncertainty and counter-evidence (`hypotheses.md`, Phase 5e): needs a run on a machine with the data.

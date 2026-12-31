@@ -342,5 +342,16 @@ export interface Lifecourse {
   not_run: Record<string, string>;
   communities: { id: number; codes: number; per_age: number[]; run: number; trajectory: boolean }[];
   codes: [string, string, string | null, number[]][];
+  /** Roadmap R7, optional: the second-country check copied from reports/v3/comorbidity_replication.json. */
+  replication?: LifecourseReplication;
+}
+export type ReplicationStatus = "reproduced" | "not_reproduced" | "not_testable";
+export interface LifecourseReplication {
+  country: string; source: string; not_done: string[];
+  pairs: { austrian: number; listed: number; reproduced: number; share: number | null; not_listed_share: number | null;
+    comparison_share: number | null; odds_ratio: number | null; size_rank_correlation: number | null };
+  communities: { all: number; testable: number; reproduced: number; reproduced_strict: number; min_listed: number };
+  /** community id -> [pairs listed, of those reproduced, status, passes the stricter test] */
+  by_community: Record<string, [number, number, ReplicationStatus, boolean]>;
 }
 export const v3Lifecourse = () => optional<Lifecourse>("v3/lifecourse.json.gz");

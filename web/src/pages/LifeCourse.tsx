@@ -8,7 +8,7 @@ import { linkHorizontal } from "d3-shape";
 import { useEffect, useMemo, useState } from "react";
 import { Empty, ErrorBox, Loading, Panel, Pill, Stat, useAsync } from "../components/ui";
 import { downloadCsv } from "../lib/csv";
-import { v3Lifecourse, type Lifecourse } from "../lib/data";
+import { v3Lifecourse, type Lifecourse, type LifecourseReplication } from "../lib/data";
 import { findCode, flows, membersByAge, OTHER, rowOf, rows as buildRows, type Row } from "../lib/lifecourse";
 import { entityHref, href, setParams, useRoute } from "../lib/router";
 import { usePins } from "../lib/selection";
@@ -183,6 +183,7 @@ export default function LifeCourse() {
           <p className="mt-1 text-sm text-ink2">{fmt(sel.codes)} codes in total.
             {sel.id !== OTHER && <> Present in {sel.run} consecutive age {sel.run === 1 ? "group" : "groups"} at most{sel.trajectory
               ? `, so it counts as a population trajectory (≥ ${d.min_span}).` : `, below the ${d.min_span} needed to count as a population trajectory.`}</>}</p>
+          {d.replication && sel.id !== OTHER && <CommunityReplication r={d.replication} id={sel.id} />}
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {members.map((m) => (
               <div key={m.age} className="rounded-lg border border-line p-3" data-age={d.ages[m.age]}>
@@ -203,6 +204,8 @@ export default function LifeCourse() {
         </section>
       )}
 
+      {d.replication && <SecondCountry r={d.replication} />}
+
       <section className="mt-5 max-w-3xl text-sm">
         <h2 className="text-[15px] font-semibold">How this was made</h2>
         <p className="mt-1 text-ink2">One network layer per age group. Two codes are linked in a layer when the pair is significantly more frequent than
@@ -218,6 +221,50 @@ export default function LifeCourse() {
         </>}
       </section>
     </div>
+  );
+}
+
+const share = (x: number | null) => (x == null ? "not available" : pct(x));
+
+/** One community against the second country. The wording never says more than the test: a community that is not
+ *  reproduced is "not above the reference", and one with too few listed pairs is untested, not failed. */
+function CommunityReplication({ r, id }: { r: LifecourseReplication; id: number }) {
+  const row = r.by_community[String(id)];
+  if (!row) return null;
+  const [listed, reproduced, status, strict] = row;
+  return (
+    <p className="mt-2 text-sm" data-testid="community-replication" data-status={status}>
+      <span className="font-medium">In {r.country}: </span>
+      {status === "not_testable"
+        ? <>not tested. Only {fmt(listed)} of its code pairs are listed in the {r.country} table; {r.communities.min_listed} are needed.</>
+        : <>{fmt(reproduced)} of {fmt(listed)} listed code pairs are also raised there.{" "}
+          {status === "reproduced"
+            ? <><Pill>reproduced</Pill> {strict ? "It also passes the stricter test." : "It does not pass the stricter test among pairs that are significant in Austria."}</>
+            : <><Pill tone="warn">not above the reference</Pill> Its pairs are not reproduced more often than pairs of codes that never share a community.</>}</>}
+    </p>
+  );
+}
+
+function SecondCountry({ r }: { r: LifecourseReplication }) {
+  const p = r.pairs, c = r.communities;
+  return (
+    <section className="mt-5 max-w-3xl text-sm" aria-labelledby="second-country-h" data-testid="second-country">
+      <h2 id="second-country-h" className="text-[15px] font-semibold">Seen in a second country?</h2>
+      <p className="mt-1 text-ink2">The pairs behind this view were checked against one published table from {r.country} ({r.source}).
+        Of {fmt(p.austrian)} significant pairs here, {fmt(p.listed)} are listed in that table and {fmt(p.reproduced)} of those
+        ({share(p.share)}) are also raised there. Of {c.testable} communities with enough listed pairs to test (out of {c.all}),
+        {" "}{c.reproduced} are reproduced, and {c.reproduced_strict} pass a stricter test. Select a community to see its own result.</p>
+      <h3 className="mt-3 text-sm font-semibold">Read this with care</h3>
+      <ul className="mt-1 list-disc pl-5 text-ink2">
+        <li>{share(p.not_listed_share)} of the pairs are not listed in the {r.country} table at all, so they are untested, not confirmed.</li>
+        <li>The comparison rate is high: {share(p.comparison_share)} of listed {r.country} pairs over the same codes that are not pairs here
+          are raised too{p.odds_ratio != null && <> (odds ratio {p.odds_ratio})</>}.</li>
+        <li>The age groups themselves are not tested: the {r.country} table has no age strata.</li>
+        <li>The two statistics differ: a pooled odds ratio here, a directed relative risk there.</li>
+        <li>It is one country.</li>
+      </ul>
+      {r.not_done.length > 0 && <p className="mt-2 text-ink2">Not done: {r.not_done.join("; ")}.</p>}
+    </section>
   );
 }
 

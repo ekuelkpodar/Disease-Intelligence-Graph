@@ -826,7 +826,8 @@ V3_REPORTS = [("benchmark", "0 and 5", "Benchmark: every scorer on every split")
               ("signed_r3", "R3", "Direction labels re-tested on a larger signed graph"),
               ("novelty", "R9", "How novel is each hypothesis?"),
               ("metabolite_links", "R4", "Specific metabolite-disease links from colocalisation"),
-              ("comorbidity_replication", "R7", "Austrian comorbidity pairs checked against Denmark")]
+              ("comorbidity_replication", "R7", "Austrian comorbidity pairs checked against Denmark"),
+              ("fusion_r6", "R6", "Fusing the disease-disease layers")]
 
 
 def _first_finding(md: str) -> str:
@@ -1149,5 +1150,143 @@ All thresholds were fixed before the first run.
 - The GWAS are current, so any scorer built from these pairs is leaky on the time split and must be marked so.
 
 **Not done:** {'; '.join(s['not_done'])}.
+""")
+
+
+def fusion_r6_md(s: dict | None = None) -> None:
+    """Roadmap R6: similarity network fusion of the disease-disease layers (reports/v3/fusion_r6.md)."""
+    s = s or load_json("fusion_r6")
+    par, u, loo, v, p6 = s["parameters"], s["universe"], s["leave_one_out"], s["verdict"], s.get("phase6")
+    f3 = lambda x: "not available" if x is None else f"{x:.3f}"
+    ci = lambda d: f"{d['mean']:+.3f} ({d['low']:+.3f} to {d['high']:+.3f})"
+    rows = "\n".join(
+        f"| {h} | {r['diseases']:,} | {r['links_sampled']:,} | {f3(r['auroc']['fused'])} | {f3(r['auroc']['average'])} | {f3(r['auroc']['degree'])} "
+        f"| {r['best_single']} {f3(r['auroc_single'][r['best_single']])} | {ci(r['fused_minus_average'])} | {ci(r['fused_minus_degree'])} "
+        f"| {'yes' if r['fused_beats_both'] else 'no'} |" for h, r in loo.items())
+    wins = v["layers_where_fused_beats_average_and_degree"]
+    verdict = (f"**Fusion adds something by the rule set beforehand**: on {len(wins)} of {v['of']} held-out layers ({', '.join(wins)}) "
+               f"the fused network ranks the held-out links better than both the plain average and the degree baseline "
+               f"({v['needed']} were needed)." if v["fusion_adds_something"] else
+               f"**Fusion does not pass the rule set beforehand**: the fused network beats both the plain average and the degree "
+               f"baseline on {len(wins)} of {v['of']} held-out layers{' (' + ', '.join(wins) + ')' if wins else ''}; {v['needed']} were needed.")
+    below = [h for h, r in loo.items() if r["auroc"]["fused"] < r["auroc"]["degree"]]
+    deg = (f" On {len(below)} of {v['of']} layers ({', '.join(below)}) the degree baseline alone, which knows only how many links each "
+           f"disease has in the other layers, ranks the held-out links better than the fused network." if below else
+           " The fused network is above the degree baseline on every held-out layer.")
+    dc = s.get("diffusion_check")
+    if dc:
+        dv = dc["verdict"]
+        dwins = dv["layers_where_fused_beats_diffused_average"]
+        dsent = (f" A follow-up check, added after these results were read, asked whether that is more than diffusion: against the "
+                 f"same diffusion applied to the plain average, fusion is ahead on {len(dwins)} of {dv['of']} held-out layers"
+                 f"{' (' + ', '.join(dwins) + ')' if dwins else ''}; {dv['needed']} were needed, so by that rule "
+                 + ("**fusing across layers adds more than diffusion alone**." if dv["fusion_is_more_than_diffusion"] else
+                    "**the gain is not shown to be more than diffusion** (the table below has each layer)."))
+        drows = "\n".join(f"| {h} | {r['links_sampled']:,} | {f3(r['auroc']['fused'])} | {f3(r['auroc']['diffused_average'])} "
+                          f"| {ci(r['fused_minus_diffused_average'])} | {'yes' if r['fused_beats_diffused_average'] else 'no'} |"
+                          for h, r in dc["layers"].items())
+        match = ("The fused AUROCs in this check equal those of the first run." if dc.get("fused_auroc_matches_first_run") else
+                 "The fused AUROCs in this check were not confirmed equal to those of the first run.")
+        if v["fusion_adds_something"] and not dv["fusion_is_more_than_diffusion"]:
+            # one headline for both results, so the first cannot be quoted alone
+            verdict = ("**Fusing the layers ranks held-out links better than a plain average, but not better than simply "
+                       "diffusing that average.** " + verdict.replace("**", ""))
+        dsection = f"""**Follow-up: is it fusion, or just diffusion?** Added on {dc['added']}; it is analysis number {dc['analyses_run']}
+on these layers, and its rule was written in the module before it was run. The plain average scores every pair with
+no direct link in another layer as zero, so anything that spreads similarity through shared neighbours could beat it.
+The matched comparison applies the same diffusion (same neighbours, iterations and normalisation) to the plain
+average as one view. {match}
+
+| Held-out layer | Links sampled | Fused | Diffused average | Fused minus diffused average | Fused ahead |
+|---|---|---|---|---|---|
+{drows}
+"""
+        dcaveat = ("- The follow-up comparison was chosen after the first results were read. It makes the test harder, not easier, "
+                   "but it is a second analysis and should be read as one.")
+    else:
+        dsent, dsection = "", ""
+        dcaveat = ("- The plain average scores every pair with no direct link in another layer as zero, while fusion spreads\n"
+                   "  similarity through shared neighbours. So the gain may come from diffusion of any kind, not from this fusion\n"
+                   "  method in particular; a simple diffused average was not compared.")
+    pc = lambda x: "not available" if x is None else format(x, ".0%")
+    follows = "\n".join(f"| {n} | {x['diseases']:,} | {pc(x['mean_share_of_fused_top_k'])} | {pc(x.get('mean_ceiling'))} "
+                        f"| {pc(x.get('share_of_ceiling'))} |" for n, x in s["fused_follows"].items())
+    layer_rows = "\n".join(f"| {n} | {x['edges']:,} | {x['diseases_with_a_link']:,} |" for n, x in u["layers"].items())
+    if p6 and p6.get("spearman") is not None:
+        direction = ("Layers that Phase 6 found closer also predict each other's links better" if p6["spearman"] < 0 else
+                     "Layers that Phase 6 found closer do not predict each other's links better")
+        groups = "; ".join(" + ".join(g) for g in p6["redundant_groups"]) or "none"
+        inside = (f"Inside the group Phase 6 called redundant ({groups}) the mean cross-prediction is {f3(p6['inside_group_mean'])}, "
+                  f"outside it {f3(p6['outside_group_mean'])}." if p6["inside_group_mean"] is not None and p6["outside_group_mean"] is not None
+                  else "The inside-against-outside comparison is not available.")
+        phase6 = (f"{direction}: the rank correlation between the Phase 6 Jensen-Shannon distance and the mean AUROC of one layer "
+                  f"for the other's links is {p6['spearman']:+.2f} over {p6['n_pairs']} layer pairs (p = {p6['p_value']:.3g}; "
+                  f"{p6['n_pairs']} points, so a weak test). {inside} The two analyses do not use the same diseases or weights: "
+                  f"Phase 6 used unweighted layers on {p6['universe_diseases']:,} diseases, this one weighted layers on {u['diseases']:,}.")
+        pair_rows = "\n".join(f"| {q['a']} | {q['b']} | {q['js_distance']:.3f} | {q['cross_auroc']:.3f} | {'yes' if q['same_phase6_group'] else 'no'} |"
+                              for q in sorted(p6["pairs"], key=lambda q: q["js_distance"]))
+        phase6 += f"""
+
+| Layer | Layer | Phase 6 distance | Cross-prediction AUROC | Same Phase 6 group |
+|---|---|---|---|---|
+{pair_rows}"""
+    else:
+        phase6 = "The Phase 6 result was not available, so this comparison was not made."
+    write_md("fusion_r6", f"""
+# Does fusing the disease-disease layers add anything? (roadmap R6)
+
+Numbers are read from `fusion_r6.json`. Every rule was fixed in `dig/v3/fusion_r6.py` before the results were read,
+and {par['settings_tried']} setting was tried.
+
+**Question.** DIG has several disease-disease networks, one per kind of shared evidence. Phase 6 measured how
+redundant they are. This asks the complementary question: if the layers are fused into one network, does the result
+carry more than a plain average of them, or more than knowing which diseases are well connected?
+
+**Method.** Similarity network fusion (Wang et al., 2014) with its published defaults (K = {par['k']} neighbours,
+{par['t']} iterations) on the committed diseasome projections, restricted to the {u['diseases']:,} diseases present in at
+least {u['min_layers']} layers (chosen so that dense matrices fit an 8 GB laptop). A disease with no link in a layer
+tells that layer nothing; that handling is this module's choice, not part of the published method. Each layer in
+turn is held out: the other layers are fused, and the fused scores are used to rank the held-out layer's links
+above an equal number of non-links, among diseases that have a link in that layer (up to {par['pairs']:,} of each,
+AUROC). The comparisons are the plain mean of the other layers without diffusion, and a degree baseline: the product
+of the two diseases' numbers of links in the other layers.
+
+| Layer | Links | Diseases with a link |
+|---|---|---|
+{layer_rows}
+
+**Finding.** {verdict}{deg}{dsent}
+
+| Held-out layer | Diseases | Links sampled | Fused | Plain average | Degree | Best single layer | Fused minus average | Fused minus degree | Beats both |
+|---|---|---|---|---|---|---|---|---|---|
+{rows}
+
+Differences are shown with a 95% interval from a paired bootstrap over the sampled pairs
+({par['bootstrap']} resamples). "Best single layer" is picked after the fact and is an upper reference, not a method.
+
+![Fusion of the disease-disease layers](../figures/v3_fusion_r6.png)
+
+{dsection}
+**How much of each layer is in the fused network.** With all layers fused, the share of a disease's {par['k']} strongest
+fused neighbours that are also its neighbours in a given layer, averaged over diseases with a link in that layer. A
+disease with few neighbours in a layer cannot score high, so the share mostly reflects how dense the layer is. The
+ceiling is the highest share possible, and the last column is the share as a fraction of that ceiling.
+
+| Layer | Diseases | Share of fused top {par['k']} | Ceiling | Share of the ceiling |
+|---|---|---|---|---|
+{follows}
+
+**Against Phase 6.** {phase6}
+
+**Caveats.**
+- This is interpretation, not prediction. Every layer is current data and nothing is held out in time; a layer
+  "predicting" another only means the two overlap.
+- Pairs that share a disease are not independent, so the intervals are too narrow.
+- The layers share inputs: MONDO parents and children tend to share genes, phenotypes and pathways alike, so part
+  of any agreement between layers is the ontology.
+- The universe leaves out diseases present in fewer than {u['min_layers']} layers, which are the less studied ones.
+{dcaveat}
+- One fusion method with its default settings. A different method could behave differently; none was tried.
+- Nothing here enters the graph, the store or `predictions/`. A fused similarity is not a link.
 """)
 

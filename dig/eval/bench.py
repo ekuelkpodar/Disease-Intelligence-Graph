@@ -571,6 +571,8 @@ def run(split_names: list[str] | None = None, scorer_names: list[str] | None = N
         if ev:
             res[k]["evidence_2021"] = ev
         res[k]["novelty"] = novelty_strata(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
+        from .pairs import pair_level
+        res[k]["pair_level"] = pair_level(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
         res[k]["connectivity"] = connected_share(nc.interactome().A, [sp.seeds[d] for d in sp.diseases])
         if k in LOCAL_ONLY_SPLITS:                   # labels from a local-only source: per-disease rows are not committed
             from ..config import PROCESSED

@@ -1,6 +1,6 @@
 #mapping_set_id: "https://github.com/ekuelkpodar/Disease-Intelligence-Graph/blob/main/reports/mappings/icd10_mondo.sssom.tsv"
 #mapping_set_title: "ICD-10 three-character codes to MONDO (Disease Intelligence Graph)"
-#mapping_date: "2026-12-04"
+#mapping_date: "2026-12-31"
 #license: "https://creativecommons.org/licenses/by/4.0/"
 #subject_source: "ICD10WHO"
 #object_source: "MONDO"
@@ -13,10 +13,10 @@
 #  semapv: "https://w3id.org/semapv/vocab/"
 #  skos: "http://www.w3.org/2004/02/skos/core#"
 subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	comment
-ICD10WHO:A00		oboInOwl:hasDbXref	MONDO:0015766	cholera	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A00		skos:exactMatch	MONDO:0015766	cholera	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A01		skos:narrowMatch	MONDO:0005619	typhoid fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A03		oboInOwl:hasDbXref	MONDO:0019345	shigellosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A06		oboInOwl:hasDbXref	MONDO:0005644	amebiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A03		skos:exactMatch	MONDO:0019345	shigellosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A06		skos:exactMatch	MONDO:0005644	amebiasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A07		skos:narrowMatch	MONDO:0001103	giardiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A07		skos:narrowMatch	MONDO:0005662	balantidiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A07		skos:narrowMatch	MONDO:0005725	cyclosporiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -28,54 +28,54 @@ ICD10WHO:A18		skos:narrowMatch	MONDO:0001678	intestinal tuberculosis	semapv:Unsp
 ICD10WHO:A18		skos:narrowMatch	MONDO:0004272	urinary bladder tuberculosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A18		skos:narrowMatch	MONDO:0005831	lymph node tuberculosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A18		skos:narrowMatch	MONDO:0006000	tuberculous peritonitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A19		oboInOwl:hasDbXref	MONDO:0005848	miliary tuberculosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A20		oboInOwl:hasDbXref	MONDO:0019095	plague	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A21		oboInOwl:hasDbXref	MONDO:0018077	tularemia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A22		oboInOwl:hasDbXref	MONDO:0005119	anthrax infection	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A23		oboInOwl:hasDbXref	MONDO:0005683	brucellosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A19		skos:exactMatch	MONDO:0005848	miliary tuberculosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A20		skos:exactMatch	MONDO:0019095	plague	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A21		skos:exactMatch	MONDO:0018077	tularemia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A22		skos:exactMatch	MONDO:0005119	anthrax infection	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A23		skos:exactMatch	MONDO:0005683	brucellosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A24		skos:narrowMatch	MONDO:0005774	glanders	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A26		oboInOwl:hasDbXref	MONDO:0006752	Erysipelothrix rhusiopathiae infectious disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A27		oboInOwl:hasDbXref	MONDO:0005825	leptospirosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A26		skos:exactMatch	MONDO:0006752	Erysipelothrix rhusiopathiae infectious disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A27		skos:exactMatch	MONDO:0005825	leptospirosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A28		skos:narrowMatch	MONDO:0005692	cat-scratch disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A28		skos:narrowMatch	MONDO:0005901	pasteurellosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A30		oboInOwl:hasDbXref	MONDO:0005124	leprosy	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A32		oboInOwl:hasDbXref	MONDO:0005828	listeriosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A33		oboInOwl:hasDbXref	MONDO:0001737	tetanus neonatorum	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A36		oboInOwl:hasDbXref	MONDO:0005504	diphtheria	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A30		skos:exactMatch	MONDO:0005124	leprosy	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A32		skos:exactMatch	MONDO:0005828	listeriosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A33		skos:exactMatch	MONDO:0001737	tetanus neonatorum	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A36		skos:exactMatch	MONDO:0005504	diphtheria	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A37		skos:narrowMatch	MONDO:0001353	Bordetella parapertussis infectious disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A38		oboInOwl:hasDbXref	MONDO:0005952	scarlet fever	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A39		oboInOwl:hasDbXref	MONDO:0005373	meningococcal infection	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A42		oboInOwl:hasDbXref	MONDO:0005631	actinomycosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A43		oboInOwl:hasDbXref	MONDO:0017776	nocardiosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A44		oboInOwl:hasDbXref	MONDO:0005664	bartonellosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A46		oboInOwl:hasDbXref	MONDO:0001266	erysipelas	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A38		skos:exactMatch	MONDO:0005952	scarlet fever	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A39		skos:exactMatch	MONDO:0005373	meningococcal infection	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A42		skos:exactMatch	MONDO:0005631	actinomycosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A43		skos:exactMatch	MONDO:0017776	nocardiosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A44		skos:exactMatch	MONDO:0005664	bartonellosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A46		skos:exactMatch	MONDO:0001266	erysipelas	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A48		skos:narrowMatch	MONDO:0001881	toxic shock syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A48		skos:narrowMatch	MONDO:0005767	gas gangrene	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A48		skos:narrowMatch	MONDO:0005824	Legionnaires' disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A48		skos:narrowMatch	MONDO:0015803	wound botulism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A48		skos:narrowMatch	MONDO:0015804	infant botulism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A50		oboInOwl:hasDbXref	MONDO:0005714	congenital syphilis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A52		oboInOwl:hasDbXref	MONDO:0004497	tertiary syphilis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A50		skos:exactMatch	MONDO:0005714	congenital syphilis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A52		skos:exactMatch	MONDO:0004497	tertiary syphilis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A54		skos:narrowMatch	MONDO:0004774	gonococcal iridocyclitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A54		skos:narrowMatch	MONDO:0004852	gonococcal keratitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A54		skos:narrowMatch	MONDO:0015455	gonococcal conjunctivitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A54		skos:narrowMatch	MONDO:0021161	gonococcal prostatitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A55		oboInOwl:hasDbXref	MONDO:0005834	lymphogranuloma venereum	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A57		oboInOwl:hasDbXref	MONDO:0001797	chancroid	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A58		oboInOwl:hasDbXref	MONDO:0005777	granuloma inguinale	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A59		oboInOwl:hasDbXref	MONDO:0002154	trichomoniasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A65		oboInOwl:hasDbXref	MONDO:0001714	bejel	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A66		oboInOwl:hasDbXref	MONDO:0006019	yaws	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A67		oboInOwl:hasDbXref	MONDO:0000979	pinta disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A68		oboInOwl:hasDbXref	MONDO:0019633	relapsing fever	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A55		skos:exactMatch	MONDO:0005834	lymphogranuloma venereum	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A57		skos:exactMatch	MONDO:0001797	chancroid	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A58		skos:exactMatch	MONDO:0005777	granuloma inguinale	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A59		skos:exactMatch	MONDO:0002154	trichomoniasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A65		skos:exactMatch	MONDO:0001714	bejel	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A66		skos:exactMatch	MONDO:0006019	yaws	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A67		skos:exactMatch	MONDO:0000979	pinta disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A68		skos:exactMatch	MONDO:0019633	relapsing fever	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A69		skos:narrowMatch	MONDO:0017124	noma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A69		skos:narrowMatch	MONDO:0019632	Lyme disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A70		oboInOwl:hasDbXref	MONDO:0005888	ornithosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A71		oboInOwl:hasDbXref	MONDO:0001249	trachoma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A70		skos:exactMatch	MONDO:0005888	ornithosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A71		skos:exactMatch	MONDO:0001249	trachoma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A74		skos:narrowMatch	MONDO:0005808	inclusion conjunctivitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A75		oboInOwl:hasDbXref	MONDO:0001246	typhus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A77		oboInOwl:hasDbXref	MONDO:0001195	spotted fever	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A78		oboInOwl:hasDbXref	MONDO:0019186	Q fever	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A75		skos:exactMatch	MONDO:0001246	typhus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A77		skos:exactMatch	MONDO:0001195	spotted fever	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A78		skos:exactMatch	MONDO:0019186	Q fever	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A79		skos:narrowMatch	MONDO:0005118	human granulocytic anaplasmosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A79		skos:narrowMatch	MONDO:0005991	trench fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A79		skos:narrowMatch	MONDO:0019360	rickettsialpox	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -87,14 +87,14 @@ ICD10WHO:A81		skos:narrowMatch	MONDO:0009835	subacute sclerosing panencephalitis
 ICD10WHO:A81		skos:narrowMatch	MONDO:0010808	fatal familial insomnia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A81		skos:narrowMatch	MONDO:0016318	progressive multifocal leukoencephalopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A81		skos:narrowMatch	MONDO:0035614	sporadic fatal insomnia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A82		oboInOwl:hasDbXref	MONDO:0019173	rabies	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A83		oboInOwl:hasDbXref	MONDO:0020601	mosquito-borne viral encephalitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A84		oboInOwl:hasDbXref	MONDO:0017572	tick-borne encephalitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A85		oboInOwl:hasDbXref	MONDO:0019956	encephalitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A87		oboInOwl:hasDbXref	MONDO:0007015	viral meningitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A82		skos:exactMatch	MONDO:0019173	rabies	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A83		skos:exactMatch	MONDO:0020601	mosquito-borne viral encephalitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A84		skos:exactMatch	MONDO:0017572	tick-borne encephalitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A85		skos:exactMatch	MONDO:0019956	encephalitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A87		skos:exactMatch	MONDO:0007015	viral meningitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A88		skos:narrowMatch	MONDO:0001507	viral labyrinthitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A90		oboInOwl:hasDbXref	MONDO:0005502	dengue disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A91		oboInOwl:hasDbXref	MONDO:0005358	Dengue hemorrhagic fever	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A90		skos:exactMatch	MONDO:0005502	dengue disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A91		skos:exactMatch	MONDO:0005358	Dengue hemorrhagic fever	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A92		skos:narrowMatch	MONDO:0000342	O'nyong'nyong fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A92		skos:narrowMatch	MONDO:0002282	West Nile fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A92		skos:narrowMatch	MONDO:0006005	Venezuelan equine encephalitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -103,22 +103,22 @@ ICD10WHO:A92		skos:narrowMatch	MONDO:0018661	Zika virus infectious disease	semap
 ICD10WHO:A93		skos:narrowMatch	MONDO:0000345	Oropouche fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A93		skos:narrowMatch	MONDO:0005708	Colorado tick fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A93		skos:narrowMatch	MONDO:0005913	phlebotomus fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:A95		oboInOwl:hasDbXref	MONDO:0020502	yellow fever	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:A96		oboInOwl:hasDbXref	MONDO:0005651	arenavirus hemorrhagic fever	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:A95		skos:exactMatch	MONDO:0020502	yellow fever	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:A96		skos:exactMatch	MONDO:0005651	arenavirus hemorrhagic fever	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:A98		skos:narrowMatch	MONDO:0005737	Ebola hemorrhagic fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A98		skos:narrowMatch	MONDO:0005784	hantavirus hemorrhagic fever with renal syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A98		skos:narrowMatch	MONDO:0017881	Kyasanur forest disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A98		skos:narrowMatch	MONDO:0017882	Omsk hemorrhagic fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A98		skos:narrowMatch	MONDO:0020500	Marburg hemorrhagic fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:A98		skos:narrowMatch	MONDO:0020501	Crimean-Congo hemorrhagic fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B00		oboInOwl:hasDbXref	MONDO:0004609	herpes simplex infectious disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B01		oboInOwl:hasDbXref	MONDO:0005700	chickenpox	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B02		oboInOwl:hasDbXref	MONDO:0005609	herpes zoster	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B03		oboInOwl:hasDbXref	MONDO:0004651	smallpox	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B04		oboInOwl:hasDbXref	MONDO:0002594	monkeypox	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B05		oboInOwl:hasDbXref	MONDO:0004619	measles	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B06		oboInOwl:hasDbXref	MONDO:0004656	rubella	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B07		oboInOwl:hasDbXref	MONDO:0001209	common wart	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B00		skos:exactMatch	MONDO:0004609	herpes simplex infectious disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B01		skos:exactMatch	MONDO:0005700	chickenpox	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B02		skos:exactMatch	MONDO:0005609	herpes zoster	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B03		skos:exactMatch	MONDO:0004651	smallpox	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B04		skos:exactMatch	MONDO:0002594	monkeypox	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B05		skos:exactMatch	MONDO:0004619	measles	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B06		skos:exactMatch	MONDO:0004656	rubella	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B07		skos:exactMatch	MONDO:0001209	common wart	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B08		skos:narrowMatch	MONDO:0000337	exanthema subitum	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B08		skos:narrowMatch	MONDO:0005717	contagious pustular dermatitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B08		skos:narrowMatch	MONDO:0005720	cowpox	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -126,144 +126,144 @@ ICD10WHO:B08		skos:narrowMatch	MONDO:0005779	hand, foot and mouth disease	semapv
 ICD10WHO:B08		skos:narrowMatch	MONDO:0005791	herpangina	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B08		skos:narrowMatch	MONDO:0005855	molluscum contagiosum	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B08		skos:narrowMatch	MONDO:0006544	erythema infectiosum	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B16		oboInOwl:hasDbXref	MONDO:0100370	acute hepatitis B virus infection	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B16		skos:exactMatch	MONDO:0100370	acute hepatitis B virus infection	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B17		skos:narrowMatch	MONDO:0100371	acute hepatitis C virus infection	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B26		oboInOwl:hasDbXref	MONDO:0000989	mumps infectious disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B27		oboInOwl:hasDbXref	MONDO:0005810	infectious mononucleosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B30		oboInOwl:hasDbXref	MONDO:0043541	viral conjunctivitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B26		skos:exactMatch	MONDO:0000989	mumps infectious disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B27		skos:exactMatch	MONDO:0005810	infectious mononucleosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B30		skos:exactMatch	MONDO:0043541	viral conjunctivitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B33		skos:narrowMatch	MONDO:0000344	Ross river fever	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B33		skos:narrowMatch	MONDO:0005751	epidemic pleurodynia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B33		skos:narrowMatch	MONDO:0023161	viral myocarditis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B33		skos:narrowMatch	MONDO:0023164	viral pericarditis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B35		oboInOwl:hasDbXref	MONDO:0004678	dermatophytosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B35		skos:exactMatch	MONDO:0004678	dermatophytosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B36		skos:narrowMatch	MONDO:0001827	white piedra	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B36		skos:narrowMatch	MONDO:0004677	tinea nigra	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B36		skos:narrowMatch	MONDO:0005669	black piedra	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B36		skos:narrowMatch	MONDO:0005915	pityriasis versicolor	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B37		oboInOwl:hasDbXref	MONDO:0002026	candidiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B38		oboInOwl:hasDbXref	MONDO:0005706	coccidioidomycosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B39		oboInOwl:hasDbXref	MONDO:0018312	histoplasmosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B40		oboInOwl:hasDbXref	MONDO:0005672	blastomycosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B41		oboInOwl:hasDbXref	MONDO:0005894	paracoccidioidomycosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B42		oboInOwl:hasDbXref	MONDO:0005968	sporotrichosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B44		oboInOwl:hasDbXref	MONDO:0005657	aspergillosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B45		oboInOwl:hasDbXref	MONDO:0005724	cryptococcosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B46		oboInOwl:hasDbXref	MONDO:0019136	Zygomycosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B47		oboInOwl:hasDbXref	MONDO:0016823	mycetoma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B37		skos:exactMatch	MONDO:0002026	candidiasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B38		skos:exactMatch	MONDO:0005706	coccidioidomycosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B39		skos:exactMatch	MONDO:0018312	histoplasmosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B40		skos:exactMatch	MONDO:0005672	blastomycosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B41		skos:exactMatch	MONDO:0005894	paracoccidioidomycosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B42		skos:exactMatch	MONDO:0005968	sporotrichosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B44		skos:exactMatch	MONDO:0005657	aspergillosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B45		skos:exactMatch	MONDO:0005724	cryptococcosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B46		skos:exactMatch	MONDO:0019136	Zygomycosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B47		skos:exactMatch	MONDO:0016823	mycetoma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B48		skos:narrowMatch	MONDO:0001616	lobomycosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B48		skos:narrowMatch	MONDO:0005772	geotrichosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B48		skos:narrowMatch	MONDO:0005946	rhinosporidiosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B50		oboInOwl:hasDbXref	MONDO:0005920	Plasmodium falciparum malaria	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B51		oboInOwl:hasDbXref	MONDO:0005921	Plasmodium vivax malaria	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B52		oboInOwl:hasDbXref	MONDO:0001943	Plasmodium malariae malaria	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B53		oboInOwl:hasDbXref	MONDO:0005136	malaria	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B55		oboInOwl:hasDbXref	MONDO:0011989	leishmaniasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B56		oboInOwl:hasDbXref	MONDO:0000940	trypanosomiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B57		oboInOwl:hasDbXref	MONDO:0001444	Chagas disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B58		oboInOwl:hasDbXref	MONDO:0005989	toxoplasmosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B59		oboInOwl:hasDbXref	MONDO:0019121	pneumocystosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B50		skos:exactMatch	MONDO:0005920	Plasmodium falciparum malaria	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B51		skos:exactMatch	MONDO:0005921	Plasmodium vivax malaria	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B52		skos:exactMatch	MONDO:0001943	Plasmodium malariae malaria	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B53		skos:exactMatch	MONDO:0005136	malaria	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B55		skos:exactMatch	MONDO:0011989	leishmaniasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B56		skos:exactMatch	MONDO:0000940	trypanosomiasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B57		skos:exactMatch	MONDO:0001444	Chagas disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B58		skos:exactMatch	MONDO:0005989	toxoplasmosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B59		skos:exactMatch	MONDO:0019121	pneumocystosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B60		skos:narrowMatch	MONDO:0000290	primary amebic meningoencephalitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B60		skos:narrowMatch	MONDO:0005661	babesiosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B65		oboInOwl:hasDbXref	MONDO:0015254	schistosomiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B65		skos:exactMatch	MONDO:0015254	schistosomiasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B66		skos:narrowMatch	MONDO:0004668	fascioliasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B66		skos:narrowMatch	MONDO:0004672	fasciolopsiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B66		skos:narrowMatch	MONDO:0005705	clonorchiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B66		skos:narrowMatch	MONDO:0005884	opisthorchiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B66		skos:narrowMatch	MONDO:0005895	paragonimiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B67		oboInOwl:hasDbXref	MONDO:0005738	echinococcosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B68		oboInOwl:hasDbXref	MONDO:0000367	taeniasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B69		oboInOwl:hasDbXref	MONDO:0015484	cysticercosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B67		skos:exactMatch	MONDO:0005738	echinococcosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B68		skos:exactMatch	MONDO:0000367	taeniasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B69		skos:exactMatch	MONDO:0015484	cysticercosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B70		skos:narrowMatch	MONDO:0005963	sparganosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B70		skos:narrowMatch	MONDO:0015260	diphyllobothriasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B71		skos:narrowMatch	MONDO:0005802	hymenolepiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B72		oboInOwl:hasDbXref	MONDO:0016472	dracunculiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B73		oboInOwl:hasDbXref	MONDO:0017137	onchocerciasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B74		oboInOwl:hasDbXref	MONDO:0016075	filariasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B75		oboInOwl:hasDbXref	MONDO:0019444	trichinellosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B72		skos:exactMatch	MONDO:0016472	dracunculiasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B73		skos:exactMatch	MONDO:0017137	onchocerciasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B74		skos:exactMatch	MONDO:0016075	filariasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B75		skos:exactMatch	MONDO:0019444	trichinellosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B76		skos:narrowMatch	MONDO:0005645	ancylostomiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B76		skos:narrowMatch	MONDO:0005870	necatoriasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B77		oboInOwl:hasDbXref	MONDO:0005654	ascariasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B78		oboInOwl:hasDbXref	MONDO:0005974	strongyloidiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B79		oboInOwl:hasDbXref	MONDO:0005996	trichuriasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B80		oboInOwl:hasDbXref	MONDO:0005746	enterobiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B77		skos:exactMatch	MONDO:0005654	ascariasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B78		skos:exactMatch	MONDO:0005974	strongyloidiasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B79		skos:exactMatch	MONDO:0005996	trichuriasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B80		skos:exactMatch	MONDO:0005746	enterobiasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B81		skos:narrowMatch	MONDO:0005995	trichostrongylosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B81		skos:narrowMatch	MONDO:0015200	anisakiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B83		skos:narrowMatch	MONDO:0005776	gnathomiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B83		skos:narrowMatch	MONDO:0024302	internal hirudiniasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B85		skos:narrowMatch	MONDO:0003472	lice infestation	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:B86		oboInOwl:hasDbXref	MONDO:0004525	scabies	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:B87		oboInOwl:hasDbXref	MONDO:0019147	myiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:B86		skos:exactMatch	MONDO:0004525	scabies	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:B87		skos:exactMatch	MONDO:0019147	myiasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:B88		skos:narrowMatch	MONDO:0019498	tungiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:B88		skos:narrowMatch	MONDO:0024303	external hirudiniasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C00		oboInOwl:hasDbXref	MONDO:0006834	lip cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C03		oboInOwl:hasDbXref	MONDO:0005507	gingival cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C04		oboInOwl:hasDbXref	MONDO:0021320	malignant tumor of floor of mouth	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C00		skos:exactMatch	MONDO:0006834	lip cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C03		skos:exactMatch	MONDO:0005507	gingival cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C04		skos:exactMatch	MONDO:0021320	malignant tumor of floor of mouth	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C05		skos:narrowMatch	MONDO:0004611	soft palate cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C05		skos:narrowMatch	MONDO:0004719	hard palate cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C06		skos:narrowMatch	MONDO:0004682	retromolar area cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C06		skos:narrowMatch	MONDO:0004727	vestibule of mouth cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C07		oboInOwl:hasDbXref	MONDO:0004700	parotid gland cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C08		oboInOwl:hasDbXref	MONDO:0004669	salivary gland cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C09		oboInOwl:hasDbXref	MONDO:0006998	tonsil cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C10		oboInOwl:hasDbXref	MONDO:0004608	oropharynx cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C11		oboInOwl:hasDbXref	MONDO:0021315	malignant tumor of nasopharynx	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C12		oboInOwl:hasDbXref	MONDO:0004733	pyriform sinus cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C13		oboInOwl:hasDbXref	MONDO:0005806	hypopharynx cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C07		skos:exactMatch	MONDO:0004700	parotid gland cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C08		skos:exactMatch	MONDO:0004669	salivary gland cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C09		skos:exactMatch	MONDO:0006998	tonsil cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C10		skos:exactMatch	MONDO:0004608	oropharynx cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C11		skos:exactMatch	MONDO:0021315	malignant tumor of nasopharynx	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C12		skos:exactMatch	MONDO:0004733	pyriform sinus cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C13		skos:exactMatch	MONDO:0005806	hypopharynx cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C14		skos:narrowMatch	MONDO:0004685	Waldeyer's ring cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C15		oboInOwl:hasDbXref	MONDO:0007576	esophageal cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C16		oboInOwl:hasDbXref	MONDO:0001056	gastric cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C17		oboInOwl:hasDbXref	MONDO:0000956	small intestine cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C18		oboInOwl:hasDbXref	MONDO:0021063	malignant colon neoplasm	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C19		oboInOwl:hasDbXref	MONDO:0002425	rectosigmoid junction cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C20		oboInOwl:hasDbXref	MONDO:0006519	rectal cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C15		skos:exactMatch	MONDO:0007576	esophageal cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C16		skos:exactMatch	MONDO:0001056	gastric cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C17		skos:exactMatch	MONDO:0000956	small intestine cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C18		skos:exactMatch	MONDO:0021063	malignant colon neoplasm	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C19		skos:exactMatch	MONDO:0002425	rectosigmoid junction cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C20		skos:exactMatch	MONDO:0006519	rectal cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C21		skos:narrowMatch	MONDO:0000405	anal canal cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C22		skos:narrowMatch	MONDO:0002387	liver angiosarcoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C22		skos:narrowMatch	MONDO:0003210	intrahepatic cholangiocarcinoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C22		skos:narrowMatch	MONDO:0007256	hepatocellular carcinoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C23		oboInOwl:hasDbXref	MONDO:0005411	gallbladder cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C23		skos:exactMatch	MONDO:0005411	gallbladder cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C24		skos:narrowMatch	MONDO:0021321	malignant tumor of extrahepatic bile duct	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C25		oboInOwl:hasDbXref	MONDO:0009831	malignant pancreatic neoplasm	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C25		skos:exactMatch	MONDO:0009831	malignant pancreatic neoplasm	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C26		skos:narrowMatch	MONDO:0005966	spleen cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C30		skos:narrowMatch	MONDO:0001128	nasal cavity cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C30		skos:narrowMatch	MONDO:0003275	middle ear cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C31		skos:narrowMatch	MONDO:0001756	frontal sinus cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C31		skos:narrowMatch	MONDO:0001763	ethmoid sinus cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C31		skos:narrowMatch	MONDO:0001994	sphenoidal sinus cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C32		oboInOwl:hasDbXref	MONDO:0002352	larynx cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C33		oboInOwl:hasDbXref	MONDO:0001407	tracheal cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C32		skos:exactMatch	MONDO:0002352	larynx cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C33		skos:exactMatch	MONDO:0001407	tracheal cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C34		oboInOwl:hasDbXref	MONDO:0000376	respiratory system cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C37		oboInOwl:hasDbXref	MONDO:0002586	thymus cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C37		skos:exactMatch	MONDO:0002586	thymus cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C38		skos:narrowMatch	MONDO:0001340	heart cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C38		skos:narrowMatch	MONDO:0002972	posterior mediastinum cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C38		skos:narrowMatch	MONDO:0006294	pleural cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C40		oboInOwl:hasDbXref	MONDO:0024311	cancer affecting bone of limb skeleton	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C40		skos:exactMatch	MONDO:0024311	cancer affecting bone of limb skeleton	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C41		skos:narrowMatch	MONDO:0005837	mandibular cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C43		oboInOwl:hasDbXref	MONDO:0005012	cutaneous melanoma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C43		skos:exactMatch	MONDO:0005012	cutaneous melanoma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C44		skos:narrowMatch	MONDO:0001470	anal margin squamous cell carcinoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C44		skos:narrowMatch	MONDO:0002940	anal margin basal cell carcinoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C45		oboInOwl:hasDbXref	MONDO:0005065	mesothelioma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C46		oboInOwl:hasDbXref	MONDO:0005055	Kaposi's sarcoma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C45		skos:exactMatch	MONDO:0005065	mesothelioma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C46		skos:exactMatch	MONDO:0005055	Kaposi's sarcoma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C49		skos:narrowMatch	MONDO:0011719	gastrointestinal stromal tumor	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C50		oboInOwl:hasDbXref	MONDO:0007254	breast cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C51		oboInOwl:hasDbXref	MONDO:0001528	vulva cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C52		oboInOwl:hasDbXref	MONDO:0001402	vaginal cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C53		oboInOwl:hasDbXref	MONDO:0002974	cervical cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C50		skos:exactMatch	MONDO:0007254	breast cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C51		skos:exactMatch	MONDO:0001528	vulva cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C52		skos:exactMatch	MONDO:0001402	vaginal cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C53		skos:exactMatch	MONDO:0002974	cervical cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C54		skos:narrowMatch	MONDO:0011962	endometrial cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C54		skos:narrowMatch	MONDO:0016267	undifferentiated carcinoma of the corpus uteri	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C56		oboInOwl:hasDbXref	MONDO:0008170	ovarian cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C56		skos:exactMatch	MONDO:0008170	ovarian cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C57		skos:narrowMatch	MONDO:0001350	parametrium malignant neoplasm	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C57		skos:narrowMatch	MONDO:0001352	round ligament malignant neoplasm	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C57		skos:narrowMatch	MONDO:0002158	fallopian tube cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C58		oboInOwl:hasDbXref	MONDO:0002178	placenta cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C60		oboInOwl:hasDbXref	MONDO:0001325	penile cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C61		oboInOwl:hasDbXref	MONDO:0008315	prostate cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C62		oboInOwl:hasDbXref	MONDO:0005447	testicular cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C58		skos:exactMatch	MONDO:0002178	placenta cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C60		skos:exactMatch	MONDO:0001325	penile cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C61		skos:exactMatch	MONDO:0008315	prostate cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C62		skos:exactMatch	MONDO:0005447	testicular cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C63		skos:narrowMatch	MONDO:0001016	epididymis cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C63		skos:narrowMatch	MONDO:0001654	spermatic cord cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C63		skos:narrowMatch	MONDO:0021112	scrotum cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C65		oboInOwl:hasDbXref	MONDO:0005519	renal pelvis carcinoma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C66		oboInOwl:hasDbXref	MONDO:0008627	ureter cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C67		oboInOwl:hasDbXref	MONDO:0001187	urinary bladder cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C65		skos:exactMatch	MONDO:0005519	renal pelvis carcinoma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C66		skos:exactMatch	MONDO:0008627	ureter cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C67		skos:exactMatch	MONDO:0001187	urinary bladder cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C68		skos:narrowMatch	MONDO:0004192	urethra cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C69		skos:narrowMatch	MONDO:0002889	orbital cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C69		skos:narrowMatch	MONDO:0002969	ciliary body cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -271,20 +271,20 @@ ICD10WHO:C69		skos:narrowMatch	MONDO:0003072	retinal cancer	semapv:UnspecifiedMa
 ICD10WHO:C69		skos:narrowMatch	MONDO:0003454	conjunctival cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C69		skos:narrowMatch	MONDO:0003802	cornea cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C69		skos:narrowMatch	MONDO:0006700	choroid cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C70		oboInOwl:hasDbXref	MONDO:0021322	malignant tumor of meninges	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C71		oboInOwl:hasDbXref	MONDO:0001657	brain cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C70		skos:exactMatch	MONDO:0021322	malignant tumor of meninges	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C71		skos:exactMatch	MONDO:0001657	brain cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C72		skos:narrowMatch	MONDO:0002432	malignant neoplasm of acoustic nerve	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C72		skos:narrowMatch	MONDO:0003544	spinal cord cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C72		skos:narrowMatch	MONDO:0037738	cauda equina cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C73		oboInOwl:hasDbXref	MONDO:0002108	thyroid cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C74		oboInOwl:hasDbXref	MONDO:0002817	adrenal gland cancer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C73		skos:exactMatch	MONDO:0002108	thyroid cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C74		skos:exactMatch	MONDO:0002817	adrenal gland cancer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C75		skos:narrowMatch	MONDO:0002109	pituitary cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C75		skos:narrowMatch	MONDO:0003249	pineal gland cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C75		skos:narrowMatch	MONDO:0004650	malignant carotid body paraganglioma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C75		skos:narrowMatch	MONDO:0021311	malignant tumor of parathyroid gland	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C76		skos:narrowMatch	MONDO:0003274	thoracic cancer	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C81		oboInOwl:hasDbXref	MONDO:0004952	Hodgkins lymphoma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C82		oboInOwl:hasDbXref	MONDO:0018906	follicular lymphoma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C81		skos:exactMatch	MONDO:0004952	Hodgkins lymphoma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C82		skos:exactMatch	MONDO:0018906	follicular lymphoma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C83		skos:narrowMatch	MONDO:0007243	Burkitt lymphoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C83		skos:narrowMatch	MONDO:0018876	mantle cell lymphoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C83		skos:narrowMatch	MONDO:0018905	diffuse large B-cell lymphoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -306,9 +306,9 @@ ICD10WHO:C88		skos:narrowMatch	MONDO:0100280	Waldenstrom macroglobulinemia	semap
 ICD10WHO:C90		skos:narrowMatch	MONDO:0002754	extramedullary plasmacytoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C90		skos:narrowMatch	MONDO:0009693	plasma cell myeloma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C90		skos:narrowMatch	MONDO:0018689	plasma cell leukemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:C91		oboInOwl:hasDbXref	MONDO:0005402	lymphoid leukemia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C92		oboInOwl:hasDbXref	MONDO:0004643	myeloid leukemia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:C93		oboInOwl:hasDbXref	MONDO:0004600	monocytic leukemia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:C91		skos:exactMatch	MONDO:0005402	lymphoid leukemia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C92		skos:exactMatch	MONDO:0004643	myeloid leukemia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:C93		skos:exactMatch	MONDO:0004600	monocytic leukemia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:C94		skos:narrowMatch	MONDO:0017858	acute erythroid leukemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C94		skos:narrowMatch	MONDO:0018872	acute megakaryoblastic leukemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:C94		skos:narrowMatch	MONDO:0019455	acute panmyelosis with myelofibrosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -327,8 +327,8 @@ ICD10WHO:D01		skos:narrowMatch	MONDO:0004715	liver carcinoma in situ	semapv:Unsp
 ICD10WHO:D01		skos:narrowMatch	MONDO:0004725	rectum carcinoma in situ	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D02		skos:narrowMatch	MONDO:0004661	trachea carcinoma in situ	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D02		skos:narrowMatch	MONDO:0004696	larynx carcinoma in situ	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D04		oboInOwl:hasDbXref	MONDO:0004641	skin carcinoma in situ	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:D05		oboInOwl:hasDbXref	MONDO:0004658	breast carcinoma in situ	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D04		skos:exactMatch	MONDO:0004641	skin carcinoma in situ	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:D05		skos:exactMatch	MONDO:0004658	breast carcinoma in situ	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D07		skos:narrowMatch	MONDO:0003315	endometrium carcinoma in situ	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D07		skos:narrowMatch	MONDO:0004671	penis carcinoma in situ	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D07		skos:narrowMatch	MONDO:0006234	grade III prostatic intraepithelial neoplasia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -354,10 +354,10 @@ ICD10WHO:D15		skos:narrowMatch	MONDO:0021450	benign neoplasm of heart	semapv:Uns
 ICD10WHO:D15		skos:narrowMatch	MONDO:0021512	benign neoplasm of thymus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D15		skos:narrowMatch	MONDO:0021521	benign neoplasm of mediastinum	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D16		skos:narrowMatch	MONDO:0021522	benign neoplasm of lower jaw bone	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D17		oboInOwl:hasDbXref	MONDO:0044983	benign lipomatous neoplasm	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D17		skos:exactMatch	MONDO:0044983	benign lipomatous neoplasm	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D18		skos:narrowMatch	MONDO:0006500	hemangioma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D24		oboInOwl:hasDbXref	MONDO:0000620	breast benign neoplasm	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:D25		oboInOwl:hasDbXref	MONDO:0007886	uterine corpus leiomyoma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D24		skos:exactMatch	MONDO:0000620	breast benign neoplasm	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:D25		skos:exactMatch	MONDO:0007886	uterine corpus leiomyoma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D27		oboInOwl:hasDbXref	MONDO:0035403	serous cystadenoma of childhood	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
 ICD10WHO:D27		oboInOwl:hasDbXref	MONDO:0035404	mucinous cystadenoma of childhood	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
 ICD10WHO:D27		oboInOwl:hasDbXref	MONDO:0035405	seromucinous cystadenoma of childhood	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
@@ -377,16 +377,16 @@ ICD10WHO:D31		skos:narrowMatch	MONDO:0021452	benign neoplasm of cornea	semapv:Un
 ICD10WHO:D31		skos:narrowMatch	MONDO:0021453	benign neoplasm of retina	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D31		skos:narrowMatch	MONDO:0021486	benign neoplasm of ciliary body	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D31		skos:narrowMatch	MONDO:0021487	benign neoplasm of choroid	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D32		oboInOwl:hasDbXref	MONDO:0021527	benign neoplasm of meninges	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D32		skos:exactMatch	MONDO:0021527	benign neoplasm of meninges	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D33		skos:narrowMatch	MONDO:0021506	benign neoplasm of spinal cord	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D34		oboInOwl:hasDbXref	MONDO:0006107	benign thyroid gland neoplasm	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D34		skos:exactMatch	MONDO:0006107	benign thyroid gland neoplasm	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D35		skos:narrowMatch	MONDO:0021439	benign neoplasm of pituitary gland	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D35		skos:narrowMatch	MONDO:0021463	benign neoplasm of parathyroid gland	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D35		skos:narrowMatch	MONDO:0021511	benign neoplasm of adrenal gland	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D44		skos:narrowMatch	MONDO:0015079	multiple polyglandular tumor	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D44		skos:narrowMatch	MONDO:0015285	Carney complex	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D45		oboInOwl:hasDbXref	MONDO:0009891	acquired polycythemia vera	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:D46		oboInOwl:hasDbXref	MONDO:0018881	myelodysplastic syndrome	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D45		skos:exactMatch	MONDO:0009891	acquired polycythemia vera	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:D46		skos:exactMatch	MONDO:0018881	myelodysplastic syndrome	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D47		skos:narrowMatch	MONDO:0004960	monoclonal gammopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D47		skos:narrowMatch	MONDO:0005029	essential thrombocythemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D47		skos:narrowMatch	MONDO:0009692	primary myelofibrosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -395,12 +395,12 @@ ICD10WHO:D47		skos:narrowMatch	MONDO:0016586	systemic mastocytosis	semapv:Unspec
 ICD10WHO:D47		skos:narrowMatch	MONDO:0019023	cutaneous mastocytosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D47		skos:narrowMatch	MONDO:0019088	post-transplant lymphoproliferative disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D48		skos:narrowMatch	MONDO:0007608	desmoid tumor	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D50		oboInOwl:hasDbXref	MONDO:0001356	iron deficiency anemia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D50		skos:exactMatch	MONDO:0001356	iron deficiency anemia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D51		skos:narrowMatch	MONDO:0008228	pernicious anemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D51		skos:narrowMatch	MONDO:0010149	transcobalamin II deficiency	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D52		oboInOwl:hasDbXref	MONDO:0001860	folic acid deficiency anemia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D52		skos:exactMatch	MONDO:0001860	folic acid deficiency anemia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D53		skos:narrowMatch	MONDO:0001638	protein-deficiency anemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D56		oboInOwl:hasDbXref	MONDO:0000984	thalassemia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D56		skos:exactMatch	MONDO:0000984	thalassemia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D57		skos:narrowMatch	MONDO:0011382	sickle cell disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D58		skos:narrowMatch	MONDO:0017319	hereditary elliptocytosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D58		skos:narrowMatch	MONDO:0019350	hereditary spherocytosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -417,9 +417,9 @@ ICD10WHO:D61		skos:narrowMatch	MONDO:0005868	myelophthisic anemia	semapv:Unspeci
 ICD10WHO:D61		skos:narrowMatch	MONDO:0009833	Shwachman-Diamond syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D61		skos:narrowMatch	MONDO:0012197	idiopathic aplastic anemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D64		skos:narrowMatch	MONDO:0019403	congenital dyserythropoietic anemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D65		oboInOwl:hasDbXref	MONDO:0001243	disseminated intravascular coagulation	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:D66		oboInOwl:hasDbXref	MONDO:0010602	hemophilia A	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:D67		oboInOwl:hasDbXref	MONDO:0010604	hemophilia B	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D65		skos:exactMatch	MONDO:0001243	disseminated intravascular coagulation	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:D66		skos:exactMatch	MONDO:0010602	hemophilia A	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:D67		skos:exactMatch	MONDO:0010604	hemophilia B	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D68		skos:narrowMatch	MONDO:0008560	thrombophilia due to activated protein C resistance	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D68		skos:narrowMatch	MONDO:0012897	congenital factor XI deficiency	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D68		skos:narrowMatch	MONDO:0020599	acquired coagulation factor deficiency	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -429,13 +429,13 @@ ICD10WHO:D69		skos:narrowMatch	MONDO:0008558	autoimmune thrombocytopenic purpura
 ICD10WHO:D69		skos:narrowMatch	MONDO:0016030	Evans syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D69		skos:narrowMatch	MONDO:0019167	immunoglobulin A vasculitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D69		skos:narrowMatch	MONDO:0035441	congenital autosomal recessive small-platelet thrombocytopenia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D70		oboInOwl:hasDbXref	MONDO:0001609	agranulocytosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D70		skos:exactMatch	MONDO:0001609	agranulocytosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D72		skos:narrowMatch	MONDO:0003783	lymphopenia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D72		skos:narrowMatch	MONDO:0006829	leukemoid reaction	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D72		skos:narrowMatch	MONDO:0015340	drug rash with eosinophilia and systemic symptoms	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D72		skos:narrowMatch	MONDO:0015691	hypereosinophilic syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D73		oboInOwl:hasDbXref	MONDO:0002332	splenic disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:D74		oboInOwl:hasDbXref	MONDO:0001117	methemoglobinemia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D73		skos:exactMatch	MONDO:0002332	splenic disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:D74		skos:exactMatch	MONDO:0001117	methemoglobinemia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D75		skos:narrowMatch	MONDO:0001115	familial polycythemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D75		skos:narrowMatch	MONDO:0020115	secondary polycythemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D76		skos:narrowMatch	MONDO:0015540	hemophagocytic syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -449,9 +449,9 @@ ICD10WHO:D81		skos:narrowMatch	MONDO:0015454	multiple carboxylase deficiency	sem
 ICD10WHO:D82		skos:narrowMatch	MONDO:0008564	DiGeorge syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D82		skos:narrowMatch	MONDO:0010518	Wiskott-Aldrich syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D82		skos:narrowMatch	MONDO:0018037	hyper-IgE syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D83		oboInOwl:hasDbXref	MONDO:0015517	common variable immunodeficiency	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D83		skos:exactMatch	MONDO:0015517	common variable immunodeficiency	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D84		skos:narrowMatch	MONDO:0014597	immunodeficiency 39	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:D86		oboInOwl:hasDbXref	MONDO:0019338	sarcoidosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:D86		skos:exactMatch	MONDO:0019338	sarcoidosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:D89		skos:narrowMatch	MONDO:0002272	polyclonal hypergammaglobulinemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D89		skos:narrowMatch	MONDO:0005576	cryoglobulinemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D89		skos:narrowMatch	MONDO:0009842	immunodeficiency 108 with autoinflammation	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -463,24 +463,24 @@ ICD10WHO:D89		skos:narrowMatch	MONDO:0100051	idiopathic mast cell activation syn
 ICD10WHO:D89		skos:narrowMatch	MONDO:0100185	immune reconstitution inflammatory syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:D89		skos:narrowMatch	MONDO:0600008	cytokine release syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E03		skos:narrowMatch	MONDO:0000045	hypothyroidism, congenital, nongoitrous	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:E05		oboInOwl:hasDbXref	MONDO:0010138	thyrotoxicosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E06		oboInOwl:hasDbXref	MONDO:0004126	thyroiditis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:E05		skos:exactMatch	MONDO:0010138	thyrotoxicosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E06		skos:exactMatch	MONDO:0004126	thyroiditis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:E07		skos:narrowMatch	MONDO:0006755	euthyroid sick syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:E10		oboInOwl:hasDbXref	MONDO:0005147	type 1 diabetes mellitus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E11		oboInOwl:hasDbXref	MONDO:0005148	type 2 diabetes mellitus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E13		oboInOwl:hasDbXref	MONDO:7770003	cystic fibrosis-related diabetes	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E20		oboInOwl:hasDbXref	MONDO:0001220	hypoparathyroidism	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:E10		skos:exactMatch	MONDO:0005147	type 1 diabetes mellitus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E11		skos:exactMatch	MONDO:0005148	type 2 diabetes mellitus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E13		skos:exactMatch	MONDO:7770003	cystic fibrosis-related diabetes	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E20		skos:exactMatch	MONDO:0001220	hypoparathyroidism	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:E21		skos:narrowMatch	MONDO:0010837	primary hyperparathyroidism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E22		skos:narrowMatch	MONDO:0005804	hyperprolactinemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E22		skos:narrowMatch	MONDO:0006802	inappropriate ADH syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E23		skos:narrowMatch	MONDO:0004782	diabetes insipidus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E23		skos:narrowMatch	MONDO:0005152	hypopituitarism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:E24		oboInOwl:hasDbXref	MONDO:0018912	Cushing syndrome	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E26		oboInOwl:hasDbXref	MONDO:0003009	hyperaldosteronism	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:E24		skos:exactMatch	MONDO:0018912	Cushing syndrome	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E26		skos:exactMatch	MONDO:0003009	hyperaldosteronism	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:E27		skos:narrowMatch	MONDO:0019801	acute adrenal insufficiency	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E27		skos:narrowMatch	MONDO:0035320	early-onset familial hypoaldosteronism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E27		skos:narrowMatch	MONDO:0035321	late-onset familial hypoaldosteronism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:E28		oboInOwl:hasDbXref	MONDO:0001889	ovarian dysfunction	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:E28		skos:exactMatch	MONDO:0001889	ovarian dysfunction	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:E30		skos:narrowMatch	MONDO:0000088	precocious puberty	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E31		skos:narrowMatch	MONDO:0017169	multiple endocrine neoplasia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E31		skos:narrowMatch	MONDO:0017278	autoimmune polyendocrinopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -488,14 +488,14 @@ ICD10WHO:E34		skos:narrowMatch	MONDO:0019154	androgen insensitivity syndrome	sem
 ICD10WHO:E34		skos:narrowMatch	MONDO:0100347	carcinoid syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E34		skos:narrowMatch	MONDO:0100638	endocrine myopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E34		skos:narrowMatch	MONDO:0100646	neuropathy in endocrine disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:E40		oboInOwl:hasDbXref	MONDO:0006826	kwashiorkor	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E41		oboInOwl:hasDbXref	MONDO:0006848	marasmus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E50		oboInOwl:hasDbXref	MONDO:0007016	vitamin A deficiency	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:E40		skos:exactMatch	MONDO:0006826	kwashiorkor	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E41		skos:exactMatch	MONDO:0006848	marasmus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E50		skos:exactMatch	MONDO:0007016	vitamin A deficiency	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:E51		skos:narrowMatch	MONDO:0006676	beriberi	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E51		skos:narrowMatch	MONDO:0007020	Wernicke encephalopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E53		skos:narrowMatch	MONDO:0004573	ariboflavinosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:E54		oboInOwl:hasDbXref	MONDO:0009412	scurvy	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E55		oboInOwl:hasDbXref	MONDO:0100471	vitamin D deficiency	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:E54		skos:exactMatch	MONDO:0009412	scurvy	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E55		skos:exactMatch	MONDO:0100471	vitamin D deficiency	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:E56		skos:narrowMatch	MONDO:0001244	vitamin K deficiency hemorrhagic disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E56		skos:narrowMatch	MONDO:0100643	vitamin deficiency related neuropathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E61		skos:narrowMatch	MONDO:0006844	magnesium deficiency	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -534,7 +534,7 @@ ICD10WHO:E72		skos:narrowMatch	MONDO:0011612	glycine encephalopathy	semapv:Unspe
 ICD10WHO:E72		skos:narrowMatch	MONDO:0015991	citrullinemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E72		skos:narrowMatch	MONDO:0016239	cystinosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E72		skos:narrowMatch	MONDO:0017351	inborn disorder of lysine and hydroxylysine metabolism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:E73		oboInOwl:hasDbXref	MONDO:0100345	lactose intolerance	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:E73		skos:exactMatch	MONDO:0100345	lactose intolerance	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:E74		skos:narrowMatch	MONDO:0000188	GLUT1 deficiency syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E74		skos:narrowMatch	MONDO:0002412	disorder of glycogen metabolism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E74		skos:narrowMatch	MONDO:0009249	hereditary fructose intolerance	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -565,9 +565,9 @@ ICD10WHO:E80		skos:narrowMatch	MONDO:0007745	Gilbert syndrome	semapv:Unspecified
 ICD10WHO:E80		skos:narrowMatch	MONDO:0008294	acute intermittent porphyria (autosomal dominant)	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E80		skos:narrowMatch	MONDO:0009044	Crigler-Najjar syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E80		skos:narrowMatch	MONDO:0015104	porphyria cutanea tarda	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:E83		oboInOwl:hasDbXref	MONDO:0000226	mineral metabolism disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E84		oboInOwl:hasDbXref	MONDO:0009061	cystic fibrosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:E85		oboInOwl:hasDbXref	MONDO:0019065	amyloidosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:E83		skos:exactMatch	MONDO:0000226	mineral metabolism disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E84		skos:exactMatch	MONDO:0009061	cystic fibrosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:E85		skos:exactMatch	MONDO:0019065	amyloidosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:E87		skos:narrowMatch	MONDO:0003019	potassium deficiency disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E87		skos:narrowMatch	MONDO:0006022	acidosis disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E88		skos:narrowMatch	MONDO:0000816	abdominal obesity-metabolic syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -575,8 +575,8 @@ ICD10WHO:E88		skos:narrowMatch	MONDO:0010789	MELAS syndrome	semapv:UnspecifiedMa
 ICD10WHO:E88		skos:narrowMatch	MONDO:0010790	MERRF syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E88		skos:narrowMatch	MONDO:0013282	alpha 1-antitrypsin deficiency	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:E88		skos:narrowMatch	MONDO:0043875	tumor lysis syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:F01		oboInOwl:hasDbXref	MONDO:0004648	vascular dementia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:F02		oboInOwl:hasDbXref	MONDO:0001627	dementia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:F01		skos:exactMatch	MONDO:0004648	vascular dementia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:F02		skos:exactMatch	MONDO:0001627	dementia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:F10		skos:narrowMatch	MONDO:0002046	alcohol abuse	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F10		skos:narrowMatch	MONDO:0007079	alcohol dependence	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F11		skos:narrowMatch	MONDO:0001225	opioid abuse	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -588,18 +588,18 @@ ICD10WHO:F16		skos:narrowMatch	MONDO:0001585	hallucinogen abuse	semapv:Unspecifi
 ICD10WHO:F16		skos:narrowMatch	MONDO:0004939	hallucinogen dependence	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F16		skos:narrowMatch	MONDO:0100125	hallucinogen-persisting perception disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F17		oboInOwl:hasDbXref	MONDO:0008575	nicotine dependence	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:F20		oboInOwl:hasDbXref	MONDO:0005090	schizophrenia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:F21		oboInOwl:hasDbXref	MONDO:0001087	schizotypal personality disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:F20		skos:exactMatch	MONDO:0005090	schizophrenia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:F21		skos:exactMatch	MONDO:0001087	schizotypal personality disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:F22		skos:narrowMatch	MONDO:0004359	delusional disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:F31		oboInOwl:hasDbXref	MONDO:0004985	bipolar disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:F32		oboInOwl:hasDbXref	MONDO:0002050	depressive disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:F31		skos:exactMatch	MONDO:0004985	bipolar disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:F32		skos:exactMatch	MONDO:0002050	depressive disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:F34		skos:narrowMatch	MONDO:0001442	dysthymic disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F34		skos:narrowMatch	MONDO:0004572	cyclothymic disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F40		skos:narrowMatch	MONDO:0001247	social phobia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F40		skos:narrowMatch	MONDO:0003709	agoraphobia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F41		skos:narrowMatch	MONDO:0001942	generalized anxiety disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F41		skos:narrowMatch	MONDO:0005383	panic disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:F42		oboInOwl:hasDbXref	MONDO:0008114	obsessive-compulsive disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:F42		skos:exactMatch	MONDO:0008114	obsessive-compulsive disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:F43		skos:narrowMatch	MONDO:0003763	acute stress disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F43		skos:narrowMatch	MONDO:0005146	post-traumatic stress disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F44		skos:narrowMatch	MONDO:0001159	multiple personality disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -648,7 +648,7 @@ ICD10WHO:F84		skos:narrowMatch	MONDO:0010726	Rett syndrome	semapv:UnspecifiedMat
 ICD10WHO:F84		skos:narrowMatch	MONDO:0060491	neurodevelopmental disorder with involuntary movements	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F84		skos:narrowMatch	MONDO:0100040	FOXG1 disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:F91		skos:narrowMatch	MONDO:0000495	oppositional defiant disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:F95		oboInOwl:hasDbXref	MONDO:0002420	tic disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:F95		skos:exactMatch	MONDO:0002420	tic disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G00		skos:narrowMatch	MONDO:0001316	streptococcal meningitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G03		skos:narrowMatch	MONDO:0001007	chronic meningitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G03		skos:narrowMatch	MONDO:0006662	aseptic meningitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -656,44 +656,44 @@ ICD10WHO:G04		skos:narrowMatch	MONDO:0008039	tropical spastic paraparesis	semapv
 ICD10WHO:G04		skos:narrowMatch	MONDO:0035669	acute disseminated encephalomyelitis with anti-MOG antibodies	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G04		skos:narrowMatch	MONDO:0035670	acute disseminated encephalomyelitis without anti-MOG antibodies	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G04		skos:narrowMatch	MONDO:0100115	acute flaccid myelitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G10		oboInOwl:hasDbXref	MONDO:0007739	Huntington disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:G11		oboInOwl:hasDbXref	MONDO:0100309	hereditary ataxia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G10		skos:exactMatch	MONDO:0007739	Huntington disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:G11		skos:exactMatch	MONDO:0100309	hereditary ataxia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G12		skos:narrowMatch	MONDO:0020128	motor neuron disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G14		oboInOwl:hasDbXref	MONDO:0017416	postpoliomyelitis syndrome	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:G20		oboInOwl:hasDbXref	MONDO:0005180	Parkinson disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:G21		oboInOwl:hasDbXref	MONDO:0006966	secondary Parkinson disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G14		skos:exactMatch	MONDO:0017416	postpoliomyelitis syndrome	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:G20		skos:exactMatch	MONDO:0005180	Parkinson disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:G21		skos:exactMatch	MONDO:0006966	secondary Parkinson disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G23		skos:narrowMatch	MONDO:0003122	striatonigral degeneration	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G23		skos:narrowMatch	MONDO:0009319	pantothenate kinase-associated neurodegeneration	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G23		skos:narrowMatch	MONDO:0012905	leukodystrophy, hypomyelinating, 6	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G23		skos:narrowMatch	MONDO:0019037	progressive supranuclear palsy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G24		oboInOwl:hasDbXref	MONDO:0003441	dystonic disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G24		skos:exactMatch	MONDO:0003441	dystonic disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G25		skos:narrowMatch	MONDO:0002085	benign shuddering attacks	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G25		skos:narrowMatch	MONDO:0003233	essential tremor	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G25		skos:narrowMatch	MONDO:0005391	restless legs syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G25		skos:narrowMatch	MONDO:0006731	drug-induced akathisia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G25		skos:narrowMatch	MONDO:0008491	stiff-person syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G30		oboInOwl:hasDbXref	MONDO:0004975	Alzheimer disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G30		skos:exactMatch	MONDO:0004975	Alzheimer disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G31		skos:narrowMatch	MONDO:0007488	Lewy body dementia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G31		skos:narrowMatch	MONDO:0008752	Alexander disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G31		skos:narrowMatch	MONDO:0008758	mitochondrial DNA depletion syndrome 4a	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G31		skos:narrowMatch	MONDO:0009723	Leigh syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G31		skos:narrowMatch	MONDO:0017276	frontotemporal dementia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G31		skos:narrowMatch	MONDO:0022308	corticobasal degeneration disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G35		oboInOwl:hasDbXref	MONDO:0005301	multiple sclerosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G35		skos:exactMatch	MONDO:0005301	multiple sclerosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G36		skos:narrowMatch	MONDO:0019100	neuromyelitis optica	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G37		skos:narrowMatch	MONDO:0006692	central pontine myelinolysis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G37		skos:narrowMatch	MONDO:0010085	Schilder disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G37		skos:narrowMatch	MONDO:0035666	acute transverse myelitis with anti-MOG antibodies	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G40		oboInOwl:hasDbXref	MONDO:0005027	epilepsy	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:G43		oboInOwl:hasDbXref	MONDO:0005277	migraine disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G40		skos:exactMatch	MONDO:0005027	epilepsy	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:G43		skos:exactMatch	MONDO:0005277	migraine disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G44		skos:narrowMatch	MONDO:0011848	headache associated with sexual activity	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G44		skos:narrowMatch	MONDO:0017181	hypnic headache	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G45		skos:narrowMatch	MONDO:0001617	transient global amnesia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G45		skos:narrowMatch	MONDO:0043310	amaurosis fugax	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G47		oboInOwl:hasDbXref	MONDO:0003406	sleep-wake disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G47		skos:exactMatch	MONDO:0003406	sleep-wake disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G50		skos:narrowMatch	MONDO:0008599	trigeminal neuralgia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G50		skos:narrowMatch	MONDO:0018362	persistent idiopathic facial pain	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G51		oboInOwl:hasDbXref	MONDO:0002098	facial nerve disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G51		skos:exactMatch	MONDO:0002098	facial nerve disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G54		skos:narrowMatch	MONDO:0017362	neuralgic amyotrophy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G56		skos:narrowMatch	MONDO:0001458	ulnar nerve lesion	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G56		skos:narrowMatch	MONDO:0006940	radial nerve lesion	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -726,8 +726,8 @@ ICD10WHO:G71		skos:narrowMatch	MONDO:0020121	muscular dystrophy	semapv:Unspecifi
 ICD10WHO:G72		skos:narrowMatch	MONDO:0007827	inclusion body myositis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G72		skos:narrowMatch	MONDO:0016122	periodic paralysis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G72		skos:narrowMatch	MONDO:0100637	drug-induced myopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G80		oboInOwl:hasDbXref	MONDO:0006497	cerebral palsy	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:G81		oboInOwl:hasDbXref	MONDO:0001170	hemiplegia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G80		skos:exactMatch	MONDO:0006497	cerebral palsy	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:G81		skos:exactMatch	MONDO:0001170	hemiplegia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G82		skos:narrowMatch	MONDO:0001590	quadriplegia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G82		skos:narrowMatch	MONDO:0003757	paraplegia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G83		skos:narrowMatch	MONDO:0003754	Brown-Sequard syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -740,8 +740,8 @@ ICD10WHO:G90		skos:narrowMatch	MONDO:0009131	Riley-Day syndrome	semapv:Unspecifi
 ICD10WHO:G90		skos:narrowMatch	MONDO:0011441	complex regional pain syndrome type 1	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G90		skos:narrowMatch	MONDO:0035586	Cramp-fasciculation syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G90		skos:narrowMatch	MONDO:0043975	autonomic dysreflexia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:G91		oboInOwl:hasDbXref	MONDO:0001150	hydrocephalus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:G92		oboInOwl:hasDbXref	MONDO:0005527	toxic encephalopathy	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:G91		skos:exactMatch	MONDO:0001150	hydrocephalus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:G92		skos:exactMatch	MONDO:0005527	toxic encephalopathy	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:G93		skos:narrowMatch	MONDO:0001291	brain compression	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G93		skos:narrowMatch	MONDO:0005942	Reye syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G93		skos:narrowMatch	MONDO:0009468	pseudotumor cerebri	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -749,7 +749,7 @@ ICD10WHO:G95		skos:narrowMatch	MONDO:0002552	vascular myelopathy	semapv:Unspecif
 ICD10WHO:G96		skos:narrowMatch	MONDO:0006811	intracranial hypotension	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G96		skos:narrowMatch	MONDO:0019000	perineural cyst	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:G96		skos:narrowMatch	MONDO:0043327	cerebrospinal fluid leak	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H00		oboInOwl:hasDbXref	MONDO:0003382	eyelid disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H00		skos:exactMatch	MONDO:0003382	eyelid disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H01		skos:narrowMatch	MONDO:0004785	blepharitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H02		skos:narrowMatch	MONDO:0001008	blepharophimosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H02		skos:narrowMatch	MONDO:0001334	hypertrichosis of eyelid	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -774,7 +774,7 @@ ICD10WHO:H05		skos:narrowMatch	MONDO:0001512	intermittent proptosis	semapv:Unspe
 ICD10WHO:H05		skos:narrowMatch	MONDO:0001513	pulsating exophthalmos	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H05		skos:narrowMatch	MONDO:0004746	myopathy of extraocular muscle	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H05		skos:narrowMatch	MONDO:0004929	constant exophthalmos	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H10		oboInOwl:hasDbXref	MONDO:0003799	conjunctivitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H10		skos:exactMatch	MONDO:0003799	conjunctivitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H11		skos:narrowMatch	MONDO:0001174	conjunctival vascular disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H11		skos:narrowMatch	MONDO:0001179	pinguecula	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H11		skos:narrowMatch	MONDO:0002931	conjunctivochalasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -786,7 +786,7 @@ ICD10WHO:H15		skos:narrowMatch	MONDO:0001799	localized anterior staphyloma	semap
 ICD10WHO:H15		skos:narrowMatch	MONDO:0001800	equatorial staphyloma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H15		skos:narrowMatch	MONDO:0001801	staphyloma posticum	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H15		skos:narrowMatch	MONDO:0004170	nodular episcleritis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H16		oboInOwl:hasDbXref	MONDO:0003085	keratitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H16		skos:exactMatch	MONDO:0003085	keratitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H18		skos:narrowMatch	MONDO:0001180	bullous keratopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H18		skos:narrowMatch	MONDO:0001181	secondary corneal edema	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H18		skos:narrowMatch	MONDO:0001182	idiopathic corneal edema	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -800,9 +800,9 @@ ICD10WHO:H18		skos:narrowMatch	MONDO:0001950	corneal ectasia	semapv:UnspecifiedM
 ICD10WHO:H18		skos:narrowMatch	MONDO:0004686	lattice corneal dystrophy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H18		skos:narrowMatch	MONDO:0009020	macular corneal dystrophy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H18		skos:narrowMatch	MONDO:0015486	keratoconus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H20		oboInOwl:hasDbXref	MONDO:0004773	iridocyclitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H20		skos:exactMatch	MONDO:0004773	iridocyclitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H21		skos:narrowMatch	MONDO:0041775	intraoperative floppy iris syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H25		oboInOwl:hasDbXref	MONDO:0004847	senile cataract	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H25		skos:exactMatch	MONDO:0004847	senile cataract	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H27		skos:narrowMatch	MONDO:0001271	lens subluxation	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H27		skos:narrowMatch	MONDO:0001906	posterior dislocation of lens	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H27		skos:narrowMatch	MONDO:0002310	anterior dislocation of lens	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -814,7 +814,7 @@ ICD10WHO:H31		skos:narrowMatch	MONDO:0008982	central areolar choroidal dystrophy
 ICD10WHO:H31		skos:narrowMatch	MONDO:0010557	choroideremia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H31		skos:narrowMatch	MONDO:0035584	punctate inner choroidopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H33		skos:narrowMatch	MONDO:0005464	rhegmatogenous retinal detachment	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H34		oboInOwl:hasDbXref	MONDO:0002089	retinal vascular occlusion	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H34		skos:exactMatch	MONDO:0002089	retinal vascular occlusion	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H35		skos:narrowMatch	MONDO:0001451	peripheral retinal degeneration	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H35		skos:narrowMatch	MONDO:0001538	retinal ischemia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H35		skos:narrowMatch	MONDO:0002175	degeneration of macula and posterior pole	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -832,14 +832,14 @@ ICD10WHO:H44		skos:narrowMatch	MONDO:0004390	ocular hypotension	semapv:Unspecifi
 ICD10WHO:H44		skos:narrowMatch	MONDO:0004863	purulent endophthalmitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H44		skos:narrowMatch	MONDO:0004884	eye degenerative disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H44		skos:narrowMatch	MONDO:0017255	panuveitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H46		oboInOwl:hasDbXref	MONDO:0005885	optic neuritis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H46		skos:exactMatch	MONDO:0005885	optic neuritis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H47		skos:narrowMatch	MONDO:0001746	optic disk drusen	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H47		skos:narrowMatch	MONDO:0001834	visual pathway disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H47		skos:narrowMatch	MONDO:0001998	Foster-Kennedy syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H47		skos:narrowMatch	MONDO:0003568	disorder of optic chiasm	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H47		skos:narrowMatch	MONDO:0003608	optic atrophy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H47		skos:narrowMatch	MONDO:0006649	anterior ischemic optic neuropathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H49		oboInOwl:hasDbXref	MONDO:0001143	paralytic strabismus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H49		skos:exactMatch	MONDO:0001143	paralytic strabismus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H50		skos:narrowMatch	MONDO:0001286	exotropia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H50		skos:narrowMatch	MONDO:0002152	intermittent squint	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H50		skos:narrowMatch	MONDO:0004753	mechanical strabismus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -863,21 +863,21 @@ ICD10WHO:H53		skos:narrowMatch	MONDO:0001565	abnormal retinal correspondence	sem
 ICD10WHO:H53		skos:narrowMatch	MONDO:0001703	color vision disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H53		skos:narrowMatch	MONDO:0004588	night blindness	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H53		skos:narrowMatch	MONDO:0004758	scotoma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H54		oboInOwl:hasDbXref	MONDO:0001941	blindness (disorder)	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H54		skos:exactMatch	MONDO:0001941	blindness (disorder)	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H55		skos:narrowMatch	MONDO:0001361	spontaneous ocular nystagmus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H55		skos:narrowMatch	MONDO:0001655	dissociated nystagmus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H55		skos:narrowMatch	MONDO:0005712	congenital nystagmus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H57		skos:narrowMatch	MONDO:0001986	Argyll Robertson pupil	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H57		skos:narrowMatch	MONDO:0007122	anisocoria	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H60		oboInOwl:hasDbXref	MONDO:0004795	otitis externa	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:H65		oboInOwl:hasDbXref	MONDO:0001212	non-suppurative otitis media	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H60		skos:exactMatch	MONDO:0004795	otitis externa	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:H65		skos:exactMatch	MONDO:0001212	non-suppurative otitis media	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H66		skos:narrowMatch	MONDO:0001031	purulent acute otitis media	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H66		skos:narrowMatch	MONDO:0001921	chronic atticoantral disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H66		skos:narrowMatch	MONDO:0001964	chronic tubotympanic suppurative otitis media	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H68		oboInOwl:hasDbXref	MONDO:0004866	eustachian tube disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H68		skos:exactMatch	MONDO:0004866	eustachian tube disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H69		skos:narrowMatch	MONDO:0001508	patulous eustachian tube	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H70		skos:narrowMatch	MONDO:0001109	petrositis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H71		oboInOwl:hasDbXref	MONDO:0006533	cholesteatoma of middle ear	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H71		skos:exactMatch	MONDO:0006533	cholesteatoma of middle ear	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H73		skos:narrowMatch	MONDO:0001227	chronic tympanitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H73		skos:narrowMatch	MONDO:0001547	atrophic nonflaccid tympanic membrane	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H73		skos:narrowMatch	MONDO:0001802	acute tympanitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -886,11 +886,11 @@ ICD10WHO:H73		skos:narrowMatch	MONDO:0003647	atrophic flaccid tympanic membrane	
 ICD10WHO:H74		skos:narrowMatch	MONDO:0001234	adhesive otitis media	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H74		skos:narrowMatch	MONDO:0001443	tympanosclerosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H74		skos:narrowMatch	MONDO:0004223	polyp of middle ear	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H80		oboInOwl:hasDbXref	MONDO:0005349	otosclerosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H80		skos:exactMatch	MONDO:0005349	otosclerosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H81		skos:narrowMatch	MONDO:0006008	vestibular neuritis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H81		skos:narrowMatch	MONDO:0007972	Meniere disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H83		skos:narrowMatch	MONDO:0002008	labyrinthitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:H90		oboInOwl:hasDbXref	MONDO:0005365	hearing loss disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:H90		skos:exactMatch	MONDO:0005365	hearing loss disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:H91		skos:narrowMatch	MONDO:0043765	presbycusis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H93		skos:narrowMatch	MONDO:0043303	hyperacusis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:H93		skos:narrowMatch	MONDO:0700322	tinnitus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -899,27 +899,27 @@ ICD10WHO:I06		skos:narrowMatch	MONDO:0042981	aortic valve stenosis	semapv:Unspec
 ICD10WHO:I09		skos:narrowMatch	MONDO:0001899	rheumatic congestive heart failure	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I09		skos:narrowMatch	MONDO:0002133	chronic rheumatic pericarditis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I09		skos:narrowMatch	MONDO:0004582	rheumatic myocarditis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I11		oboInOwl:hasDbXref	MONDO:0001302	hypertensive heart disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:I15		oboInOwl:hasDbXref	MONDO:0001200	secondary hypertension	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I11		skos:exactMatch	MONDO:0001302	hypertensive heart disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:I15		skos:exactMatch	MONDO:0001200	secondary hypertension	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:I15		oboInOwl:hasDbXref	MONDO:0005044	hypertensive disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
 ICD10WHO:I20		skos:narrowMatch	MONDO:0006805	intermediate coronary syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I21		oboInOwl:hasDbXref	MONDO:0004781	acute myocardial infarction	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:I21		oboInOwl:hasDbXref	MONDO:0005068	myocardial infarction	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I21		skos:exactMatch	MONDO:0004781	acute myocardial infarction	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:I21		skos:exactMatch	MONDO:0005068	myocardial infarction	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:I22		oboInOwl:hasDbXref	MONDO:0006716	coronary thrombosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
 ICD10WHO:I24		skos:narrowMatch	MONDO:0001049	Dressler syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I25		skos:narrowMatch	MONDO:0006779	heart aneurysm	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I26		oboInOwl:hasDbXref	MONDO:0005279	pulmonary embolism	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I26		skos:exactMatch	MONDO:0005279	pulmonary embolism	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:I27		skos:narrowMatch	MONDO:0004596	cor pulmonale	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I27		skos:narrowMatch	MONDO:0013024	chronic thromboembolic pulmonary hypertension	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I27		skos:narrowMatch	MONDO:0019944	Eisenmenger syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I31		skos:narrowMatch	MONDO:0001297	cardiac tamponade	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I40		oboInOwl:hasDbXref	MONDO:0002815	acute myocarditis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:I40		oboInOwl:hasDbXref	MONDO:0004496	myocarditis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:I42		oboInOwl:hasDbXref	MONDO:0004994	cardiomyopathy	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I40		skos:exactMatch	MONDO:0002815	acute myocarditis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:I40		skos:exactMatch	MONDO:0004496	myocarditis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:I42		skos:exactMatch	MONDO:0004994	cardiomyopathy	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:I44		skos:narrowMatch	MONDO:0000466	first-degree atrioventricular block	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I44		skos:narrowMatch	MONDO:0000467	second-degree atrioventricular block	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I45		skos:narrowMatch	MONDO:0002442	long QT syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I46		oboInOwl:hasDbXref	MONDO:0000745	cardiac arrest	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I46		skos:exactMatch	MONDO:0000745	cardiac arrest	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:I47		skos:narrowMatch	MONDO:0005477	ventricular tachycardia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I48		skos:narrowMatch	MONDO:1030009	persistent atrial fibrillation	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I48		skos:narrowMatch	MONDO:1030011	paroxysmal atrial fibrillation	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -928,16 +928,16 @@ ICD10WHO:I49		skos:narrowMatch	MONDO:0001823	sick sinus syndrome	semapv:Unspecif
 ICD10WHO:I49		skos:narrowMatch	MONDO:0021172	Timothy syndrome, atypical type	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I49		skos:narrowMatch	MONDO:0035678	Timothy syndrome type 1	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I49		skos:narrowMatch	MONDO:0035679	Timothy syndrome type 2	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I50		oboInOwl:hasDbXref	MONDO:0005252	heart failure	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I50		skos:exactMatch	MONDO:0005252	heart failure	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:I51		skos:narrowMatch	MONDO:0019018	Tako-tsubo cardiomyopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I63		oboInOwl:hasDbXref	MONDO:0002679	cerebral infarction	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I63		skos:exactMatch	MONDO:0002679	cerebral infarction	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:I65		oboInOwl:hasDbXref	MONDO:1030010	precerebral artery stenosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
 ICD10WHO:I67		skos:narrowMatch	MONDO:0006694	cerebral atherosclerosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I67		skos:narrowMatch	MONDO:0006796	hypertensive encephalopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I67		skos:narrowMatch	MONDO:0016820	Moyamoya disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I67		skos:narrowMatch	MONDO:0980711	brain small vessel disease 6 with leukoencephalopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I68		skos:narrowMatch	MONDO:0005620	cerebral amyloid angiopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I70		oboInOwl:hasDbXref	MONDO:0005311	atherosclerosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I70		skos:exactMatch	MONDO:0005311	atherosclerosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:I73		skos:narrowMatch	MONDO:0008364	Raynaud disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I73		skos:narrowMatch	MONDO:0008889	thromboangiitis obliterans	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I73		skos:narrowMatch	MONDO:0016028	erythromelalgia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -945,7 +945,7 @@ ICD10WHO:I77		skos:narrowMatch	MONDO:0004763	carotid artery dissection	semapv:Un
 ICD10WHO:I77		skos:narrowMatch	MONDO:0017388	celiac trunk compression syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I78		skos:narrowMatch	MONDO:0019180	hereditary hemorrhagic telangiectasia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I80		skos:narrowMatch	MONDO:0002800	thrombophlebitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I81		oboInOwl:hasDbXref	MONDO:0001339	portal vein thrombosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I81		skos:exactMatch	MONDO:0001339	portal vein thrombosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:I82		skos:narrowMatch	MONDO:0001954	thrombophlebitis migrans	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I82		skos:narrowMatch	MONDO:0010947	Budd-Chiari syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I85		oboInOwl:hasDbXref	MONDO:0001221	esophageal varices	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
@@ -953,25 +953,25 @@ ICD10WHO:I86		skos:narrowMatch	MONDO:0004869	pelvic varices	semapv:UnspecifiedMa
 ICD10WHO:I87		skos:narrowMatch	MONDO:0005928	post-thrombotic syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I88		skos:narrowMatch	MONDO:0001116	mesenteric lymphadenitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:I89		skos:narrowMatch	MONDO:0005832	lymphangitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:I95		oboInOwl:hasDbXref	MONDO:0005468	hypotensive disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:J00		oboInOwl:hasDbXref	MONDO:0005709	common cold	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:I95		skos:exactMatch	MONDO:0005468	hypotensive disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:J00		skos:exactMatch	MONDO:0005709	common cold	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:J01		skos:narrowMatch	MONDO:0001624	acute sphenoidal sinusitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J01		skos:narrowMatch	MONDO:0001912	acute frontal sinusitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J01		skos:narrowMatch	MONDO:0002186	acute maxillary sinusitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J01		skos:narrowMatch	MONDO:0004810	acute ethmoiditis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:J02		oboInOwl:hasDbXref	MONDO:0020600	acute pharyngitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:J03		oboInOwl:hasDbXref	MONDO:0020686	acute tonsillitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:J02		skos:exactMatch	MONDO:0020600	acute pharyngitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:J03		skos:exactMatch	MONDO:0020686	acute tonsillitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:J04		skos:narrowMatch	MONDO:0004777	acute laryngitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J04		skos:narrowMatch	MONDO:0005990	tracheitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J05		skos:narrowMatch	MONDO:0005722	croup	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J05		skos:narrowMatch	MONDO:0041366	acute epiglottitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J06		skos:narrowMatch	MONDO:0001218	acute laryngopharyngitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:J13		oboInOwl:hasDbXref	MONDO:0005972	streptococcal pneumonia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:J13		skos:exactMatch	MONDO:0005972	streptococcal pneumonia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:J15		oboInOwl:hasDbXref	MONDO:0005249	pneumonia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
 ICD10WHO:J16		skos:narrowMatch	MONDO:0025598	pneumonia caused by chlamydia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J18		skos:narrowMatch	MONDO:0005249	pneumonia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:J21		oboInOwl:hasDbXref	MONDO:0020680	acute bronchiolitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:J30		oboInOwl:hasDbXref	MONDO:0003014	rhinitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:J21		skos:exactMatch	MONDO:0020680	acute bronchiolitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:J30		skos:exactMatch	MONDO:0003014	rhinitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:J31		skos:narrowMatch	MONDO:0004514	chronic rhinitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J32		skos:narrowMatch	MONDO:0001120	chronic frontal sinusitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J32		skos:narrowMatch	MONDO:0001122	chronic maxillary sinusitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -979,14 +979,14 @@ ICD10WHO:J32		skos:narrowMatch	MONDO:0001123	chronic sphenoidal sinusitis	semapv
 ICD10WHO:J32		skos:narrowMatch	MONDO:0004757	chronic ethmoidal sinusitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J33		skos:narrowMatch	MONDO:0006314	nasal cavity polyp	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J35		skos:narrowMatch	MONDO:0001039	tonsillitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:J36		oboInOwl:hasDbXref	MONDO:0005906	peritonsillar abscess	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:J36		skos:exactMatch	MONDO:0005906	peritonsillar abscess	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:J37		skos:narrowMatch	MONDO:0001369	chronic laryngitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J38		skos:narrowMatch	MONDO:0001305	laryngostenosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:J43		oboInOwl:hasDbXref	MONDO:0004849	pulmonary emphysema	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:J45		oboInOwl:hasDbXref	MONDO:0004979	asthma	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:J46		oboInOwl:hasDbXref	MONDO:0004766	status asthmaticus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:J47		oboInOwl:hasDbXref	MONDO:0004822	bronchiectasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:J60		oboInOwl:hasDbXref	MONDO:0006654	anthracosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:J43		skos:exactMatch	MONDO:0004849	pulmonary emphysema	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:J45		skos:exactMatch	MONDO:0004979	asthma	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:J46		skos:exactMatch	MONDO:0004766	status asthmaticus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:J47		skos:exactMatch	MONDO:0004822	bronchiectasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:J60		skos:exactMatch	MONDO:0006654	anthracosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:J63		skos:narrowMatch	MONDO:0022428	aluminosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J66		skos:narrowMatch	MONDO:0006688	byssinosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J67		skos:narrowMatch	MONDO:0001540	bagassosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -994,8 +994,8 @@ ICD10WHO:J67		skos:narrowMatch	MONDO:0001971	farmer's lung disease	semapv:Unspec
 ICD10WHO:J67		skos:narrowMatch	MONDO:0004549	cork-handlers' disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J67		skos:narrowMatch	MONDO:0004584	maple bark strippers' lung	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J67		skos:narrowMatch	MONDO:0005668	bird fancier's lung	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:J80		oboInOwl:hasDbXref	MONDO:0006502	acute respiratory distress syndrome	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:J81		oboInOwl:hasDbXref	MONDO:0006932	pulmonary edema	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:J80		skos:exactMatch	MONDO:0006502	acute respiratory distress syndrome	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:J81		skos:exactMatch	MONDO:0006932	pulmonary edema	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:J82		skos:narrowMatch	MONDO:0004806	chronic eosinophilic pneumonia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J84		skos:narrowMatch	MONDO:0002429	idiopathic interstitial pneumonia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J84		skos:narrowMatch	MONDO:0008346	pulmonary hemosiderosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1004,7 +1004,7 @@ ICD10WHO:J84		skos:narrowMatch	MONDO:0011705	lymphangioleiomyomatosis	semapv:Uns
 ICD10WHO:J84		skos:narrowMatch	MONDO:0016321	pulmonary interstitial glycogenosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J84		skos:narrowMatch	MONDO:0016322	neuroendocrine cell hyperplasia of infancy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J84		skos:narrowMatch	MONDO:0020520	adult pulmonary Langerhans cell histiocytosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:J93		oboInOwl:hasDbXref	MONDO:0002076	pneumothorax	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:J93		skos:exactMatch	MONDO:0002076	pneumothorax	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:J94		skos:narrowMatch	MONDO:0006783	hemopneumothorax	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J96		skos:narrowMatch	MONDO:0001208	acute respiratory failure	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:J98		skos:narrowMatch	MONDO:0000923	interstitial emphysema	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1013,8 +1013,8 @@ ICD10WHO:J98		skos:narrowMatch	MONDO:0004492	mediastinitis	semapv:UnspecifiedMat
 ICD10WHO:K00		skos:narrowMatch	MONDO:0005486	tooth agenesis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K00		skos:narrowMatch	MONDO:0006722	dental fluorosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K00		skos:narrowMatch	MONDO:0008533	teeth, supernumerary	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:K02		oboInOwl:hasDbXref	MONDO:0005276	dental caries	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:K03		oboInOwl:hasDbXref	MONDO:0002220	tooth hard tissue disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:K02		skos:exactMatch	MONDO:0005276	dental caries	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:K03		skos:exactMatch	MONDO:0002220	tooth hard tissue disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:K04		skos:narrowMatch	MONDO:0001216	pulp degeneration	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K04		skos:narrowMatch	MONDO:0001251	chronic apical periodontitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K04		skos:narrowMatch	MONDO:0001326	dental pulp necrosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1034,24 +1034,24 @@ ICD10WHO:K14		skos:narrowMatch	MONDO:0001689	hypertrophy of tongue papillae	sema
 ICD10WHO:K14		skos:narrowMatch	MONDO:0006771	glossitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K14		skos:narrowMatch	MONDO:0007655	fissured tongue	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K14		skos:narrowMatch	MONDO:0043237	glossodynia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:K20		oboInOwl:hasDbXref	MONDO:0001409	esophagitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:K20		skos:exactMatch	MONDO:0001409	esophagitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:K22		skos:narrowMatch	MONDO:0004729	dyskinesia of esophagus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K22		skos:narrowMatch	MONDO:0008698	achalasia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K22		skos:narrowMatch	MONDO:0013662	Barrett esophagus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K22		skos:narrowMatch	MONDO:0043247	Mallory-Weiss syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:K25		oboInOwl:hasDbXref	MONDO:0001126	gastric ulcer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:K26		oboInOwl:hasDbXref	MONDO:0005412	duodenal ulcer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:K28		oboInOwl:hasDbXref	MONDO:0001155	gastrojejunal ulcer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:K25		skos:exactMatch	MONDO:0001126	gastric ulcer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:K26		skos:exactMatch	MONDO:0005412	duodenal ulcer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:K28		skos:exactMatch	MONDO:0001155	gastrojejunal ulcer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:K29		skos:narrowMatch	MONDO:0004627	duodenitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K29		skos:narrowMatch	MONDO:0004640	alcoholic gastritis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K29		skos:narrowMatch	MONDO:0006665	chronic atrophic gastritis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:K30		oboInOwl:hasDbXref	MONDO:0002268	dyspepsia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:K30		skos:exactMatch	MONDO:0002268	dyspepsia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:K31		skos:narrowMatch	MONDO:0001427	Dieulafoy lesion	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K31		skos:narrowMatch	MONDO:0006769	gastroparesis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K31		skos:narrowMatch	MONDO:0043465	achlorhydria	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K31		skos:narrowMatch	MONDO:0100190	gastric intestinal metaplasia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:K50		oboInOwl:hasDbXref	MONDO:0005011	Crohn disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:K51		oboInOwl:hasDbXref	MONDO:0005101	ulcerative colitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:K50		skos:exactMatch	MONDO:0005011	Crohn disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:K51		skos:exactMatch	MONDO:0005101	ulcerative colitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:K52		skos:narrowMatch	MONDO:0000702	microscopic colitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K52		skos:narrowMatch	MONDO:0006038	indeterminate colitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K52		skos:narrowMatch	MONDO:0016129	eosinophilic gastroenteritis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1060,7 +1060,7 @@ ICD10WHO:K55		skos:narrowMatch	MONDO:0005313	necrotizing enterocolitis	semapv:Un
 ICD10WHO:K56		skos:narrowMatch	MONDO:0004568	paralytic ileus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K56		skos:narrowMatch	MONDO:0004570	intestinal volvulus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K56		skos:narrowMatch	MONDO:0007835	intussusception	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:K58		oboInOwl:hasDbXref	MONDO:0005052	irritable bowel syndrome	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:K58		skos:exactMatch	MONDO:0005052	irritable bowel syndrome	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:K59		skos:narrowMatch	MONDO:0001272	functional diarrhea	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K59		skos:narrowMatch	MONDO:0001274	anal spasm	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K59		skos:narrowMatch	MONDO:0002105	toxic megacolon	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1072,9 +1072,9 @@ ICD10WHO:K62		skos:narrowMatch	MONDO:0004754	rectal prolapse	semapv:UnspecifiedM
 ICD10WHO:K62		skos:narrowMatch	MONDO:0019084	radiation proctitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K62		skos:narrowMatch	MONDO:0021398	polyp of rectum	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K63		skos:narrowMatch	MONDO:0021400	polyp of colon	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:K65		oboInOwl:hasDbXref	MONDO:0004522	infectious peritonitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:K65		oboInOwl:hasDbXref	MONDO:1010128	peritonitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:K70		oboInOwl:hasDbXref	MONDO:0043693	alcoholic liver disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:K65		skos:exactMatch	MONDO:0004522	infectious peritonitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:K65		skos:exactMatch	MONDO:1010128	peritonitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:K70		skos:exactMatch	MONDO:0043693	alcoholic liver disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:K72		skos:narrowMatch	MONDO:0100193	chronic liver failure	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K74		skos:narrowMatch	MONDO:0005388	primary biliary cholangitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K74		skos:narrowMatch	MONDO:0035696	incomplete septal cirrhosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1089,12 +1089,12 @@ ICD10WHO:K76		skos:narrowMatch	MONDO:0004694	hepatopulmonary syndrome	semapv:Uns
 ICD10WHO:K76		skos:narrowMatch	MONDO:0004717	peliosis hepatis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K76		skos:narrowMatch	MONDO:0005080	portal hypertension	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K76		skos:narrowMatch	MONDO:0019514	hepatic veno-occlusive disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:K80		oboInOwl:hasDbXref	MONDO:0012672	cholelithiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:K81		oboInOwl:hasDbXref	MONDO:0002155	cholecystitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:K82		oboInOwl:hasDbXref	MONDO:0005281	gallbladder disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:K80		skos:exactMatch	MONDO:0012672	cholelithiasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:K81		skos:exactMatch	MONDO:0002155	cholecystitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:K82		skos:exactMatch	MONDO:0005281	gallbladder disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:K83		skos:narrowMatch	MONDO:0001710	perforation of bile duct	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K83		skos:narrowMatch	MONDO:0004789	cholangitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:K85		oboInOwl:hasDbXref	MONDO:0006515	acute pancreatitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:K85		skos:exactMatch	MONDO:0006515	acute pancreatitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:K86		skos:narrowMatch	MONDO:0002356	pancreas disorder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K90		skos:narrowMatch	MONDO:0001078	tropical sprue	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K90		skos:narrowMatch	MONDO:0001079	pancreatic steatorrhea	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1103,49 +1103,49 @@ ICD10WHO:K90		skos:narrowMatch	MONDO:0005130	celiac disease	semapv:UnspecifiedMa
 ICD10WHO:K91		skos:narrowMatch	MONDO:0004566	postgastrectomy syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K91		skos:narrowMatch	MONDO:0005312	pouchitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:K91		skos:narrowMatch	MONDO:0006916	postcholecystectomy syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L00		oboInOwl:hasDbXref	MONDO:0018181	staphylococcal scalded skin syndrome	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L01		oboInOwl:hasDbXref	MONDO:0004592	impetigo	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L03		oboInOwl:hasDbXref	MONDO:0005230	cellulitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L00		skos:exactMatch	MONDO:0018181	staphylococcal scalded skin syndrome	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L01		skos:exactMatch	MONDO:0004592	impetigo	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L03		skos:exactMatch	MONDO:0005230	cellulitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L08		skos:narrowMatch	MONDO:0002922	pyoderma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L08		skos:narrowMatch	MONDO:0400006	botryomycosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L10		oboInOwl:hasDbXref	MONDO:0006594	pemphigus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L12		oboInOwl:hasDbXref	MONDO:0850301	pemphigoid	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L10		skos:exactMatch	MONDO:0006594	pemphigus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L12		skos:exactMatch	MONDO:0850301	pemphigoid	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L13		skos:narrowMatch	MONDO:0006614	subcorneal pustular dermatosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L13		skos:narrowMatch	MONDO:0015614	dermatitis herpetiformis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L20		oboInOwl:hasDbXref	MONDO:0004980	atopic eczema	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L21		oboInOwl:hasDbXref	MONDO:0006608	seborrheic dermatitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L23		oboInOwl:hasDbXref	MONDO:0006525	allergic contact dermatitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L24		oboInOwl:hasDbXref	MONDO:0006564	irritant dermatitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L26		oboInOwl:hasDbXref	MONDO:0043233	exfoliative dermatitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L20		skos:exactMatch	MONDO:0004980	atopic eczema	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L21		skos:exactMatch	MONDO:0006608	seborrheic dermatitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L23		skos:exactMatch	MONDO:0006525	allergic contact dermatitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L24		skos:exactMatch	MONDO:0006564	irritant dermatitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L26		skos:exactMatch	MONDO:0043233	exfoliative dermatitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L28		skos:narrowMatch	MONDO:0006585	neurodermatitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L28		skos:narrowMatch	MONDO:0026045	prurigo nodularis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L30		skos:narrowMatch	MONDO:0006540	dyshidrosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L30		skos:narrowMatch	MONDO:0024349	pityriasis alba	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L40		oboInOwl:hasDbXref	MONDO:0005083	psoriasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L41		oboInOwl:hasDbXref	MONDO:0006592	parapsoriasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L42		oboInOwl:hasDbXref	MONDO:0006601	pityriasis rosea	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L43		oboInOwl:hasDbXref	MONDO:0006572	lichen planus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L40		skos:exactMatch	MONDO:0005083	psoriasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L41		skos:exactMatch	MONDO:0006592	parapsoriasis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L42		skos:exactMatch	MONDO:0006601	pityriasis rosea	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L43		skos:exactMatch	MONDO:0006572	lichen planus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L44		skos:narrowMatch	MONDO:0006571	lichen nitidus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L44		skos:narrowMatch	MONDO:0100017	pityriasis rubra pilaris	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L44		skos:narrowMatch	MONDO:1061001	Gianotti-Crosti syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L50		oboInOwl:hasDbXref	MONDO:0005492	urticaria	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L51		oboInOwl:hasDbXref	MONDO:0006545	erythema multiforme	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L52		oboInOwl:hasDbXref	MONDO:0850231	erythema nodosum	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L55		oboInOwl:hasDbXref	MONDO:0005326	sunburn	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L50		skos:exactMatch	MONDO:0005492	urticaria	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L51		skos:exactMatch	MONDO:0006545	erythema multiforme	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L52		skos:exactMatch	MONDO:0850231	erythema nodosum	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L55		skos:exactMatch	MONDO:0005326	sunburn	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L56		skos:narrowMatch	MONDO:0019212	disseminated superficial actinic porokeratosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L56		skos:narrowMatch	MONDO:0019945	solar urticaria	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L56		skos:narrowMatch	MONDO:0041182	polymorphic light eruption	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L57		skos:narrowMatch	MONDO:0005173	actinic keratosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L57		skos:narrowMatch	MONDO:0018025	chronic actinic dermatitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L58		oboInOwl:hasDbXref	MONDO:0043771	radiodermatitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L58		skos:exactMatch	MONDO:0043771	radiodermatitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L60		skos:narrowMatch	MONDO:0007921	yellow nail syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L63		oboInOwl:hasDbXref	MONDO:0005340	alopecia areata	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L63		skos:exactMatch	MONDO:0005340	alopecia areata	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L65		skos:narrowMatch	MONDO:0002153	telogen effluvium	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L65		skos:narrowMatch	MONDO:0006551	alopecia mucinosa	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L66		skos:narrowMatch	MONDO:0018879	lichen planopilaris	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L68		oboInOwl:hasDbXref	MONDO:0019280	hypertrichosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L70		oboInOwl:hasDbXref	MONDO:0011438	acne	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L71		oboInOwl:hasDbXref	MONDO:0006604	rosacea	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L68		skos:exactMatch	MONDO:0019280	hypertrichosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L70		skos:exactMatch	MONDO:0011438	acne	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L71		skos:exactMatch	MONDO:0006604	rosacea	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L72		skos:narrowMatch	MONDO:0007547	epidermoid cysts	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L72		skos:narrowMatch	MONDO:0008485	sebocystomatosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L73		skos:narrowMatch	MONDO:0006559	hidradenitis suppurativa	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1155,21 +1155,21 @@ ICD10WHO:L74		skos:narrowMatch	MONDO:0006527	anhidrosis	semapv:UnspecifiedMatchi
 ICD10WHO:L74		skos:narrowMatch	MONDO:0006581	miliaria rubra	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L74		skos:narrowMatch	MONDO:0024228	miliaria profunda	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L74		skos:narrowMatch	MONDO:0024229	miliaria crystallina	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L75		oboInOwl:hasDbXref	MONDO:0024467	apocrine sweat gland disorder	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L80		oboInOwl:hasDbXref	MONDO:0008661	vitiligo	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L82		oboInOwl:hasDbXref	MONDO:0008420	seborrheic keratosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L83		oboInOwl:hasDbXref	MONDO:0007035	acanthosis nigricans	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L75		skos:exactMatch	MONDO:0024467	apocrine sweat gland disorder	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L80		skos:exactMatch	MONDO:0008661	vitiligo	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L82		skos:exactMatch	MONDO:0008420	seborrheic keratosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L83		skos:exactMatch	MONDO:0007035	acanthosis nigricans	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L85		skos:narrowMatch	MONDO:0018683	acquired ichthyosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L87		skos:narrowMatch	MONDO:0007529	elastosis perforans serpiginosa	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L87		skos:narrowMatch	MONDO:0007869	Kyrle disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L88		oboInOwl:hasDbXref	MONDO:0018824	pyoderma gangrenosum	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:L89		oboInOwl:hasDbXref	MONDO:0004646	decubitus ulcer	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L88		skos:exactMatch	MONDO:0018824	pyoderma gangrenosum	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:L89		skos:exactMatch	MONDO:0004646	decubitus ulcer	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L90		skos:narrowMatch	MONDO:0006524	acrodermatitis chronica atrophicans	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L90		skos:narrowMatch	MONDO:0007899	lichen sclerosus et atrophicus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L90		skos:narrowMatch	MONDO:0022513	atrophoderma of Pierini and Pasini	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L92		skos:narrowMatch	MONDO:0006554	granuloma annulare	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L92		skos:narrowMatch	MONDO:0035879	granuloma faciale	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:L93		oboInOwl:hasDbXref	MONDO:0004670	lupus erythematosus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:L93		skos:exactMatch	MONDO:0004670	lupus erythematosus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:L94		skos:narrowMatch	MONDO:0007074	ainhum	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L94		skos:narrowMatch	MONDO:0019562	localized scleroderma	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:L95		skos:narrowMatch	MONDO:0019526	erythema elevatum diutinum	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1179,7 +1179,7 @@ ICD10WHO:L98		skos:narrowMatch	MONDO:0022096	pyogenic granuloma	semapv:Unspecifi
 ICD10WHO:M05		skos:narrowMatch	MONDO:0007603	Felty syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M06		skos:narrowMatch	MONDO:0019355	adult-onset Still disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M08		skos:narrowMatch	MONDO:0020655	juvenile ankylosing spondylitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:M10		oboInOwl:hasDbXref	MONDO:0005393	gout	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:M10		skos:exactMatch	MONDO:0005393	gout	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:M12		skos:narrowMatch	MONDO:0001332	palindromic rheumatism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M12		skos:narrowMatch	MONDO:0018015	intermittent hydrarthrosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M12		skos:narrowMatch	MONDO:0024686	tenosynovial giant cell tumor, diffuse type	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1195,21 +1195,21 @@ ICD10WHO:M31		skos:narrowMatch	MONDO:0012105	granulomatosis with polyangiitis	se
 ICD10WHO:M31		skos:narrowMatch	MONDO:0017991	Takayasu arteritis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M31		skos:narrowMatch	MONDO:0019124	microscopic polyangiitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M31		skos:narrowMatch	MONDO:0019737	thrombotic microangiopathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:M32		oboInOwl:hasDbXref	MONDO:0007915	systemic lupus erythematosus	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:M33		oboInOwl:hasDbXref	MONDO:0016367	dermatomyositis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:M34		oboInOwl:hasDbXref	MONDO:0005100	systemic sclerosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:M32		skos:exactMatch	MONDO:0007915	systemic lupus erythematosus	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:M33		skos:exactMatch	MONDO:0016367	dermatomyositis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:M34		skos:exactMatch	MONDO:0005100	systemic sclerosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:M35		skos:narrowMatch	MONDO:0001798	hypermobility syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M35		skos:narrowMatch	MONDO:0007191	Behcet disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M35		skos:narrowMatch	MONDO:0009230	fibrosclerosis, multifocal	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M35		skos:narrowMatch	MONDO:0010030	Sjogren syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M35		skos:narrowMatch	MONDO:0019735	polymyalgia rheumatica	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M36		skos:narrowMatch	MONDO:0043240	hemophilic arthropathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:M41		oboInOwl:hasDbXref	MONDO:0005392	scoliosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:M42		oboInOwl:hasDbXref	MONDO:0018381	osteochondrosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:M41		skos:exactMatch	MONDO:0005392	scoliosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:M42		skos:exactMatch	MONDO:0018381	osteochondrosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:M43		skos:narrowMatch	MONDO:0005541	spondylolysis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M43		skos:narrowMatch	MONDO:0008475	spondylolisthesis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:M45		oboInOwl:hasDbXref	MONDO:0005306	ankylosing spondylitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:M47		oboInOwl:hasDbXref	MONDO:0002253	spondylosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:M45		skos:exactMatch	MONDO:0005306	ankylosing spondylitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:M47		skos:exactMatch	MONDO:0002253	spondylosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:M48		skos:narrowMatch	MONDO:0003940	Kummell disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M48		skos:narrowMatch	MONDO:0003956	Baastrup syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M48		skos:narrowMatch	MONDO:0005965	spinal stenosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1235,13 +1235,13 @@ ICD10WHO:M76		skos:narrowMatch	MONDO:0001042	patellar tendinitis	semapv:Unspecif
 ICD10WHO:M77		skos:narrowMatch	MONDO:0001875	epicondylitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M77		skos:narrowMatch	MONDO:0002209	heel spur	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M79		skos:narrowMatch	MONDO:0005546	fibromyalgia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:M81		oboInOwl:hasDbXref	MONDO:0005298	osteoporosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:M81		skos:exactMatch	MONDO:0005298	osteoporosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:M85		skos:narrowMatch	MONDO:0018815	aneurysmal bone cyst	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M85		skos:narrowMatch	MONDO:0019372	solitary bone cyst	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M85		skos:narrowMatch	MONDO:0400003	skeletal fluorosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:M86		oboInOwl:hasDbXref	MONDO:0005246	osteomyelitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:M87		oboInOwl:hasDbXref	MONDO:0005380	osteonecrosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:M88		oboInOwl:hasDbXref	MONDO:0005382	bone Paget disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:M86		skos:exactMatch	MONDO:0005246	osteomyelitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:M87		skos:exactMatch	MONDO:0005380	osteonecrosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:M88		skos:exactMatch	MONDO:0005382	bone Paget disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:M89		skos:narrowMatch	MONDO:0002185	hyperostosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M89		skos:narrowMatch	MONDO:0019369	complex regional pain syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M92		skos:narrowMatch	MONDO:0004241	Osgood-Schlatter disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1249,24 +1249,24 @@ ICD10WHO:M93		skos:narrowMatch	MONDO:0017178	osteochondritis dissecans	semapv:Un
 ICD10WHO:M93		skos:narrowMatch	MONDO:0018382	epiphysiolysis of the hip	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M94		skos:narrowMatch	MONDO:0001858	Tietze syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:M94		skos:narrowMatch	MONDO:0002342	chondromalacia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N04		oboInOwl:hasDbXref	MONDO:0005377	nephrotic syndrome	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:N10		oboInOwl:hasDbXref	MONDO:0003529	acute pyelonephritis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N04		skos:exactMatch	MONDO:0005377	nephrotic syndrome	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:N10		skos:exactMatch	MONDO:0003529	acute pyelonephritis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N13		skos:narrowMatch	MONDO:0021750	pyonephrosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N15		skos:narrowMatch	MONDO:0007416	Balkan nephropathy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N17		oboInOwl:hasDbXref	MONDO:0002492	acute kidney injury	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:N18		oboInOwl:hasDbXref	MONDO:0005300	chronic kidney disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N17		skos:exactMatch	MONDO:0002492	acute kidney injury	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:N18		skos:exactMatch	MONDO:0005300	chronic kidney disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N20		skos:narrowMatch	MONDO:0007009	ureterolithiasis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N21		oboInOwl:hasDbXref	MONDO:0024647	urolithiasis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:N25		oboInOwl:hasDbXref	MONDO:0001343	impaired renal function disease	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N25		skos:exactMatch	MONDO:0001343	impaired renal function disease	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N28		skos:narrowMatch	MONDO:0002410	pyeloureteritis cystica	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N28		skos:narrowMatch	MONDO:0004841	kidney hypertrophy	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N30		oboInOwl:hasDbXref	MONDO:0006032	cystitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N30		skos:exactMatch	MONDO:0006032	cystitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N32		skos:narrowMatch	MONDO:0006624	overactive bladder	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N32		skos:narrowMatch	MONDO:0006679	bladder neck obstruction	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N32		skos:narrowMatch	MONDO:0007197	bladder diverticulum	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N35		oboInOwl:hasDbXref	MONDO:0002127	urethral stricture	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N35		skos:exactMatch	MONDO:0002127	urethral stricture	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N36		skos:narrowMatch	MONDO:0004760	urethral false passage	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N40		oboInOwl:hasDbXref	MONDO:0010811	benign prostatic hyperplasia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N40		skos:exactMatch	MONDO:0010811	benign prostatic hyperplasia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N41		skos:narrowMatch	MONDO:0001506	prostatocystitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N41		skos:narrowMatch	MONDO:0020977	granulomatous prostatitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N41		skos:narrowMatch	MONDO:0022103	chronic prostatitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1278,7 +1278,7 @@ ICD10WHO:N43		skos:narrowMatch	MONDO:0006977	spermatocele	semapv:UnspecifiedMatc
 ICD10WHO:N44		skos:narrowMatch	MONDO:0008541	spermatic cord torsion	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N45		skos:narrowMatch	MONDO:0004779	epididymitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N45		skos:narrowMatch	MONDO:0006882	orchitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N46		oboInOwl:hasDbXref	MONDO:0005372	male infertility	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N46		skos:exactMatch	MONDO:0005372	male infertility	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N47		skos:narrowMatch	MONDO:0001618	balanoposthitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N47		skos:narrowMatch	MONDO:0006904	phimosis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N48		skos:narrowMatch	MONDO:0004745	priapism	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1287,20 +1287,20 @@ ICD10WHO:N48		skos:narrowMatch	MONDO:0006830	leukoplakia of penis	semapv:Unspeci
 ICD10WHO:N48		skos:narrowMatch	MONDO:0008231	Peyronie disease	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N49		skos:narrowMatch	MONDO:0043352	fournier gangrene	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N50		skos:narrowMatch	MONDO:0001415	atrophy of testis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N60		oboInOwl:hasDbXref	MONDO:0004808	benign mammary dysplasia	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N60		skos:exactMatch	MONDO:0004808	benign mammary dysplasia	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N61		skos:narrowMatch	MONDO:0018987	granulomatous mastitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N62		oboInOwl:hasDbXref	MONDO:0001100	hypertrophy of breast	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N62		skos:exactMatch	MONDO:0001100	hypertrophy of breast	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N64		skos:narrowMatch	MONDO:0001101	fat necrosis of breast	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N70		skos:narrowMatch	MONDO:0001173	acute salpingitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N70		skos:narrowMatch	MONDO:0003617	chronic salpingitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N72		oboInOwl:hasDbXref	MONDO:0002345	cervicitis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N72		skos:exactMatch	MONDO:0002345	cervicitis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N73		skos:narrowMatch	MONDO:0004940	acute female pelvic peritonitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N75		skos:narrowMatch	MONDO:0004593	Bartholin duct cyst	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N76		skos:narrowMatch	MONDO:0001551	ulceration of vulva	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N80		oboInOwl:hasDbXref	MONDO:0005133	endometriosis	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
-ICD10WHO:N81		oboInOwl:hasDbXref	MONDO:0001592	prolapse of female genital organ	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N80		skos:exactMatch	MONDO:0005133	endometriosis	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
+ICD10WHO:N81		skos:exactMatch	MONDO:0001592	prolapse of female genital organ	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N83		skos:narrowMatch	MONDO:0001625	corpus luteum cyst	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N84		oboInOwl:hasDbXref	MONDO:0005079	polyp	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N84		skos:exactMatch	MONDO:0005079	polyp	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N85		skos:narrowMatch	MONDO:0006782	hemometra	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N85		skos:narrowMatch	MONDO:0015299	Asherman syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N88		skos:narrowMatch	MONDO:0004702	uterine cervix leukoplakia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
@@ -1308,5 +1308,5 @@ ICD10WHO:N89		skos:narrowMatch	MONDO:0004679	leukoplakia of vagina	semapv:Unspec
 ICD10WHO:N94		skos:narrowMatch	MONDO:0021722	vulvodynia	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N94		skos:narrowMatch	MONDO:0021723	vaginismus	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
 ICD10WHO:N95		skos:narrowMatch	MONDO:0001410	postmenopausal atrophic vaginitis	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
-ICD10WHO:N97		oboInOwl:hasDbXref	MONDO:0021124	female infertility	semapv:UnspecifiedMatching	MONDO class carries this code as a cross-reference; kind of cross-reference not recorded
+ICD10WHO:N97		skos:exactMatch	MONDO:0021124	female infertility	semapv:UnspecifiedMatching	one-to-one MONDO equivalence cross-reference
 ICD10WHO:N98		skos:narrowMatch	MONDO:0011972	ovarian hyperstimulation syndrome	semapv:UnspecifiedMatching	MONDO class carries a finer code of this 3-character code
