@@ -352,3 +352,82 @@ test("touch: a status pill in the hypotheses table stays on one line", async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await ctx.close();
 });
+
+// ---- visual polish pass: behaviour that must survive a restyle ----
+
+test("links in a table are underlined on hover only; links in prose keep their underline", async ({ page }) => {
+  await serve(page);
+  await page.goto(ORIGIN + "/#/hypotheses?tab=repurposing");
+  await settled(page);
+  const cell = page.locator("td a.link").first();
+  await expect(cell).toBeVisible();
+  expect(await cell.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none");
+  await cell.hover();
+  expect(await cell.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline");
+  // a link inside a sentence is told apart by more than colour
+  const prose = page.locator("footer a.link").first();
+  expect(await prose.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline");
+});
+
+test("hypotheses table: full width with a hint until a row is opened, then the explainer sits beside it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await serve(page);
+  await page.goto(ORIGIN + "/#/hypotheses?tab=repurposing");
+  await settled(page);
+  await expect(page.getByTestId("why-hint")).toContainText("on any row to see the protein-network routes behind it");
+  const table = page.locator("table").first();
+  const full = (await table.boundingBox())!.width;
+  expect(full).toBeGreaterThan(1100);
+  await expect(page.getByTestId("table-scroll-hint")).toHaveCount(0);            // every column fits at this width
+  await page.getByRole("button", { name: "why?" }).first().click();
+  await expect(page.getByTestId("why-hint")).toHaveCount(0);
+  await expect.poll(async () => (await table.boundingBox())!.width).toBeLessThan(full - 200);
+});
+
+test("@mobile disease header: a long definition is clamped on a phone and one control shows it all, with the identifiers", async ({ browser }) => {
+  const long = "A synthetic definition written for this test. ".repeat(12).trim();
+  const patch = async (page: Page) => {
+    await serve(page);
+    await page.route("**/data/e/disease/MONDO_9990001.json.gz", (route) => {
+      const d = JSON.parse(readFileSync(FIXTURES + "e__disease__MONDO_9990001.json", "utf8"));
+      d.def = long; d.xrefs = ["TEST:1", "TEST:2"];
+      return route.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(Buffer.from(JSON.stringify(d))) });
+    });
+  };
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await phone.newPage();
+  await patch(page);
+  await page.goto(ORIGIN + "/#/disease/MONDO:9990001");
+  await settled(page);
+  const def = page.getByTestId("disease-def");
+  const short = (await def.boundingBox())!.height;
+  await expect(page.getByText("TEST:1 · TEST:2")).toBeHidden();
+  const more = page.getByRole("button", { name: "Show the full description and identifiers" });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(page.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
+  expect((await def.boundingBox())!.height).toBeGreaterThan(short);
+  await expect(page.getByText("TEST:1 · TEST:2")).toBeVisible();
+  await phone.close();
+  // on a wide screen nothing is clamped and there is no control
+  const wide = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const w = await wide.newPage();
+  await patch(w);
+  await w.goto(ORIGIN + "/#/disease/MONDO:9990001");
+  await settled(w);
+  await expect(w.getByText("TEST:1 · TEST:2")).toBeVisible();
+  await expect(w.getByRole("button", { name: "Show the full description and identifiers" })).toBeHidden();
+  await wide.close();
+});
+
+test("methods: the section list jumps to a section and keeps the route", async ({ page }) => {
+  await serve(page);
+  await page.goto(ORIGIN + "/#/methods");
+  await settled(page);
+  const toc = page.getByTestId("methods-toc");
+  await expect(toc.getByRole("link")).not.toHaveCount(0);
+  await toc.getByRole("link", { name: "Caveats" }).click();
+  await expect(page).toHaveURL(/#\/methods#caveats$/);
+  await expect(page.locator("#caveats")).toBeInViewport();
+  await expect(page.locator("h1")).toHaveText("Methods, sources and glossary");     // still the Methods page
+});

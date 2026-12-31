@@ -12,6 +12,10 @@ const EVIDENCE_TEXT: Record<string, string> = {
   predicted: "Model output, such as mouse-model phenotype similarity (IMPC). Never mixed with the other three.",
 };
 
+// sections of this page, in order; the links are in-page anchors, not routes
+const TOC: [string, string][] = [["evidence", "Evidence types"], ["glossary", "Glossary"], ["analyses", "Analyses"], ["sources", "Sources and licences"],
+  ["mapping", "Identifier mapping"], ["caveats", "Caveats"], ["v2-analyses", "v2 analyses"], ["v3-benchmark", "Benchmark"]];
+
 export default function Methods() {
   const { data, error, retry } = useAsync(() => Promise.all([meta(), dist(), v2Summary().catch(() => ({})), v3Benchmark().catch(() => null)]), []);
   useEffect(() => {
@@ -21,6 +25,7 @@ export default function Methods() {
   if (error) return <div className="p-5"><ErrorBox error={error} retry={retry} what="methods" /></div>;
   if (!data) return <Loading what="methods" />;
   const [m, D, S, B] = data;
+  const bench = !!B && B.splits.length > 0;
   const n = m.netsci as Record<string, Record<string, unknown>>;
   const l2g = n.locus_to_gene as Record<string, number> | undefined;
   const emb = (n.embeddings?.results ?? {}) as Record<string, Record<string, { auroc: number; auprc: number }>>;
@@ -30,6 +35,13 @@ export default function Methods() {
         <b>Research tool, not for clinical decision-making.</b> Nothing here is medical advice. Edges come from public databases and
         computational methods. Many are statistical associations or predictions, not established causes, and repurposing pairs are hypotheses.
       </div>
+      <nav aria-label="On this page" className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="methods-toc">
+        <span className="mr-1 text-ink2">On this page</span>
+        {TOC.filter(([id]) => id !== "v3-benchmark" || bench).map(([id, label]) => (
+          <a key={id} href={`#/methods#${id}`} className="btn rounded-full px-2.5 py-1"
+            onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}>{label}</a>
+        ))}
+      </nav>
       <section>
         <h1 className="text-2xl font-semibold tracking-tight">Methods, sources and glossary</h1>
         <p className="mt-2">A disease-centred knowledge graph built on the MONDO Disease Ontology, linked to genes, symptoms, drugs, pathogens,
@@ -41,7 +53,7 @@ export default function Methods() {
         </div>
       </section>
 
-      <section id="evidence">
+      <section id="evidence" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Evidence types</h2>
         <p className="mt-1 text-ink2">The four types are never merged: the same disease–gene pair can carry a curated and a text-mined edge, and both are kept.</p>
         <ul className="mt-2 space-y-2">{EVIDENCE.map((e) => (
@@ -50,7 +62,7 @@ export default function Methods() {
             <span><b>{EVIDENCE_STYLE[e].label}</b> ({fmt(m.graph.edges_by_evidence_type[e] ?? 0)} edges). {EVIDENCE_TEXT[e]}</span></li>))}</ul>
       </section>
 
-      <section>
+      <section id="glossary" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Glossary of metrics</h2>
         <p className="mt-1 text-ink2">Every “i” button in the app opens one of these. Histograms show the value across the whole graph.</p>
         <dl className="mt-3 grid gap-4 md:grid-cols-2">
@@ -68,7 +80,7 @@ export default function Methods() {
         </dl>
       </section>
 
-      <section>
+      <section id="analyses" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Network-science analyses</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Disease modules (Menche et al., Science 2015): {fmt(n.disease_modules["significant_fdr_0.05"] as number)} of{" "}
@@ -101,7 +113,7 @@ export default function Methods() {
 
       {B && B.splits.length > 0 && <Benchmark splits={B.splits} />}
 
-      <section>
+      <section id="sources" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Sources, versions and licences</h2>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -116,7 +128,7 @@ export default function Methods() {
           and CTD (no redistribution) are used on the build machine only: the public bundle carries compound-level results and summary statistics, never their rows.</p>
       </section>
 
-      <section>
+      <section id="mapping" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Identifier mapping rates</h2>
         <div className="mt-2 grid gap-2 md:grid-cols-2">
           {Object.entries(m.ingest_mapping).map(([src, per]) => (
@@ -127,7 +139,7 @@ export default function Methods() {
         </div>
       </section>
 
-      <section>
+      <section id="caveats" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Caveats</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">{m.caveats.map((c) => <li key={c}>{c}</li>)}</ul>
       </section>
@@ -158,7 +170,7 @@ function V2Section({ S }: { S: Record<string, J> }) {
   const best = g?.t2d_best_in_range as { neg_log10_p: number; l2g_min: number; l2g: { n: number; lcc: number; z: number } } | undefined;
   const egcg = f?.egcg as { auroc: number; positives: number } | null | undefined;
   return (
-    <section>
+    <section id="v2-analyses" className="scroll-mt-20">
       <h2 className="text-lg font-semibold">v2 analyses: comorbidity, mechanisms, off-targets, safety, cells, attention, food</h2>
       <p className="mt-1 text-ink2">Each box states the result, including the ones that came out weaker than the literature.</p>
       <div className="mt-3 grid gap-3 md:grid-cols-2">

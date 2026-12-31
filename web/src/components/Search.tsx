@@ -32,6 +32,7 @@ export function SearchBox({ autoFocus = false, size = "md", onDone, placeholder,
   const big = size === "lg";
   return (
     <div className="relative w-full">
+      {big && <SearchIcon size={20} aria-hidden className="pointer-events-none absolute left-4 top-[1.05rem] text-ink2" />}
       <input
         role="combobox" aria-expanded={open && hits.length > 0} aria-controls={listId} aria-autocomplete="list"
         aria-activedescendant={hits[active] ? `${listId}-${active}` : undefined}
@@ -55,7 +56,7 @@ export function SearchBox({ autoFocus = false, size = "md", onDone, placeholder,
           }
           else if (e.key === "Escape") setOpen(false);
         }}
-        className={`w-full border border-ink2/40 bg-white outline-none transition-shadow focus:border-accent focus:ring-4 focus:ring-accent/15 ${big ? "rounded-2xl px-5 py-3.5 text-base shadow-[var(--shadow-lift)]" : "rounded-lg px-3 py-1.5 text-sm"}`} />
+        className={`w-full border border-ink2/40 bg-white outline-none transition-shadow focus:border-accent focus:ring-4 focus:ring-accent/15 ${big ? "rounded-2xl py-3.5 pl-12 pr-5 text-base shadow-[var(--shadow-lift)]" : "rounded-lg px-3 py-1.5 text-sm"}`} />
       {open && q.trim().length >= 2 && (
         <ul id={listId} role="listbox" aria-label="Search results"
           className="absolute z-40 mt-1 max-h-[60vh] w-full overflow-auto rounded-lg border border-line bg-white py-1 text-left shadow-xl">
@@ -81,12 +82,12 @@ export function SearchBox({ autoFocus = false, size = "md", onDone, placeholder,
 
 export function Examples() {
   return (
-    <p className="mt-2 text-xs text-ink2">Try{" "}
-      {EXAMPLES.map((x, i) => (
-        <span key={x}>{i > 0 && " · "}<button type="button" className="link" onClick={async () => {
+    <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-ink2"><span className="mr-0.5">Try</span>
+      {EXAMPLES.map((x) => (
+        <button key={x} type="button" className="btn rounded-full bg-white/80 px-2.5 py-1 text-ink" onClick={async () => {
           const [h] = await search(x, 1);
           if (h) go(entityHref(h.id));
-        }}>{x}</button></span>
+        }}>{x}</button>
       ))}
     </p>
   );

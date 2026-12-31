@@ -227,7 +227,7 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
   if (error) return <ErrorBox error={error} retry={retry} what="the repurposing cards" />;
   if (!data) return <Loading what="repurposing cards" />;
   const t = data[1].targets as Record<string, number> | undefined;
-  const sel = "rounded-md border border-line px-1 py-0.5";
+  const sel = "field px-2 py-1";
   return (
     <div className="space-y-3">
       {t && <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -242,9 +242,9 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
         mechanism target is more studied than the median gene. Drug targets are well studied almost by definition, so a high share is
         expected. Each card shows where its targets and disease sit; it is a description, not a score. <a className="link" href="#/methods#v3-benchmark">Why popularity matters →</a>
       </p>}
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="card flex flex-wrap items-center gap-x-4 gap-y-2.5 px-3.5 py-3 text-sm" data-testid="card-filters">
         <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Filter by drug or disease" aria-label="Filter cards"
-          className="rounded-md border border-line px-2 py-1" />
+          className="field w-full px-2.5 py-1.5 sm:w-64" />
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={few} onChange={(e) => setFew(e.target.checked)} />≤ 5 targets (easier to interpret)</label>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={trials} onChange={(e) => setTrials(e.target.checked)} />already in trials</label>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" className="shrink-0" checked={clean} onChange={(e) => setClean(e.target.checked)} />
@@ -260,14 +260,14 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
             <option value="robust">robustness</option><option value="z">proximity z</option>
             {nov && <option value="novel">least-studied target first</option>}
           </select></label>
-        <span className="text-ink2">{fmt(rows.length)} hypotheses</span>
-        <label className="ml-auto inline-flex items-center gap-1.5" title="Show every score, the supporting path and the safety record on each card">
+        <label className="inline-flex items-center gap-1.5" title="Show every score, the supporting path and the safety record on each card">
           <input type="checkbox" checked={detailed} onChange={(e) => setDetailed(e.target.checked)} />show details on every card</label>
       </div>
+      <p className="text-sm text-ink2" aria-live="polite"><b className="font-semibold text-ink">{fmt(rows.length)}</b> hypotheses{rows.length > n && <>, showing the first {fmt(n)}</>}</p>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {rows.slice(0, n).map((r) => <Card key={r[0] + r[2]} detailed={detailed} r={r} dir={dirOf.get(keyOf(r))} ens={ens} e={E?.get(keyOf(r))} nv={NV?.get(keyOf(r))} dirExploratory={dirExploratory} />)}
       </ul>
-      {rows.length > n && <button type="button" className="rounded border border-line px-3 py-1 text-sm hover:border-accent" onClick={() => setN(n + 24)}>Show more</button>}
+      {rows.length > n && <div className="text-center"><button type="button" className="btn px-4 py-2 text-sm" onClick={() => setN(n + 24)}>Show 24 more</button></div>}
     </div>
   );
 }
@@ -324,7 +324,7 @@ function CopyMarkdown({ make }: { make: () => string }) {
   const click = () => copyText(make()).then(() => setState("Copied"), () => setState("Copy failed")).then(() => setTimeout(() => setState(""), 2500));
   return (
     <span className="inline-flex items-center gap-2">
-      <button type="button" onClick={click} className="rounded border border-line px-2 py-0.5 text-xs hover:border-accent hover:text-accent">Copy as markdown</button>
+      <button type="button" onClick={click} className="tap btn px-2 py-1 text-xs">Copy as markdown</button>
       <span role="status" className="text-xs text-ink2">{state}</span>
     </span>
   );
@@ -354,10 +354,11 @@ function Card(props: CardProps) {
   // each card can be opened on its own; the page switch opens or closes them all
   const [open, setOpen] = useState(props.detailed);
   useEffect(() => setOpen(props.detailed), [props.detailed]);
+  const act = "tap btn px-2 py-1";            // every action on a card looks the same, link or button
   return (
     <li className="card flex flex-col p-4 text-sm" data-testid="hyp-card">
       <div className="text-[11px] uppercase tracking-wide text-ink2">Hypothesis, not a recommendation</div>
-      <h3 className="mt-1 font-semibold"><a className="link" href={entityHref(drug)}>{dn}</a> → <a className="link" href={entityHref(dis)}>{disn}</a></h3>
+      <h3 className="quiet-links mt-1 text-[15px] font-semibold leading-snug"><a className="link" href={entityHref(drug)}>{dn}</a> <span aria-hidden className="text-ink2">→</span><span className="sr-only"> for </span> <a className="link" href={entityHref(dis)}>{disn}</a></h3>
       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs" data-testid="card-summary">
         {inTrials ? <Pill tone="good">in clinical trials</Pill> : <Pill tone="warn">untested</Pill>}
         <DirectionBadge d={dir?.[0]} score={dir?.[1]} />
@@ -400,10 +401,10 @@ function Card(props: CardProps) {
       </div>}
       <p className="mt-2 text-xs"><span className="text-ink2">Safety: </span>{safetyText(sf)}</p>
       </details>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-xs">
-        <a className="link" href={entityHref(dis, { tab: "treatments", why: drug })}>Why? Network paths →</a>
-        {dir?.[0] && dir[0] !== "direction_unknown" && <a className="link" href={`#/hypotheses?tab=repurposing&q=${encodeURIComponent(dn)}&why=${encodeURIComponent(`${drug}|${dis}`)}`}>Direction evidence →</a>}
-        <a className="link" href={entityHref(drug, { tab: "safety" })}>Safety record →</a>
+      <div className="mt-auto flex flex-wrap items-center gap-1.5 border-t border-line pt-3 text-xs" data-testid="card-actions">
+        <a className={act} href={entityHref(dis, { tab: "treatments", why: drug })}>Why? Network paths →</a>
+        {dir?.[0] && dir[0] !== "direction_unknown" && <a className={act} href={`#/hypotheses?tab=repurposing&q=${encodeURIComponent(dn)}&why=${encodeURIComponent(`${drug}|${dis}`)}`}>Direction evidence →</a>}
+        <a className={act} href={entityHref(drug, { tab: "safety" })}>Safety record →</a>
         <DossierButton drug={drug} disease={dis} label={`${dn} → ${disn}`} />
         <CopyMarkdown make={() => cardMarkdown(props)} />
       </div>
