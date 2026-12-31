@@ -17,5 +17,55 @@
    0.001
   ]
  ],
- "cellGenes": 5
+ "cellGenes": 5,
+ "modules": [
+  [
+   "string",
+   "degree",
+   40,
+   21,
+   6.21,
+   6.9e-10
+  ],
+  [
+   "string",
+   "degree+literature",
+   40,
+   21,
+   3.58,
+   0.000402
+  ],
+  [
+   "huri",
+   "degree",
+   18,
+   3,
+   2.72,
+   0.0692
+  ],
+  [
+   "huri",
+   "degree+literature",
+   18,
+   3,
+   2.33,
+   0.145
+  ],
+  [
+   "bioplex",
+   "degree",
+   35,
+   2,
+   -0.69,
+   0.883
+  ],
+  [
+   "bioplex",
+   "degree+literature",
+   35,
+   2,
+   -0.67,
+   0.882
+  ]
+ ]
 }

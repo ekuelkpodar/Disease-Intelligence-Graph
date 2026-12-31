@@ -397,3 +397,11 @@ pathway step says "missing file" until `make v3-enrichment-map` and `make web` r
 - A second independent review, of the benchmark additions, found three defects, fixed with tests: a crash when
   every proximal pair sits at the largest distance; "ahead of popularity" declared on a single disease (now needs
   10); a run without popularity reported as "none ahead".
+
+### Third pass (2026-12-31, to 07:00 Eastern)
+
+- The benchmark's end-to-end synthetic run now asserts the new outputs (`studied`, `development_level`, `pair_level`)
+  in both the JSON and the markdown.
+- Walk-through step 2 shows the module test per network: **fixture-tested**; the export function is tested and was
+  read once on the committed table (1,116 diseases have rows). Needs `make web` for the real files.
+

@@ -199,6 +199,8 @@ export interface V3Disease {
   loci?: number;
   genes?: [string, string, number, string][];  // gene id, symbol, rE2G support, biosample of the strongest link
   factors?: [number, number][];                // MOFA+ factor, score standardised over the 330 fitted diseases
+  /** v3 Phase 1 module test per network: network, null model, genes in the network, largest connected group, z, FDR */
+  modules?: [string, string, number, number, number, number][];
 }
 export const v3Disease = (id: string) => optional<V3Disease>(`v3/disease/${fileOf(id)}.json.gz`);
 

@@ -336,6 +336,26 @@ def enrichment() -> tuple[int, int]:
     return files, size
 
 
+MODULE_NETWORKS = ("string", "huri", "bioplex", "consensus")
+MODULE_NULLS = ("degree", "degree+literature")
+
+
+def module_rows(df: pl.DataFrame) -> dict[str, list[list]]:
+    """Per disease, the module test on each network (v3 Phase 1, reports/v3/modules_by_network.parquet), copied
+    without recomputing: [network, null, genes in the network, largest connected group, z, FDR], in the fixed order
+    of MODULE_NETWORKS and MODULE_NULLS. A network on which the disease was not tested has no row. The FDR is kept
+    to three significant digits and never rounded to 0."""
+    order = {(n, u): i for i, (n, u) in enumerate((n, u) for n in MODULE_NETWORKS for u in MODULE_NULLS)}
+    out: dict[str, list[list]] = {}
+    for r in df.iter_rows(named=True):
+        if (r["network"], r["null"]) in order:
+            out.setdefault(r["disease"], []).append(
+                [r["network"], r["null"], int(r["n_genes"]), int(r["lcc"]), _r(r["z"], 2), float(f"{max(r['fdr'], 5e-324):.3g}")])
+    for rows in out.values():
+        rows.sort(key=lambda x: order[(x[0], x[1])])
+    return out
+
+
 def run() -> dict:
     t0 = time.time()
     names = dict(pl.read_parquet(RAW / "open_targets" / "biosample" / "*.parquet", columns=["biosampleId", "biosampleName"]).iter_rows())
@@ -367,6 +387,10 @@ def run() -> dict:
         for (d,), x in f.group_by("disease"):
             top = x.sort(pl.col("zs").abs(), descending=True).head(TOP_FACTORS)
             rec.setdefault(d, {})["factors"] = [[int(k), _r(z, 2)] for k, z in top.select("factor", "zs").iter_rows()]
+    mp = REPORTS / "v3" / "modules_by_network.parquet"
+    if mp.exists():
+        for d, rows in module_rows(pl.read_parquet(mp)).items():
+            rec.setdefault(d, {})["modules"] = rows
     size = 0
     oi = REPORTS / "v3" / "omics_integration.json"
     if oi.exists():

@@ -2,10 +2,12 @@
 // order, each with the numbers from the disease files and the caveat that goes with them. It adds no statistic.
 // The caveats are part of the view: do not shorten a step to its numbers.
 import type { ReactNode } from "react";
-import { v3Enrichment, type Disease } from "../lib/data";
+import { v3Disease, v3Enrichment, type Disease } from "../lib/data";
+import { networkName } from "../lib/dossier";
 import { entityHref, href } from "../lib/router";
 import { fmt } from "../lib/style";
-import { drugStep, EXAMPLES, fdrText, geneStep, hypStep, MODULE_FDR, moduleVerdict, pathwayStep } from "../lib/walkthrough";
+import { drugStep, EXAMPLES, fdrCell, fdrText, geneStep, hypStep, MODULE_FDR, moduleVerdict, networkStep, pathwayStep,
+  type NetworkStep } from "../lib/walkthrough";
 import { Pill, useAsync } from "./ui";
 
 const tab = (d: Disease, t: string, text: string) => <a className="link" href={href("disease", d.id, { tab: t })}>{text} →</a>;
@@ -23,10 +25,46 @@ function Step({ n, title, children, caveat, more }: { n: number; title: string; 
   );
 }
 
+function Networks({ n }: { n: NetworkStep }) {
+  const total = n.rows.length;
+  return (
+    <div className="mt-2" data-testid="walk-networks">
+      <p><span className="font-medium">The same test on {total === 1 ? "the one network" : `each of the ${total} networks`} it could be run on:</span>{" "}
+        more connected than chance on {n.significant} of {total}
+        {n.significantLiterature !== null && <>, and on {n.significantLiterature} of {total} when the random gene sets are also matched on how
+        much each gene has been studied</>}. This is a separate run from the figure above, so its numbers differ a little.</p>
+      <div className="mt-1.5 overflow-x-auto rounded-lg border border-line" tabIndex={0} role="group" aria-label="Module test by protein network">
+        <table className="w-full min-w-[520px] text-sm">
+          <thead className="text-left text-xs text-ink2">
+            <tr><th className="px-2 py-1.5 font-medium">Network</th><th className="px-2 py-1.5 text-right font-medium">Genes in it</th>
+              <th className="px-2 py-1.5 text-right font-medium">Largest group</th><th className="px-2 py-1.5 text-right font-medium">z</th>
+              <th className="px-2 py-1.5 text-right font-medium">FDR</th><th className="px-2 py-1.5 font-medium">Module?</th>
+              <th className="px-2 py-1.5 font-medium">Matched on study too?</th></tr>
+          </thead>
+          <tbody>
+            {n.rows.map((r) => (
+              <tr key={r.network} className="border-t border-line" data-net={r.network} data-significant={r.significant ? "1" : "0"}>
+                <th scope="row" className="px-2 py-1 text-left font-normal">{networkName(r.network)}</th>
+                <td className="px-2 py-1 text-right tabular-nums">{fmt(r.genes)}</td>
+                <td className="px-2 py-1 text-right tabular-nums">{fmt(r.lcc)}</td>
+                <td className="px-2 py-1 text-right tabular-nums">{r.z.toFixed(1)}</td>
+                <td className="px-2 py-1 text-right tabular-nums">{fdrCell(r.fdr)}</td>
+                <td className="px-2 py-1">{r.significant ? "yes" : "no"}</td>
+                <td className="px-2 py-1">{r.literature ? `${r.literature.significant ? "yes" : "no"} (z ${r.literature.z.toFixed(1)}, FDR ${fdrCell(r.literature.fdr)})` : "not run"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export function Walkthrough({ d }: { d: Disease }) {
   // wrapped so that "still loading" (data null) and "no file" (file null) are told apart
   const { data: enr, error } = useAsync(() => v3Enrichment(d.id).then((file) => ({ file })), [d.id]);
-  const g = geneStep(d), m = moduleVerdict(d), dr = drugStep(d), h = hypStep(d);
+  const { data: v3 } = useAsync(() => v3Disease(d.id), [d.id]);
+  const g = geneStep(d), m = moduleVerdict(d), dr = drugStep(d), h = hypStep(d), nets = networkStep(v3);
   const p = enr ? pathwayStep(enr.file) : null;
   const pathways: "loading" | "error" | "absent" | "ready" = error ? "error" : !enr ? "loading" : p === null ? "absent" : "ready";
   const others = EXAMPLES.filter((e) => e.id !== d.id);
@@ -58,6 +96,7 @@ export function Walkthrough({ d }: { d: Disease }) {
             {m.kind === "significant" ? <><Pill>module</Pill> The genes are more connected than chance at FDR below {MODULE_FDR}.</>
               : <><Pill tone="warn">no module</Pill> That is not more connected than chance at FDR below {MODULE_FDR}. The disease's genes do not form
                 a module in this network, and the steps below should be read with that in mind.</>}</p>}
+          {nets && <Networks n={nets} />}
         </Step>
 
         <Step n={3} title="Which pathways do the genes fall into?"

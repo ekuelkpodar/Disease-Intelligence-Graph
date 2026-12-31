@@ -227,3 +227,16 @@ def test_enrichment_report_sentence_follows_the_sign_and_size_of_the_correlation
     neg = enrichment_attention(-0.87)
     assert "-0.87" in neg and "fewer enriched pathways" in neg and "get more enriched" not in neg
     assert all("whatever its biology" not in enrichment_attention(r) for r in (0.9, 0.4, 0.0, -0.9))
+
+
+def test_module_rows_copies_the_table_in_a_fixed_order_and_never_rounds_fdr_to_zero():
+    from dig.web_v3 import module_rows
+    df = pl.DataFrame({"network": ["huri", "string", "string", "other"], "null": ["degree", "degree+literature", "degree", "degree"],
+                       "disease": ["D1", "D1", "D1", "D1"], "n_genes": [50, 90, 90, 9], "lcc": [4, 30, 30, 1],
+                       "z": [0.4567, 3.5788, 6.2136, 1.0], "p_empirical": [0.3, 0.005, 0.005, 0.5], "p": [0.3, 1e-4, 1e-10, 0.5],
+                       "fdr": [0.4784, 0.000402, 6.8959e-10, 0.5]})
+    assert module_rows(df) == {"D1": [["string", "degree", 90, 30, 6.21, 6.9e-10], ["string", "degree+literature", 90, 30, 3.58, 0.000402],
+                                      ["huri", "degree", 50, 4, 0.46, 0.478]]}
+    z = module_rows(df.with_columns(pl.lit(0.0).alias("fdr")))["D1"][0][5]
+    assert z > 0
+
