@@ -84,6 +84,11 @@ PREFIX_MAP = {
 META = {"skos", "oboInOwl", "IAO", "semapv"}            # not identifier prefixes; left out of the registry check
 PREDICATES = {"skos:exactMatch", "skos:narrowMatch", "oboInOwl:hasDbXref", "IAO:0100001"}
 JUSTIFICATION = "semapv:UnspecifiedMatching"
+# Files that could be written but are held until Ekue decides. mondo_xref came to about 18 MB when first built
+# (2026-12-31) and lists SNOMED CT and UMLS identifiers; MONDO publishes them under CC BY 4.0, but the project turned
+# down another source over SNOMED and UMLS licences, so whether to publish this file in a public repository is not
+# this module's call. Remove the entry to write the file.
+HELD = {"mondo_xref.sssom.tsv": "about 18 MB, and it lists SNOMED CT and UMLS identifiers; publishing it needs Ekue's decision"}
 COLUMNS = ["subject_id", "subject_label", "predicate_id", "object_id", "object_label", "mapping_justification", "comment"]
 ROUTE_PREDICATE = {"ot_obsolete_term": "IAO:0100001", "ot_efo_dbxref": "oboInOwl:hasDbXref"}
 
@@ -274,7 +279,8 @@ def readme(s: dict) -> str:
          "| File | Rows | Subjects | Objects | Predicates |", "|---|---|---|---|---|"]
     for name, f in s["files"].items():
         if f.get("skipped"):
-            L.append(f"| `{name}` | not written | | | {f['skipped']} |")
+            would = f" It would hold {f['rows_if_written']:,} rows." if f.get("rows_if_written") else ""
+            L.append(f"| `{name}` | not written | | | {f['skipped']}.{would} |")
         else:
             preds = ", ".join(f"`{k}` {v:,}" for k, v in f["by_predicate"].items())
             L.append(f"| `{name}` | {f['rows']:,} | {f['subjects']:,} | {f['objects']:,} | {preds} |")
@@ -324,6 +330,9 @@ def run(out: Path = OUT) -> dict:
     name = "mondo_xref.sssom.tsv"
     if xidx is None:
         files[name] = {"skipped": "needs data/processed/xref_index.parquet (run on the data machine)"}
+    elif name in HELD:
+        files[name] = {"skipped": f"held, not written: {HELD[name]}", "rows_if_written": xidx.height,
+                       "object_prefixes_if_written": dict(sorted(xidx["prefix"].value_counts().iter_rows()))}
     else:
         files[name] = write_sssom(xref_mappings(xidx, labels), out / name, meta(
             name, "MONDO one-to-one equivalence cross-references used by the Disease Intelligence Graph", "MONDO", "several", cc_by,

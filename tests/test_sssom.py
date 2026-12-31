@@ -122,3 +122,13 @@ def test_validation_record_counts_only_while_the_file_is_unchanged(tmp_path):
     f.write_text(f.read_text() + "A:2\tB:2\n")           # a row added after validation
     text = sm.validation_sentence(sm.sssom_py_status(tmp_path, ["a.sssom.tsv"]))
     assert "changed after it was validated" in text and "passes" not in text
+
+
+def test_a_held_file_is_reported_with_its_size_and_not_written():
+    from dig import sssom as sm
+    assert "mondo_xref.sssom.tsv" in sm.HELD                  # held until its publication is decided
+    text = sm.readme({"generated": "2026-12-31", "labels_from": "x", "bioregistry": None, "files": {
+        "icd10_mondo.sssom.tsv": {"rows": 2, "subjects": 1, "objects": 2, "by_predicate": {"skos:exactMatch": 2}, "equivalence_index_used": True},
+        "mondo_xref.sssom.tsv": {"skipped": "held, not written: " + sm.HELD["mondo_xref.sssom.tsv"], "rows_if_written": 1234}}})
+    assert "| `mondo_xref.sssom.tsv` | not written |" in text and "It would hold 1,234 rows." in text
+    assert "needs Ekue's decision" in text

@@ -3,7 +3,7 @@
   "version": "0.4.23",
   "files": {
     "icd10_mondo.sssom.tsv": {
-      "digest": "68fddc8421a8eecbc406b4d7c86e063b130e117602d57d654c06159edf9c5654",
+      "digest": "44fd78ed071e005623eb0a6eab0ea42390a84619603067148adbbdc2293d42c1",
       "rows_parsed": 1297,
       "checks": {
         "JsonSchema": "passed",
