@@ -24,8 +24,11 @@ function Step({ n, title, children, caveat, more }: { n: number; title: string; 
 }
 
 export function Walkthrough({ d }: { d: Disease }) {
-  const { data: enr, error } = useAsync(() => v3Enrichment(d.id), [d.id]);
-  const g = geneStep(d), m = moduleVerdict(d), p = error ? null : pathwayStep(enr), dr = drugStep(d), h = hypStep(d);
+  // wrapped so that "still loading" (data null) and "no file" (file null) are told apart
+  const { data: enr, error } = useAsync(() => v3Enrichment(d.id).then((file) => ({ file })), [d.id]);
+  const g = geneStep(d), m = moduleVerdict(d), dr = drugStep(d), h = hypStep(d);
+  const p = enr ? pathwayStep(enr.file) : null;
+  const pathways: "loading" | "error" | "absent" | "ready" = error ? "error" : !enr ? "loading" : p === null ? "absent" : "ready";
   const others = EXAMPLES.filter((e) => e.id !== d.id);
   return (
     <div className="mt-4 max-w-3xl" data-testid="walkthrough">
@@ -37,13 +40,15 @@ export function Walkthrough({ d }: { d: Disease }) {
           caveat={<>The four kinds of evidence are not equally strong. A text-mined link means the gene and the disease are mentioned together, and
             well-studied genes are mentioned more. A GWAS gene is a model's best guess at the gene behind a locus, not a proven cause.</>}
           more={tab(d, "genes", "See every gene")}>
-          <p>{fmt(g.curated)} curated, {fmt(g.statistical)} statistical, {fmt(g.textMined)} text-mined and {fmt(g.predicted)} predicted gene links.</p>
+          <p>{fmt(g.curated)} curated, {fmt(g.statistical)} statistical, {fmt(g.textMined)} text-mined and {fmt(g.predicted)} predicted gene links
+            recorded for this disease itself.</p>
           {g.top.length > 0 && <p className="mt-1">Strongest curated and statistical genes: {names(g.top.map((r) => ({ id: r[0], name: r[1] })))}.</p>}
         </Step>
 
         <Step n={2} title="Do those genes sit together in the protein network?"
           caveat={<>Well-studied proteins have more recorded interactions, so the genes of a well-studied disease connect more easily. In this project
-            the answer also changed with the network used. A module is a pattern in a map of known interactions, not a mechanism.</>}
+            the answer also changed with the network used. A module is a pattern in a map of known interactions, not a mechanism. Steps 2 and 3
+            use curated and GWAS genes only and include the genes of the disease's subtypes, so their gene counts differ from step 1.</>}
           more={tab(d, "genes", "See the module")}>
           {m.kind === "none" && <p data-module="none">None of its genes is in the protein interaction network, so there is nothing to test.</p>}
           {m.kind === "untested" && <p data-module="untested">Not tested ({fmt(m.genes)} genes in the network): {m.reason}.</p>}
@@ -58,11 +63,17 @@ export function Walkthrough({ d }: { d: Disease }) {
         <Step n={3} title="Which pathways do the genes fall into?"
           caveat={<>Enrichment is not mechanism. Pathways and disease genes are both better annotated where more research has been done.</>}
           more={p && p.pathways > 0 ? tab(d, "genes", "See the pathway map") : undefined}>
-          {p === null ? <p data-pathways="absent">This build has no pathway map for this disease, so this step cannot be shown. That is a missing file,
-            not a finding.</p>
-            : p.pathways === 0 ? <p data-pathways="0">No pathway holds more of its genes than chance.</p>
-              : <p data-pathways={p.pathways}>{fmt(p.pathways)} Reactome {p.pathways === 1 ? "pathway holds" : "pathways hold"} more of its genes than
-                chance{p.groups !== null && <>, in {fmt(p.groups)} {p.groups === 1 ? "group" : "groups"} of overlapping pathways</>}. Strongest: {p.top.join("; ")}.</p>}
+          {pathways === "loading" && <p data-pathways="loading" className="text-ink2">Loading the pathway map…</p>}
+          {pathways === "error" && <p data-pathways="error">The pathway map could not be loaded, so this step cannot be shown.</p>}
+          {pathways === "absent" && <p data-pathways="absent">This build has no pathway map for this disease, so this step cannot be shown. That is
+            a missing file, not a finding.</p>}
+          {p && p.pathways === 0 && (p.genes !== null && p.genes < p.minOverlap
+            ? <p data-pathways="too-few">Only {fmt(p.genes)} of its curated and GWAS genes {p.genes === 1 ? "has" : "have"} a pathway annotation, fewer than
+              the {p.minOverlap} a pathway needs to be counted, so nothing could be found.</p>
+            : <p data-pathways="0">Tested: no pathway holds more of its genes than chance{p.genes !== null && <> ({fmt(p.genes)} of its curated and GWAS
+              genes have a pathway annotation)</>}.</p>)}
+          {p && p.pathways > 0 && <p data-pathways={p.pathways}>{fmt(p.pathways)} Reactome {p.pathways === 1 ? "pathway holds" : "pathways hold"} more of its
+            genes than chance{p.groups !== null && <>, in {fmt(p.groups)} {p.groups === 1 ? "group" : "groups"} of overlapping pathways</>}. Strongest: {p.top.join("; ")}.</p>}
         </Step>
 
         <Step n={4} title="What is used to treat it today?"

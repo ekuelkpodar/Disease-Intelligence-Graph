@@ -179,6 +179,8 @@ def run() -> dict:
         r["disease_name"] = label.get(r["disease"], r["disease"])
         r["gene_names"] = [label.get(g, g) for g in r["genes"]]
     V3.mkdir(parents=True, exist_ok=True)
+    if not rows:                                         # keep the columns even when nothing is enriched
+        raise SystemExit("no pathway is enriched for any disease: check the gene and pathway tables before writing a report")
     pl.DataFrame(rows, infer_schema_length=None).write_parquet(V3 / "enrichment_map.parquet")
     pl.DataFrame(ls, schema={"disease": pl.Utf8, "a": pl.Utf8, "b": pl.Utf8, "coef": pl.Float64, "shared": pl.Int64}
                  ).write_parquet(V3 / "enrichment_map_edges.parquet")

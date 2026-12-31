@@ -382,3 +382,12 @@ z 6.2, FDR 0.002; COPD: 11 of 237, z 0.6, FDR 0.325; both read from the live dis
 `web/src/components/Walkthrough.tsx`, `web/src/lib/walkthrough.ts`, `web/e2e/walkthrough.spec.ts` (4 tests). The
 pathway step says "missing file" until `make v3-enrichment-map` and `make web` run. Not deployed; no perf measurement
 (two entries added to `web/scripts/perf.mjs`, unmeasured).
+
+### R1 item 3 and review fixes (2026-12-31, second pass)
+
+- R1 item 3 (results by how studied a candidate is): **implemented, synthetic tests only** (5 tests in
+  `tests/test_eval.py`). No benchmark has run with it.
+- An independent review of the pathway map and the walk-through found four defects, all fixed with tests: the report
+  sentence about gene count ignored the sign of the correlation; a tested disease with nothing enriched was shown as
+  a missing file; a kept q could be displayed as equal to its threshold; the chart's export file was named after a
+  pathway. The walk-through now also says that steps 2 and 3 use a different gene set from step 1.

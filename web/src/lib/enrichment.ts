@@ -44,4 +44,4 @@ export function groups(d: Enrichment): Map<number, number[]> {
 }
 
 /** q as text: never "0". */
-export const qText = (q: number) => (q < 0.001 ? q.toExponential(1) : q.toFixed(3));
+export const qText = (q: number) => (q < 1e-300 ? "below 1e-300" : q < 0.001 ? q.toExponential(1) : q.toFixed(3));

@@ -290,6 +290,15 @@ def families(split: Split) -> dict:
                        "category is in the current node table, which the harness does not read for a split")}
 
 
+def development_levels() -> dict[str, str] | None:
+    """Gene id -> Pharos/TCRD development level, or None when the table has not been ingested."""
+    from ..config import PROCESSED
+    p = PROCESSED / "gene_tdl.parquet"
+    if not p.exists():
+        return None
+    return dict(pl.read_parquet(p, columns=["gene", "tdl"]).iter_rows())
+
+
 def stratification(split: Split) -> dict:
     """The disease strata of one split, computed once and shared by every scorer.
 
@@ -571,6 +580,13 @@ def run(split_names: list[str] | None = None, scorer_names: list[str] | None = N
         if ev:
             res[k]["evidence_2021"] = ev
         res[k]["novelty"] = novelty_strata(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
+        from .r1 import level_strata, studied_strata
+        res[k]["studied"] = studied_strata(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
+        lv = development_levels() if sp.task == "gene" else None
+        res[k]["development_level"] = (level_strata(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k}, lv)
+                                       if lv else {"status": "not run", "reason": (
+                                           "drug task: candidates are drugs" if sp.task != "gene"
+                                           else "data/processed/gene_tdl.parquet is missing (make fetch-r2, make r2-ingest)")})
         from .pairs import pair_level
         res[k]["pair_level"] = pair_level(sp, {name: S for (sn, name), S in _SCORES.items() if sn == k})
         res[k]["connectivity"] = connected_share(nc.interactome().A, [sp.seeds[d] for d in sp.diseases])

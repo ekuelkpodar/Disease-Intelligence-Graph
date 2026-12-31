@@ -289,6 +289,16 @@ def lifecourse() -> int:
 ENRICH_TOP = 40                       # pathways drawn per disease; the file says how many there are in all
 
 
+def _q(q: float, q_max: float | None = None) -> float:
+    """q rounded to two significant digits. Rounding to nearest is kept except where it would show a kept q as
+    equal to (or above) the threshold it passed: then the q is exported unrounded. A q that underflows to 0 is
+    exported as the smallest positive float, never as 0."""
+    if q <= 0:
+        return 5e-324
+    r = float(f"{q:.2g}")
+    return q if q_max is not None and q < q_max <= r else r
+
+
 def enrichment_payload(rows: list[dict], links: list[dict], per: dict, rules: dict, top: int = ENRICH_TOP) -> dict:
     """One disease's enrichment map (roadmap R9 item 2). rows: that disease's rows of enrichment_map.parquet,
     strongest first; links: its rows of enrichment_map_edges.parquet. nodes: [pathway id, name, genes in the
@@ -298,13 +308,14 @@ def enrichment_payload(rows: list[dict], links: list[dict], per: dict, rules: di
     shown = rows[:top]
     pos = {r["pathway"]: i for i, r in enumerate(shown)}
     return {"rules": rules, "genes": per.get("genes_in_universe"), "pathways": len(rows), "groups": per.get("clusters"),
-            "nodes": [[r["pathway"], r.get("name") or r["pathway"], r["size"], r["overlap"], _r(r["expected"], 2), float(f"{r['q']:.2g}"),
+            "nodes": [[r["pathway"], r.get("name") or r["pathway"], r["size"], r["overlap"], _r(r["expected"], 2), _q(r["q"], rules.get("q_max")),
                        r["cluster"], list(r.get("gene_names") or r["genes"])] for r in shown],
             "links": [[pos[x["a"]], pos[x["b"]], _r(x["coef"], 2)] for x in links if x["a"] in pos and x["b"] in pos]}
 
 
 def enrichment() -> tuple[int, int]:
-    """v3/enrichment/<disease>.json.gz for every disease with an enriched pathway. Returns (files, bytes)."""
+    """v3/enrichment/<disease>.json.gz for every tested disease, including those with no enriched pathway (an empty
+    node list is the finding "tested, nothing enriched"; no file means "not tested"). Returns (files, bytes)."""
     rp, lp, sp = (REPORTS / "v3" / n for n in ("enrichment_map.parquet", "enrichment_map_edges.parquet", "enrichment_map.json"))
     if not (rp.exists() and lp.exists() and sp.exists()):
         return 0, 0
@@ -312,10 +323,15 @@ def enrichment() -> tuple[int, int]:
     links: dict[str, list[dict]] = {}
     for x in pl.read_parquet(lp).iter_rows(named=True):
         links.setdefault(x["disease"], []).append(x)
+    rows: dict[str, list[dict]] = {}
+    df = pl.read_parquet(rp)
+    if "disease" in df.columns:
+        for x in df.iter_rows(named=True):
+            rows.setdefault(x["disease"], []).append(x)
     files = size = 0
-    for (d,), x in pl.read_parquet(rp).group_by("disease"):
+    for d in sorted(set(s["per_disease"]) | set(rows)):
         size += _w(V3OUT / "enrichment" / f"{fname(d)}.json.gz",
-                   enrichment_payload(x.to_dicts(), links.get(d, []), s["per_disease"].get(d, {}), s["rules"]))
+                   enrichment_payload(rows.get(d, []), links.get(d, []), s["per_disease"].get(d, {}), s["rules"]))
         files += 1
     return files, size
 

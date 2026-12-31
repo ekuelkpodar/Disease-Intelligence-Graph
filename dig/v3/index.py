@@ -1291,6 +1291,25 @@ ceiling is the highest share possible, and the last column is the share as a fra
 """)
 
 
+def enrichment_attention(rho: float | None) -> str:
+    """The sentence about gene count and enriched pathways, worded from the sign and size of the rank correlation.
+    The thresholds only choose words (0.3 and 0.6); they change no number."""
+    if rho is None:
+        return "The number of enriched pathways could not be compared with the number of disease genes."
+    head = f"The rank correlation between a disease's number of genes and its number of enriched pathways is {rho:+.2f}"
+    if rho >= 0.6:
+        return head + (": diseases with more known genes get more enriched pathways. How many genes are known for a "
+                       "disease depends on how much it has been studied, so pathway counts are not comparable between diseases.")
+    if rho >= 0.3:
+        return head + (": diseases with more known genes tend to get more enriched pathways, so part of the difference "
+                       "between diseases is how much each has been studied.")
+    if rho > -0.3:
+        return head + (": in this run the number of enriched pathways does not follow the number of genes. That does "
+                       "not remove the attention problem inside a disease, where well-studied genes carry more pathway annotations.")
+    return head + (": diseases with more genes have fewer enriched pathways here, which is not what an attention effect "
+                   "alone would give; look at the per-disease table before reading anything into it.")
+
+
 def enrichment_map_md(s: dict | None = None) -> None:
     """Roadmap R9 item 2: pathway enrichment map per disease (reports/v3/enrichment_map.md)."""
     s = s or load_json("enrichment_map")
@@ -1300,9 +1319,7 @@ def enrichment_map_md(s: dict | None = None) -> None:
         return "not available" if v is None else format(v, f)
     share = s["diseases_with_a_pathway"] / s["diseases"] if s["diseases"] else None
     rho = s["pathways_vs_genes_spearman"]
-    attention = ("The number of enriched pathways could not be compared with the number of disease genes." if rho is None else
-                 f"The number of enriched pathways follows the number of disease genes with a rank correlation of {rho:+.2f}: "
-                 "a disease with more known genes gets more enriched pathways, whatever its biology.")
+    attention = enrichment_attention(rho)
     top = sorted(s["per_disease"].items(), key=lambda kv: (-kv[1]["pathways"], kv[0]))[:10]
     rows = "\n".join(f"| {d} | {v['genes_in_universe']:,} | {v['pathways']:,} | {v['clusters']:,} |" for d, v in top)
     write_md("enrichment_map", f"""

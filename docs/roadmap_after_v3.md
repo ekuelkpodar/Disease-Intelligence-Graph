@@ -80,6 +80,11 @@ where any gain actually is.
 
 Cost: CPU only; diffusion on the consensus network needs sparse solvers and streaming, not dense matrices.
 
+Status, 2026-12-31: item 3 is written (`studied_strata`, `level_strata` in `dig/eval/r1.py`; section in the benchmark
+report): each scorer among little-studied and well-studied candidates by training-label count, and by development
+level where the table exists (today's data: description only on a time split). Item 2's pair-level check against the
+edge prior is written too (`dig/eval/pairs.py`). Neither has run on real data.
+
 Done when: every new scorer has a row in `reports/v3/benchmark.md` with its interval against popularity, on both
 nulls, split by target development level. Expected outcome, stated in advance: most will not beat popularity on the
 time split; the report says so.

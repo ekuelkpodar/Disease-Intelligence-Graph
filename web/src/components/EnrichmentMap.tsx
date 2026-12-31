@@ -17,10 +17,10 @@ export function EnrichmentMap({ id, name }: { id: string; name: string }) {
   const { data, error, retry } = useAsync(() => v3Enrichment(id), [id]);
   if (error) return <ErrorBox error={error} retry={retry} what="the pathway map" />;
   if (!data || data.nodes.length === 0) return null;     // no file for this disease, or nothing enriched: say nothing
-  return <Map d={data} name={name} />;
+  return <PathwayMap d={data} id={id} name={name} />;
 }
 
-function Map({ d, name }: { d: Enrichment; name: string }) {
+function PathwayMap({ d, id, name }: { d: Enrichment; id: string; name: string }) {
   const H = heightFor(d.nodes.length);
   const nodes = useMemo(() => place(d, W, H), [d, H]);
   const gs = useMemo(() => groups(d), [d]);
@@ -30,7 +30,7 @@ function Map({ d, name }: { d: Enrichment; name: string }) {
   const cur = sel === null ? null : nodes[sel];
   const r = d.rules;
   return (
-    <Panel title="Pathway themes" name={`pathways_${d.nodes[0][0].replace(/\W/g, "_")}`} svg
+    <Panel title="Pathway themes" name={`${id.replace(":", "_")}_pathways`} svg
       subtitle={<>{fmt(d.pathways)} Reactome {d.pathways === 1 ? "pathway holds" : "pathways hold"} more of this disease's genes than chance
         {d.groups != null && <>, in {fmt(d.groups)} {d.groups === 1 ? "group" : "groups"} of overlapping pathways</>}.
         {d.pathways > d.nodes.length && <> The {d.nodes.length} strongest are drawn.</>}</>}>

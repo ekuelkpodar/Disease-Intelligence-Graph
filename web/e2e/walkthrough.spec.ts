@@ -34,7 +34,7 @@ test("walk-through: five steps with the files' numbers, and a caveat on every st
   await expect(w.getByRole("heading", { level: 2 })).toHaveText("From genes to drugs: test disease gamma");
   await expect(w.locator("[data-step]")).toHaveCount(5);
   await expect(w.locator("[data-caveat]")).toHaveCount(5);
-  await expect(step(page, 1)).toContainText("1 curated, 5 statistical, 14 text-mined and 0 predicted gene links.");
+  await expect(step(page, 1)).toContainText("1 curated, 5 statistical, 14 text-mined and 0 predicted gene links recorded for this disease itself.");
   await expect(step(page, 1).locator("p a").first()).toHaveText("TESTGENE1");            // curated first, as in the summary strip
   await expect(step(page, 2).locator("[data-module='none']")).toContainText("None of its genes is in the protein interaction network");
   await expect(step(page, 3)).toContainText("4 Reactome pathways hold more of its genes than chance, in 2 groups of overlapping pathways. Strongest: Synthetic pathway three; Synthetic pathway one; Synthetic pathway six.");
@@ -81,6 +81,34 @@ test("walk-through: a missing pathway file and an empty hypothesis list are said
   await expect(step(page, 5).locator("[data-caveat]")).toBeVisible();                       // the caveat stays even with nothing to list
 });
 
+test("walk-through: a tested disease with nothing enriched is a finding, and too few annotated genes is said as such", async ({ page }) => {
+  const file = (genes: number) => ({ rules: { min_size: 5, max_size: 500, min_overlap: 3, q_max: 0.05, min_coef: 0.5 }, genes, pathways: 0, groups: 0, nodes: [], links: [] });
+  for (const [genes, key, text] of [[40, "0", "Tested: no pathway holds more of its genes than chance (40 of its curated and GWAS genes have a pathway annotation)."],
+    [2, "too-few", "Only 2 of its curated and GWAS genes have a pathway annotation, fewer than the 3 a pathway needs"]] as const) {
+    await page.unrouteAll();
+    await serve(page);
+    await page.route("**/data/v3/enrichment/MONDO_9990001.json.gz", (r) => r.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(Buffer.from(JSON.stringify(file(genes)))) }));
+    await page.goto("./#/disease/MONDO:9990001?tab=walkthrough");
+    await page.reload();
+    await ready(page);
+    await expect(step(page, 3).locator(`[data-pathways='${key}']`)).toContainText(text);
+    await expect(step(page, 3).locator("[data-pathways='absent']")).toHaveCount(0);
+    // and the Genes tab draws no empty map
+    await page.goto("./#/disease/MONDO:9990001?tab=genes");
+    await ready(page);
+    await expect(page.getByTestId("enrichment-map")).toHaveCount(0);
+  }
+});
+
+test("walk-through: a pathway file that fails to load is not called missing", async ({ page }) => {
+  await serve(page);
+  await page.route("**/data/v3/enrichment/MONDO_9990001.json.gz", (r) => r.fulfill({ status: 500, body: "boom" }));
+  await page.goto("./#/disease/MONDO:9990001?tab=walkthrough");
+  await ready(page);
+  await expect(step(page, 3).locator("[data-pathways='error']")).toContainText("could not be loaded");
+  await expect(step(page, 3).locator("[data-pathways='absent']")).toHaveCount(0);
+});
+
 test("walk-through: reachable from the Tools page, no serious accessibility violation, no sideways overflow on a phone", async ({ page }) => {
   await serve(page);
   await page.goto("./#/tools");
@@ -90,6 +118,7 @@ test("walk-through: reachable from the Tools page, no serious accessibility viol
   await page.goto("./#/disease/MONDO:9990003?tab=walkthrough");
   await ready(page);
   await expect(page.getByTestId("walkthrough")).toBeVisible();
+  await expect(step(page, 3).locator("[data-pathways='4']")).toBeVisible();          // the pathway file has arrived
   const r = await new AxeBuilder({ page }).include("[data-testid='walkthrough']").analyze();
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

@@ -626,6 +626,50 @@ def novelty(s: dict) -> str:
     return "\n".join(out)
 
 
+def _group_table(res: dict, groups: tuple[str, ...], reference: str) -> list[str]:
+    """One row per scorer and group, sorted by scorer; `res` is the `scorers` block of a group analysis."""
+    out = [f"| Scorer | Group | Diseases | Median AUROC (95% CI) | Median difference against {reference} (95% CI) | Ahead of {reference}? |",
+           "|---|---|---|---|---|---|"]
+    for name in sorted(res):
+        for g in groups:
+            x = res[name].get(g, {"diseases": 0})
+            if not x.get("diseases"):
+                out.append(f"| {name} | {g} | 0 | – | – | – |")
+                continue
+            v = x.get("vs_reference")
+            diff = f"{v['median_diff']:+.3f} [{v['ci'][0]:+.3f}, {v['ci'][1]:+.3f}] over {v['diseases']}" if v else "–"
+            out.append(f"| {name} | {g} | {x['diseases']} | {_f(x['median_auroc'])} {_ci(x['ci'])} | {diff} | "
+                       f"{('yes' if v['ahead'] else 'no') if v else '–'} |")
+    return out
+
+
+def studied(s: dict) -> str:
+    """Roadmap R1 item 3: results among little-studied and well-studied candidates, and by development level."""
+    cand = "genes" if s["task"] == "gene" else "drugs"
+    b = s["studied"]
+    ref = b["reference"]
+    ahead = sorted(n for n, r in b["scorers"].items() if (r.get("few", {}).get("vs_reference") or {}).get("ahead"))
+    out = [(f"**Little-studied versus well-studied {cand}.** How studied a candidate is = {b['measure']}, counted in the "
+           f"training data only, so it is fixed at the split date. Rule: {b['rule']}. A method that is ahead of {ref} only "
+           f"among well-studied {cand} has not beaten popularity in any useful sense. Scorers whose interval is above "
+           f"{ref} among the little-studied ({'few'}): {', '.join(ahead) if ahead else 'none'}. A group needs at least "
+           f"{b['min_stratum']} ranked candidates with a positive and a negative for a disease to count, so the groups "
+           "cover different diseases and their rows are not comparable with the main table.\n")]
+    out += _group_table(b["scorers"], ("few", "many"), ref)
+    d = s.get("development_level") or {}
+    if d.get("status") == "not run":
+        out.append(f"\nBy target development level: not run ({d['reason']}).")
+    elif d.get("scorers"):
+        c = d["candidates"]
+        out.append(f"\n**By target development level** (Pharos/TCRD; {', '.join(f'{k}: {v:,}' for k, v in c.items())}; "
+                   f"{d['candidates_without_level']:,} candidates have no level and are left out)."
+                   + (" The level table is today's, not the split date's: a gene can have moved up a level because of "
+                      "the very discovery being predicted, so read this table as description, not as a prospective test.\n"
+                      if d["leaky_on_time_split"] else "\n"))
+        out += _group_table(d["scorers"], tuple(c), d["reference"])
+    return "\n".join(out)
+
+
 def evidence_2021(s: dict) -> str:
     """Roadmap R2: what the scorers frozen at the 2021 release actually read."""
     intro = ("**Evidence frozen at the split date.** The `ot2021_*` scorers read only the Open Targets 21.09 release, so "
@@ -685,6 +729,8 @@ def render(b: dict) -> str:
             parts.append(phase5(s) + "\n")
         if s.get("novelty"):
             parts.append(novelty(s) + "\n")
+        if s.get("studied"):
+            parts.append(studied(s) + "\n")
         if s.get("pair_level"):
             parts.append(pair_level(s) + "\n")
         if s.get("evidence_2021"):

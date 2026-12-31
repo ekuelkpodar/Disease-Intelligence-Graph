@@ -243,6 +243,102 @@ def novelty_strata(split: Split, scores: dict[str, np.ndarray]) -> dict:
     return out
 
 
+STUDIED = ("few", "many")
+TDL_ORDER = ("Tdark", "Tbio", "Tchem", "Tclin")
+
+
+def studied_groups(pop: np.ndarray) -> tuple[np.ndarray, float | None]:
+    """Candidates with at least one training label, cut at the median of their training-label counts: "few" is at or
+    below the median, "many" above it. Returns a label array ("" for candidates with no training label) and the cut
+    (None when no candidate has a label). The rule is fixed here; ties go to "few", so "many" can be the smaller
+    group and is empty when every known candidate has the same count."""
+    lab = np.full(len(pop), "", dtype=object)
+    known = pop > 0
+    if not known.any():
+        return lab, None
+    cut = float(np.median(pop[known]))
+    lab[known & (pop <= cut)] = STUDIED[0]
+    lab[known & (pop > cut)] = STUDIED[1]
+    return lab, cut
+
+
+def _by_group(split: Split, scores: dict[str, np.ndarray], group_of, names: tuple[str, ...], reference: str) -> dict:
+    """Shared by `studied_strata` and `level_strata`. `group_of(fold)` gives one label per candidate. Per scorer
+    and group: diseases evaluated, median AUROC with a bootstrap CI and, when the reference scorer is present, the
+    median paired difference against it over the diseases both were evaluated on, with a CI and whether that
+    interval is above 0."""
+    labs = {f: group_of(f) for f in split.by_fold()}
+    per: dict[str, dict[str, dict[str, float]]] = {n: {g: {} for g in names} for n in scores}
+    for i, d in enumerate(split.diseases):
+        mask = np.ones(len(split.candidates), dtype=bool)
+        if split.exclude[d]:
+            mask[list(split.exclude[d])] = False
+        y = np.zeros(len(split.candidates), dtype=bool)
+        y[list(split.test[d])] = True
+        lab = labs[split.folds[d]]
+        for g in names:
+            sel = mask & (lab == g)
+            for name, S in scores.items():
+                s = np.asarray(S[i], dtype=float)
+                ok = sel & np.isfinite(s)
+                if ok.sum() < MIN_STRATUM or not y[ok].any() or y[ok].all():
+                    continue
+                per[name][g][d] = M.auroc(s[ok], y[ok])
+    out: dict = {}
+    for name, st in per.items():
+        out[name] = {}
+        for g, v in st.items():
+            if not v:
+                out[name][g] = {"diseases": 0}
+                continue
+            a = np.array(list(v.values()))
+            lo, hi = M.bootstrap_ci(a)
+            cell = {"diseases": len(a), "median_auroc": float(np.median(a)), "ci": [lo, hi]}
+            ref = per.get(reference, {}).get(g, {})
+            both = [d for d in v if d in ref]
+            if name != reference and both:
+                diff = np.array([v[d] - ref[d] for d in both])
+                dlo, dhi = M.bootstrap_ci(diff)
+                cell["vs_reference"] = {"diseases": len(both), "median_diff": float(np.median(diff)), "ci": [dlo, dhi],
+                                        "ahead": bool(dlo > 0)}
+            out[name][g] = cell
+    return out
+
+
+def studied_strata(split: Split, scores: dict[str, np.ndarray], reference: str = "popularity") -> dict:
+    """Roadmap R1 item 3: each scorer among little-studied and among well-studied candidates, where "studied" is
+    the number of training labels a candidate has in the disease's fold. That count is frozen at the split date, so
+    this stratifier is not leaky. Inside a group popularity still varies, so it is not at chance there: the
+    comparison that matters is the paired difference against it in the "few" group. Candidates with no training
+    label are the "new" stratum of `novelty_strata` and are not repeated here."""
+    cuts: dict[str, float | None] = {}
+    sizes: dict[str, dict[str, int]] = {}
+
+    def group_of(fold: str) -> np.ndarray:
+        lab, cut = studied_groups(popularity_vector(split, fold))
+        cuts[fold] = cut
+        sizes[fold] = {g: int((lab == g).sum()) for g in STUDIED}
+        return lab
+    res = _by_group(split, scores, group_of, STUDIED, reference)
+    return {"measure": "training labels of the candidate in the disease's fold", "frozen_at_split": True,
+            "rule": "candidates with at least one training label, cut at their median count; ties go to \"few\"",
+            "reference": reference, "cut_by_fold": cuts, "candidates_by_fold": sizes, "min_stratum": MIN_STRATUM,
+            "scorers": res}
+
+
+def level_strata(split: Split, scores: dict[str, np.ndarray], levels: dict[str, str], reference: str = "popularity",
+                 current_data: bool = True) -> dict:
+    """The same table by target development level (Pharos/TCRD: Tdark < Tbio < Tchem < Tclin), for gene tasks.
+    `levels` maps a candidate id to its level; candidates without one are counted and left out. The table is today's,
+    so on a time split it is leaky as a stratifier (a gene can have moved up a level because of the discovery being
+    predicted): `leaky_on_time_split` says so and the report must repeat it."""
+    lab = np.array([levels.get(c, "") if levels.get(c) in TDL_ORDER else "" for c in split.candidates], dtype=object)
+    res = _by_group(split, scores, lambda fold: lab, TDL_ORDER, reference)
+    return {"measure": "target development level", "reference": reference, "min_stratum": MIN_STRATUM,
+            "candidates": {g: int((lab == g).sum()) for g in TDL_ORDER}, "candidates_without_level": int((lab == "").sum()),
+            "leaky_on_time_split": bool(current_data), "scorers": res}
+
+
 def connected_share(A: sp.csr_matrix, sets: list[np.ndarray], min_genes: int = 2, min_fraction: float = 0.5) -> dict:
     """Of the gene sets with at least `min_genes` genes: the share whose largest connected component (in the
     subgraph the set induces) holds at least `min_fraction` of the set, and the share that is fully connected."""

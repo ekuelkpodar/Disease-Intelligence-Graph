@@ -202,3 +202,28 @@ def test_enrichment_payload_orders_caps_and_reindexes_links():
     assert p["pathways"] == 3 and p["genes"] == 30 and p["groups"] == 2 and p["rules"] == {"q_max": 0.05}
     assert p["nodes"] == [["R:1", "first", 10, 8, 0.8, 1.2e-9, 0, ["AAA", "BBB"]], ["R:2", "R:2", 12, 5, 0.96, 0.001, 0, ["g1"]]]
     assert p["links"] == [[0, 1, 0.67]]
+
+
+def test_enrichment_q_is_never_rounded_up_to_the_threshold_or_down_to_zero():
+    from dig.web_v3 import _q
+    assert _q(0.0123, 0.05) == 0.012 and _q(0.0296, 0.05) == 0.03 and _q(1.96e-7, 0.05) == 2e-07      # to nearest
+    assert _q(0.0496, 0.05) == 0.0496 and _q(0.04999, 0.05) == 0.04999                              # not shown as 0.05
+    assert _q(0.0496) == 0.05 and _q(0.05, 0.05) == 0.05
+    assert _q(0.0) > 0 and _q(1e-320) > 0
+
+
+def test_enrichment_payload_for_a_tested_disease_with_nothing_enriched():
+    from dig.web_v3 import enrichment_payload
+    p = enrichment_payload([], [], {"genes_in_universe": 12, "pathways": 0, "clusters": 0}, {"q_max": 0.05})
+    assert p == {"rules": {"q_max": 0.05}, "genes": 12, "pathways": 0, "groups": 0, "nodes": [], "links": []}
+
+
+def test_enrichment_report_sentence_follows_the_sign_and_size_of_the_correlation():
+    from dig.v3.index import enrichment_attention
+    assert "could not be compared" in enrichment_attention(None)
+    assert "+0.71" in enrichment_attention(0.71) and "get more enriched pathways" in enrichment_attention(0.71)
+    assert "tend to get more" in enrichment_attention(0.4)
+    assert "does not follow" in enrichment_attention(0.05) and "does not follow" in enrichment_attention(-0.2)
+    neg = enrichment_attention(-0.87)
+    assert "-0.87" in neg and "fewer enriched pathways" in neg and "get more enriched" not in neg
+    assert all("whatever its biology" not in enrichment_attention(r) for r in (0.9, 0.4, 0.0, -0.9))

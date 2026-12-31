@@ -190,6 +190,91 @@ def test_novelty_strata_popularity_is_chance_on_new_candidates():
     assert novelty_strata(spl, {"oracle": oracle[None, :]})["oracle"]["new"] == {"diseases": 0}
 
 
+def _studied_toy():
+    # 20 drugs. Training labels: 0-4 have one each ("few"), 5-9 have three each ("many"), 10-19 none.
+    train = {f"o{j}": set(range(10)) if j == 0 else set(range(5, 10)) for j in range(3)}
+    spl = Split(name="toy", task="drug", candidates=[f"c{i}" for i in range(20)], diseases=["D"], seeds={"D": np.array([0])},
+                test={"D": {0, 5}}, exclude={"D": set()}, folds={"D": "f"}, fold_train={"f": train})
+    pop = np.array([1.0] * 5 + [3.0] * 5 + [0.0] * 10)
+    return spl, pop
+
+
+def test_studied_groups_cut_at_the_median_with_ties_to_few():
+    from dig.eval.r1 import studied_groups
+    lab, cut = studied_groups(np.array([0, 1, 1, 2, 5, 9, 0]))
+    assert cut == 2.0 and lab.tolist() == ["", "few", "few", "few", "many", "many", ""]
+    lab, cut = studied_groups(np.array([3, 3, 0]))                      # all the same: nobody is "many"
+    assert cut == 3.0 and lab.tolist() == ["few", "few", ""]
+    assert studied_groups(np.zeros(4))[1] is None
+
+
+def test_studied_strata_known_answer():
+    from dig.eval.r1 import studied_strata
+    spl, pop = _studied_toy()
+    oracle = np.zeros(20)
+    oracle[[0, 5]] = 1.0
+    worst = -oracle
+    r = studied_strata(spl, {"popularity": pop[None, :], "oracle": oracle[None, :], "worst": worst[None, :]})
+    assert r["cut_by_fold"] == {"f": 2.0} and r["candidates_by_fold"] == {"f": {"few": 5, "many": 5}} and r["frozen_at_split"] is True
+    sc = r["scorers"]
+    # inside a group every candidate has the same popularity, so popularity is at chance there
+    assert sc["popularity"]["few"]["median_auroc"] == pytest.approx(0.5) and "vs_reference" not in sc["popularity"]["few"]
+    for g in ("few", "many"):
+        assert sc["oracle"][g]["median_auroc"] == 1.0 and sc["worst"][g]["median_auroc"] == 0.0
+        assert sc["oracle"][g]["vs_reference"] == {"diseases": 1, "median_diff": 0.5, "ci": [0.5, 0.5], "ahead": True}
+        assert sc["worst"][g]["vs_reference"]["median_diff"] == -0.5 and sc["worst"][g]["vs_reference"]["ahead"] is False
+
+
+def test_studied_strata_skips_a_group_without_a_positive_and_respects_exclusions():
+    from dig.eval.r1 import studied_strata
+    spl, pop = _studied_toy()
+    spl.test = {"D": {0}}                                               # no positive among the well-studied
+    r = studied_strata(spl, {"popularity": pop[None, :]})["scorers"]["popularity"]
+    assert r["many"] == {"diseases": 0} and r["few"]["diseases"] == 1
+    spl.exclude = {"D": {1, 2}}                                         # 3 ranked candidates left in "few": below MIN_STRATUM
+    assert studied_strata(spl, {"popularity": pop[None, :]})["scorers"]["popularity"]["few"] == {"diseases": 0}
+
+
+def test_level_strata_groups_by_level_and_counts_candidates_without_one():
+    from dig.eval.r1 import level_strata
+    spl, pop = _studied_toy()
+    levels = {f"c{i}": "Tdark" for i in range(6)} | {f"c{i}": "Tclin" for i in range(6, 12)} | {"c12": "nonsense"}
+    spl.test = {"D": {0, 6}}
+    s = np.zeros(20)
+    s[0] = 1.0                                                          # right among Tdark, blind among Tclin
+    r = level_strata(spl, {"popularity": pop[None, :], "m": s[None, :]}, levels)
+    assert r["candidates"] == {"Tdark": 6, "Tbio": 0, "Tchem": 0, "Tclin": 6} and r["candidates_without_level"] == 8
+    assert r["leaky_on_time_split"] is True
+    assert r["scorers"]["m"]["Tdark"]["median_auroc"] == 1.0 and r["scorers"]["m"]["Tclin"]["median_auroc"] == pytest.approx(0.5)
+    assert r["scorers"]["m"]["Tbio"] == {"diseases": 0}
+    # popularity among Tdark: candidate 0 (1 label) against 1-4 (1 label, tie) and 5 (3 labels, above) -> (0.5*4 + 0)/5
+    assert r["scorers"]["popularity"]["Tdark"]["median_auroc"] == pytest.approx(0.4)
+    assert r["scorers"]["m"]["Tdark"]["vs_reference"]["median_diff"] == pytest.approx(0.6)
+
+
+def test_studied_report_section_is_generated_from_the_numbers():
+    from dig.eval.report import studied
+    cell = {"diseases": 7, "median_auroc": 0.61, "ci": [0.55, 0.7]}
+    s = {"task": "gene",
+         "studied": {"measure": "training labels", "rule": "median cut", "reference": "popularity", "min_stratum": 5,
+                     "scorers": {"popularity": {"few": cell, "many": {"diseases": 0}},
+                                 "m": {"few": cell | {"vs_reference": {"diseases": 6, "median_diff": 0.04, "ci": [0.01, 0.08], "ahead": True}},
+                                       "many": cell | {"vs_reference": {"diseases": 7, "median_diff": -0.02, "ci": [-0.05, 0.01], "ahead": False}}}}},
+         "development_level": {"status": "not run", "reason": "table missing"}}
+    md = studied(s)
+    assert "among the little-studied (few): m." in md
+    assert "| m | few | 7 | 0.610 0.550–0.700 | +0.040 [+0.010, +0.080] over 6 | yes |" in md
+    assert "| m | many | 7 | 0.610 0.550–0.700 | -0.020 [-0.050, +0.010] over 7 | no |" in md
+    assert "| popularity | many | 0 | – | – | – |" in md and "not run (table missing)" in md
+    s["studied"]["scorers"]["m"]["few"]["vs_reference"]["ahead"] = False
+    assert "(few): none." in studied(s)
+    s["development_level"] = {"reference": "popularity", "leaky_on_time_split": True, "candidates_without_level": 3,
+                              "candidates": {"Tdark": 10, "Tclin": 1200}, "scorers": {"m": {"Tdark": cell, "Tclin": {"diseases": 0}}}}
+    md = studied(s)
+    assert "Tdark: 10, Tclin: 1,200; 3 candidates have no level" in md and "not as a prospective test" in md
+    assert "| m | Tdark | 7 | 0.610 0.550–0.700 | – | – |" in md
+
+
 def test_connected_share_known_answer():
     from dig.eval.r1 import connected_share
     # path 0-1-2 and a separate edge 3-4, node 5 isolated

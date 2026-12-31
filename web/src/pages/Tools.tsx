@@ -32,7 +32,7 @@ export default function Tools() {
           <li key={t.page}><ActionCard to={href(t.page)} icon={ICONS[t.page] ?? FlaskConical} tint={TINTS[i % TINTS.length]} title={t.title} text={t.what} foot={t.how || undefined} /></li>
         ))}
         <li><ActionCard to={href("disease", EXAMPLES[0].id, { tab: "walkthrough" })} icon={Route} tint={TINTS[(TOOLS.length + 1) % TINTS.length]}
-          title="Worked example: from genes to drugs" text={`Five steps for one disease, each with its limits: ${EXAMPLES.map((e) => e.name).join(" and ")}. One forms a module in the protein network and one does not.`}
+          title="Worked example: from genes to drugs" text={`Five steps for one disease, from its genes to drug hypotheses, each with its limits. Examples: ${EXAMPLES.map((e) => e.name).join(" and ")}.`}
           foot="Every disease page has the same Walk-through tab" /></li>
         <li><ActionCard to="#/evidence" icon={FileSearch} tint={TINTS[TOOLS.length % TINTS.length]} title="Evidence records"
           text="For one claim at a time: the records behind it, how many independent studies they really are, where sources disagree and what was retracted."
