@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: web-dossier v4-gaps v4-overlap release-manifest release-validate registry-verify v4-retrieval v4-embeddings v4-similarity v4-bench v4-web v4-fixtures v4-api store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication test lint
+.PHONY: web-dossier v4-gaps v4-overlap release-manifest release-validate registry-verify v4-retrieval v4-embeddings v4-similarity v4-bench v4-web v4-fixtures v4-api store v3-trajectories data-card kgx-validate setup backbone fetch fetch-v2 fetch-v3 fetch-r2 r2-ingest data graph analyze analyze-v2 bench v3-networks v3-signed fetch-r3 r3-ingest r3-signed fetch-r4 r4-ingest r4-graph r4-links v3-hypotheses v3-novelty web web-dev web-audit deploy sssom ndex fetch-r8 fetch-r7 v3-replication r6-fusion test lint
 
 setup:
 	uv venv --python 3.11 .venv && uv pip install -e ".[dev]" --python $(PY)
@@ -69,6 +69,9 @@ fetch-r7:            ## roadmap R7 sources approved 2026-12-07 (two Danish comor
 
 v3-replication:      ## roadmap R7: Austrian comorbidity pairs and communities against Denmark -> reports/v3/comorbidity_replication.*
 	$(PY) -m dig.v3.replication
+
+r6-fusion:           ## roadmap R6: fuse the disease-disease layers, leave one layer out -> reports/v3/fusion_r6.* (no downloaded data)
+	$(PY) -m dig.v3.fusion_r6
 
 fetch-r8:            ## roadmap R8 source approved 2026-12-04 (Bioregistry registry export, pinned commit; about 4 MB)
 	$(PY) scripts/fetch_r8.py

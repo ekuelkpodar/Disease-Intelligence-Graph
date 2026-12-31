@@ -331,3 +331,28 @@ with the 2026-12-18 v4 files) through a caching proxy.
   app's HTML).
 
 Not done by this: a run on the data machine, a full new bundle, a real phone, a throttled network.
+
+## Roadmap items done without input (2026-12-31, cloud container)
+
+Branch `feature/v4-multimodal-biomedical-intelligence`. Nothing was merged or deployed.
+
+| Item | Status | Evidence |
+|---|---|---|
+| R6 fusion of the disease-disease layers | **tested on real data** (committed projections) | `reports/v3/fusion_r6.md`; 9 known-answer tests |
+| R1 pair-level evaluation with an edge prior | **fixture-tested** | `tests/test_eval_pairs.py` (8); first numbers come from `make bench` |
+| R8.1 SSSOM validation and exact matches | **tested on real data** for the ICD-10 file | `reports/mappings/README.md`, `sssom_py.json` |
+| R8.3 CX2 read by the ndex2 client | **fixture-tested** (toy graph) | `tests/test_ndex.py`, skipped without ndex2 |
+| R7 second-country check on the life-course page | **fixture-tested** | `web/e2e/lifecourse.spec.ts` (6); the real file needs `make web` |
+| R5 licence research | **blocked** at the licence gate | eight `candidate` entries in `sources.yaml` |
+
+- **R6.** The pass rule, the universe and the settings were fixed before the run and one setting was tried. Read the
+  numbers in the report. The edge-prior closed form in `dig/eval/pairs.py` is unrelated to this and is noted below.
+  What the report cannot say: whether another fusion method or a simple diffused average would do as well.
+- **R1.** `pair_level` compares each scorer with a degree-preserving edge prior inside bins of that prior. The prior's
+  closed-form approximation was written from memory and not checked against the paper; only its ordering is used.
+- **R8.1.** sssom-py is not a project dependency; the validation script runs in a separate environment and records a
+  digest per file, so a stale validation is reported as stale. `mondo_xref.sssom.tsv` is held for Ekue's decision.
+- **R5.** No official licence page could be opened, so no entry may change status until one is read in a browser.
+
+Next commands: `make bench` on the data machine (first pair-level numbers); `make web` (life-course file with the
+second-country block); a browser check of the eight R5 licence pages.

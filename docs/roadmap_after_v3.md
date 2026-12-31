@@ -208,6 +208,11 @@ interactome), Kuster (protein abundance), Haniffa (immune atlases), Sharma (modu
 Done when: tissue-restricted modules are tested against the unrestricted ones with the same null. Phase 3's warning
 applies here too: the cell-type lens roughly matched the expression-only one.
 
+Status, 2026-12-31: licence research only. Eight sources are in `sources.yaml` as `candidate` (HumanNet, IID,
+HumanBase, CORUM, Complex Portal, the Human Protein Atlas location table, Interactome INSIDER, hu.MAP 3.0). None of
+their official licence pages could be opened from the cloud session, so each entry says what was read instead and
+needs a browser check. Nothing was downloaded and nothing is built.
+
 ### R6. Integration and module interpretation (lower priority)
 
 *Draws on: Goldenberg (similarity network fusion), Cantini (integration benchmark), Shamir (NEMO), Lê Cao (DIABLO),
@@ -217,6 +222,11 @@ Bin Zhang, Horvath and Battle (co-expression), Xia Yang (key drivers), Yang-Yu L
 Fuse the disease-disease layers into one network and compare it with the reducibility result of Phase 6. Add
 co-expression modules and key-driver analysis as annotations on a disease module. None of this is expected to move
 the benchmark; it is for interpretation.
+
+Status, 2026-12-31: the fusion is done (`dig/v3/fusion_r6.py`, `make r6-fusion`, `reports/v3/fusion_r6.md`), run on
+the committed diseasome projections with rules fixed beforehand and one setting. The numbers and caveats are in the
+report; the main caveat is that the gain over a plain average may come from diffusion of any kind. Co-expression
+modules and key-driver analysis are not started (they need expression data and the graph).
 
 ### R7. Checks against the real world
 
@@ -262,6 +272,12 @@ Schneider, Ostaszewski and Balling (Disease Maps), Jensen (DISEASES), Pico (Wiki
 4. A design note comparing DIG with SPOKE, RTX-KG2, PrimeKG and the Clinical Knowledge Graph: what each has that DIG
    lacks, and the reverse.
    Status, 2026-12-04: `docs/comparison_knowledge_graphs.md`. Sourced from papers and project pages; nothing measured.
+
+Status, 2026-12-31: the ICD-10 mapping file passes sssom-py's implemented checks (`scripts/validate_sssom.py`) and now
+has 317 exact matches confirmed by the MONDO equivalence index. `mondo_xref.sssom.tsv` can be written but is held
+(`HELD` in `dig/sssom.py`): about 18 MB, with SNOMED CT and UMLS identifiers. An NDEx CX2 file was read back with the
+ndex2 client in a test. R7's result is shown on the life-course page (fixture-tested). R1 has a pair-level
+evaluation against a degree-preserving edge prior (`dig/eval/pairs.py`), not yet run on real data.
 
 ### R9. The app
 
