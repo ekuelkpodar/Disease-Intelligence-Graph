@@ -338,7 +338,7 @@ Branch `feature/v4-multimodal-biomedical-intelligence`. Nothing was merged or de
 
 | Item | Status | Evidence |
 |---|---|---|
-| R6 fusion of the disease-disease layers | **tested on real data** (committed projections) | `reports/v3/fusion_r6.md`; 9 known-answer tests |
+| R6 fusion of the disease-disease layers | **tested on real data** (committed projections) | `reports/v3/fusion_r6.md`; 11 known-answer tests |
 | R1 pair-level evaluation with an edge prior | **fixture-tested** | `tests/test_eval_pairs.py` (8); first numbers come from `make bench` |
 | R8.1 SSSOM validation and exact matches | **tested on real data** for the ICD-10 file | `reports/mappings/README.md`, `sssom_py.json` |
 | R8.3 CX2 read by the ndex2 client | **fixture-tested** (toy graph) | `tests/test_ndex.py`, skipped without ndex2 |
@@ -347,7 +347,9 @@ Branch `feature/v4-multimodal-biomedical-intelligence`. Nothing was merged or de
 
 - **R6.** The pass rule, the universe and the settings were fixed before the run and one setting was tried. Read the
   numbers in the report. The edge-prior closed form in `dig/eval/pairs.py` is unrelated to this and is noted below.
-  What the report cannot say: whether another fusion method or a simple diffused average would do as well.
+  A follow-up check, added after the first results and counted as a second analysis, compared fusion with the same
+  diffusion applied to the plain average: fusion does not pass that rule, so the gain is mostly diffusion. Quote the
+  two results together. What the report cannot say: whether another fusion method would do better.
 - **R1.** `pair_level` compares each scorer with a degree-preserving edge prior inside bins of that prior. The prior's
   closed form is the formula printed in Zietz et al. 2024 (checked on 2026-12-31 against the Methods text from PubMed
   Central; supplement not read). The paper calls it poorly calibrated, so only its ordering is used.

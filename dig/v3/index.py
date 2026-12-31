@@ -1173,6 +1173,41 @@ def fusion_r6_md(s: dict | None = None) -> None:
     deg = (f" On {len(below)} of {v['of']} layers ({', '.join(below)}) the degree baseline alone, which knows only how many links each "
            f"disease has in the other layers, ranks the held-out links better than the fused network." if below else
            " The fused network is above the degree baseline on every held-out layer.")
+    dc = s.get("diffusion_check")
+    if dc:
+        dv = dc["verdict"]
+        dwins = dv["layers_where_fused_beats_diffused_average"]
+        dsent = (f" A follow-up check, added after these results were read, asked whether that is more than diffusion: against the "
+                 f"same diffusion applied to the plain average, fusion is ahead on {len(dwins)} of {dv['of']} held-out layers"
+                 f"{' (' + ', '.join(dwins) + ')' if dwins else ''}; {dv['needed']} were needed, so by that rule "
+                 + ("**fusing across layers adds more than diffusion alone**." if dv["fusion_is_more_than_diffusion"] else
+                    "**the gain is not shown to be more than diffusion** (the table below has each layer)."))
+        drows = "\n".join(f"| {h} | {r['links_sampled']:,} | {f3(r['auroc']['fused'])} | {f3(r['auroc']['diffused_average'])} "
+                          f"| {ci(r['fused_minus_diffused_average'])} | {'yes' if r['fused_beats_diffused_average'] else 'no'} |"
+                          for h, r in dc["layers"].items())
+        match = ("The fused AUROCs in this check equal those of the first run." if dc.get("fused_auroc_matches_first_run") else
+                 "The fused AUROCs in this check were not confirmed equal to those of the first run.")
+        if v["fusion_adds_something"] and not dv["fusion_is_more_than_diffusion"]:
+            # one headline for both results, so the first cannot be quoted alone
+            verdict = ("**Fusing the layers ranks held-out links better than a plain average, but not better than simply "
+                       "diffusing that average.** " + verdict.replace("**", ""))
+        dsection = f"""**Follow-up: is it fusion, or just diffusion?** Added on {dc['added']}; it is analysis number {dc['analyses_run']}
+on these layers, and its rule was written in the module before it was run. The plain average scores every pair with
+no direct link in another layer as zero, so anything that spreads similarity through shared neighbours could beat it.
+The matched comparison applies the same diffusion (same neighbours, iterations and normalisation) to the plain
+average as one view. {match}
+
+| Held-out layer | Links sampled | Fused | Diffused average | Fused minus diffused average | Fused ahead |
+|---|---|---|---|---|---|
+{drows}
+"""
+        dcaveat = ("- The follow-up comparison was chosen after the first results were read. It makes the test harder, not easier, "
+                   "but it is a second analysis and should be read as one.")
+    else:
+        dsent, dsection = "", ""
+        dcaveat = ("- The plain average scores every pair with no direct link in another layer as zero, while fusion spreads\n"
+                   "  similarity through shared neighbours. So the gain may come from diffusion of any kind, not from this fusion\n"
+                   "  method in particular; a simple diffused average was not compared.")
     follows = "\n".join(f"| {n} | {x['diseases']:,} | {'not available' if x['mean_share_of_fused_top_k'] is None else format(x['mean_share_of_fused_top_k'], '.0%')} |"
                         for n, x in s["fused_follows"].items())
     layer_rows = "\n".join(f"| {n} | {x['edges']:,} | {x['diseases_with_a_link']:,} |" for n, x in u["layers"].items())
@@ -1219,7 +1254,7 @@ of the two diseases' numbers of links in the other layers.
 |---|---|---|
 {layer_rows}
 
-**Finding.** {verdict}{deg}
+**Finding.** {verdict}{deg}{dsent}
 
 | Held-out layer | Diseases | Links sampled | Fused | Plain average | Degree | Best single layer | Fused minus average | Fused minus degree | Beats both |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1230,6 +1265,7 @@ Differences are shown with a 95% interval from a paired bootstrap over the sampl
 
 ![Fusion of the disease-disease layers](../figures/v3_fusion_r6.png)
 
+{dsection}
 **Which layers the fused network follows.** With all layers fused, the share of a disease's {par['k']} strongest fused
 neighbours that are also its neighbours in a given layer, averaged over diseases with a link in that layer:
 
@@ -1246,9 +1282,7 @@ neighbours that are also its neighbours in a given layer, averaged over diseases
 - The layers share inputs: MONDO parents and children tend to share genes, phenotypes and pathways alike, so part
   of any agreement between layers is the ontology.
 - The universe leaves out diseases present in fewer than {u['min_layers']} layers, which are the less studied ones.
-- The plain average scores every pair with no direct link in another layer as zero, while fusion spreads
-  similarity through shared neighbours. So the gain may come from diffusion of any kind, not from this fusion
-  method in particular; a simple diffused average was not compared.
+{dcaveat}
 - One fusion method with its default settings. A different method could behave differently; none was tried.
 - Nothing here enters the graph, the store or `predictions/`. A fused similarity is not a link.
 """)

@@ -39,6 +39,14 @@ Rules fixed before any result was read (do not change them afterwards)
   Verdict    fusion "adds something" only if, on at least PASS_LAYERS of the held-out layers, the lower bound of
              AUROC(fused) - AUROC(average) and of AUROC(fused) - AUROC(degree) are both above 0.
 
+Follow-up added on 2026-12-31, after the first results were read (so it is a second analysis, and is counted as one)
+  The first run left one question open: the plain average scores a pair with no direct link as zero, so fusion could
+  win simply because it diffuses. `diffusion_check` adds the matched comparison: the same diffusion (same K and T,
+  same normalisation) applied to the plain average as a single view, `diffused_average`. Rule, fixed before this
+  check was run: fusion across layers is "more than diffusion" only if the lower bound of
+  AUROC(fused) - AUROC(diffused_average) is above 0 on at least PASS_LAYERS held-out layers. Same pairs, seed and
+  bootstrap as the first run. The first run's numbers and verdict are not changed by it.
+
 This is interpretation, not prediction: every layer is current data, nothing is held out in time, and nothing here
 enters the graph, the store or `predictions/`.
 """
@@ -285,6 +293,40 @@ def projection_layers(min_layers: int = MIN_LAYERS) -> tuple[list[str], dict[str
     return universe, out, {"layers": info, "too_small": small, "diseases": len(universe), "min_layers": min_layers}
 
 
+def diffuse(A: np.ndarray, k: int = K, t: int = T) -> np.ndarray:
+    """The fusion's diffusion step on one view: P <- S P S^T, normalised and symmetrised, t times. S is the local
+    kernel of A. With every row's neighbours inside one clique of equal weights it leaves the kernel unchanged."""
+    S = local_kernel(A, k)
+    P = full_kernel(A)
+    for _ in range(t):
+        q = S @ P
+        q = (S @ q.T).T
+        q = full_kernel(q)
+        P = (q + q.T) / 2
+    return P
+
+
+def diffusion_check(layers: dict[str, sp.csr_matrix], k: int = K, t: int = T, n_pairs: int = N_PAIRS, n_boot: int = N_BOOT,
+                    seed: int = SEED, log=lambda *_: None) -> dict:
+    """Leave one layer out again, comparing the fused network with the diffused plain average (see the docstring)."""
+    rows = {}
+    for h, held in layers.items():
+        rest = [w for n, w in layers.items() if n != h]
+        pos, neg, _ = sample_pairs(held, n_pairs, seed)
+        take = partial(_take, pos=pos, neg=neg)
+        scores = {"fused": take(snf(rest, k, t)), "diffused_average": take(diffuse(average(rest), k, t))}
+        c = compare(scores, "fused", ["diffused_average"], n_boot, seed)
+        d = c["difference"]["diffused_average"]
+        rows[h] = {"links_sampled": len(pos), "auroc": c["auroc"], "fused_minus_diffused_average": d,
+                   "fused_beats_diffused_average": bool(d["low"] > 0)}
+        log(f"  held out {h}: fused {c['auroc']['fused']:.3f}, diffused average {c['auroc']['diffused_average']:.3f}")
+    wins = [h for h, r in rows.items() if r["fused_beats_diffused_average"]]
+    need = min(PASS_LAYERS, len(layers))
+    return {"added": "2026-12-31, after the first results were read", "analyses_run": 2, "layers": rows,
+            "verdict": {"layers_where_fused_beats_diffused_average": wins, "needed": need, "of": len(layers),
+                        "fusion_is_more_than_diffusion": len(wins) >= need}}
+
+
 def summarise(layers: dict[str, sp.csr_matrix], info: dict, phase6: dict | None, log=lambda *_: None, **kw) -> dict:
     t0 = time.time()
     loo = leave_one_out(layers, log=log, **kw)
@@ -303,6 +345,7 @@ def summarise(layers: dict[str, sp.csr_matrix], info: dict, phase6: dict | None,
     if phase6:
         s["phase6"] = {"universe_diseases": phase6.get("diseases"), "redundant_groups": phase6.get("redundant_groups"),
                        **against_phase6(loo["cross_prediction"], phase6.get("js_distance", {}), phase6.get("redundant_groups", []))}
+    s["diffusion_check"] = diffusion_check(layers, log=log, **kw)
     s["seconds"] = round(time.time() - t0, 1)
     return s
 

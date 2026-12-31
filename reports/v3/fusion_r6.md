@@ -25,7 +25,7 @@ of the two diseases' numbers of links in the other layers.
 | pathways | 88,883 | 5,874 |
 | diagnostics | 241,369 | 3,790 |
 
-**Finding.** **Fusion adds something by the rule set beforehand**: on 5 of 6 held-out layers (genes, symptoms, drugs, pathways, diagnostics) the fused network ranks the held-out links better than both the plain average and the degree baseline (4 were needed). The fused network is above the degree baseline on every held-out layer.
+**Finding.** **Fusing the layers ranks held-out links better than a plain average, but not better than simply diffusing that average.** Fusion adds something by the rule set beforehand: on 5 of 6 held-out layers (genes, symptoms, drugs, pathways, diagnostics) the fused network ranks the held-out links better than both the plain average and the degree baseline (4 were needed). The fused network is above the degree baseline on every held-out layer. A follow-up check, added after these results were read, asked whether that is more than diffusion: against the same diffusion applied to the plain average, fusion is ahead on 2 of 6 held-out layers (genes, symptoms); 4 were needed, so by that rule **the gain is not shown to be more than diffusion** (the table below has each layer).
 
 | Held-out layer | Diseases | Links sampled | Fused | Plain average | Degree | Best single layer | Fused minus average | Fused minus degree | Beats both |
 |---|---|---|---|---|---|---|---|---|---|
@@ -40,6 +40,21 @@ Differences are shown with a 95% interval from a paired bootstrap over the sampl
 (200 resamples). "Best single layer" is picked after the fact and is an upper reference, not a method.
 
 ![Fusion of the disease-disease layers](../figures/v3_fusion_r6.png)
+
+**Follow-up: is it fusion, or just diffusion?** Added on 2026-12-31, after the first results were read; it is analysis number 2
+on these layers, and its rule was written in the module before it was run. The plain average scores every pair with
+no direct link in another layer as zero, so anything that spreads similarity through shared neighbours could beat it.
+The matched comparison applies the same diffusion (same neighbours, iterations and normalisation) to the plain
+average as one view. The fused AUROCs in this check equal those of the first run.
+
+| Held-out layer | Links sampled | Fused | Diffused average | Fused minus diffused average | Fused ahead |
+|---|---|---|---|---|---|
+| genes | 11,511 | 0.959 | 0.952 | +0.007 (+0.005 to +0.008) | yes |
+| gwas | 223 | 0.921 | 0.915 | +0.006 (-0.006 to +0.017) | no |
+| symptoms | 20,000 | 0.810 | 0.786 | +0.025 (+0.022 to +0.027) | yes |
+| drugs | 3,440 | 0.716 | 0.718 | -0.002 (-0.008 to +0.002) | no |
+| pathways | 20,000 | 0.737 | 0.744 | -0.006 (-0.008 to -0.004) | no |
+| diagnostics | 20,000 | 0.660 | 0.668 | -0.008 (-0.011 to -0.005) | no |
 
 **Which layers the fused network follows.** With all layers fused, the share of a disease's 20 strongest fused
 neighbours that are also its neighbours in a given layer, averaged over diseases with a link in that layer:
@@ -80,8 +95,6 @@ neighbours that are also its neighbours in a given layer, averaged over diseases
 - The layers share inputs: MONDO parents and children tend to share genes, phenotypes and pathways alike, so part
   of any agreement between layers is the ontology.
 - The universe leaves out diseases present in fewer than 3 layers, which are the less studied ones.
-- The plain average scores every pair with no direct link in another layer as zero, while fusion spreads
-  similarity through shared neighbours. So the gain may come from diffusion of any kind, not from this fusion
-  method in particular; a simple diffused average was not compared.
+- The follow-up comparison was chosen after the first results were read. It makes the test harder, not easier, but it is a second analysis and should be read as one.
 - One fusion method with its default settings. A different method could behave differently; none was tried.
 - Nothing here enters the graph, the store or `predictions/`. A fused similarity is not a link.

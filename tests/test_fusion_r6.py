@@ -105,3 +105,35 @@ def test_against_phase6_with_too_few_pairs_gives_no_correlation():
     out = fr.against_phase6({"a->b": 0.7, "b->a": 0.9}, {"a|b": 0.3}, [["a", "b"]])
     assert out["n_pairs"] == 1 and out["spearman"] is None
     assert out["inside_group_mean"] == 0.8 and out["outside_group_mean"] is None
+
+
+def test_diffusion_leaves_complete_blocks_unchanged_and_spreads_along_a_path():
+    """Two disjoint triangles: every row's neighbours are its own clique with equal weights, a fixed point of the
+    diffusion. A path a-b-c: a and c share no link, and one diffusion step gives the pair a positive score."""
+    tri = np.zeros((6, 6))
+    for g in ((0, 1, 2), (3, 4, 5)):
+        for i in g:
+            for j in g:
+                if i != j:
+                    tri[i, j] = 1.0
+    assert np.allclose(fr.diffuse(tri, k=2, t=5), fr.full_kernel(tri), atol=1e-6)
+    path = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]], dtype=float)
+    assert fr.full_kernel(path)[0, 2] == 0 and fr.diffuse(path, k=2, t=1)[0, 2] > 0
+
+
+def test_diffusion_check_reports_no_win_when_the_layers_are_copies():
+    """Three identical block layers: fusing two copies cannot rank the third's links better than diffusing their
+    average, so fusion is not "more than diffusion" there."""
+    n = 40
+    A = np.zeros((n, n))
+    for b in range(4):
+        idx = np.arange(b * 10, b * 10 + 10)
+        A[np.ix_(idx, idx)] = 1.0
+    np.fill_diagonal(A, 0)
+    layers = {x: sp.csr_matrix(A) for x in ("a", "b", "c")}
+    out = fr.diffusion_check(layers, k=5, t=3, n_pairs=200, n_boot=50, seed=0)
+    assert out["analyses_run"] == 2 and set(out["layers"]) == {"a", "b", "c"}
+    for r in out["layers"].values():
+        assert r["auroc"]["fused"] == 1.0 and r["auroc"]["diffused_average"] == 1.0
+        assert r["fused_beats_diffused_average"] is False
+    assert out["verdict"]["fusion_is_more_than_diffusion"] is False

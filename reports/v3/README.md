@@ -73,7 +73,7 @@ A knowledge graph anchored on the MONDO Disease Ontology: **231,968 nodes** (134
 
 ### Phase R6: [Fusing the disease-disease layers](fusion_r6.md)
 
-**Finding.** **Fusion adds something by the rule set beforehand**: on 5 of 6 held-out layers (genes, symptoms, drugs, pathways, diagnostics) the fused network ranks the held-out links better than both the plain average and the degree baseline (4 were needed). The fused network is above the degree baseline on every held-out layer.
+**Finding.** **Fusing the layers ranks held-out links better than a plain average, but not better than simply diffusing that average.** Fusion adds something by the rule set beforehand: on 5 of 6 held-out layers (genes, symptoms, drugs, pathways, diagnostics) the fused network ranks the held-out links better than both the plain average and the degree baseline (4 were needed). The fused network is above the degree baseline on every held-out layer. A follow-up check, added after these results were read, asked whether that is more than diffusion: against the same diffusion applied to the plain average, fusion is ahead on 2 of 6 held-out layers (genes, symptoms); 4 were needed, so by that rule **the gain is not shown to be more than diffusion** (the table below has each layer).
 
 ## Not generated yet
 

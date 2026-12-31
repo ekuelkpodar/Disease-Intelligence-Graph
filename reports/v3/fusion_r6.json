@@ -443,5 +443,99 @@
   "inside_group_mean": 0.5671216737206813,
   "outside_group_mean": 0.54182423066307
  },
- "seconds": 936.4
+ "seconds": 936.4,
+ "diffusion_check": {
+  "added": "2026-12-31, after the first results were read",
+  "analyses_run": 2,
+  "layers": {
+   "genes": {
+    "links_sampled": 11511,
+    "auroc": {
+     "fused": 0.9589445896900798,
+     "diffused_average": 0.9522224423679801
+    },
+    "fused_minus_diffused_average": {
+     "mean": 0.006722147322099636,
+     "low": 0.005212216661673941,
+     "high": 0.007953360302358449
+    },
+    "fused_beats_diffused_average": true
+   },
+   "gwas": {
+    "links_sampled": 223,
+    "auroc": {
+     "fused": 0.9210923203764403,
+     "diffused_average": 0.9154416939813791
+    },
+    "fused_minus_diffused_average": {
+     "mean": 0.005650626395061198,
+     "low": -0.0056476100464516975,
+     "high": 0.01663566530595834
+    },
+    "fused_beats_diffused_average": false
+   },
+   "symptoms": {
+    "links_sampled": 20000,
+    "auroc": {
+     "fused": 0.8103350425,
+     "diffused_average": 0.7855271175
+    },
+    "fused_minus_diffused_average": {
+     "mean": 0.024807924999999953,
+     "low": 0.02224362462500007,
+     "high": 0.0270170505625
+    },
+    "fused_beats_diffused_average": true
+   },
+   "drugs": {
+    "links_sampled": 3440,
+    "auroc": {
+     "fused": 0.715965471200649,
+     "diffused_average": 0.7182087023391022
+    },
+    "fused_minus_diffused_average": {
+     "mean": -0.00224323113845315,
+     "low": -0.00824374873242296,
+     "high": 0.0023819758991346857
+    },
+    "fused_beats_diffused_average": false
+   },
+   "pathways": {
+    "links_sampled": 20000,
+    "auroc": {
+     "fused": 0.7374416675,
+     "diffused_average": 0.743809895
+    },
+    "fused_minus_diffused_average": {
+     "mean": -0.006368227500000101,
+     "low": -0.008483816625000062,
+     "high": -0.004245980531249921
+    },
+    "fused_beats_diffused_average": false
+   },
+   "diagnostics": {
+    "links_sampled": 20000,
+    "auroc": {
+     "fused": 0.66039992625,
+     "diffused_average": 0.66835785875
+    },
+    "fused_minus_diffused_average": {
+     "mean": -0.007957932499999987,
+     "low": -0.010811170031250036,
+     "high": -0.005230297625000088
+    },
+    "fused_beats_diffused_average": false
+   }
+  },
+  "verdict": {
+   "layers_where_fused_beats_diffused_average": [
+    "genes",
+    "symptoms"
+   ],
+   "needed": 4,
+   "of": 6,
+   "fusion_is_more_than_diffusion": false
+  },
+  "fused_auroc_matches_first_run": true
+ }
 }

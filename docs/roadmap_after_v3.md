@@ -224,8 +224,9 @@ co-expression modules and key-driver analysis as annotations on a disease module
 the benchmark; it is for interpretation.
 
 Status, 2026-12-31: the fusion is done (`dig/v3/fusion_r6.py`, `make r6-fusion`, `reports/v3/fusion_r6.md`), run on
-the committed diseasome projections with rules fixed beforehand and one setting. The numbers and caveats are in the
-report; the main caveat is that the gain over a plain average may come from diffusion of any kind. Co-expression
+the committed diseasome projections with rules fixed beforehand and one setting. The fused network beats a plain average and a degree baseline by the
+first rule, but a follow-up check shows the gain is mostly diffusion: it does not beat a diffused plain average by
+the rule set for that check. Both results and the caveats are in the report. Co-expression
 modules and key-driver analysis are not started (they need expression data and the graph).
 
 ### R7. Checks against the real world
