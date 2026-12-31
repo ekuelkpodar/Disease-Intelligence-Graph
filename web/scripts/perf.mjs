@@ -39,6 +39,8 @@ const VIEWS = [
   // marker the view itself must show; where the page wrapper is ready before a lazy chunk has drawn,
   // view_rendered_ms (not data_rendered_ms) is the number to hold against the budget.
   ["disease-glance", "#/disease/MONDO:0004975", "[data-testid='glance']"],
+  ["disease-walkthrough", "#/disease/MONDO:0004979?tab=walkthrough", "[data-testid='walkthrough']"],
+  ["disease-pathway-map", "#/disease/MONDO:0004979?tab=genes", "[data-testid='enrichment-map']"],
   ["disease-layer", "#/disease/MONDO:0004975?layer=genes", "[data-testid='layer-stack']"],
   ["gene-layers", "#/gene/ENSG00000130203?tab=layers", "[data-testid='layer-stack']"],
   ["drug-layers", "#/drug/CHEMBL1431?tab=layers", "[data-testid='layer-stack']"],

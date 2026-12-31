@@ -373,3 +373,12 @@ synthetic fixture). Never run on real data: it needs `data/graph`. Next commands
 `make v3-enrichment-map`, read `reports/v3/enrichment_map.md` (above all the rank correlation between enriched
 pathways and gene count), then `make web`. The R5 licence pages were tried again through a second route and are
 still unreachable from the cloud session.
+
+### R9 item 1, worked examples (2026-12-31, second pass)
+
+Status: **fixture-tested**, and opened once against the live data (read-only, cloud container) for asthma and COPD:
+no page error, and the two diseases show the two module outcomes (asthma: largest connected group 90 of 387 genes,
+z 6.2, FDR 0.002; COPD: 11 of 237, z 0.6, FDR 0.325; both read from the live disease files, built 2026-12-03).
+`web/src/components/Walkthrough.tsx`, `web/src/lib/walkthrough.ts`, `web/e2e/walkthrough.spec.ts` (4 tests). The
+pathway step says "missing file" until `make v3-enrichment-map` and `make web` run. Not deployed; no perf measurement
+(two entries added to `web/scripts/perf.mjs`, unmeasured).

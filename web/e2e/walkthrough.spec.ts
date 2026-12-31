@@ -1,0 +1,96 @@
+// Worked example (roadmap R9 item 1) on the synthetic fixtures. Every number in the walk-through must be one the
+// disease files hold; the module outcomes are tested by swapping the module block of a fixture.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+
+const FIXTURES = fileURLToPath(new URL("./fixtures/", import.meta.url));
+async function serve(page: Page, patch?: (d: Record<string, unknown>) => void) {
+  await page.route("**/data/**", (route) => {
+    const path = new URL(route.request().url()).pathname.split("/data/")[1];
+    const file = FIXTURES + path.replace(/\.gz$/, "").replaceAll("/", "__");
+    if (!existsSync(file)) return route.fulfill({ status: 404, body: "not found" });
+    let body: Buffer = readFileSync(file);
+    if (patch && path === "e/disease/MONDO_9990003.json.gz") { const d = JSON.parse(body.toString()); patch(d); body = Buffer.from(JSON.stringify(d)); }
+    return path.endsWith(".gz") ? route.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(body) })
+      : route.fulfill({ status: 200, contentType: "application/json", body });
+  });
+}
+const ready = (page: Page) => page.locator("[data-ready='1']").first().waitFor({ timeout: 30_000 });
+const step = (page: Page, n: number) => page.locator(`[data-testid='walkthrough'] [data-step='${n}']`);
+const tested = (z: number, fdr: number, lcc: number) => (d: Record<string, unknown>) => {
+  d.module = { tested: true, nGenes: 40, genes: [], edges: [], lcc, lccRandom: 6.5, z, fdr, diamondRun: false };
+};
+
+test("walk-through: five steps with the files' numbers, and a caveat on every step", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await serve(page);
+  await page.goto("./#/disease/MONDO:9990003?tab=walkthrough");
+  await ready(page);
+  const w = page.getByTestId("walkthrough");
+  await expect(w.getByRole("heading", { level: 2 })).toHaveText("From genes to drugs: test disease gamma");
+  await expect(w.locator("[data-step]")).toHaveCount(5);
+  await expect(w.locator("[data-caveat]")).toHaveCount(5);
+  await expect(step(page, 1)).toContainText("1 curated, 5 statistical, 14 text-mined and 0 predicted gene links.");
+  await expect(step(page, 1).locator("p a").first()).toHaveText("TESTGENE1");            // curated first, as in the summary strip
+  await expect(step(page, 2).locator("[data-module='none']")).toContainText("None of its genes is in the protein interaction network");
+  await expect(step(page, 3)).toContainText("4 Reactome pathways hold more of its genes than chance, in 2 groups of overlapping pathways. Strongest: Synthetic pathway three; Synthetic pathway one; Synthetic pathway six.");
+  await expect(step(page, 4)).toContainText("0 approved drugs, 0 in trials and 0 contraindicated.");
+  const h = step(page, 5);
+  await expect(h).toContainText("3 hypotheses. Of these, 1 is already in trials for it and 1 is approved for a related disease; those are rediscoveries");
+  await expect(h.locator("li")).toHaveCount(3);
+  await expect(h.locator("li").first()).toContainText("TESTDRUG-B");                       // most negative z first
+  await expect(h.locator("li").first()).toContainText("proximity z = -3.50");
+  await expect(h.locator("li").first()).toContainText("already in trials");
+  await expect(h.locator("li").nth(2)).toContainText("approved for a related disease");
+  for (const li of await h.locator("li").all()) await expect(li).toContainText("hypothesis");
+  await expect(h.locator("[data-caveat]")).toContainText("These are hypotheses, not recommendations.");
+  await expect(h.locator("[data-caveat]")).toContainText("no network method ranked newly approved indications better than simply ranking drugs by how well studied they are");
+  await expect(h.locator("[data-caveat]")).toContainText("could worsen the disease");
+  await expect(w).toContainText("nothing here is advice about treatment");
+  await expect(w.getByRole("link", { name: "asthma" })).toHaveAttribute("href", /#\/disease\/MONDO:0004979\?tab=walkthrough$/);
+  expect(errors).toEqual([]);
+});
+
+test("walk-through: a significant module and a non-significant one are worded differently, from the same fields", async ({ page }) => {
+  await serve(page, tested(6.23, 0.0024, 21));
+  await page.goto("./#/disease/MONDO:9990003?tab=walkthrough");
+  await ready(page);
+  const yes = step(page, 2).locator("[data-module='significant']");
+  await expect(yes).toContainText("Of 40 genes in the network, the largest connected group has 21; random gene sets of the same size and connectivity give about 6.5 (z = 6.2, FDR 0.002).");
+  await expect(yes).toContainText("more connected than chance");
+  await page.unrouteAll();
+  await serve(page, tested(0.59, 0.3245, 7));
+  await page.reload();
+  await ready(page);
+  const no = step(page, 2).locator("[data-module='not_significant']");
+  await expect(no).toContainText("(z = 0.6, FDR 0.325)");
+  await expect(no).toContainText("do not form a module in this network");
+  await expect(step(page, 2).locator("[data-module='significant']")).toHaveCount(0);
+});
+
+test("walk-through: a missing pathway file and an empty hypothesis list are said plainly", async ({ page }) => {
+  await serve(page);
+  await page.goto("./#/disease/MONDO:9990001?tab=walkthrough");
+  await ready(page);
+  await expect(step(page, 3).locator("[data-pathways='absent']")).toContainText("That is a missing file, not a finding.");
+  await expect(step(page, 5).locator("[data-hyps='0']")).toHaveText("The graph holds no repurposing hypothesis for this disease.");
+  await expect(step(page, 5).locator("[data-caveat]")).toBeVisible();                       // the caveat stays even with nothing to list
+});
+
+test("walk-through: reachable from the Tools page, no serious accessibility violation, no sideways overflow on a phone", async ({ page }) => {
+  await serve(page);
+  await page.goto("./#/tools");
+  await ready(page);
+  await expect(page.getByRole("link", { name: /Worked example: from genes to drugs/ })).toHaveAttribute("href", /#\/disease\/MONDO:0004979\?tab=walkthrough$/);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("./#/disease/MONDO:9990003?tab=walkthrough");
+  await ready(page);
+  await expect(page.getByTestId("walkthrough")).toBeVisible();
+  const r = await new AxeBuilder({ page }).include("[data-testid='walkthrough']").analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});

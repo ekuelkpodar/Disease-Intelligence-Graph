@@ -17,6 +17,7 @@ import { diseaseLayers } from "../lib/layers";
 import { LayerPanelFallback } from "../components/LayerFallback";
 import { visit } from "../lib/trail";
 import { EnrichmentMap } from "../components/EnrichmentMap";
+import { Walkthrough } from "../components/Walkthrough";
 import { CellTypes, ComorbidityTab, EndoPanel, FoodsPanel, HypFullPanel, useV2, V2Facts } from "../components/V2Disease";
 
 const ModuleGraph = lazy(() => import("../components/ModuleGraph").then((m) => ({ default: m.ModuleGraph })));
@@ -42,6 +43,7 @@ export default function DiseasePage() {
         { key: "related", label: "Related diseases", content: () => <Related d={d} /> },
         { key: "comorbidity", label: "Comorbidity", content: () => <ComorbidityTab id={d.id} name={d.name} /> },
         { key: "cells", label: "Cells & tissues", content: () => <Cells d={d} v={v} /> },
+        { key: "walkthrough", label: "Walk-through", content: () => <Walkthrough d={d} /> },
         { key: "evidence", label: <>Evidence & sources <Count n={d.evTotal} /></>, content: () => <EvidenceTab d={d} /> },
       ]} />
       <EntityClaims id={d.id} name={d.name} />
