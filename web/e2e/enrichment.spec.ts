@@ -93,6 +93,7 @@ test("pathway map: no serious accessibility violation, and no sideways overflow 
   await page.goto("./#/disease/MONDO:9990003?tab=genes");
   await ready(page);
   await expect(page.getByTestId("enrichment-map")).toBeVisible();
+  await page.waitForTimeout(500);                                      // the page fade-in has finished
   const r = await new AxeBuilder({ page }).include("[data-testid='enrichment-map']").analyze();
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

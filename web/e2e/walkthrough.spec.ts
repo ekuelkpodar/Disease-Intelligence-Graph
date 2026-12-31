@@ -119,7 +119,9 @@ test("walk-through: reachable from the Tools page, no serious accessibility viol
   await ready(page);
   await expect(page.getByTestId("walkthrough")).toBeVisible();
   await expect(step(page, 3).locator("[data-pathways='4']")).toBeVisible();          // the pathway file has arrived
+  await page.waitForTimeout(500);                                      // the page fade-in has finished
   const r = await new AxeBuilder({ page }).include("[data-testid='walkthrough']").analyze();
-  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${v.id}: ${v.nodes.map((n) => `${n.html.slice(0, 120)} | ${n.failureSummary?.replace(/\s+/g, " ").slice(0, 200)}`).join(" || ")}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
