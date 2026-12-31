@@ -587,7 +587,7 @@ def pair_level(s: dict) -> str:
            f"{cand} has no training label). \"At equal prior\" is a scorer's AUROC inside {p['n_bins']} bins of the prior, "
            "weighted by positives: near 0.5 means the scorer adds nothing to degree. Scores are rank percentiles within "
            "each disease, so this column measures ranking within a disease at equal prior. The prior is a closed-form "
-             "approximation whose formula was not checked against its source paper; only its ordering is used.\n")
+             "approximation (Zietz et al. 2024), which that paper reports as ranking pairs well but being poorly calibrated; only its ordering is used.\n")
     out = [intro, "| Scorer | Pairs covered | Pooled AUROC | Prior on the same pairs | AUROC at equal prior | Bins used |",
            "|---|---|---|---|---|---|"]
     rows = sorted(p["scorers"].items(), key=lambda kv: -(kv[1].get("auroc_at_equal_prior") or 0))

@@ -349,7 +349,8 @@ Branch `feature/v4-multimodal-biomedical-intelligence`. Nothing was merged or de
   numbers in the report. The edge-prior closed form in `dig/eval/pairs.py` is unrelated to this and is noted below.
   What the report cannot say: whether another fusion method or a simple diffused average would do as well.
 - **R1.** `pair_level` compares each scorer with a degree-preserving edge prior inside bins of that prior. The prior's
-  closed-form approximation was written from memory and not checked against the paper; only its ordering is used.
+  closed form is the formula printed in Zietz et al. 2024 (checked on 2026-12-31 against the Methods text from PubMed
+  Central; supplement not read). The paper calls it poorly calibrated, so only its ordering is used.
 - **R8.1.** sssom-py is not a project dependency; the validation script runs in a separate environment and records a
   digest per file, so a stale validation is reported as stale. `mondo_xref.sssom.tsv` is held for Ekue's decision.
 - **R5.** No official licence page could be opened, so no entry may change status until one is read in a browser.

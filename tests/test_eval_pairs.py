@@ -114,5 +114,5 @@ def test_report_section_prints_the_block_and_says_when_a_number_is_missing():
     text = report.pair_level({"task": "gene", "pair_level": pv.pair_level(sp_, {"perfect": perfect})})
     assert "21 ranked disease-gene pairs" in text and "60% of the held-out links have a prior of 0" in text
     assert "| perfect | 100% | 1.000 |" in text and "not available" in text          # no usable prior bin on a toy
-    assert "not checked against its source paper" in text
+    assert "only its ordering is used" in text
     assert "not available" in report.pair_level({"task": "drug", "pair_level": {"status": "not available: one class"}})

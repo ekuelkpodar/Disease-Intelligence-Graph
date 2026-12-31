@@ -16,9 +16,12 @@ The edge prior
   2009, used for Hetionet by Himmelstein et al. 2017) in which the pair is a link. It is exact in the limit but
   slow, and is used in the tests.
   `edge_prior_approx` is a closed form, u*v / sqrt((u*v)^2 + (m - u - v + 1)^2) for degrees u, v and m links. It was
-  written from memory of Zietz et al. (the edge-prior paper from the Hetionet group) and NOT checked against the
-  paper. What is checked, in the tests, is that it orders pairs almost exactly like the permutation prior on a toy
-  graph. Only its ordering is used here (bins and AUROC), never its value as a probability.
+  compared on 2026-12-31 with the Methods of Zietz et al., GigaScience 2024 (doi:10.1093/gigascience/giae001,
+  "Analytical approximation of the edge prior"), as returned by PubMed Central: it is the printed formula. The
+  supplement with the derivation was not read. The paper says the approximation assumes independent edges, is best
+  on sparse networks, and ranks pairs like the permutation prior while being less well calibrated. So only its
+  ordering is used here (bins and AUROC), never its value as a probability; the tests check the ordering against
+  the permutation prior on a toy graph.
 
 Scores of different diseases are not on one scale, so each disease's scores are turned into rank percentiles among
 its ranked candidates before pooling (centred, so a fully tied list is 0.5 whatever its length). The stratified AUROC therefore measures ranking within a disease at equal
