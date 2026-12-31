@@ -414,3 +414,6 @@ pathway step says "missing file" until `make v3-enrichment-map` and `make web` r
   tests.
 - Checks at the end of the pass: 576 Python tests, 279 fixture browser tests, and the 64 data-backed browser tests
   against the live data (read-only).
+- `reports/web_performance_live_data.json` regenerated for this branch (one run, cloud container, live data read-only):
+  first timing of the walk-through view (`disease-walkthrough` in the file, under the budget). The pathway map has no
+  file in the live bundle, so it has no timing. Still not a data-machine measurement.
