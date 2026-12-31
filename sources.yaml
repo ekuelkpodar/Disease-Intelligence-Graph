@@ -1295,3 +1295,115 @@ rejected_r7:
   - {name: Risteys (FinnGen / FinRegistry), reason: "no terms stated and no bulk download; FinnGen endpoints, not ICD codes"}
   - {name: Korea NHIS-NSC network (JMIR 2020), reason: "no pair table published"}
   - {name: "Sweden, Taiwan, Germany, Netherlands", reason: "no open pair-level table found"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# Roadmap R5 (context: tissue, complex, location, structure). LICENCE GATE NOT PASSED: every entry is `candidate`.
+# Researched on 2026-12-31 from a cloud session whose network could not open any of the eight official sites, so
+# no licence below was read on the source's own page. What was read is named per entry (web search summaries,
+# which are paraphrase; two Hugging Face dataset cards; one paper in full). Each needs a browser check of the
+# official licence page before its status changes. Nothing was downloaded.
+humannet_v3:
+  name: HumanNet v3 functional gene network (Insuk Lee lab)
+  layer: a fifth gene network for the robustness count (roadmap R5 item 1)
+  version: v3 per the 2021 paper (PMC8728227); the site's current version was not read
+  url: https://www.inetbio.org/humannet/
+  license: not verified. The official page could not be opened; one third-party directory lists CC BY-NC-SA 4.0
+  commercial: unknown (not allowed if the third-party listing is right)
+  redistribute: unknown
+  bundle: nothing
+  bytes: not verified
+  status: candidate
+  licence_check: official page not read; confidence low
+
+iid_tissue_ppi:
+  name: IID, Integrated Interactions Database (Jurisica lab)
+  layer: tissue-specific protein interactions, to restrict a module to a tissue (roadmap R5 item 1)
+  version: a 2025 update paper exists (PMC12807616 appears to be it); the site's version label was not read
+  url: https://iid.ophid.utoronto.ca/
+  license: not verified. No licence statement for IID was found; the lab's older I2D database is free for academic and not-for-profit use and asks commercial users to contact the authors
+  commercial: unknown (I2D - only by contacting the authors)
+  redistribute: unknown
+  bundle: nothing
+  bytes: not verified
+  status: candidate
+  licence_check: official page not read; confidence low; treat as restricted until read
+
+humanbase_giant:
+  name: HumanBase / GIANT tissue-specific functional networks (Troyanskaya lab, Flatiron)
+  layer: tissue-specific functional networks (roadmap R5 item 1)
+  version: no version number found; a 2026 Nature Methods correspondence suggests the platform changed recently
+  url: https://hb.flatironinstitute.org/download
+  license: CC BY 4.0 according to the HumanBase user guide, as relayed by a web search (not read directly); no notice found on the download page
+  commercial: allowed if CC BY 4.0
+  redistribute: true if CC BY 4.0, with attribution
+  bundle: nothing decided
+  bytes: not verified; the page calls the bulk archives very large, so check against the 2 GB rule before any download
+  status: candidate
+  licence_check: official page not read; confidence medium for the licence, low for files and sizes
+
+corum_5:
+  name: CORUM 5.0 mammalian protein complexes
+  layer: protein complexes as nodes (roadmap R5 item 2)
+  version: 5.0 (7,193 complexes; Nucleic Acids Res 53:D651, 2025)
+  url: https://mips.helmholtz-muenchen.de/corum/download
+  license: none found. The 2025 paper, read in full, calls the database public and states no data licence; the download page could not be opened
+  commercial: unknown
+  redistribute: unknown
+  bundle: nothing
+  bytes: not verified
+  status: candidate
+  licence_check: download page not read; confidence low
+
+complex_portal:
+  name: Complex Portal curated human complexes (EMBL-EBI)
+  layer: protein complexes as nodes (roadmap R5 item 2)
+  version: continuous releases; the 2025 paper reports 2,150 curated human complexes
+  url: https://www.ebi.ac.uk/complexportal/
+  license: CC0 according to the Complex Portal 2022 paper (PMC8689886), as relayed by a web search; the portal's own page was not read
+  commercial: allowed if CC0
+  redistribute: true if CC0
+  bundle: nothing decided
+  bytes: not verified; likely small
+  status: candidate
+  licence_check: official page not read; confidence medium-high
+  note: take the curated file only. The portal also carries machine-learning predicted complexes (hu.MAP 3.0), which are evidence type `predicted` and must not enter the curated graph.
+
+hpa_subcellular_location:
+  name: Human Protein Atlas subcellular location table
+  layer: subcellular location on gene nodes (roadmap R5 item 4)
+  version: v25.0 as reported by a web search (Ensembl 109); release date not found
+  url: https://www.proteinatlas.org/about/download
+  license: CC BY-SA 4.0 according to the licence page, as relayed by a web search (not read directly)
+  commercial: allowed if CC BY-SA 4.0
+  redistribute: true if CC BY-SA 4.0, with attribution and share-alike (derived tables carry the same licence, as for TCRD)
+  bundle: nothing decided
+  bytes: not verified; likely small
+  status: candidate
+  licence_check: official page not read; confidence medium-high for the licence, medium for the file name
+
+interactome_insider:
+  name: Interactome INSIDER interaction interfaces (Haiyuan Yu lab)
+  layer: interface variants on the Structure tab (roadmap R5 item 3)
+  version: only the 2018 paper was found
+  url: http://interactomeinsider.yulab.org/
+  license: none found. The site could not be opened and no licence or terms page was found by search
+  commercial: unknown
+  redistribute: unknown
+  bundle: nothing
+  bytes: not verified
+  status: candidate
+  licence_check: official page not read; confidence low; may need an email to the lab
+
+humap_3:
+  name: hu.MAP 3.0 predicted human protein complexes (Drew lab)
+  layer: predicted complexes (roadmap R5 item 2); evidence type `predicted` only
+  version: 3.0 (Mol Syst Biol 2025, PMC12222714)
+  url: https://humap3.proteincomplexes.org/
+  license: CC BY 4.0 on two Hugging Face dataset cards read directly (DrewLab/hu.MAP_3.0, ksdrew/humap3), which hold feature matrices and reference sets; the licence on the complex map itself was not read
+  commercial: allowed if CC BY 4.0 covers the complex map
+  redistribute: true on the same condition, with attribution
+  bundle: nothing
+  bytes: not verified (the Hugging Face feature matrix is 1.64 GB and is not needed)
+  status: candidate
+  licence_check: official download page not read; confidence medium
+  note: machine-learning predictions. They may never enter the curated graph.

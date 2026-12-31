@@ -58,7 +58,10 @@ RESTRICTED = {"hmdb": "HMDB", "ctd_chem_disease": "CTD", "foodb": "FooDB", "disg
               "collectri": "CollecTRI", "clinpgx": "ClinPGx", "repurposing_hub": "RepurposingHub", "grand": "GRAND",
               "metabolome_phenome_atlas": None,                     # R4 candidate, held: nothing downloaded
               "igv_reference_tracks": None,                         # candidate, app view only: never a graph edge
-              "phecode_map_1_2_icd10": None, "phecodex_1_0_who": None}   # R7 candidates, no terms stated: a code map, never an edge
+              "phecode_map_1_2_icd10": None, "phecodex_1_0_who": None,
+              # R5 candidates whose terms were not found or not read (2026-12-31); nothing ingested, so no edge pattern.
+              # An ingest for any of them must add its edge-source pattern here first.
+              "humannet_v3": None, "iid_tissue_ppi": None, "corum_5": None, "interactome_insider": None}   # R7 candidates, no terms stated: a code map, never an edge
 _NOT_SHIPPABLE = re.compile(r"^\s*(false|no\b|unknown|none|treat as local-only|only edges)", re.IGNORECASE)
 
 
