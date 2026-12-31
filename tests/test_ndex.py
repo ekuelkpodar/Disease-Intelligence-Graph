@@ -96,3 +96,23 @@ def test_export_writes_checked_files_and_never_claims_an_upload(tmp_path):
     text = json.dumps(doc)
     assert "G3" not in text and "CTD" not in text and "AAA" in text
     assert _aspect(doc, "networkAttributes")[0]["significant_module"] is False
+
+
+def test_file_is_read_by_the_ndex2_client(tmp_path):
+    """The reference reader for CX2. Skipped when the ndex2 client is not installed (it is not a project dependency)."""
+    cx2 = pytest.importorskip("ndex2.cx2")
+    import json
+    doc = ndex.module_cx2("MONDO:1", "toy disease", GENES, PPI, STATS, "2026-12-07")
+    f = tmp_path / "toy.cx2"
+    f.write_text(json.dumps(doc))
+    net = cx2.RawCX2NetworkFactory().get_cx2network(str(f))
+    assert len(net.get_nodes()) == 4 and len(net.get_edges()) == 2
+    names = {n["v"]["represents"]: n["v"]["name"] for n in net.get_nodes().values()}
+    assert names["ensembl:G1"] == "g1"
+    attrs = net.get_network_attributes()
+    assert attrs["genes_in_file"] == 4 and "not for clinical decisions" in attrs["description"]
+    back = net.to_cx2()                                                         # and the client writes it back unchanged in size
+    assert len(next(x["nodes"] for x in back if "nodes" in x)) == 4
+    assert len(next(x["edges"] for x in back if "edges" in x)) == 2
+    g = cx2.CX2NetworkXFactory().get_graph(net)
+    assert g.number_of_nodes() == 4 and g.number_of_edges() == 2
