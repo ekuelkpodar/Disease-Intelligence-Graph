@@ -134,7 +134,7 @@ R8 item 1 (SSSOM) is written: `dig/sssom.py` (`make sssom`) writes `reports/mapp
 
 Next steps, in order:
 
-1. On the machine with the data: `make bench`, `make v3-hypotheses`, `make v3-trajectories`, `make store`, `make kgx-validate`, `make web`, then `npm run e2e` and `npm run perf` in `web/`, then `python -m dig.v3.index`. State plainly in the README whether the path model or the ensemble beats popularity on each split (the table is generated).
+1. On the machine with the data: `make bench`, `make v3-hypotheses`, `make v3-trajectories`, `make v3-enrichment-map` (first run ever; read its report before exporting), `make v3-novelty`, `make store`, `make kgx-validate`, `make web`, then `npm run e2e` and `npm run perf` in `web/`, then `python -m dig.v3.index`. State plainly in the README whether the path model or the ensemble beats popularity on each split (the table is generated).
 2. Phase 6 app view "Life-course": built (see above); needs `make web`, then a perf budget in `web/scripts/perf.mjs`.
 3. Phase 7b: DuckDB-WASM query page over a published parquet subset. This adds an npm dependency, a new route and bundle size, so ask Ekue first.
 4. Phase 8d summary: built (see above). Perf budgets for the new views (`web/scripts/perf.mjs`) still to add, on the data machine.

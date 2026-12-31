@@ -308,6 +308,8 @@ Status, 2026-12-31: item 1 is built as a "Walk-through" tab on every disease pag
 with asthma and COPD offered as the two worked examples from the Tools page. Five steps (genes, module, pathways,
 treatments, hypotheses), each with its caveat; it reads the disease files and adds no statistic. Tested on fixtures,
 and opened once against the live data for asthma and COPD (read-only). It is a tab, not a new route. Not deployed.
+Step 2 also shows the module test on each protein network, copied from the committed Phase 1 table (fixture-tested;
+the real files need `make web`). In that table asthma is significant on STRING only and COPD on no network.
 
 Status, 2026-12-31: item 2 is written (`dig/v3/enrichment_map.py`, `make v3-enrichment-map`; the "Pathway themes" panel on
 the disease page's Genes tab). Tested on synthetic sets and a synthetic fixture only: it needs the graph, so it has
