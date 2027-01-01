@@ -318,3 +318,50 @@ test("hypothesis cards are compact by default: summary and counter-evidence show
   await page.getByRole("checkbox", { name: "show details on every card" }).check();
   await expect(page.getByTestId("hyp-card").nth(1).getByText(/^Safety:/)).toBeVisible();
 });
+
+test("hypothesis cards on a phone: the filter options fold behind one button, caveats and counter-evidence stay @mobile", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("dig-hyp-detail", "0"));
+  await serve(page);
+  await page.goto("./#/hypotheses");
+  await expect(cards(page)).toHaveCount(4);
+  const toggle = page.getByRole("button", { name: /^Filters and sort/ });
+  const options = page.getByRole("group", { name: "Filters and sort" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(await toggle.getAttribute("aria-controls")).toBe(await page.locator("#card-filter-options").getAttribute("id"));
+  await expect(options).toBeHidden();
+  await expect(page.getByRole("checkbox", { name: "already in trials" })).toBeHidden();
+  // what must never be folded: the search box, the page warning, the ensemble caveat and each card's counter-evidence
+  await expect(page.getByRole("searchbox", { name: "Filter cards" })).toBeVisible();
+  await expect(page.getByText("Every row here is a computational hypothesis")).toBeVisible();
+  await expect(page.getByTestId("ensemble-note")).toBeVisible();
+  await expect(page.getByTestId("novelty-note")).toBeVisible();
+  for (const c of await cards(page).all()) await expect(c.getByTestId("counter-evidence")).toBeVisible();
+  const top = () => cards(page).first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY); // place in the page, whatever the scroll
+  const folded = await top();
+  // keyboard: Enter opens, the options work, the button says how many filters are on, and closing keeps them applied
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(options).toBeVisible();
+  expect(await top()).toBeGreaterThan(folded + 100);
+  await page.getByRole("checkbox", { name: "already in trials" }).check();
+  await expect(cards(page)).toHaveCount(1);
+  await expect(toggle).toHaveText(/Filters and sort \(1 active\)/);
+  await page.getByRole("combobox", { name: "Sort by" }).selectOption("z");
+  await toggle.click();
+  await expect(options).toBeHidden();
+  await expect(cards(page)).toHaveCount(1);
+  await expect(toggle).toHaveText(/Filters and sort \(1 active\)/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await axe(page);
+});
+
+test("hypothesis cards on a desktop: no fold button, every filter option is shown", async ({ page }) => {
+  await serve(page);
+  await page.goto("./#/hypotheses");
+  await expect(cards(page)).toHaveCount(4);
+  await expect(page.getByTestId("filters-toggle")).toBeHidden();
+  for (const name of ["≤ 5 targets (easier to interpret)", "already in trials", "show details on every card"]) await expect(page.getByRole("checkbox", { name })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Sort by" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Signed-path direction" })).toBeVisible();
+});
