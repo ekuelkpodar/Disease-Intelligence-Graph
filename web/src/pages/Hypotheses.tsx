@@ -201,6 +201,7 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
   const [dir, setDir] = useState<"" | Direction>("");
   const [sortBy, setSortBy] = useState<Sort | null>(null);
   const [n, setN] = useState(24);
+  const [more, setMore] = useState(false);    // phone only: the filter options are folded until asked for
   // compact cards by default; the choice is remembered in this browser
   const [detailed, setDet] = useState(() => localStorage.getItem("dig-hyp-detail") === "1");
   const setDetailed = (v: boolean) => { localStorage.setItem("dig-hyp-detail", v ? "1" : "0"); setDet(v); };
@@ -228,6 +229,7 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
   if (!data) return <Loading what="repurposing cards" />;
   const t = data[1].targets as Record<string, number> | undefined;
   const sel = "field px-2 py-1";
+  const active = [few, trials, clean, dir !== ""].filter(Boolean).length;   // shown on the folded button, so a hidden filter is never silent
   return (
     <div className="space-y-3">
       {t && <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -245,6 +247,18 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
       <div className="card flex flex-wrap items-center gap-x-4 gap-y-2.5 px-3.5 py-3 text-sm" data-testid="card-filters">
         <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Filter by drug or disease" aria-label="Filter cards"
           className="field w-full px-2.5 py-1.5 sm:w-64" />
+        {/* below 640 px the options fold behind one button so the first card is nearer the top; from 640 px up
+            the wrapper is display: contents and the panel is laid out exactly as before */}
+        {/* .btn sets its own display outside the utility layer, so the wrapper is what hides it from 640 px up */}
+        <div className="w-full sm:hidden">
+          <button type="button" data-testid="filters-toggle" aria-expanded={more} aria-controls="card-filter-options" onClick={() => setMore(!more)}
+            className="btn min-h-[44px] w-full justify-between px-3 py-2">
+            <span>Filters and sort{active > 0 && <> ({active} active)</>}</span>
+            <span aria-hidden>{more ? "▴" : "▾"}</span>
+          </button>
+        </div>
+        <div id="card-filter-options" role="group" aria-label="Filters and sort"
+          className={`${more ? "flex" : "hidden"} w-full flex-wrap items-center gap-x-4 gap-y-2.5 sm:contents`}>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={few} onChange={(e) => setFew(e.target.checked)} />≤ 5 targets (easier to interpret)</label>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={trials} onChange={(e) => setTrials(e.target.checked)} />already in trials</label>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" className="shrink-0" checked={clean} onChange={(e) => setClean(e.target.checked)} />
@@ -262,6 +276,7 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
           </select></label>
         <label className="inline-flex items-center gap-1.5" title="Show every score, the supporting path and the safety record on each card">
           <input type="checkbox" checked={detailed} onChange={(e) => setDetailed(e.target.checked)} />show details on every card</label>
+        </div>
       </div>
       <p className="text-sm text-ink2" aria-live="polite"><b className="font-semibold text-ink">{fmt(rows.length)}</b> hypotheses{rows.length > n && <>, showing the first {fmt(n)}</>}</p>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
