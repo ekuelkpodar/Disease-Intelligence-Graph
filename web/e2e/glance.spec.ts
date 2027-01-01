@@ -44,8 +44,8 @@ test("at a glance: five cells with the known top items, above the deep panels", 
   await expect(co).toContainText("ICD-10 T01 (broader category); association, not cause.");
   // hypotheses: most negative z first, two shown, labelled as hypotheses
   const hy = cell(page, "Drug hypotheses");
-  await expect(hy.locator("p").first()).toHaveText("TESTDRUG-B z -3.5 · in trials");
-  await expect(hy.locator("p").nth(1)).toHaveText("TESTDRUG-A z -2.1 · untested");
+  await expect(hy.locator("p").first()).toHaveText("TESTDRUG-B z -3.5 · in clinical trials");
+  await expect(hy.locator("p").nth(1)).toHaveText("TESTDRUG-A z -2.1 · no trial record here");
   await expect(hy).not.toContainText("TESTDRUG-C");
   await expect(hy).toContainText("not evidence of benefit");
   const order = await page.getByRole("heading", { level: 2 }).allInnerTexts();

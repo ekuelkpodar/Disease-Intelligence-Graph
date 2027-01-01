@@ -1,5 +1,29 @@
 # Changelog
 
+## Hypothesis trust pass (2027-01-01, branch `claude/hypothesis-trust-fixes`; not merged or deployed)
+
+Fixture-tested only. Nothing here was run on the real graph or bundle.
+
+### Changed
+- **No more "untested".** The status chip on a repurposing hypothesis (cards, table, disease page, five-second
+  summary, copied markdown) now reads "no trial record here" when the pair has no clinical-indication record, with
+  a note that this is not the same as untested (`web/src/lib/trialStatus.ts`). `in_trials` is an exact match on
+  the disease term and trial registries are not in the public build.
+- **One card per drug** on the hypotheses page, on by default (`web/src/lib/hypGroups.ts`). A drug that is proximal
+  to a disease and to its broader and narrower terms gets one card; the other diseases are listed on it and
+  "Show each as a card" ungroups. Nothing is dropped and no score is combined. Grouping is by drug identifier only:
+  a prodrug and its parent (two identifiers) are still two cards, and diseases are not merged along MONDO.
+- **Default card order** without the ensemble file is now robustness (how many of the four protein networks agree,
+  ties in file order), not raw proximity z. With the ensemble file it is still the calibrated score.
+
+### Added
+- **Trial record on a related disease** (`dig/trial_lineage.py`, known-answer test): a drug with an
+  `INVESTIGATED_FOR` edge to an ancestor or descendant of the disease (never a sibling). `dig/web_entities.py`
+  writes it as `trialsInLineage` (a new last column of the repurposing rows in `hypotheses.json.gz`, and a field on
+  each disease-file hypothesis); the app shows "in trials for a related disease". Read from the export's shippable
+  edges. **Needs `make web` on the data machine**: until then the field is absent and the chip falls back to
+  "no trial record here". The exporter change has not run on real data, so how many hypotheses change is unknown.
+
 ## v4 (in progress; first pass merged into `main` on 2026-12-18)
 
 Goal: a model-agnostic embedding and similarity layer beside the graph, with every similarity kept separate from

@@ -30,6 +30,7 @@ import polars as pl
 from .config import DATA, PROCESSED, REPORTS, ROOT
 from .netsci import common as c
 from .netsci.diamond import SHOWCASE
+from .trial_lineage import related_trial, trials_in_lineage
 
 OUT = ROOT / "web" / "public" / "data"
 EV_CAP = 1000          # raw edges per disease in the Evidence tab (full list: KGX export)
@@ -87,6 +88,15 @@ def _hist(v: np.ndarray, bins: int = 40, lo: float | None = None, hi: float | No
     counts, _ = np.histogram(np.clip(v, lo, hi), bins=bins, range=(lo, hi))
     return {"lo": round(lo, 4), "hi": round(hi, 4), "counts": counts.tolist(), "n": int(v.size),
             "median": round(float(np.median(v)), 4)}
+
+
+def lineage_trials(ctx: Ctx) -> dict[str, set[str]]:
+    """disease -> drugs with a trial record on an ancestor or descendant (dig/trial_lineage.py). Read from ctx.E,
+    so local-only sources are already removed. Computed once per export."""
+    if getattr(ctx, "_lineage_trials", None) is None:
+        pairs = ctx.pred("INVESTIGATED_FOR").select("subject", "object").iter_rows()
+        ctx._lineage_trials = trials_in_lineage(pairs, c.ancestors())
+    return ctx._lineage_trials
 
 
 def shippable_edges(E: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
@@ -395,10 +405,12 @@ def diseases(ctx: Ctx, systems: dict[str, list[int]], tissues: list[str], Z: dic
         tg[dr].append(g)
     hyp = pl.read_parquet(ROOT / "predictions" / "drug_repurposing_hypotheses.parquet")
     hyps = defaultdict(list)
+    lt = lineage_trials(ctx)
     for r in hyp.sort("z").iter_rows(named=True):
         hyps[r["disease"]].append({"drug": r["drug"], "name": r["drug_name"], "z": _r(r["z"], 2), "dc": _r(r["d_c"], 3),
                                    "nTargets": r["n_targets"], "inTrials": r["in_trials"],
                                    "approvedInLineage": r["approved_in_lineage"],
+                                   "trialsInLineage": related_trial(lt, r["drug"], r["disease"], r["in_trials"]),
                                    "targets": [g for g in tg[r["drug"]] if g in ctx.I.index]})
 
     # direct gene basis for module members: curated beats GWAS
@@ -708,14 +720,17 @@ def hypotheses(ctx: Ctx, diamond: dict[str, list], dist: dict) -> int:
            for d, rows in diamond.items() for g, rank, p in rows]
     s = json.loads((c.NETSCI / "drug_proximity.json").read_text())
     sg, signed = _signed_hypotheses()
+    lt = lineage_trials(ctx)
     dj = json.loads((c.NETSCI / "diamond.json").read_text())
     ej = json.loads((c.NETSCI / "embeddings.json").read_text())
     return _w(OUT / "hypotheses.json.gz", {
         "repurposing": {"cols": ["drug", "drugName", "disease", "diseaseName", "z", "dc", "nTargets", "inTrials",
-                                 "approvedInLineage", "direction", "signedConsistency", "nNetworks"],
+                                 "approvedInLineage", "direction", "signedConsistency", "nNetworks",
+                                 "trialsInLineage"],
                         "rows": [[r["drug"], r["drug_name"], r["disease"], r["disease_name"], _r(r["z"], 2),
                                   _r(r["d_c"], 3), r["n_targets"], r["in_trials"], r["approved_in_lineage"],
-                                  *sg.get((r["drug"], r["disease"]), ("direction_unknown", None, None))]
+                                  *sg.get((r["drug"], r["disease"]), ("direction_unknown", None, None)),
+                                  related_trial(lt, r["drug"], r["disease"], r["in_trials"])]
                                  for r in h.iter_rows(named=True)],
                         "signed": signed, "signedValidated": _signed_validated(),
                         "auroc": s["auroc_neg_z"], "pairs": s["pairs"], "threshold": -2.0},
