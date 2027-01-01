@@ -1,4 +1,5 @@
 import { EntityClaims } from "../components/EntityClaims";
+import { TRIAL_LABEL, TRIAL_NOTE, trialStatus } from "../lib/trialStatus";
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { EvidenceLadder } from "../components/EvidenceLadder";
 import { DataTable } from "../components/DataTable";
@@ -323,15 +324,15 @@ function TreatV2({ id }: { id: string }) {
 
 function HypList({ hyps, sel }: { hyps: Hyp[]; sel: string | null }) {
   return (
-    <Panel title="Hypotheses" csv={() => import("../lib/csv").then(({ downloadCsv }) => downloadCsv(["drug", "name", "z", "d_c", "targets", "in_trials", "approved_in_related"],
-      hyps.map((h) => [h.drug, h.name, h.z, h.dc, h.nTargets, h.inTrials, h.approvedInLineage]), "hypotheses"))}>
+    <Panel title="Hypotheses" csv={() => import("../lib/csv").then(({ downloadCsv }) => downloadCsv(["drug", "name", "z", "d_c", "targets", "in_trials", "approved_in_related", "trials_in_related"],
+      hyps.map((h) => [h.drug, h.name, h.z, h.dc, h.nTargets, h.inTrials, h.approvedInLineage, h.trialsInLineage ?? ""]), "hypotheses"))}>
       <ul className="divide-y divide-line text-sm">
         {hyps.map((h) => (
           <li key={h.drug} className={`flex items-center justify-between gap-3 px-4 py-2 ${sel === h.drug ? "bg-accent/5" : ""}`}>
             <span className="min-w-0">
               <a className="link font-medium" href={entityHref(h.drug)}>{h.name}</a>
               <span className="ml-2 text-xs text-ink2"><Metric k="proxZ" value={h.z}>z {h.z.toFixed(2)}</Metric> · {h.nTargets} target{h.nTargets > 1 ? "s" : ""}</span>
-              <span className="ml-2">{h.inTrials ? <Pill tone="good">in trials</Pill> : h.approvedInLineage ? <Pill>approved for a related disease</Pill> : <Pill tone="warn">untested</Pill>}</span>
+              <span className="ml-2">{((st) => <span title={TRIAL_NOTE[st]}><Pill tone={st === "trials" ? "good" : st === "no_record" ? "warn" : undefined}>{TRIAL_LABEL[st]}</Pill></span>)(trialStatus(h.inTrials, h.approvedInLineage, h.trialsInLineage))}</span>
               {h.nTargets === 1 && <span className="ml-1 text-[11px] text-ink2">· single target: fragile</span>}
             </span>
             <button type="button" aria-pressed={sel === h.drug} onClick={() => setParams({ why: sel === h.drug ? null : h.drug })}

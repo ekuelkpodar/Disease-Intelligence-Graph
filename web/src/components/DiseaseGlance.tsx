@@ -1,6 +1,7 @@
 // v3 Phase 8d: the five-second summary at the top of the disease Overview. Five fixed cells (genes, cell types,
 // tissues, comorbidities by age, hypotheses), each with at most a few items and a link to the tab that has the rest.
 // A cell with nothing to show says so. The selection rules are in lib/glance.ts.
+import { TRIAL_LABEL, trialStatus } from "../lib/trialStatus";
 import type { ReactNode } from "react";
 import { type Disease, v2Disease, v3Disease, type Vocab } from "../lib/data";
 import { topCells, topComorbidities, topGenes, topHyps, topTissues } from "../lib/glance";
@@ -67,7 +68,7 @@ export function DiseaseGlance({ d, v }: { d: Disease; v: Vocab }) {
           {hyps.length ? <>
             {hyps.map((h) => (
               <p key={h.drug}><a className={"link font-medium" + ring(h.drug)} href={entityHref(h.drug)}>{h.name}</a>{" "}
-                <span className="tabular text-xs text-ink2">z {h.z.toFixed(1)} · {h.inTrials ? "in trials" : h.approvedInLineage ? "approved for a related disease" : "untested"}</span></p>
+                <span className="tabular text-xs text-ink2">z {h.z.toFixed(1)} · {TRIAL_LABEL[trialStatus(h.inTrials, h.approvedInLineage, h.trialsInLineage)]}</span></p>
             ))}
             <p className="text-xs text-ink2">Hypotheses from network proximity, not evidence of benefit.</p>
           </> : <None>No repurposing hypothesis for this disease.</None>}

@@ -157,7 +157,7 @@ test("hypothesis cards: how novel is this? (paper percentiles of targets and dis
   const md = await page.evaluate(() => navigator.clipboard.readText());
   expect(md).toContain("- How novel (paper counts; a description, not a score): targets studied above 91% of genes (median of 3); least studied TESTGENE1, above 30%");
   // sorting by the least-studied target puts unknowns last; it never becomes the default
-  await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("z");
+  await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("robust");
   await page.getByRole("combobox", { name: "Sort by" }).selectOption("novel");
   await expect(cards(page).locator("h3")).toHaveText([/TESTDRUG-B/, /TESTDRUG-A/, /TESTDRUG-C/, /TESTDRUG-D/]);
   await axe(page);
@@ -176,8 +176,13 @@ test("hypothesis cards without the ensemble file render as before", async ({ pag
   await expect(page.getByTestId("counter-evidence")).toHaveCount(0);
   await expect(page.getByTestId("novelty")).toHaveCount(0);
   await expect(page.getByTestId("novelty-note")).toHaveCount(0);
-  await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("z");
+  // without the ensemble the default order is agreement across the four networks; ties keep the file order
+  await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("robust");
   await expect(page.getByRole("combobox", { name: "Sort by" }).getByRole("option")).toHaveText(["robustness", "proximity z"]);
+  // the status chip never says "untested": no record in these sources is not the same thing
+  await expect(cards(page).first().getByTestId("trial-status")).toContainText("no trial record here");
+  await expect(cards(page).nth(1).getByTestId("trial-status")).toContainText("in clinical trials");
+  await expect(page.getByText("untested", { exact: true })).toHaveCount(0);
   await expect(cards(page).first().getByRole("button", { name: "Copy as markdown" })).toBeVisible();
   await expect(cards(page).first()).toContainText("4/4 networks"); // from hypotheses.json, independent of the ensemble
   for (const t of [/Drug repurposing/, /Gene–disease links/, /DIAMOnD candidates/]) {
@@ -329,7 +334,7 @@ test("hypothesis cards on a phone: the filter options fold behind one button, ca
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   expect(await toggle.getAttribute("aria-controls")).toBe(await page.locator("#card-filter-options").getAttribute("id"));
   await expect(options).toBeHidden();
-  await expect(page.getByRole("checkbox", { name: "already in trials" })).toBeHidden();
+  await expect(page.getByRole("checkbox", { name: "has a trial record" })).toBeHidden();
   // what must never be folded: the search box, the page warning, the ensemble caveat and each card's counter-evidence
   await expect(page.getByRole("searchbox", { name: "Filter cards" })).toBeVisible();
   await expect(page.getByText("Every row here is a computational hypothesis")).toBeVisible();
@@ -344,7 +349,7 @@ test("hypothesis cards on a phone: the filter options fold behind one button, ca
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(options).toBeVisible();
   expect(await top()).toBeGreaterThan(folded + 100);
-  await page.getByRole("checkbox", { name: "already in trials" }).check();
+  await page.getByRole("checkbox", { name: "has a trial record" }).check();
   await expect(cards(page)).toHaveCount(1);
   await expect(toggle).toHaveText(/Filters and sort \(1 active\)/);
   await page.getByRole("combobox", { name: "Sort by" }).selectOption("z");
@@ -361,7 +366,36 @@ test("hypothesis cards on a desktop: no fold button, every filter option is show
   await page.goto("./#/hypotheses");
   await expect(cards(page)).toHaveCount(4);
   await expect(page.getByTestId("filters-toggle")).toBeHidden();
-  for (const name of ["≤ 5 targets (easier to interpret)", "already in trials", "show details on every card"]) await expect(page.getByRole("checkbox", { name })).toBeVisible();
+  for (const name of ["≤ 5 targets (easier to interpret)", "has a trial record", "show details on every card"]) await expect(page.getByRole("checkbox", { name })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Sort by" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Signed-path direction" })).toBeVisible();
+});
+
+test("hypothesis cards: one card per drug by default, the other diseases listed on it; a related trial record is named", async ({ page }) => {
+  await serve(page, [ENSEMBLE, NOVELTY]);
+  // synthetic: TESTDRUG-A against a second disease, and a trial record on a related term for TESTDRUG-C
+  const full = JSON.parse(readFileSync(FIXTURES + "v2__hypotheses_full.json", "utf8"));
+  full.rows.splice(1, 0, ["CHEMBL9990001", "TESTDRUG-A", "MONDO:9990002", "test disease beta", -3.0, -3.9, 3, 6, false, [0, 2, 0, 0]]);
+  const hyp = JSON.parse(readFileSync(FIXTURES + "hypotheses.json", "utf8"));
+  hyp.repurposing.cols.push("trialsInLineage");
+  hyp.repurposing.rows.forEach((r: unknown[]) => r.push(r[0] === "CHEMBL9990003"));
+  await page.route("**/data/v2/hypotheses_full.json.gz", (route) => route.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(JSON.stringify(full)) }));
+  await page.route("**/data/hypotheses.json.gz", (route) => route.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(JSON.stringify(hyp)) }));
+  await page.goto("./#/hypotheses");
+  await ready(page);
+  await expect(page.getByRole("checkbox", { name: "one card per drug" })).toBeChecked();
+  await expect(cards(page)).toHaveCount(4);
+  await expect(page.getByTestId("card-count")).toHaveText("4 drugs, 5 hypotheses");
+  const a = cards(page).filter({ hasText: "TESTDRUG-A" });
+  await expect(a.locator("h3")).toHaveText(/test disease alpha/);   // 4 of 4 networks: the more robust row leads
+  await expect(a.getByTestId("card-others")).toContainText("Same drug, 1 more disease: test disease beta");
+  await expect(cards(page).filter({ hasText: "TESTDRUG-B" }).getByTestId("card-others")).toHaveCount(0);
+  await expect(cards(page).filter({ hasText: "TESTDRUG-C" }).getByTestId("trial-status")).toContainText("in trials for a related disease");
+  await axe(page);
+  // "Show each as a card" filters to the drug and ungroups; nothing was dropped
+  await a.getByRole("button", { name: "Show each as a card" }).click();
+  await expect(page.getByRole("checkbox", { name: "one card per drug" })).not.toBeChecked();
+  await expect(cards(page)).toHaveCount(2);
+  await expect(page.getByTestId("card-count")).toHaveText("2 hypotheses");
+  await expect(cards(page).locator("h3")).toHaveText([/test disease alpha/, /test disease beta/]);
 });

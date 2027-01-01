@@ -53,6 +53,8 @@ export interface ModuleTested {
 export type Module = ModuleTested | { tested: false; nGenes: number; reason: string };
 export interface Hyp {
   drug: string; name: string; z: number; dc: number; nTargets: number; inTrials: boolean; approvedInLineage: boolean;
+  /** a trial record on a broader or narrower disease term; absent in bundles built before the field existed */
+  trialsInLineage?: boolean;
   targets: string[];
 }
 export interface Disease {

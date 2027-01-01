@@ -13,9 +13,16 @@ import { ErrorBox, Loading, Pill, Stat, useAsync } from "../components/ui";
 import { ensembleIndex, hypotheses, hypothesesFull, noveltyIndex, v2Summary, v3Ensemble, v3Novelty, type Direction, type Ensemble, type EnsembleMeta, type EnsemblePath, type EnsembleRow, type HypFull, type NoveltyRow } from "../lib/data";
 import { entityHref, setParams, useRoute } from "../lib/router";
 import { fmt, pct, predLabel } from "../lib/style";
+import { groupByDrug } from "../lib/hypGroups";
+import { TRIAL_LABEL, TRIAL_NOTE, trialStatus, type TrialStatus } from "../lib/trialStatus";
 
 const PathExplainer = lazy(() => import("../components/PathExplainer").then((m) => ({ default: m.PathExplainer })));
 type R = unknown[];
+
+const TONE: Record<TrialStatus, "good" | "warn" | undefined> = { trials: "good", approved_related: undefined, related_trials: undefined, no_record: "warn" };
+function StatusPill({ s }: { s: TrialStatus }) {
+  return <span className="relative whitespace-nowrap" title={TRIAL_NOTE[s]} data-testid="trial-status"><Pill tone={TONE[s]}>{TRIAL_LABEL[s]}</Pill><span className="sr-only"> ({TRIAL_NOTE[s]})</span></span>;
+}
 
 function WhyButton({ on, onClick }: { on: boolean; onClick: () => void }) {
   return <button type="button" aria-pressed={on} onClick={onClick} className="rounded border border-line px-2 py-0.5 text-xs hover:border-accent hover:text-accent">why?</button>;
@@ -35,8 +42,8 @@ export default function Hypotheses() {
     { id: "dis", header: "Disease", accessorFn: (r) => r[3], cell: (c) => <a className="link" href={entityHref(c.row.original[2] as string)}>{c.row.original[3] as string}</a> },
     { id: "z", header: "Proximity z", accessorFn: (r) => r[4], cell: (c) => <Metric k="proxZ" value={c.row.original[4] as number}>{(c.row.original[4] as number).toFixed(2)}</Metric> },
     { id: "t", header: "Targets", accessorFn: (r) => r[6], cell: (c) => <>{c.row.original[6] as number}{c.row.original[6] === 1 && <span className="text-ink2"> (fragile)</span>}</> },
-    { id: "status", header: "Validation status", accessorFn: (r) => (r[7] ? "in trials" : r[8] ? "approved for related disease" : "untested"),
-      cell: (c) => c.row.original[7] ? <Pill tone="good">in clinical trials</Pill> : c.row.original[8] ? <span className="whitespace-nowrap"><Pill>approved for a related disease</Pill></span> : <Pill tone="warn">untested</Pill> },
+    { id: "status", header: "Trial record", accessorFn: (r) => TRIAL_LABEL[trialStatus(!!r[7], r[8] as boolean, r[12] as boolean | undefined)],
+      cell: (c) => <StatusPill s={trialStatus(!!c.row.original[7], c.row.original[8] as boolean, c.row.original[12] as boolean | undefined)} /> },
     { id: "dir", header: H?.repurposing.signedValidated === false ? "Direction (v3, exploratory)" : "Direction (v3)", accessorFn: (r) => directionLabel(r[9] as string | undefined),
       cell: (c) => <DirectionBadge d={c.row.original[9] as Direction | undefined} score={c.row.original[10] as number | null} /> },
     { id: "nnet", header: "Networks", accessorFn: (r) => r[11] ?? null,
@@ -66,7 +73,7 @@ export default function Hypotheses() {
   if (error) return <div className="p-5"><ErrorBox error={error} retry={retry} what="the hypotheses" /></div>;
   if (!H) return <Loading what="hypotheses" />;
   const lpEval = H.linkPred.eval;
-  const dirOf = new Map(H.repurposing.rows.map((r) => [`${r[0]}|${r[2]}`, [r[9] as Direction | undefined, r[10] as number | null, (r[11] as number | null | undefined) ?? null] as const]));
+  const dirOf = new Map(H.repurposing.rows.map((r) => [`${r[0]}|${r[2]}`, [r[9] as Direction | undefined, r[10] as number | null, (r[11] as number | null | undefined) ?? null, r[12] === true] as const]));
   const whyDir = why ? dirOf.get(why)?.[0] : undefined;
   // ?dossier=<drug>|<disease> opens the dossier of one hypothesis; names come from the table rows when it is listed there
   const dossier = parseDossierKey(params.get("dossier"));
@@ -105,7 +112,7 @@ export default function Hypotheses() {
                 <Stat label="Drug–disease pairs scored" value={fmt(H.repurposing.pairs)} />
                 <Stat label={<>Ranks known indications <Metric k="auroc" value={H.repurposing.auroc} /></>} value={`AUROC ${H.repurposing.auroc.toFixed(2)}`} />
                 <Stat label="Hypotheses (z ≤ −2, unapproved)" value={fmt(H.repurposing.rows.length)} />
-                <Stat label="Already in clinical trials" value={fmt(H.repurposing.rows.filter((r) => r[7]).length)} />
+                <Stat label="With a trial record for the disease" value={fmt(H.repurposing.rows.filter((r) => r[7]).length)} />
               </div>
               {layout(<DataTable data={H.repurposing.rows} columns={repCols} caption="Repurposing hypotheses" initialFilter={q}
                 placeholder="Filter by drug or disease" initialSort={[{ id: "z", desc: false }]}
@@ -138,8 +145,8 @@ export default function Hypotheses() {
 const SAFETY = ["drug warnings", "target liabilities", "label adverse events", "adverse-event modules nearby"];
 const NETWORKS = 4;
 
-/** direction label, signed consistency, networks (of 4) on which the drug is proximal */
-type DirOf = Map<string, readonly [Direction | undefined, number | null, number | null]>;
+/** direction label, signed consistency, networks (of 4) on which the drug is proximal, trial record on a related disease */
+type DirOf = Map<string, readonly [Direction | undefined, number | null, number | null, boolean]>;
 type Sort = "p" | "robust" | "z" | "novel";
 type FullRow = HypFull["rows"][number];
 
@@ -200,6 +207,7 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
   const [clean, setClean] = useState(false);
   const [dir, setDir] = useState<"" | Direction>("");
   const [sortBy, setSortBy] = useState<Sort | null>(null);
+  const [perDrug, setPerDrug] = useState(true);   // one card per drug: a drug and its near-identical disease terms fold into one
   const [n, setN] = useState(24);
   const [more, setMore] = useState(false);    // phone only: the filter options are folded until asked for
   // compact cards by default; the choice is remembered in this browser
@@ -209,7 +217,9 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
   const E = useMemo(() => (ens ? ensembleIndex(ens) : null), [ens]);
   const nov = data?.[3] ?? null;
   const NV = useMemo(() => (nov ? noveltyIndex(nov) : null), [nov]);
-  const sort: Sort = sortBy ?? (ens ? "p" : "z");
+  // default order: the calibrated score when the ensemble file is there; otherwise how many of the four protein
+  // networks agree (ties keep the file order, most proximal first). Raw proximity alone depends heavily on the network.
+  const sort: Sort = sortBy ?? (ens ? "p" : "robust");
   const rows = useMemo(() => {
     if (!data) return [];
     const t = text.toLowerCase();
@@ -225,6 +235,7 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
     else out.sort((a, b) => a[5] - b[5]);
     return out;
   }, [data, text, few, trials, dir, clean, sort, dirOf, E, NV]);
+  const groups = useMemo(() => (perDrug ? groupByDrug(rows, (r) => r[0]) : rows.map((r) => ({ lead: r, others: [] as FullRow[] }))), [rows, perDrug]);
   if (error) return <ErrorBox error={error} retry={retry} what="the repurposing cards" />;
   if (!data) return <Loading what="repurposing cards" />;
   const t = data[1].targets as Record<string, number> | undefined;
@@ -260,7 +271,9 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
         <div id="card-filter-options" role="group" aria-label="Filters and sort"
           className={`${more ? "flex" : "hidden"} w-full flex-wrap items-center gap-x-4 gap-y-2.5 sm:contents`}>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={few} onChange={(e) => setFew(e.target.checked)} />≤ 5 targets (easier to interpret)</label>
-        <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={trials} onChange={(e) => setTrials(e.target.checked)} />already in trials</label>
+        <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={trials} onChange={(e) => setTrials(e.target.checked)} />has a trial record</label>
+        <label className="inline-flex items-center gap-1.5" title="A drug is often proximal to a disease and to its broader and narrower terms with almost the same score. Grouped, each drug gets one card and the other diseases are listed on it.">
+          <input type="checkbox" checked={perDrug} onChange={(e) => setPerDrug(e.target.checked)} />one card per drug</label>
         <label className="inline-flex items-center gap-1.5"><input type="checkbox" className="shrink-0" checked={clean} onChange={(e) => setClean(e.target.checked)} />
           <span>hide hypotheses with counter-evidence <span className="text-ink2">({ens ? "risk-raising signed paths or a contraindication" : "risk-raising signed paths"})</span></span></label>
         <label className="inline-flex items-center gap-1.5" title={DIRECTION_CAVEAT}>Signed-path direction
@@ -278,16 +291,19 @@ function Cards({ q, dirOf, dirExploratory }: { q: string; dirOf: DirOf; dirExplo
           <input type="checkbox" checked={detailed} onChange={(e) => setDetailed(e.target.checked)} />show details on every card</label>
         </div>
       </div>
-      <p className="text-sm text-ink2" aria-live="polite"><b className="font-semibold text-ink">{fmt(rows.length)}</b> hypotheses{rows.length > n && <>, showing the first {fmt(n)}</>}</p>
+      <p className="text-sm text-ink2" aria-live="polite" data-testid="card-count">{perDrug
+        ? <><b className="font-semibold text-ink">{fmt(groups.length)}</b> {groups.length === 1 ? "drug" : "drugs"}, {fmt(rows.length)} {rows.length === 1 ? "hypothesis" : "hypotheses"}</>
+        : <><b className="font-semibold text-ink">{fmt(rows.length)}</b> hypotheses</>}{groups.length > n && <>, showing the first {fmt(n)}</>}</p>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {rows.slice(0, n).map((r) => <Card key={r[0] + r[2]} detailed={detailed} r={r} dir={dirOf.get(keyOf(r))} ens={ens} e={E?.get(keyOf(r))} nv={NV?.get(keyOf(r))} dirExploratory={dirExploratory} />)}
+        {groups.slice(0, n).map(({ lead: r, others }) => <Card key={r[0] + r[2]} detailed={detailed} r={r} dir={dirOf.get(keyOf(r))} ens={ens} e={E?.get(keyOf(r))} nv={NV?.get(keyOf(r))} dirExploratory={dirExploratory}
+          others={others} onShowAll={() => { setText(r[1]); setPerDrug(false); }} />)}
       </ul>
-      {rows.length > n && <div className="text-center"><button type="button" className="btn px-4 py-2 text-sm" onClick={() => setN(n + 24)}>Show 24 more</button></div>}
+      {groups.length > n && <div className="text-center"><button type="button" className="btn px-4 py-2 text-sm" onClick={() => setN(n + 24)}>Show 24 more</button></div>}
     </div>
   );
 }
 
-interface CardProps { detailed: boolean; r: FullRow; dir?: DirOf extends Map<string, infer V> ? V : never; ens: Ensemble | null; e?: EnsembleRow; nv?: NoveltyRow; dirExploratory: boolean }
+interface CardProps { others?: FullRow[]; onShowAll?: () => void; detailed: boolean; r: FullRow; dir?: DirOf extends Map<string, infer V> ? V : never; ens: Ensemble | null; e?: EnsembleRow; nv?: NoveltyRow; dirExploratory: boolean }
 
 const safetyText = (sf: FullRow[9]) => (sf.some(Boolean)
   ? sf.map((k, i) => (k ? `${fmt(k)} ${SAFETY[i]}` : null)).filter(Boolean).join(" · ") : "none recorded (absence of records is not evidence of safety)");
@@ -301,7 +317,7 @@ function cardMarkdown({ r, dir, ens, e, nv, dirExploratory }: CardProps): string
     `- Proximity z with off-targets: ${zf.toFixed(2)}; mechanism targets only: ${zm.toFixed(2)}${zm > -2 ? " (not proximal)" : ""}`,
     `- Targets: ${nm} mechanism, ${nf} with off-targets`,
     `- Direction of effect${dirExploratory ? " (exploratory)" : ""}: ${directionExport(d)}${dir?.[1] != null && d !== "direction_unknown" ? `, signed consistency ${dir[1] > 0 ? "+" : ""}${dir[1].toFixed(2)}` : ""}. ${DIRECTION_CAVEAT}`,
-    `- Status: ${inTrials ? "in clinical trials" : "untested"}`];
+    `- Trial record: ${TRIAL_LABEL[trialStatus(inTrials, false, dir?.[3])]}. ${TRIAL_NOTE[trialStatus(inTrials, false, dir?.[3])]}`];
   if (ens && e) {
     const set = setLabel(e);
     if (e.p != null) L.push(`- Calibrated ensemble score${ens.meta.validated === true ? "" : " (exploratory)"}: ${fmtP(e.p)}${e.rank != null ? `, rank ${fmt(e.rank)} among drugs for this disease` : ""}${set ? `, ${set}` : ""}`);
@@ -375,11 +391,15 @@ function Card(props: CardProps) {
       <div className="text-[11px] uppercase tracking-wide text-ink2">Hypothesis, not a recommendation</div>
       <h3 className="quiet-links mt-1 text-[15px] font-semibold leading-snug"><a className="link" href={entityHref(drug)}>{dn}</a> <span aria-hidden className="text-ink2">→</span><span className="sr-only"> for </span> <a className="link" href={entityHref(dis)}>{disn}</a></h3>
       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs" data-testid="card-summary">
-        {inTrials ? <Pill tone="good">in clinical trials</Pill> : <Pill tone="warn">untested</Pill>}
+        <StatusPill s={trialStatus(inTrials, false, dir?.[3])} />
         <DirectionBadge d={dir?.[0]} score={dir?.[1]} />
         {ens && e?.p != null && <span className="tabular rounded-full bg-panel px-2 py-0.5"><b className="font-semibold">{fmtP(e.p)}</b> <span className="text-ink2">calibrated{exploratory && ", exploratory"}</span></span>}
         <span className="tabular rounded-full bg-panel px-2 py-0.5"><span className="text-ink2">z</span> {zf.toFixed(2)}</span>
       </div>
+      {!!props.others?.length && <p className="mt-2 text-xs text-ink2" data-testid="card-others">
+        Same drug, {props.others.length} more {props.others.length === 1 ? "disease" : "diseases"}: {props.others.slice(0, 3).map((o) => o[3]).join("; ")}{props.others.length > 3 && "; …"}{" "}
+        <button type="button" className="tap link" onClick={props.onShowAll}>Show each as a card</button>
+      </p>}
       {ens && <div className="mt-3 rounded-lg bg-panel px-3 py-2 text-xs" data-testid="counter-evidence">
         <div className="font-medium">Counter-evidence</div>
         <ul className="mt-0.5 list-disc space-y-0.5 pl-4">
