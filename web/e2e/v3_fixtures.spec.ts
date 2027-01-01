@@ -221,6 +221,70 @@ test("methods: benchmark tables with verdict pills, leaky and partial-coverage m
   await axe(page);
 });
 
+test("methods: results on new and little-studied candidates appear only when the benchmark file carries them", async ({ page }) => {
+  // the fixture is a sample of the real file, which predates these fields: the columns must be absent
+  await serve(page);
+  await page.goto("./#/methods#v3-benchmark");
+  await ready(page);
+  const zero = page.locator("#v3-benchmark [data-split='zero_shot_disease']");
+  await expect(zero.locator("tbody tr").first()).toBeVisible();
+  await expect(zero.getByTestId("bench-beyond")).toHaveCount(0);
+  await expect(zero.locator("[data-col='new']")).toHaveCount(0);
+  await expect(zero.getByTestId("bench-connectivity")).toHaveCount(0);
+  // synthetic values added to the same file: one scorer above chance on new drugs, one with too few diseases
+  await page.route(`**/data/${BENCHMARK}`, (route) => {
+    const d = JSON.parse(readFileSync(FIXTURES + "v3__benchmark.json", "utf8"));
+    const s = d.splits.find((x: { key: string }) => x.key === "zero_shot_disease");
+    const pick = (name: string) => s.rows.find((r: { scorer: string }) => r.scorer === name);
+    pick("popularity").new = [40, 0.5, 0.5, 0.5, "not_above"];
+    pick("rwr").new = [38, 0.612, 0.55, 0.66, "above"];
+    pick("rwr").few = [30, 0.041, 0.01, 0.07, "ahead"];
+    pick("proximity_closest").new = [35, 0.52, 0.48, 0.56, "not_above"];
+    pick("proximity_closest").few = [4, 0.2, 0.1, 0.3, "too_few"];
+    pick("node2vec").new = [38, 0.7, 0.65, 0.75, "above"];                 // leaky in the real file: never a win
+    pick("node2vec").few = [30, 0.1, 0.05, 0.15, "ahead"];
+    s.connectivity = { sets: 200, mostly: 150, fully: 20 };
+    s.minAhead = 10;
+    return route.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(Buffer.from(JSON.stringify(d))) });
+  });
+  await page.reload();
+  await ready(page);
+  const beyond = zero.getByTestId("bench-beyond");
+  await expect(beyond).toContainText("Among drugs with no known link at training time");
+  await expect(beyond).toContainText("1 of the 2 non-leaky scorers that could be judged is above chance");
+  await expect(beyond).toContainText("1 of the 1 non-leaky scorers that could be judged is ahead of popularity (a scorer needs at least 10 diseases to be judged)");
+  await expect(beyond).toContainText("not comparable");
+  await expect(zero.getByTestId("bench-connectivity")).toContainText("Of 200 evaluated disease gene sets, 150 (75%) have at least half");
+  await expect(zero.locator("[data-scorer='rwr'] [data-col='new']")).toContainText("0.612 (0.550 to 0.660; 38 diseases)above chance");
+  await expect(zero.locator("[data-scorer='rwr'] [data-col='few']")).toContainText("ahead");
+  await expect(zero.locator("[data-scorer='proximity_closest'] [data-col='few']")).toContainText("too few diseases to say");
+  await expect(zero.locator("[data-scorer='proximity_closest'] [data-col='new']")).toContainText("not above chance");
+  await expect(zero.locator("[data-scorer='popularity'] [data-col='new']")).not.toContainText("chance");
+  await expect(zero.locator("[data-scorer='node2vec'] [data-col='new']")).toContainText("leaky: not a valid comparison");
+  await expect(zero.locator("[data-scorer='node2vec'] [data-col='new']")).not.toContainText("above chance");
+  await expect(zero.locator("[data-scorer='node2vec'] [data-col='few']")).not.toContainText("ahead");
+  await expect(zero.locator("[data-scorer='multimodal'] [data-col='new']")).toHaveText("not evaluable");
+  // when the only little-studied result has too few diseases, the sentence says so instead of "none is ahead"
+  await page.unrouteAll();
+  await serve(page);
+  await page.route(`**/data/${BENCHMARK}`, (route) => {
+    const d = JSON.parse(readFileSync(FIXTURES + "v3__benchmark.json", "utf8"));
+    const s = d.splits.find((x: { key: string }) => x.key === "zero_shot_disease");
+    s.rows.find((r: { scorer: string }) => r.scorer === "rwr").few = [4, 0.2, 0.1, 0.3, "too_few"];
+    s.rows.find((r: { scorer: string }) => r.scorer === "rwr").new = [3, 0.9, 0.8, 1.0, "too_few"];
+    s.minAhead = 10;
+    return route.fulfill({ status: 200, contentType: "application/gzip", body: gzipSync(Buffer.from(JSON.stringify(d))) });
+  });
+  await page.reload();
+  await ready(page);
+  await expect(zero.getByTestId("bench-beyond")).toContainText("scores exactly 0.5, no non-leaky scorer had enough diseases to judge");
+  await expect(zero.getByTestId("bench-beyond")).toContainText("(few known links at training time), no non-leaky scorer had enough diseases to judge");
+  await expect(zero.locator("[data-scorer='rwr'] [data-col='new']")).toContainText("too few diseases to say");
+  await expect(zero.getByTestId("bench-beyond")).not.toContainText("above chance");
+  // the other split carries none of it and stays as it was
+  await expect(page.locator("#v3-benchmark [data-split='time_split_genes'] [data-col='new']")).toHaveCount(0);
+});
+
 test("methods: benchmark section is hidden when the file is absent", async ({ page }) => {
   await serve(page, [BENCHMARK]);
   await page.goto("./#/methods");

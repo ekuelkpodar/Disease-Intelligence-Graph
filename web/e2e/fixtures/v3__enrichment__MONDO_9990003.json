@@ -1,0 +1,98 @@
+{
+ "_comment": "Synthetic fixture: made-up genes and pathways, written with dig.web_v3.enrichment_payload. Not a result.",
+ "rules": {
+  "min_size": 5,
+  "max_size": 500,
+  "min_overlap": 3,
+  "q_max": 0.05,
+  "min_coef": 0.5
+ },
+ "genes": 14,
+ "pathways": 4,
+ "groups": 2,
+ "nodes": [
+  [
+   "REACT:R-SYN-3",
+   "Synthetic pathway three",
+   8,
+   8,
+   1.22,
+   1.9e-07,
+   0,
+   [
+    "SYN0",
+    "SYN1",
+    "SYN2",
+    "SYN3",
+    "SYN4",
+    "SYN5",
+    "SYN6",
+    "SYN7"
+   ]
+  ],
+  [
+   "REACT:R-SYN-1",
+   "Synthetic pathway one",
+   12,
+   9,
+   1.83,
+   1.3e-06,
+   0,
+   [
+    "SYN0",
+    "SYN1",
+    "SYN2",
+    "SYN3",
+    "SYN4",
+    "SYN5",
+    "SYN6",
+    "SYN7",
+    "SYN8"
+   ]
+  ],
+  [
+   "REACT:R-SYN-6",
+   "Synthetic pathway six",
+   8,
+   5,
+   1.22,
+   0.0035,
+   1,
+   [
+    "SYN44",
+    "SYN45",
+    "SYN46",
+    "SYN47",
+    "SYN48"
+   ]
+  ],
+  [
+   "REACT:R-SYN-4",
+   "Synthetic pathway four",
+   12,
+   5,
+   1.83,
+   0.025,
+   1,
+   [
+    "SYN44",
+    "SYN45",
+    "SYN46",
+    "SYN47",
+    "SYN48"
+   ]
+  ]
+ ],
+ "links": [
+  [
+   1,
+   0,
+   1.0
+  ],
+  [
+   3,
+   2,
+   0.75
+  ]
+ ]
+}

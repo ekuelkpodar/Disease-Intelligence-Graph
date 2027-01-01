@@ -183,11 +183,218 @@ def test_novelty_strata_popularity_is_chance_on_new_candidates():
     r = novelty_strata(spl, {"pop": pop[None, :], "oracle": oracle[None, :]})
     assert r["pop"]["new"]["median_auroc"] == pytest.approx(0.5) and r["pop"]["above_chance_on_new"] is False
     assert r["oracle"]["new"] == {"diseases": 1, "median_auroc": 1.0, "ci": [1.0, 1.0]}
-    assert r["oracle"]["above_chance_on_new"] is True
+    # one disease is too few to call it: the verdict needs MIN_AHEAD diseases
+    assert r["oracle"]["above_chance_on_new"] is False and r["oracle"]["too_few_diseases_on_new"] is True
+    many = [f"D{i}" for i in range(10)]
+    spl10 = Split(name="toy", task="drug", candidates=list("abcdefghijkl"), diseases=many, seeds={d: np.array([0]) for d in many},
+                  test={d: {0, 6} for d in many}, exclude={d: set() for d in many}, folds={d: "f" for d in many}, fold_train={"f": train})
+    r10 = novelty_strata(spl10, {"pop": np.tile(pop, (10, 1)), "oracle": np.tile(oracle, (10, 1))})
+    assert r10["oracle"]["new"]["diseases"] == 10 and r10["oracle"]["above_chance_on_new"] is True
+    assert r10["oracle"]["too_few_diseases_on_new"] is False and r10["pop"]["above_chance_on_new"] is False
     assert r["pop"]["known"]["median_auroc"] == pytest.approx(0.9)      # candidate 0 ties with 1 above four others
     # a stratum without both a positive and a negative is skipped, not scored
     spl.test = {"D": {0}}
     assert novelty_strata(spl, {"oracle": oracle[None, :]})["oracle"]["new"] == {"diseases": 0}
+
+
+def _sig(x):
+    return 1 / (1 + math.exp(-x))
+
+
+def test_similarity_adjusted_known_answer_two_clusters():
+    from dig.eval.r1 import similarity_adjusted
+    # 2 diseases x 3 drugs. Proximal pairs (z <= -1.65): (d0, c0) and (d1, c2): two clusters of two nodes; c1 in none.
+    p = np.array([[1.0, 2.0, 4.0], [4.0, 2.0, 1.0]])
+    z = np.array([[-3.0, -1.0, 0.0], [0.0, -1.64, -1.65]])
+    S, info = similarity_adjusted(p, z)
+    # similarity = (4 - p) / 4 = .75, .5, 0. Per cluster W_in = .75, W_out = 0, P = 2 / 4: QC = .75 / 1.25 = .6
+    # adjusted (d0, c0) = 1.6 * .75 = 1.2; the others keep their similarity; midpoint = 1.2 / 2 = .6; c = 10
+    want = np.array([[_sig(6), _sig(-1), _sig(-6)], [_sig(-6), _sig(-1), _sig(6)]])
+    assert S == pytest.approx(want)
+    assert info["network_pairs"] == 2 and info["clusters"] == 2 and info["pairs_adjusted"] == 2
+    assert info["qc_min"] == pytest.approx(0.6) and info["qc_max"] == pytest.approx(0.6)
+
+
+def test_similarity_adjusted_raises_a_non_proximal_pair_inside_a_cluster_and_only_that():
+    from dig.eval.r1 import similarity_adjusted
+    # Two separate blocks of 2 diseases x 2 drugs. In each, three pairs are proximal (p = 1) and the fourth
+    # (d1, c1) and (d3, c3) is not an edge (p = 1.5, z = 0) but lies inside the block's cluster. Across blocks p = 2.
+    p = np.full((4, 4), 2.0)
+    z = np.zeros((4, 4))
+    for o in (0, 2):
+        p[o:o + 2, o:o + 2] = [[1.0, 1.0], [1.0, 1.5]]
+        z[o:o + 2, o:o + 2] = [[-2.0, -2.0], [-2.0, 0.0]]
+    S, info = similarity_adjusted(p, z)
+    # similarity: .5 on the edges, .25 on the inside non-edge, 0 across. Per cluster W_in = 1.5, W_out = 0, P = 4 / 8:
+    # QC = .75. adjusted: .875 on the edges, .4375 inside (raised from .25), 0 across (unchanged). midpoint .4375
+    assert info["network_pairs"] == 6 and info["clusters"] == 2 and info["pairs_adjusted"] == 8
+    block = np.array([[_sig(4.375), _sig(4.375)], [_sig(4.375), _sig(0.0)]])
+    want = np.full((4, 4), _sig(-4.375))
+    want[0:2, 0:2] = want[2:4, 2:4] = block
+    assert S == pytest.approx(want)
+
+
+def test_similarity_adjusted_without_proximal_pairs_is_the_plain_similarity_and_missing_scores_zero():
+    from dig.eval.r1 import similarity_adjusted
+    p = np.array([[1.0, 3.0, np.inf, 4.0]])
+    S, info = similarity_adjusted(p, np.zeros((1, 4)))
+    # similarity .75, .25, -, 0; midpoint .375
+    assert S[0] == pytest.approx([_sig(3.75), _sig(-1.25), 0.0, _sig(-3.75)]) and info["network_pairs"] == 0
+    assert np.all(np.diff(S[0][[3, 1, 0]]) > 0)                         # closer is always higher
+    S, info = similarity_adjusted(np.full((2, 2), np.inf), np.zeros((2, 2)))
+    assert not S.any() and "note" in info
+    # ranking within a disease is unchanged by the sigmoid: same order as -p when nothing is adjusted
+    rng = np.random.default_rng(0)
+    p = rng.integers(1, 6, size=(3, 8)).astype(float)
+    S, _ = similarity_adjusted(p, np.zeros((3, 8)))
+    for i in range(3):
+        assert np.array_equal(np.argsort(-S[i], kind="stable"), np.argsort(p[i], kind="stable"))
+
+
+def test_studied_strata_declares_ahead_only_on_enough_diseases_and_flags_a_missing_reference():
+    from dig.eval.r1 import MIN_AHEAD, studied_strata
+    spl, pop = _studied_toy()
+    n = MIN_AHEAD
+    ds = [f"D{i}" for i in range(n)]
+    spl.diseases, spl.seeds = ds, {d: np.array([0]) for d in ds}
+    spl.test, spl.exclude, spl.folds = {d: {0, 5} for d in ds}, {d: set() for d in ds}, {d: "f" for d in ds}
+    oracle = np.zeros(20)
+    oracle[[0, 5]] = 1.0
+    P, O = np.tile(pop, (n, 1)), np.tile(oracle, (n, 1))
+    r = studied_strata(spl, {"popularity": P, "oracle": O})
+    assert r["reference_run"] is True and r["min_diseases_ahead"] == n
+    assert r["scorers"]["oracle"]["few"]["vs_reference"] == {"diseases": n, "median_diff": 0.5, "ci": [0.5, 0.5], "ahead": True,
+                                                             "too_few_diseases": False}
+    r = studied_strata(spl, {"oracle": O})
+    assert r["reference_run"] is False and "vs_reference" not in r["scorers"]["oracle"]["few"]
+
+
+def test_similarity_adjusted_network_without_weight_does_not_crash():
+    from dig.eval.r1 import similarity_adjusted
+    # the only proximal pair sits at the largest distance: its similarity, the edge weight, is 0
+    S, info = similarity_adjusted(np.array([[4.0, 2.0], [2.0, 1.0]]), np.array([[-3.0, 0.0], [0.0, 0.0]]))
+    assert info["network_pairs"] == 1 and info["clusters"] == 0 and "zero total weight" in info["note"]
+    assert S == pytest.approx(np.array([[_sig(-3.75), _sig(1.25)], [_sig(1.25), _sig(3.75)]]))     # plain similarity, midpoint .375
+    # a z stored as float32 at the threshold still counts as proximal
+    _, info = similarity_adjusted(np.array([[1.0, 2.0]]), np.array([[np.float32(-1.65), 0.0]], dtype=np.float32))
+    assert info["network_pairs"] == 1
+
+
+def test_similarity_adjusted_scorer_un_negates_the_cached_proximity_scores(monkeypatch):
+    from dig.eval import registry
+    from dig.eval.methods import SimilarityAdjustedProximity
+    from dig.eval.r1 import similarity_adjusted
+    p = np.array([[1.0, 2.0, 4.0], [4.0, 2.0, 1.0]])
+    z = np.array([[-3.0, -1.0, 0.0], [0.0, -1.0, -3.0]])
+    stored = {"proximity_closest": -p, "proximity_z": -z}               # the harness stores "higher is better"
+    monkeypatch.setattr(registry, "cached_score", lambda scorer, split: stored[scorer.name].astype(np.float32))
+    spl = Split(name="toy", task="drug", candidates=list("abc"), diseases=["D0", "D1"], seeds={}, test={}, exclude={},
+                folds={}, fold_train={})
+    sc = SimilarityAdjustedProximity()
+    S = sc.score(spl)
+    assert S == pytest.approx(similarity_adjusted(p, z)[0], abs=1e-6)
+    assert S[0].argmax() == 0 and S[1].argmax() == 2                    # the closest, significant drug ranks first
+    assert sc.meta["toy"]["network_pairs"] == 2                         # the two pairs at z = -3, not the ones at z = 0
+
+
+def test_similarity_adjusted_report_section_is_generated_from_the_numbers():
+    from dig.eval.report import similarity_adjusted as section
+    m = {"pairs": 12000, "network_pairs": 800, "clusters": 9, "pairs_adjusted": 2400, "largest_cluster": 310,
+         "qc_min": 0.41, "qc_max": 0.93, "z_max": -1.65, "c": 10.0}
+    md = section({"similarity_adjusted": m})
+    assert "Of 12,000 scored" in md and "800 are proximal (z <= -1.65) and form 9 clusters" in md
+    assert "0.41 to 0.93" in md and "2,400 pairs" in md and "not a reproduction" in md
+    assert "ranks exactly like closest proximity" in section({"similarity_adjusted": {"pairs": 5, "network_pairs": 0, "z_max": -1.65}})
+
+
+def _studied_toy():
+    # 20 drugs. Training labels: 0-4 have one each ("few"), 5-9 have three each ("many"), 10-19 none.
+    train = {f"o{j}": set(range(10)) if j == 0 else set(range(5, 10)) for j in range(3)}
+    spl = Split(name="toy", task="drug", candidates=[f"c{i}" for i in range(20)], diseases=["D"], seeds={"D": np.array([0])},
+                test={"D": {0, 5}}, exclude={"D": set()}, folds={"D": "f"}, fold_train={"f": train})
+    pop = np.array([1.0] * 5 + [3.0] * 5 + [0.0] * 10)
+    return spl, pop
+
+
+def test_studied_groups_cut_at_the_median_with_ties_to_few():
+    from dig.eval.r1 import studied_groups
+    lab, cut = studied_groups(np.array([0, 1, 1, 2, 5, 9, 0]))
+    assert cut == 2.0 and lab.tolist() == ["", "few", "few", "few", "many", "many", ""]
+    lab, cut = studied_groups(np.array([3, 3, 0]))                      # all the same: nobody is "many"
+    assert cut == 3.0 and lab.tolist() == ["few", "few", ""]
+    assert studied_groups(np.zeros(4))[1] is None
+
+
+def test_studied_strata_known_answer():
+    from dig.eval.r1 import studied_strata
+    spl, pop = _studied_toy()
+    oracle = np.zeros(20)
+    oracle[[0, 5]] = 1.0
+    worst = -oracle
+    r = studied_strata(spl, {"popularity": pop[None, :], "oracle": oracle[None, :], "worst": worst[None, :]})
+    assert r["cut_by_fold"] == {"f": 2.0} and r["candidates_by_fold"] == {"f": {"few": 5, "many": 5}} and r["frozen_at_split"] is True
+    sc = r["scorers"]
+    # inside a group every candidate has the same popularity, so popularity is at chance there
+    assert sc["popularity"]["few"]["median_auroc"] == pytest.approx(0.5) and "vs_reference" not in sc["popularity"]["few"]
+    for g in ("few", "many"):
+        assert sc["oracle"][g]["median_auroc"] == 1.0 and sc["worst"][g]["median_auroc"] == 0.0
+        # one disease: the difference is reported, but nothing is declared "ahead" on fewer than MIN_AHEAD diseases
+        assert sc["oracle"][g]["vs_reference"] == {"diseases": 1, "median_diff": 0.5, "ci": [0.5, 0.5], "ahead": False,
+                                                   "too_few_diseases": True}
+        assert sc["worst"][g]["vs_reference"]["median_diff"] == -0.5 and sc["worst"][g]["vs_reference"]["ahead"] is False
+
+
+def test_studied_strata_skips_a_group_without_a_positive_and_respects_exclusions():
+    from dig.eval.r1 import studied_strata
+    spl, pop = _studied_toy()
+    spl.test = {"D": {0}}                                               # no positive among the well-studied
+    r = studied_strata(spl, {"popularity": pop[None, :]})["scorers"]["popularity"]
+    assert r["many"] == {"diseases": 0} and r["few"]["diseases"] == 1
+    spl.exclude = {"D": {1, 2}}                                         # 3 ranked candidates left in "few": below MIN_STRATUM
+    assert studied_strata(spl, {"popularity": pop[None, :]})["scorers"]["popularity"]["few"] == {"diseases": 0}
+
+
+def test_level_strata_groups_by_level_and_counts_candidates_without_one():
+    from dig.eval.r1 import level_strata
+    spl, pop = _studied_toy()
+    levels = {f"c{i}": "Tdark" for i in range(6)} | {f"c{i}": "Tclin" for i in range(6, 12)} | {"c12": "nonsense"}
+    spl.test = {"D": {0, 6}}
+    s = np.zeros(20)
+    s[0] = 1.0                                                          # right among Tdark, blind among Tclin
+    r = level_strata(spl, {"popularity": pop[None, :], "m": s[None, :]}, levels)
+    assert r["candidates"] == {"Tdark": 6, "Tbio": 0, "Tchem": 0, "Tclin": 6} and r["candidates_without_level"] == 8
+    assert r["leaky_on_time_split"] is True
+    assert r["scorers"]["m"]["Tdark"]["median_auroc"] == 1.0 and r["scorers"]["m"]["Tclin"]["median_auroc"] == pytest.approx(0.5)
+    assert r["scorers"]["m"]["Tbio"] == {"diseases": 0}
+    # popularity among Tdark: candidate 0 (1 label) against 1-4 (1 label, tie) and 5 (3 labels, above) -> (0.5*4 + 0)/5
+    assert r["scorers"]["popularity"]["Tdark"]["median_auroc"] == pytest.approx(0.4)
+    assert r["scorers"]["m"]["Tdark"]["vs_reference"]["median_diff"] == pytest.approx(0.6)
+
+
+def test_studied_report_section_is_generated_from_the_numbers():
+    from dig.eval.report import studied
+    cell = {"diseases": 7, "median_auroc": 0.61, "ci": [0.55, 0.7]}
+    s = {"task": "gene",
+         "studied": {"measure": "training labels", "rule": "median cut", "reference": "popularity", "min_stratum": 5,
+                     "scorers": {"popularity": {"few": cell, "many": {"diseases": 0}},
+                                 "m": {"few": cell | {"vs_reference": {"diseases": 6, "median_diff": 0.04, "ci": [0.01, 0.08], "ahead": True}},
+                                       "many": cell | {"vs_reference": {"diseases": 7, "median_diff": -0.02, "ci": [-0.05, 0.01], "ahead": False}}}}},
+         "development_level": {"status": "not run", "reason": "table missing"}}
+    md = studied(s)
+    assert "among the little-studied (few), on at least 1 diseases: m." in md
+    assert "| m | few | 7 | 0.610 0.550–0.700 | +0.040 [+0.010, +0.080] over 6 | yes |" in md
+    assert "| m | many | 7 | 0.610 0.550–0.700 | -0.020 [-0.050, +0.010] over 7 | no |" in md
+    assert "| popularity | many | 0 | – | – | – |" in md and "not run (table missing)" in md
+    s["studied"]["scorers"]["m"]["few"]["vs_reference"]["ahead"] = False
+    assert "diseases: none." in studied(s)
+    s["studied"]["scorers"]["m"]["few"]["vs_reference"] |= {"too_few_diseases": True}
+    assert "over 6 | too few diseases |" in studied(s)
+    assert "popularity was not among the scorers of this run" in studied({**s, "studied": s["studied"] | {"reference_run": False}})
+    s["development_level"] = {"reference": "popularity", "leaky_on_time_split": True, "candidates_without_level": 3,
+                              "candidates": {"Tdark": 10, "Tclin": 1200}, "scorers": {"m": {"Tdark": cell, "Tclin": {"diseases": 0}}}}
+    md = studied(s)
+    assert "Tdark: 10, Tclin: 1,200; 3 candidates have no level" in md and "not as a prospective test" in md
+    assert "| m | Tdark | 7 | 0.610 0.550–0.700 | – | – |" in md
 
 
 def test_connected_share_known_answer():
@@ -208,6 +415,8 @@ def test_novelty_report_section_is_generated_from_the_numbers():
                           "share_mostly_connected": 0.7, "share_fully_connected": 0.2}}
     md = novelty(s)
     assert "| m | 4 | 0.610" in md and "| yes | 0 | – |" in md and "7 (70%)" in md and "2 (20%)" in md
+    s["novelty"]["m"] |= {"above_chance_on_new": False, "too_few_diseases_on_new": True}
+    assert "| too few diseases | 0 | – |" in novelty(s)
 
 
 def test_multiplex_rwr_two_identical_layers_analytic():

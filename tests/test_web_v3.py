@@ -62,6 +62,25 @@ def test_benchmark_payload_verdicts():
     assert out["title"] == "Zero-shot diseases"
     assert [r["verdict"] for r in out["rows"]] == ["baseline", "beats", "worse", "same"]
     assert out["rows"][2]["about"] == "about b" and out["rows"][2]["coverage"] == 0.4 and out["rows"][0]["median"] == 0.612
+    assert all("new" not in r and "few" not in r for r in out["rows"]) and "connectivity" not in out      # an older benchmark file
+    s = bench["splits"]["zero_shot_disease"]
+    s["novelty"] = {"popularity": {"new": {"diseases": 40, "median_auroc": 0.5, "ci": [0.5, 0.5]}, "above_chance_on_new": False},
+                    "a": {"new": {"diseases": 38, "median_auroc": 0.61234, "ci": [0.55, 0.66]}, "above_chance_on_new": True},
+                    "b@huri": {"new": {"diseases": 3, "median_auroc": 0.9, "ci": [0.8, 1.0]}, "above_chance_on_new": False,
+                               "too_few_diseases_on_new": True},
+                    "c": {"new": {"diseases": 0}, "above_chance_on_new": False}}
+    s["studied"] = {"min_diseases_ahead": 10, "scorers": {
+        "a": {"few": {"diseases": 30, "vs_reference": {"diseases": 30, "median_diff": 0.0412, "ci": [0.01, 0.07], "ahead": True, "too_few_diseases": False}}},
+        "b@huri": {"few": {"diseases": 4, "vs_reference": {"diseases": 4, "median_diff": 0.2, "ci": [0.1, 0.3], "ahead": False, "too_few_diseases": True}}},
+        "c": {"few": {"diseases": 0}}, "popularity": {"few": {"diseases": 30}}}}
+    s["connectivity"] = {"sets": 3, "mostly_connected": 2, "fully_connected": 1, "share_mostly_connected": 2 / 3, "share_fully_connected": 1 / 3}
+    out = W.benchmark_payload(bench)["splits"][0]
+    by = {r["scorer"]: r for r in out["rows"]}
+    assert by["a"]["new"] == [38, 0.612, 0.55, 0.66, "above"] and by["popularity"]["new"] == [40, 0.5, 0.5, 0.5, "not_above"]
+    assert by["b@huri"]["new"] == [3, 0.9, 0.8, 1.0, "too_few"] and "new" not in by["c"]
+    assert by["a"]["few"] == [30, 0.041, 0.01, 0.07, "ahead"] and by["b@huri"]["few"][4] == "too_few"
+    assert "few" not in by["c"] and "few" not in by["popularity"]
+    assert out["connectivity"] == {"sets": 3, "mostly": 2, "fully": 1} and out["minAhead"] == 10
 
 
 def test_canonical_uniprot_keeps_only_one_to_one():
@@ -188,3 +207,56 @@ def test_novelty_payload_is_an_allow_list_and_drops_an_empty_level_column():
     assert out["meta"] == {"hasTdl": False, "hypotheses": 2, "medPct": 0.412, "allAboveMedian": 0, "withTargetPapers": 1}
     with_tdl = W.novelty_payload(df.with_columns(pl.Series("tdl_counts", [[0, 0, 0, 2], None], dtype=pl.List(pl.Int64))), {})
     assert with_tdl["cols"][-1] == "tdl" and with_tdl["rows"][0][-1] == [0, 0, 0, 2] and with_tdl["meta"] == {"hasTdl": True}
+
+
+def test_enrichment_payload_orders_caps_and_reindexes_links():
+    """Three enriched pathways, cap of two: the two strongest are drawn, the link to the third is dropped, the
+    kept link points at the right node positions, and the total still says three."""
+    rows = [{"pathway": "R:3", "name": "third", "size": 20, "overlap": 3, "expected": 0.5, "q": 0.04, "cluster": 1, "genes": ["g9"]},
+            {"pathway": "R:1", "name": "first", "size": 10, "overlap": 8, "expected": 0.8, "q": 1.234e-9, "cluster": 0,
+             "genes": ["g1", "g2"], "gene_names": ["AAA", "BBB"]},
+            {"pathway": "R:2", "name": None, "size": 12, "overlap": 5, "expected": 0.96, "q": 0.001, "cluster": 0, "genes": ["g1"]}]
+    links = [{"a": "R:1", "b": "R:2", "coef": 0.6666, "shared": 4}, {"a": "R:2", "b": "R:3", "coef": 0.5, "shared": 3}]
+    p = W.enrichment_payload(rows, links, {"genes_in_universe": 30, "clusters": 2}, {"q_max": 0.05}, top=2)
+    assert p["pathways"] == 3 and p["genes"] == 30 and p["groups"] == 2 and p["rules"] == {"q_max": 0.05}
+    assert p["nodes"] == [["R:1", "first", 10, 8, 0.8, 1.2e-9, 0, ["AAA", "BBB"]], ["R:2", "R:2", 12, 5, 0.96, 0.001, 0, ["g1"]]]
+    assert p["links"] == [[0, 1, 0.67]]
+
+
+def test_enrichment_q_is_never_rounded_up_to_the_threshold_or_down_to_zero():
+    from dig.web_v3 import _q
+    assert _q(0.0123, 0.05) == 0.012 and _q(0.0296, 0.05) == 0.03 and _q(1.96e-7, 0.05) == 2e-07      # to nearest
+    assert _q(0.0496, 0.05) == 0.0496 and _q(0.04999, 0.05) == 0.04999                              # not shown as 0.05
+    assert _q(0.0496) == 0.05 and _q(0.05, 0.05) == 0.05
+    assert _q(0.0) > 0 and _q(1e-320) > 0
+
+
+def test_enrichment_payload_for_a_tested_disease_with_nothing_enriched():
+    from dig.web_v3 import enrichment_payload
+    p = enrichment_payload([], [], {"genes_in_universe": 12, "pathways": 0, "clusters": 0}, {"q_max": 0.05})
+    assert p == {"rules": {"q_max": 0.05}, "genes": 12, "pathways": 0, "groups": 0, "nodes": [], "links": []}
+
+
+def test_enrichment_report_sentence_follows_the_sign_and_size_of_the_correlation():
+    from dig.v3.index import enrichment_attention
+    assert "could not be compared" in enrichment_attention(None)
+    assert "+0.71" in enrichment_attention(0.71) and "get more enriched pathways" in enrichment_attention(0.71)
+    assert "tend to get more" in enrichment_attention(0.4)
+    assert "does not follow" in enrichment_attention(0.05) and "does not follow" in enrichment_attention(-0.2)
+    neg = enrichment_attention(-0.87)
+    assert "-0.87" in neg and "fewer enriched pathways" in neg and "get more enriched" not in neg
+    assert all("whatever its biology" not in enrichment_attention(r) for r in (0.9, 0.4, 0.0, -0.9))
+
+
+def test_module_rows_copies_the_table_in_a_fixed_order_and_never_rounds_fdr_to_zero():
+    from dig.web_v3 import module_rows
+    df = pl.DataFrame({"network": ["huri", "string", "string", "other"], "null": ["degree", "degree+literature", "degree", "degree"],
+                       "disease": ["D1", "D1", "D1", "D1"], "n_genes": [50, 90, 90, 9], "lcc": [4, 30, 30, 1],
+                       "z": [0.4567, 3.5788, 6.2136, 1.0], "p_empirical": [0.3, 0.005, 0.005, 0.5], "p": [0.3, 1e-4, 1e-10, 0.5],
+                       "fdr": [0.4784, 0.000402, 6.8959e-10, 0.5]})
+    assert module_rows(df) == {"D1": [["string", "degree", 90, 30, 6.21, 6.9e-10], ["string", "degree+literature", 90, 30, 3.58, 0.000402],
+                                      ["huri", "degree", 50, 4, 0.46, 0.478]]}
+    z = module_rows(df.with_columns(pl.lit(0.0).alias("fdr")))["D1"][0][5]
+    assert z > 0
+    # 0.04996 would round to 0.05 and stop being "below 0.05": it is kept as it is
+    assert module_rows(df.with_columns(pl.lit(0.04996).alias("fdr")))["D1"][0][5] == 0.04996

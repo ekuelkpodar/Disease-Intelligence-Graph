@@ -364,3 +364,56 @@ An independent review of this pass's analysis code (2026-12-31) found no wrong m
 report's "which layers it follows" table mostly reflected layer density (now shown with its ceiling), that one value
 in the JSON had been written outside the module (now computed by `same_fused`), and several tests that would have
 passed on broken code (added). Not re-verified by that review: the fused and diffused AUROCs themselves.
+
+### R9 item 2, pathway enrichment map (2026-12-31, second pass)
+
+Status: **fixture-tested**. `dig/v3/enrichment_map.py` (7 known-answer tests), the export `enrichment()` in
+`dig/web_v3.py` (1 test), the panel `web/src/components/EnrichmentMap.tsx` (`web/e2e/enrichment.spec.ts`, 4 tests on a
+synthetic fixture). Never run on real data: it needs `data/graph`. Next commands on the data machine:
+`make v3-enrichment-map`, read `reports/v3/enrichment_map.md` (above all the rank correlation between enriched
+pathways and gene count), then `make web`. The R5 licence pages were tried again through a second route and are
+still unreachable from the cloud session.
+
+### R9 item 1, worked examples (2026-12-31, second pass)
+
+Status: **fixture-tested**, and opened once against the live data (read-only, cloud container) for asthma and COPD:
+no page error, and the two diseases show the two module outcomes (asthma: largest connected group 90 of 387 genes,
+z 6.2, FDR 0.002; COPD: 11 of 237, z 0.6, FDR 0.325; both read from the live disease files, built 2026-12-03).
+`web/src/components/Walkthrough.tsx`, `web/src/lib/walkthrough.ts`, `web/e2e/walkthrough.spec.ts` (4 tests). The
+pathway step says "missing file" until `make v3-enrichment-map` and `make web` run. Not deployed; no perf measurement
+(two entries added to `web/scripts/perf.mjs`, unmeasured).
+
+### R1 item 3 and review fixes (2026-12-31, second pass)
+
+- R1 item 3 (results by how studied a candidate is): **implemented, synthetic tests only** (5 tests in
+  `tests/test_eval.py`). No benchmark has run with it.
+- An independent review of the pathway map and the walk-through found four defects, all fixed with tests: the report
+  sentence about gene count ignored the sign of the correlation; a tested disease with nothing enriched was shown as
+  a missing file; a kept q could be displayed as equal to its threshold; the chart's export file was named after a
+  pathway. The walk-through now also says that steps 2 and 3 use a different gene set from step 1.
+- R1 item 1 (similarity-adjusted proximity): **implemented, synthetic tests only** (3 known-answer tests on the
+  function, 1 on the report section). The scorer class has never run.
+- With this build and the live data (read-only), the 64 data-backed browser specs pass.
+- A second independent review, of the benchmark additions, found three defects, fixed with tests: a crash when
+  every proximal pair sits at the largest distance; "ahead of popularity" declared on a single disease (now needs
+  10); a run without popularity reported as "none ahead".
+
+### Third pass (2026-12-31, to 07:00 Eastern)
+
+- The benchmark's end-to-end synthetic run now asserts the new outputs (`studied`, `development_level`, `pair_level`)
+  in both the JSON and the markdown.
+- Walk-through step 2 shows the module test per network: **fixture-tested**; the export function is tested and was
+  read once on the committed table (1,116 diseases have rows). Needs `make web` for the real files.
+- Methods page: columns and sentences for the R1 results (new candidates, little-studied candidates, connected gene
+  sets). **Fixture-tested** with synthetic values injected in the test; they stay hidden until a benchmark run carries
+  the fields.
+- Pathway enrichment map: `run()` now has an end-to-end known-answer test on a toy graph. Still **never run on real
+  data**.
+- An independent review of this pass found three wording defects in the new app text (a "too few diseases" case read
+  as a negative finding, a leaky scorer labelled "above chance", an FDR printed as 0.050 beside "yes"); all fixed with
+  tests.
+- Checks at the end of the pass: 576 Python tests, 279 fixture browser tests, and the 64 data-backed browser tests
+  against the live data (read-only).
+- `reports/web_performance_live_data.json` regenerated for this branch (one run, cloud container, live data read-only):
+  first timing of the walk-through view (`disease-walkthrough` in the file, under the budget). The pathway map has no
+  file in the live bundle, so it has no timing. Still not a data-machine measurement.

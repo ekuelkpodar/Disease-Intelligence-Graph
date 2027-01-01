@@ -351,6 +351,16 @@ def test_run_writes_into_an_isolated_directory_and_leaves_the_committed_report_a
     md = (tmp_path / "env" / "benchmark.md").read_text()
     assert "## Leakage audit" in md and "Paired differences with permutation tests" in md and "## Kinds of evaluation" in md
     assert "Prospective claims." in md and "family bootstrap" in md
+    # the roadmap additions run inside the loop and reach both files
+    sp_ = saved["splits"]["toy_m2"]
+    assert sp_["studied"]["reference_run"] is True and set(sp_["studied"]["scorers"]) == {s.name for s in scorers}
+    assert sp_["studied"]["cut_by_fold"] == {"all": 10.0} and sp_["studied"]["candidates_by_fold"] == {"all": {"few": 2, "many": 1}}
+    # the positive (column 0) has no training label, so no disease has a positive among the studied candidates
+    assert all(c == {"diseases": 0} for r in sp_["studied"]["scorers"].values() for c in r.values())
+    assert sp_["development_level"] == {"status": "not run", "reason": "drug task: candidates are drugs"}
+    assert "pooled" in json.dumps(sp_["pair_level"]) and "similarity_adjusted" not in sp_
+    assert "Little-studied versus well-studied drugs" in md and "By target development level: not run (drug task" in md
+    assert "| good | few | 0 | – | – | – |" in md
     monkeypatch.delenv(B.OUT_ENV)
     assert B.run(out=tmp_path / "arg")["output_dir"] == str(tmp_path / "arg") and (tmp_path / "arg" / "benchmark.json").exists()
     assert digest() == before

@@ -80,3 +80,4 @@ A knowledge graph anchored on the MONDO Disease Ontology: **231,968 nodes** (134
 - Hypotheses with uncertainty and counter-evidence (`hypotheses.md`, Phase 5e): needs a run on a machine with the data.
 - Direction labels re-tested on a larger signed graph (`signed_r3.md`, Phase R3): needs a run on a machine with the data.
 - Specific metabolite-disease links from colocalisation (`metabolite_links.md`, Phase R4): needs a run on a machine with the data.
+- Pathway enrichment map per disease (`enrichment_map.md`, Phase R9): needs a run on a machine with the data.

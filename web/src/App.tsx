@@ -111,9 +111,20 @@ export default function App() {
       </main>
       {entityPage && <EvidenceLegend />}
       <PinTray />
-      <footer className="border-t border-line bg-panel/60 px-5 py-4 text-xs text-ink2">
-        Disease Intelligence Graph · a research tool, not for clinical decision-making · every number comes from the
-        build reports · <a className="link" href={href("methods")}>Methods, sources & licences</a>
+      <footer className="border-t border-line bg-panel/60 text-xs text-ink2">
+        <div className="mx-auto flex max-w-[80rem] flex-wrap items-start justify-between gap-x-10 gap-y-4 px-4 py-6 sm:px-5">
+          <div className="max-w-md">
+            <p className="text-sm font-semibold text-ink">Disease Intelligence Graph</p>
+            <p className="mt-1 leading-relaxed">A research tool, not for clinical decision-making. Every number comes from the build reports,
+              and every link keeps its source and evidence type.</p>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+            <a className="link" href={href("methods")}>Methods, sources &amp; licences</a>
+            <a className="link" href={href("hypotheses")}>Hypotheses</a>
+            <a className="link" href={href("tools")}>Tools</a>
+            <a className="link" href={href("intelligence")}>Intelligence</a>
+          </nav>
+        </div>
       </footer>
     </div>
   );

@@ -1,7 +1,8 @@
-import { Apple, BarChart3, FileSearch, FlaskConical, GitCompareArrows, HeartPulse, Map as MapIcon, Network, type LucideIcon } from "lucide-react";
+import { Apple, BarChart3, FileSearch, FlaskConical, GitCompareArrows, HeartPulse, Map as MapIcon, Network, Route, type LucideIcon } from "lucide-react";
 import { useEffect } from "react";
 import { ActionCard, TINTS } from "../components/ui";
 import { href, type Page } from "../lib/router";
+import { EXAMPLES } from "../lib/walkthrough";
 
 const ICONS: Partial<Record<Page, LucideIcon>> = { builder: FlaskConical, sandbox: Network, foods: Apple, attention: BarChart3, lifecourse: HeartPulse,
   compare: GitCompareArrows, map: MapIcon };
@@ -30,6 +31,9 @@ export default function Tools() {
         {TOOLS.map((t, i) => (
           <li key={t.page}><ActionCard to={href(t.page)} icon={ICONS[t.page] ?? FlaskConical} tint={TINTS[i % TINTS.length]} title={t.title} text={t.what} foot={t.how || undefined} /></li>
         ))}
+        <li><ActionCard to={href("disease", EXAMPLES[0].id, { tab: "walkthrough" })} icon={Route} tint={TINTS[(TOOLS.length + 1) % TINTS.length]}
+          title="Worked example: from genes to drugs" text={`Five steps for one disease, from its genes to drug hypotheses, each with its limits. Examples: ${EXAMPLES.map((e) => e.name).join(" and ")}.`}
+          foot="Every disease page has the same Walk-through tab" /></li>
         <li><ActionCard to="#/evidence" icon={FileSearch} tint={TINTS[TOOLS.length % TINTS.length]} title="Evidence records"
           text="For one claim at a time: the records behind it, how many independent studies they really are, where sources disagree and what was retracted."
           foot="Claim-level provenance · repeated citations counted once" /></li>

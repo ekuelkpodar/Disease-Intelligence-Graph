@@ -604,10 +604,12 @@ def pair_level(s: dict) -> str:
 
 def novelty(s: dict) -> str:
     """Roadmap R1: AUROC among candidates with no training label ("new") and with at least one ("known")."""
+    from .r1 import MIN_AHEAD
     cand = "genes" if s["task"] == "gene" else "drugs"
     intro = (f"**New versus known {cand}.** \"New\" {cand} have no training label in the disease's fold, so popularity "
              "cannot tell them apart and scores exactly 0.5 among them. A method counts as doing more than rediscovery "
-             "only if its interval on the new candidates is above 0.5.\n")
+             "only if its interval on the new candidates is above 0.5, on at least "
+             f"{MIN_AHEAD} diseases.\n")
     out = [intro,
            "| Scorer | New: diseases | New: median AUROC (95% CI) | Above chance on new? | Known: diseases | Known: median AUROC (95% CI) |",
            "|---|---|---|---|---|---|"]
@@ -616,7 +618,7 @@ def novelty(s: dict) -> str:
         return (str(x["diseases"]), f"{_f(x['median_auroc'])} {_ci(x['ci'])}") if x.get("diseases") else ("0", "–")
     for name, r in sorted(s["novelty"].items(), key=lambda kv: -(kv[1]["new"].get("median_auroc") or 0)):
         (n1, a1), (n2, a2) = cell(r["new"]), cell(r["known"])
-        out.append(f"| {name} | {n1} | {a1} | {'yes' if r['above_chance_on_new'] else 'no'} | {n2} | {a2} |")
+        out.append(f"| {name} | {n1} | {a1} | {'too few diseases' if r.get('too_few_diseases_on_new') else 'yes' if r['above_chance_on_new'] else 'no'} | {n2} | {a2} |")
     c = s.get("connectivity")
     if c and c.get("sets"):
         out.append(f"\nOf {c['sets']:,} evaluated disease gene sets, {c['mostly_connected']:,} "
@@ -624,6 +626,68 @@ def novelty(s: dict) -> str:
                    f"piece of the interactome and {c['fully_connected']:,} ({100 * c['share_fully_connected']:.0f}%) "
                    "are fully connected.")
     return "\n".join(out)
+
+
+def _group_table(res: dict, groups: tuple[str, ...], reference: str) -> list[str]:
+    """One row per scorer and group, sorted by scorer; `res` is the `scorers` block of a group analysis."""
+    out = [f"| Scorer | Group | Diseases | Median AUROC (95% CI) | Median difference against {reference} (95% CI) | Ahead of {reference}? |",
+           "|---|---|---|---|---|---|"]
+    for name in sorted(res):
+        for g in groups:
+            x = res[name].get(g, {"diseases": 0})
+            if not x.get("diseases"):
+                out.append(f"| {name} | {g} | 0 | – | – | – |")
+                continue
+            v = x.get("vs_reference")
+            diff = f"{v['median_diff']:+.3f} [{v['ci'][0]:+.3f}, {v['ci'][1]:+.3f}] over {v['diseases']}" if v else "–"
+            verdict = "–" if not v else "too few diseases" if v.get("too_few_diseases") else "yes" if v["ahead"] else "no"
+            out.append(f"| {name} | {g} | {x['diseases']} | {_f(x['median_auroc'])} {_ci(x['ci'])} | {diff} | {verdict} |")
+    return out
+
+
+def studied(s: dict) -> str:
+    """Roadmap R1 item 3: results among little-studied and well-studied candidates, and by development level."""
+    cand = "genes" if s["task"] == "gene" else "drugs"
+    b = s["studied"]
+    ref = b["reference"]
+    ahead = sorted(n for n, r in b["scorers"].items() if (r.get("few", {}).get("vs_reference") or {}).get("ahead"))
+    out = [(f"**Little-studied versus well-studied {cand}.** How studied a candidate is = {b['measure']}, counted in the "
+           f"training data only, so it is fixed at the split date. Rule: {b['rule']}. A method that is ahead of {ref} only "
+           f"among well-studied {cand} has not beaten popularity in any useful sense. "
+           + (f"Scorers whose interval is above {ref} among the little-studied (few), on at least "
+              f"{b.get('min_diseases_ahead', 1)} diseases: {', '.join(ahead) if ahead else 'none'}. "
+              if b.get("reference_run", True) else
+              f"{ref} was not among the scorers of this run, so no scorer could be compared with it here. ")
+           + "A group needs at least "
+           f"{b['min_stratum']} ranked candidates with a positive and a negative for a disease to count, so the groups "
+           "cover different diseases and their rows are not comparable with the main table.\n")]
+    out += _group_table(b["scorers"], ("few", "many"), ref)
+    d = s.get("development_level") or {}
+    if d.get("status") == "not run":
+        out.append(f"\nBy target development level: not run ({d['reason']}).")
+    elif d.get("scorers"):
+        c = d["candidates"]
+        out.append(f"\n**By target development level** (Pharos/TCRD; {', '.join(f'{k}: {v:,}' for k, v in c.items())}; "
+                   f"{d['candidates_without_level']:,} candidates have no level and are left out)."
+                   + (" The level table is today's, not the split date's: a gene can have moved up a level because of "
+                      "the very discovery being predicted, so read this table as description, not as a prospective test.\n"
+                      if d["leaky_on_time_split"] else "\n"))
+        out += _group_table(d["scorers"], tuple(c), d["reference"])
+    return "\n".join(out)
+
+
+def similarity_adjusted(s: dict) -> str:
+    """Roadmap R1: what the SAveRUNNER re-implementation built on this split."""
+    m = s["similarity_adjusted"]
+    if not m.get("network_pairs"):
+        return ("**Similarity-adjusted proximity.** No drug-disease pair reached z <= "
+                f"{m['z_max']}, so nothing was adjusted and the scorer ranks exactly like closest proximity.")
+    return (f"**Similarity-adjusted proximity.** Of {m['pairs']:,} scored drug-disease pairs, {m['network_pairs']:,} are "
+            f"proximal (z <= {m['z_max']}) and form {m['clusters']:,} clusters (largest: {m['largest_cluster']:,} drugs and "
+            f"diseases; quality score {m['qc_min']:.2f} to {m['qc_max']:.2f}). {m['pairs_adjusted']:,} pairs lie inside one "
+            "cluster and were raised. The method follows Fiscon et al. 2021 with the details the paper leaves open fixed "
+            "in `dig/eval/r1.py`, and it uses this harness's proximity z (drug targets randomised, 100 sets), not the "
+            "paper's (both sets, 1,000), so it is a re-implementation, not a reproduction.")
 
 
 def evidence_2021(s: dict) -> str:
@@ -685,6 +749,10 @@ def render(b: dict) -> str:
             parts.append(phase5(s) + "\n")
         if s.get("novelty"):
             parts.append(novelty(s) + "\n")
+        if s.get("similarity_adjusted"):
+            parts.append(similarity_adjusted(s) + "\n")
+        if s.get("studied"):
+            parts.append(studied(s) + "\n")
         if s.get("pair_level"):
             parts.append(pair_level(s) + "\n")
         if s.get("evidence_2021"):

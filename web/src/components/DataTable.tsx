@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-table";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { downloadCsv } from "../lib/csv";
+import { Download } from "lucide-react";
 import { fmt } from "../lib/style";
 
 export interface CsvSpec<T> { name: string; header: string[]; row: (r: T) => unknown[] }
@@ -44,11 +45,11 @@ export function DataTable<T>({ data, columns, csv, placeholder = "Filter rows", 
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
         <input value={filter} onChange={(e) => { setFilter(e.target.value); table.setPageIndex(0); }}
           placeholder={placeholder} aria-label={`${placeholder} (${caption})`}
-          className="min-w-40 flex-1 rounded border border-line px-2 py-1 text-sm" />
+          className="field min-w-40 flex-1 px-2.5 py-1.5 text-sm" />
         {toolbar}
         <span className="text-xs text-ink2">{fmt(rows.length)} of {fmt(data.length)}</span>
         {exportCsv && <button type="button" onClick={exportCsv}
-          className="rounded border border-line px-2 py-1 text-xs text-ink2 hover:border-accent hover:text-accent">CSV</button>}
+          className="btn px-2.5 py-1.5 text-xs" title="Download the filtered rows as CSV"><Download size={13} aria-hidden />CSV</button>}
       </div>
       {wide && <p data-testid="table-scroll-hint" className="border-b border-line bg-panel px-3 py-1 text-xs text-ink2">This table is wider than the screen: scroll it sideways for more columns →</p>}
       <div ref={scroller} className="overflow-x-auto" tabIndex={wide ? 0 : undefined} role={wide ? "group" : undefined} aria-label={wide ? `${caption}; scrolls sideways` : undefined}>
@@ -60,7 +61,7 @@ export function DataTable<T>({ data, columns, csv, placeholder = "Filter rows", 
                 {hg.headers.map((h) => {
                   const s = h.column.getIsSorted();
                   return (
-                    <th key={h.id} scope="col" className="px-3 py-1.5 font-medium"
+                    <th key={h.id} scope="col" className="whitespace-nowrap px-3 py-2 font-medium"
                       aria-sort={s === "asc" ? "ascending" : s === "desc" ? "descending" : "none"}>
                       {h.column.getCanSort() ? (
                         <button type="button" onClick={h.column.getToggleSortingHandler()} className="tap inline-flex items-center gap-1 hover:text-ink">
@@ -76,8 +77,8 @@ export function DataTable<T>({ data, columns, csv, placeholder = "Filter rows", 
           </thead>
           <tbody className="tabular">
             {table.getRowModel().rows.map((r) => (
-              <tr key={r.id} className="border-t border-line align-top hover:bg-panel/60">
-                {r.getVisibleCells().map((c) => <td key={c.id} className="px-3 py-1.5">{flexRender(c.column.columnDef.cell, c.getContext())}</td>)}
+              <tr key={r.id} className="border-t border-line align-top transition-colors hover:bg-accent/5">
+                {r.getVisibleCells().map((c) => <td key={c.id} className="px-3 py-2">{flexRender(c.column.columnDef.cell, c.getContext())}</td>)}
               </tr>
             ))}
           </tbody>
@@ -85,11 +86,11 @@ export function DataTable<T>({ data, columns, csv, placeholder = "Filter rows", 
         {!rows.length && <p className="p-4 text-sm text-ink2">{empty}</p>}
       </div>
       {table.getPageCount() > 1 && (
-        <nav aria-label={`${caption} pages`} className="flex items-center justify-end gap-2 border-t border-line px-3 py-1.5 text-xs">
-          <button type="button" className="rounded border border-line px-2 py-0.5 disabled:opacity-40"
+        <nav aria-label={`${caption} pages`} className="flex items-center justify-end gap-2 border-t border-line px-3 py-2 text-xs">
+          <button type="button" className="btn px-2.5 py-1"
             onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>Previous</button>
           <span className="text-ink2">Page {pg.pageIndex + 1} of {table.getPageCount()}</span>
-          <button type="button" className="rounded border border-line px-2 py-0.5 disabled:opacity-40"
+          <button type="button" className="btn px-2.5 py-1"
             onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>Next</button>
         </nav>
       )}

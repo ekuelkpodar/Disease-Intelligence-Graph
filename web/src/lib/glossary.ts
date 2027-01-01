@@ -82,6 +82,12 @@ export const GLOSSARY: Record<string, Term> = {
     formula: "iteratively add the gene with the smallest hypergeometric p-value for links to the current module",
     ref: "Ghiassian SD et al., PLoS Comput Biol 11:e1004120 (2015)",
   },
+  pathwayEnrichment: {
+    term: "Enriched pathway",
+    plain: () => "A pathway that holds more of this disease's curated and GWAS genes than a random draw of the same number of annotated genes would. q is that chance after correcting for every pathway tested for the disease. It shows where the known genes fall, and well-studied genes have more pathway annotations.",
+    formula: "one-sided hypergeometric test per Reactome pathway among genes with any pathway; Benjamini-Hochberg q within the disease; pathways linked when the overlap coefficient of their gene sets is at least 0.5",
+    ref: "Layout idea: Merico D et al., PLoS One 5:e13984 (2010), doi:10.1371/journal.pone.0013984; pathways: Reactome. The link threshold is this project's choice.",
+  },
   linkScore: {
     term: "Link-prediction score",
     plain: (v) => `${v === undefined ? "A" : `Score ${f(v, 2)}:`} logistic-regression probability that a gene–disease link exists, from node2vec graph embeddings. A hypothesis only.`,

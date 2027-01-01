@@ -31,7 +31,7 @@ export default function Compare() {
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Compare</h1>
         <p className="mt-1 max-w-3xl text-sm text-ink2">Pick 2–4 diseases (or 2–4 drugs). Diseases are compared by how their gene modules sit in the protein
-          network (<Metric k="sab">network separation</Metric>), and by the genes, drugs, symptoms and tissues they share.</p>
+          network <span className="whitespace-nowrap">(<Metric k="sab">network separation</Metric>)</span>, and by the genes, drugs, symptoms and tissues they share.</p>
       </header>
       <div className="flex flex-wrap items-center gap-2">
         {ids.map((id, i) => {
@@ -146,7 +146,7 @@ function SharedList({ title, ds, items, empty = "Nothing shared." }: { title: st
   return (
     <div className="border-t border-line px-4 py-3">
       {title && <div className="mb-1 text-xs font-medium text-ink2">{title} ({shared.length})</div>}
-      {shared.length ? <ul className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto text-xs">
+      {shared.length ? <ul className="quiet-links flex max-h-64 flex-wrap gap-1.5 overflow-y-auto text-xs">
         {shared.map(([id, e]) => (
           <li key={id} className="inline-flex items-center gap-1 rounded border border-line px-1.5 py-0.5"
             title={`in ${e.in.map((i) => ds[i].name).join(", ")}`}>

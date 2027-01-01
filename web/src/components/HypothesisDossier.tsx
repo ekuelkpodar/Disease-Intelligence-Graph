@@ -15,7 +15,7 @@ export function DossierButton({ drug, disease, label }: { drug: string; disease:
   return (
     <button type="button" aria-haspopup="dialog" aria-label={`Dossier: ${label}`} data-testid="dossier-button"
       onClick={() => setParams({ dossier: dossierKey(drug, disease) })}
-      className="tap rounded border border-line px-2 py-0.5 text-xs hover:border-accent hover:text-accent">Dossier</button>
+      className="tap btn px-2 py-1 text-xs">Dossier</button>
   );
 }
 

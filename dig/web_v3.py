@@ -170,6 +170,8 @@ def benchmark_payload(bench: dict, describe: dict[str, str] | None = None) -> di
     splits = []
     for k, s in bench["splits"].items():
         rows = []
+        nov = s.get("novelty") or {}
+        few = ((s.get("studied") or {}).get("scorers")) or {}
         for r in s["leaderboard"]:
             ci = r.get("delta_vs_popularity_ci")
             verdict = "baseline" if ci is None else "beats" if ci[0] > 0 else "worse" if ci[1] < 0 else "same"
@@ -179,8 +181,23 @@ def benchmark_payload(bench: dict, describe: dict[str, str] | None = None) -> di
                          "share": _r(r.get("beats_popularity_share"), 2), "coverage": _r(r.get("mean_coverage", 1), 2),
                          "auprc": _r(r["mean_auprc"], 3), "hits": _r(r["mean_hits_k"], 3), "verdict": verdict,
                          "about": describe.get(r["scorer"].split("@")[0])})
-        splits.append({"key": k, "title": SHORT.get(k, k), "task": s["task"], "k": s["k"], "diseases": s["diseases"],
-                       "candidates": s["candidates"], "positives": s["positives"], "rows": rows})
+            n = (nov.get(r["scorer"]) or {}).get("new") or {}
+            if n.get("diseases"):       # roadmap R1: candidates with no training label, where popularity is at chance
+                rows[-1]["new"] = [n["diseases"], _r(n["median_auroc"], 3), _r(n["ci"][0], 3), _r(n["ci"][1], 3),
+                                   "too_few" if nov[r["scorer"]].get("too_few_diseases_on_new")
+                                   else "above" if nov[r["scorer"]].get("above_chance_on_new") else "not_above"]
+            v = ((few.get(r["scorer"]) or {}).get("few") or {}).get("vs_reference")
+            if v:                       # roadmap R1 item 3: paired difference against popularity among little-studied candidates
+                rows[-1]["few"] = [v["diseases"], _r(v["median_diff"], 3), _r(v["ci"][0], 3), _r(v["ci"][1], 3),
+                                   "too_few" if v.get("too_few_diseases") else "ahead" if v["ahead"] else "not_ahead"]
+        split = {"key": k, "title": SHORT.get(k, k), "task": s["task"], "k": s["k"], "diseases": s["diseases"],
+                 "candidates": s["candidates"], "positives": s["positives"], "rows": rows}
+        c = s.get("connectivity") or {}
+        if c.get("sets"):               # roadmap R1 item 5
+            split["connectivity"] = {"sets": c["sets"], "mostly": c["mostly_connected"], "fully": c["fully_connected"]}
+        if (s.get("studied") or {}).get("min_diseases_ahead"):
+            split["minAhead"] = s["studied"]["min_diseases_ahead"]
+        splits.append(split)
     return {"splits": splits}
 
 
@@ -286,6 +303,80 @@ def lifecourse() -> int:
               lifecourse_payload(comm, json.loads(sp.read_text()), code_names(comm["icd"].unique().to_list()), mondo, rep))
 
 
+ENRICH_TOP = 40                       # pathways drawn per disease; the file says how many there are in all
+
+
+def _q(q: float, q_max: float | None = None) -> float:
+    """q rounded to two significant digits. Rounding to nearest is kept except where it would show a kept q as
+    equal to (or above) the threshold it passed: then the q is exported unrounded. A q that underflows to 0 is
+    exported as the smallest positive float, never as 0."""
+    if q <= 0:
+        return 5e-324
+    r = float(f"{q:.2g}")
+    return q if q_max is not None and q < q_max <= r else r
+
+
+def enrichment_payload(rows: list[dict], links: list[dict], per: dict, rules: dict, top: int = ENRICH_TOP) -> dict:
+    """One disease's enrichment map (roadmap R9 item 2). rows: that disease's rows of enrichment_map.parquet,
+    strongest first; links: its rows of enrichment_map_edges.parquet. nodes: [pathway id, name, genes in the
+    pathway, disease genes in it, expected by chance, q, group, disease gene names]. links: [node index, node index,
+    overlap coefficient] among the nodes shown. Nothing is recomputed."""
+    rows = sorted(rows, key=lambda r: (r["q"], -r["overlap"], r["pathway"]))
+    shown = rows[:top]
+    pos = {r["pathway"]: i for i, r in enumerate(shown)}
+    return {"rules": rules, "genes": per.get("genes_in_universe"), "pathways": len(rows), "groups": per.get("clusters"),
+            "nodes": [[r["pathway"], r.get("name") or r["pathway"], r["size"], r["overlap"], _r(r["expected"], 2), _q(r["q"], rules.get("q_max")),
+                       r["cluster"], list(r.get("gene_names") or r["genes"])] for r in shown],
+            "links": [[pos[x["a"]], pos[x["b"]], _r(x["coef"], 2)] for x in links if x["a"] in pos and x["b"] in pos]}
+
+
+def enrichment() -> tuple[int, int]:
+    """v3/enrichment/<disease>.json.gz for every tested disease, including those with no enriched pathway (an empty
+    node list is the finding "tested, nothing enriched"; no file means "not tested"). Returns (files, bytes)."""
+    rp, lp, sp = (REPORTS / "v3" / n for n in ("enrichment_map.parquet", "enrichment_map_edges.parquet", "enrichment_map.json"))
+    if not (rp.exists() and lp.exists() and sp.exists()):
+        return 0, 0
+    s = json.loads(sp.read_text())
+    links: dict[str, list[dict]] = {}
+    for x in pl.read_parquet(lp).iter_rows(named=True):
+        links.setdefault(x["disease"], []).append(x)
+    rows: dict[str, list[dict]] = {}
+    df = pl.read_parquet(rp)
+    if "disease" in df.columns:
+        for x in df.iter_rows(named=True):
+            rows.setdefault(x["disease"], []).append(x)
+    files = size = 0
+    for d in sorted(set(s["per_disease"]) | set(rows)):
+        size += _w(V3OUT / "enrichment" / f"{fname(d)}.json.gz",
+                   enrichment_payload(rows.get(d, []), links.get(d, []), s["per_disease"].get(d, {}), s["rules"]))
+        files += 1
+    return files, size
+
+
+MODULE_NETWORKS = ("string", "huri", "bioplex", "consensus")
+MODULE_NULLS = ("degree", "degree+literature")
+
+
+def module_rows(df: pl.DataFrame) -> dict[str, list[list]]:
+    """Per disease, the module test on each network (v3 Phase 1, reports/v3/modules_by_network.parquet), copied
+    without recomputing: [network, null, genes in the network, largest connected group, z, FDR], in the fixed order
+    of MODULE_NETWORKS and MODULE_NULLS. A network on which the disease was not tested has no row. The FDR is kept
+    to three significant digits, never rounded to 0, and left unrounded if rounding would move it across 0.05 (the
+    report's threshold, which the app applies to this value)."""
+    order = {(n, u): i for i, (n, u) in enumerate((n, u) for n in MODULE_NETWORKS for u in MODULE_NULLS)}
+    out: dict[str, list[list]] = {}
+    for r in df.iter_rows(named=True):
+        if (r["network"], r["null"]) in order:
+            raw = max(r["fdr"], 5e-324)
+            fdr = float(f"{raw:.3g}")
+            if (fdr < 0.05) != (raw < 0.05):
+                fdr = raw
+            out.setdefault(r["disease"], []).append([r["network"], r["null"], int(r["n_genes"]), int(r["lcc"]), _r(r["z"], 2), fdr])
+    for rows in out.values():
+        rows.sort(key=lambda x: order[(x[0], x[1])])
+    return out
+
+
 def run() -> dict:
     t0 = time.time()
     names = dict(pl.read_parquet(RAW / "open_targets" / "biosample" / "*.parquet", columns=["biosampleId", "biosampleName"]).iter_rows())
@@ -317,6 +408,10 @@ def run() -> dict:
         for (d,), x in f.group_by("disease"):
             top = x.sort(pl.col("zs").abs(), descending=True).head(TOP_FACTORS)
             rec.setdefault(d, {})["factors"] = [[int(k), _r(z, 2)] for k, z in top.select("factor", "zs").iter_rows()]
+    mp = REPORTS / "v3" / "modules_by_network.parquet"
+    if mp.exists():
+        for d, rows in module_rows(pl.read_parquet(mp)).items():
+            rec.setdefault(d, {})["modules"] = rows
     size = 0
     oi = REPORTS / "v3" / "omics_integration.json"
     if oi.exists():
@@ -331,6 +426,7 @@ def run() -> dict:
     out = {"v3_disease_files": len(rec), "v3_disease_bytes": size, "v3_hypotheses_ensemble_bytes": hypotheses_ensemble(),
            "v3_benchmark_bytes": benchmark(), "v3_lifecourse_bytes": lifecourse(),
            "v3_hypotheses_novelty_bytes": hypotheses_novelty(),
+           "v3_enrichment": dict(zip(("files", "bytes"), enrichment(), strict=True)),
            "seconds": round(time.time() - t0, 1)}
     print(json.dumps(out))
     return out

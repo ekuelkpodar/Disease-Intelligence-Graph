@@ -48,7 +48,7 @@ export default function Home() {
             <li key={e.q} className="flex">
               <a href={e.to} data-entry className="card card-hover group flex flex-1 flex-col p-5">
                 <span aria-hidden className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl ${e.tint}`}><e.icon size={20} /></span>
-                <span className="text-base font-semibold underline decoration-1 underline-offset-2 group-hover:decoration-2">{e.q}</span>
+                <span className="text-base font-semibold group-hover:text-accent">{e.q}</span>
                 <span className="mt-1.5 flex-1 text-sm leading-relaxed text-ink2">{e.text}</span>
                 <span className="mt-4 inline-flex items-center gap-1 text-xs text-ink2">{e.start}
                   <ArrowRight size={13} aria-hidden className="transition-transform group-hover:translate-x-1" /></span>

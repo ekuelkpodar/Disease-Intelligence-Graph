@@ -25,11 +25,15 @@ Benchmark additions:
                       popularity cannot tell apart. This is the test of whether a method does more than rediscover.
   connected_share     share of gene sets whose largest connected component covers at least half of the set.
 
+  similarity_adjusted proximity re-weighted by clusters of the predicted drug-disease network (SAveRUNNER, Fiscon
+                      et al., PLoS Comput Biol 2021, doi:10.1371/journal.pcbi.1008686; Methods read on 2026-12-31).
+                      The paper leaves several details unstated; each choice made here is listed in the function's
+                      docstring and none was tried against a split. The scorer (`proximity_similarity_adjusted` in
+                      dig/eval/methods.py) reuses the harness's proximity z, which randomises the drug's targets
+                      only, 100 times; the paper randomises both sets 1,000 times.
+
 Not done here, and why:
   diffusion state distance   needs a dense N x N matrix (about 2.6 GB at 18,000 genes): too large for the 8 GB laptop.
-  similarity-adjusted proximity (SAveRUNNER)   it re-weights proximity by clusters of the predicted drug-disease
-                             network, so it needs significance for every drug-disease pair first; left until the
-                             proximity permutations have been run for all pairs on the data machine.
   edge-prior permutation     within one disease the degree-preserving edge prior is a monotone function of the
                              candidate's degree, so as a scorer it ranks exactly like popularity. It belongs in a
                              pair-level (not per-disease) evaluation: that is `dig/eval/pairs.py`, written and
@@ -212,7 +216,8 @@ R1_SCORERS = [L3(), Heat(), MultiplexRWR(), DWPC(False), DWPC(True), GeneClassif
 
 def novelty_strata(split: Split, scores: dict[str, np.ndarray]) -> dict:
     """scores: scorer name -> D x C matrix. Per scorer and stratum: diseases evaluated, median AUROC with a
-    bootstrap CI, and whether the CI excludes 0.5 on the "new" stratum."""
+    bootstrap CI, and whether the CI excludes 0.5 on the "new" stratum. "Above chance" is declared only on at least
+    MIN_AHEAD diseases (the same minimum as the studied strata); below that the stratum is marked too small."""
     pops = {f: popularity_vector(split, f) for f in split.by_fold()}
     per: dict[str, dict[str, list[float]]] = {n: {"new": [], "known": []} for n in scores}
     for i, d in enumerate(split.diseases):
@@ -239,8 +244,176 @@ def novelty_strata(split: Split, scores: dict[str, np.ndarray]) -> dict:
             lo, hi = M.bootstrap_ci(np.array(v))
             out[name][stratum] = {"diseases": len(v), "median_auroc": float(np.median(v)), "ci": [lo, hi]}
         new = out[name]["new"]
-        out[name]["above_chance_on_new"] = bool(new.get("diseases") and new["ci"][0] > 0.5)
+        n_new = new.get("diseases", 0)
+        out[name]["too_few_diseases_on_new"] = bool(0 < n_new < MIN_AHEAD)
+        out[name]["above_chance_on_new"] = bool(n_new >= MIN_AHEAD and new["ci"][0] > 0.5)
     return out
+
+
+MIN_AHEAD = 10        # "ahead of the reference" is only declared on at least this many diseases
+SA_Z = -1.65          # a drug-disease pair is "proximal" at z <= this (the paper's threshold)
+SA_C = 10.0           # steepness of the final sigmoid (the paper's value); its midpoint is max(x) / 2
+
+
+def similarity_adjusted(p: np.ndarray, z: np.ndarray, z_max: float = SA_Z, c: float = SA_C) -> tuple[np.ndarray, dict]:
+    """SAveRUNNER's adjusted and normalised similarity for a diseases x drugs matrix.
+
+    p   closest proximity (smaller is closer); z   its z-score (smaller is more significant).
+    As the paper states it:
+      similarity = (max(p) - p) / max(p)
+      network    = bipartite drug-disease graph of the pairs with z <= z_max
+      clusters   = greedy optimisation of modularity on that network
+      QC         = W_in / (W_in + W_out + P) per cluster
+      adjusted   = (1 + QC) * similarity for a pair in one cluster, similarity otherwise
+      score      = 1 / (1 + exp(-c * (adjusted - d))), c = 10, d = max(adjusted) / 2
+    Not stated in the paper, chosen here once and not tuned:
+      max(p) and max(adjusted) are taken over every pair with a finite p;
+      the clustering is networkx's greedy modularity, weighted by similarity;
+      W_in and W_out are sums of similarity over the network's edges; P = nodes in the cluster / nodes in the network;
+      "a pair in one cluster" is any drug and disease that fall in the same cluster, whether or not the pair itself
+      is an edge (so a non-proximal pair inside a cluster is raised too: that is the method's way of proposing it);
+      the paper outputs proximal pairs only; a benchmark needs every candidate ranked, so every pair gets a score;
+      a pair with no finite p (no path, or a drug with no target in the network) scores 0.
+    Returns the score matrix and a summary (pairs in the network, clusters, their sizes and QC range)."""
+    import networkx as nx
+    p = np.asarray(p, dtype=float)
+    z = np.asarray(z, dtype=float)
+    ok = np.isfinite(p)
+    out = np.zeros_like(p)
+    info: dict = {"pairs": int(ok.sum()), "network_pairs": 0, "clusters": 0, "pairs_adjusted": 0, "z_max": z_max, "c": c}
+    if not ok.any() or p[ok].max() <= 0:
+        return out, info | {"note": "no finite, positive proximity: nothing to score"}
+    m = p[ok].max()
+    sim = np.where(ok, (m - np.where(ok, p, m)) / m, 0.0)
+    edge = ok & np.isfinite(z) & (z <= z_max + 1e-6)      # tolerance: cached scores are float32
+    adj = sim.copy()
+    if edge.any() and sim[edge].sum() <= 0:
+        # every proximal pair sits at the largest distance, so the network has no weight and modularity is undefined
+        info |= {"network_pairs": int(edge.sum()), "note": "the proximal-pair network has zero total weight: nothing adjusted"}
+    elif edge.any():
+        G = nx.Graph()
+        ii, jj = np.nonzero(edge)
+        G.add_weighted_edges_from((("d", int(i)), ("c", int(j)), float(sim[i, j])) for i, j in zip(ii, jj))
+        comms = nx.community.greedy_modularity_communities(G, weight="weight")
+        of = {n: k for k, cset in enumerate(comms) for n in cset}
+        w_in = np.zeros(len(comms))
+        w_out = np.zeros(len(comms))
+        for a, b, w in G.edges(data="weight"):
+            if of[a] == of[b]:
+                w_in[of[a]] += w
+            else:
+                w_out[of[a]] += w
+                w_out[of[b]] += w
+        size = np.array([len(cset) for cset in comms], dtype=float)
+        den = w_in + w_out + size / G.number_of_nodes()
+        qc = np.divide(w_in, den, out=np.zeros_like(w_in), where=den > 0)
+        cd = np.array([of.get(("d", i), -1) for i in range(p.shape[0])])
+        cc = np.array([of.get(("c", j), -2) for j in range(p.shape[1])])
+        same = ok & (cd[:, None] == cc[None, :])
+        adj = np.where(same, (1 + qc[np.clip(cd, 0, None)])[:, None] * sim, sim)
+        info |= {"network_pairs": int(edge.sum()), "clusters": len(comms), "pairs_adjusted": int(same.sum()),
+                 "largest_cluster": int(size.max()), "qc_min": float(qc.min()), "qc_max": float(qc.max())}
+    d = adj[ok].max() / 2
+    out[ok] = 1.0 / (1.0 + np.exp(-c * (adj[ok] - d)))
+    return out, info
+
+
+STUDIED = ("few", "many")
+TDL_ORDER = ("Tdark", "Tbio", "Tchem", "Tclin")
+
+
+def studied_groups(pop: np.ndarray) -> tuple[np.ndarray, float | None]:
+    """Candidates with at least one training label, cut at the median of their training-label counts: "few" is at or
+    below the median, "many" above it. Returns a label array ("" for candidates with no training label) and the cut
+    (None when no candidate has a label). The rule is fixed here; ties go to "few", so "many" can be the smaller
+    group and is empty when every known candidate has the same count."""
+    lab = np.full(len(pop), "", dtype=object)
+    known = pop > 0
+    if not known.any():
+        return lab, None
+    cut = float(np.median(pop[known]))
+    lab[known & (pop <= cut)] = STUDIED[0]
+    lab[known & (pop > cut)] = STUDIED[1]
+    return lab, cut
+
+
+def _by_group(split: Split, scores: dict[str, np.ndarray], group_of, names: tuple[str, ...], reference: str) -> dict:
+    """Shared by `studied_strata` and `level_strata`. `group_of(fold)` gives one label per candidate. Per scorer
+    and group: diseases evaluated, median AUROC with a bootstrap CI and, when the reference scorer is present, the
+    median paired difference against it over the diseases both were evaluated on, with a CI and whether that
+    interval is above 0. "Ahead" needs at least MIN_AHEAD diseases: on one disease a bootstrap interval is a point."""
+    labs = {f: group_of(f) for f in split.by_fold()}
+    per: dict[str, dict[str, dict[str, float]]] = {n: {g: {} for g in names} for n in scores}
+    for i, d in enumerate(split.diseases):
+        mask = np.ones(len(split.candidates), dtype=bool)
+        if split.exclude[d]:
+            mask[list(split.exclude[d])] = False
+        y = np.zeros(len(split.candidates), dtype=bool)
+        y[list(split.test[d])] = True
+        lab = labs[split.folds[d]]
+        for g in names:
+            sel = mask & (lab == g)
+            for name, S in scores.items():
+                s = np.asarray(S[i], dtype=float)
+                ok = sel & np.isfinite(s)
+                if ok.sum() < MIN_STRATUM or not y[ok].any() or y[ok].all():
+                    continue
+                per[name][g][d] = M.auroc(s[ok], y[ok])
+    out: dict = {}
+    for name, st in per.items():
+        out[name] = {}
+        for g, v in st.items():
+            if not v:
+                out[name][g] = {"diseases": 0}
+                continue
+            a = np.array(list(v.values()))
+            lo, hi = M.bootstrap_ci(a)
+            cell = {"diseases": len(a), "median_auroc": float(np.median(a)), "ci": [lo, hi]}
+            ref = per.get(reference, {}).get(g, {})
+            both = [d for d in v if d in ref]
+            if name != reference and both:
+                diff = np.array([v[d] - ref[d] for d in both])
+                dlo, dhi = M.bootstrap_ci(diff)
+                cell["vs_reference"] = {"diseases": len(both), "median_diff": float(np.median(diff)), "ci": [dlo, dhi],
+                                        "ahead": bool(dlo > 0 and len(both) >= MIN_AHEAD),
+                                        "too_few_diseases": len(both) < MIN_AHEAD}
+            out[name][g] = cell
+    return out
+
+
+def studied_strata(split: Split, scores: dict[str, np.ndarray], reference: str = "popularity") -> dict:
+    """Roadmap R1 item 3: each scorer among little-studied and among well-studied candidates, where "studied" is
+    the number of training labels a candidate has in the disease's fold. That count is frozen at the split date, so
+    this stratifier is not leaky. Inside a group popularity still varies, so it is not at chance there: the
+    comparison that matters is the paired difference against it in the "few" group. Candidates with no training
+    label are the "new" stratum of `novelty_strata` and are not repeated here."""
+    cuts: dict[str, float | None] = {}
+    sizes: dict[str, dict[str, int]] = {}
+
+    def group_of(fold: str) -> np.ndarray:
+        lab, cut = studied_groups(popularity_vector(split, fold))
+        cuts[fold] = cut
+        sizes[fold] = {g: int((lab == g).sum()) for g in STUDIED}
+        return lab
+    res = _by_group(split, scores, group_of, STUDIED, reference)
+    return {"measure": "training labels of the candidate in the disease's fold", "frozen_at_split": True,
+            "rule": "candidates with at least one training label, cut at their median count; ties go to \"few\"",
+            "reference": reference, "reference_run": reference in scores, "min_diseases_ahead": MIN_AHEAD, "cut_by_fold": cuts, "candidates_by_fold": sizes, "min_stratum": MIN_STRATUM,
+            "scorers": res}
+
+
+def level_strata(split: Split, scores: dict[str, np.ndarray], levels: dict[str, str], reference: str = "popularity",
+                 current_data: bool = True) -> dict:
+    """The same table by target development level (Pharos/TCRD: Tdark < Tbio < Tchem < Tclin), for gene tasks.
+    `levels` maps a candidate id to its level; candidates without one are counted and left out. The table is today's,
+    so on a time split it is leaky as a stratifier (a gene can have moved up a level because of the discovery being
+    predicted): `leaky_on_time_split` says so and the report must repeat it."""
+    lab = np.array([levels.get(c, "") if levels.get(c) in TDL_ORDER else "" for c in split.candidates], dtype=object)
+    res = _by_group(split, scores, lambda fold: lab, TDL_ORDER, reference)
+    return {"measure": "target development level", "reference": reference, "reference_run": reference in scores,
+            "min_diseases_ahead": MIN_AHEAD, "min_stratum": MIN_STRATUM,
+            "candidates": {g: int((lab == g).sum()) for g in TDL_ORDER}, "candidates_without_level": int((lab == "").sum()),
+            "leaky_on_time_split": bool(current_data), "scorers": res}
 
 
 def connected_share(A: sp.csr_matrix, sets: list[np.ndarray], min_genes: int = 2, min_fraction: float = 0.5) -> dict:

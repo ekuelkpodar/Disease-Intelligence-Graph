@@ -168,6 +168,26 @@ class ProximityZ(Scorer):
         return out
 
 
+class SimilarityAdjustedProximity(Scorer):
+    name = "proximity_similarity_adjusted"
+    tasks = ("drug",)
+    kind = "network"
+    description = ("SAveRUNNER: closest proximity turned into a similarity and raised for drug-disease pairs in one "
+                   "cluster of the proximal-pair network (z <= -1.65); uses this harness's proximity z (targets "
+                   "randomised, 100 sets), not the paper's (both sets, 1,000)")
+
+    def __init__(self):
+        self.meta: dict[str, dict] = {}
+
+    def score(self, split):
+        from .r1 import similarity_adjusted
+        from .registry import REGISTRY, cached_score
+        p = -np.asarray(cached_score(REGISTRY["proximity_closest"], split), dtype=float)
+        z = -np.asarray(cached_score(REGISTRY["proximity_z"], split), dtype=float)
+        S, self.meta[split.name] = similarity_adjusted(p, z)
+        return S
+
+
 def _diamond_one(seeds: np.ndarray) -> list[int]:
     from ..netsci.diamond import diamond
     return diamond(seeds, DIAMOND_ITER)[0]
@@ -333,5 +353,5 @@ class Node2Vec(Scorer):
 
 
 METHODS = [Distance(), Diamond(), Embedding("PPI"), Embedding("expression"), Embedding("pathways"),
-           Embedding("multimodal"), MultimodalPopularity(), ProximityClosest(), ProximityZ(), ProximityZ("degree+literature"), SimilarDiseases(),
+           Embedding("multimodal"), MultimodalPopularity(), ProximityClosest(), ProximityZ(), ProximityZ("degree+literature"), SimilarityAdjustedProximity(), SimilarDiseases(),
            Node2Vec(), *NETWORK_SCORERS]

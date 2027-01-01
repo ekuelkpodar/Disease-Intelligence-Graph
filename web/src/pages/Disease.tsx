@@ -16,6 +16,9 @@ import { EVIDENCE_STYLE, fmt, pct, predLabel, pretty } from "../lib/style";
 import { diseaseLayers } from "../lib/layers";
 import { LayerPanelFallback } from "../components/LayerFallback";
 import { visit } from "../lib/trail";
+import { EnrichmentMap } from "../components/EnrichmentMap";
+import { ModuleNetworks } from "../components/ModuleByNetwork";
+import { Walkthrough } from "../components/Walkthrough";
 import { CellTypes, ComorbidityTab, EndoPanel, FoodsPanel, HypFullPanel, useV2, V2Facts } from "../components/V2Disease";
 
 const ModuleGraph = lazy(() => import("../components/ModuleGraph").then((m) => ({ default: m.ModuleGraph })));
@@ -41,6 +44,7 @@ export default function DiseasePage() {
         { key: "related", label: "Related diseases", content: () => <Related d={d} /> },
         { key: "comorbidity", label: "Comorbidity", content: () => <ComorbidityTab id={d.id} name={d.name} /> },
         { key: "cells", label: "Cells & tissues", content: () => <Cells d={d} v={v} /> },
+        { key: "walkthrough", label: "Walk-through", content: () => <Walkthrough d={d} /> },
         { key: "evidence", label: <>Evidence & sources <Count n={d.evTotal} /></>, content: () => <EvidenceTab d={d} /> },
       ]} />
       <EntityClaims id={d.id} name={d.name} />
@@ -52,6 +56,7 @@ const Count = ({ n }: { n?: number }) => (n ? <span className="ml-1 rounded-full
 
 function Header({ d }: { d: Disease }) {
   const [allSyn, setAllSyn] = useState(false);
+  const [moreHead, setMoreHead] = useState(false);       // phone only: the full definition and identifier line
   return (
     <section className="mb-4 grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div>
@@ -63,11 +68,13 @@ function Header({ d }: { d: Disease }) {
           <span>{d.id}</span><Pill>{pretty(d.cat)}</Pill>{d.rare && <Pill>rare</Pill>}
           {d.nChildren > 0 && <span>· {fmt(d.nChildren)} subtypes</span>}
         </div>
-        <p className="mt-2 max-w-prose text-sm leading-relaxed">{d.def ?? <i className="text-ink2">MONDO has no definition for this disease.</i>}</p>
+        <p className={`mt-2 max-w-prose text-sm leading-relaxed ${moreHead ? "" : "max-sm:line-clamp-4"}`} data-testid="disease-def">{d.def ?? <i className="text-ink2">MONDO has no definition for this disease.</i>}</p>
+        {((d.def?.length ?? 0) > 200 || d.xrefs.length > 0) && <button type="button" className="link mt-1 text-xs sm:hidden" aria-expanded={moreHead}
+          onClick={() => setMoreHead(!moreHead)}>{moreHead ? "Show less" : "Show the full description and identifiers"}</button>}
         {d.syn.length > 0 && <p className="mt-2 text-xs text-ink2"><span className="font-medium text-ink">Also known as: </span>
           {(allSyn ? d.syn : d.syn.slice(0, 8)).join(" · ")}
           {d.syn.length > 8 && <button type="button" className="link ml-1" onClick={() => setAllSyn(!allSyn)}>{allSyn ? "fewer" : `+${d.syn.length - 8} more`}</button>}</p>}
-        <p className="mt-1 text-[11px] text-ink2">{d.xrefs.join(" · ")}</p>
+        {d.xrefs.length > 0 && <p className={`mt-1 text-[11px] text-ink2 ${moreHead ? "" : "max-sm:hidden"}`}>{d.xrefs.join(" · ")}</p>}
       </div>
       <div className="card p-3.5">
         <h2 className="mb-2 text-sm font-semibold">Evidence fingerprint</h2>
@@ -178,7 +185,7 @@ function Genes({ d }: { d: Disease }) {
         <DataTable data={rows} columns={cols} caption={`Genes linked to ${d.name}`} toolbar={chips} csv={rowCsv(`${d.id}_genes`)}
           placeholder="Filter genes" empty="No genes match the filters." />
       </Panel>
-      <div className="space-y-3">
+      <div className="min-w-0 space-y-3">
         {m?.tested ? (
           <>
             {m.z !== undefined && (
@@ -190,11 +197,13 @@ function Genes({ d }: { d: Disease }) {
               </div>
             )}
             <Suspense fallback={<Loading what="network view" />}><ModuleGraph m={m} name={d.id.replace(":", "_")} /></Suspense>
+            <ModuleNetworks id={d.id} />
             <p className="text-xs text-ink2">{m.diamondRun ? <>Orange nodes are <Metric k="diamond">DIAMOnD candidates</Metric>: genes predicted to join the module, not known disease genes.</>
               : "DIAMOnD module expansion was run for 10 showcase diseases only; none shown here."}</p>
           </>
         ) : <Empty>{m ? `No module view: ${m.reason}.` : "This disease has no genes in the protein interactome, so there is no module."}</Empty>}
         <GenesV2 id={d.id} />
+        <EnrichmentMap id={d.id} name={d.name} />
       </div>
     </div>
   );

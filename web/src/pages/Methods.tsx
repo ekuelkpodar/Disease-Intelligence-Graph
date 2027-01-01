@@ -12,6 +12,10 @@ const EVIDENCE_TEXT: Record<string, string> = {
   predicted: "Model output, such as mouse-model phenotype similarity (IMPC). Never mixed with the other three.",
 };
 
+// sections of this page, in order; the links are in-page anchors, not routes
+const TOC: [string, string][] = [["evidence", "Evidence types"], ["glossary", "Glossary"], ["analyses", "Analyses"], ["sources", "Sources and licences"],
+  ["mapping", "Identifier mapping"], ["caveats", "Caveats"], ["v2-analyses", "v2 analyses"], ["v3-benchmark", "Benchmark"]];
+
 export default function Methods() {
   const { data, error, retry } = useAsync(() => Promise.all([meta(), dist(), v2Summary().catch(() => ({})), v3Benchmark().catch(() => null)]), []);
   useEffect(() => {
@@ -21,6 +25,7 @@ export default function Methods() {
   if (error) return <div className="p-5"><ErrorBox error={error} retry={retry} what="methods" /></div>;
   if (!data) return <Loading what="methods" />;
   const [m, D, S, B] = data;
+  const bench = !!B && B.splits.length > 0;
   const n = m.netsci as Record<string, Record<string, unknown>>;
   const l2g = n.locus_to_gene as Record<string, number> | undefined;
   const emb = (n.embeddings?.results ?? {}) as Record<string, Record<string, { auroc: number; auprc: number }>>;
@@ -30,6 +35,13 @@ export default function Methods() {
         <b>Research tool, not for clinical decision-making.</b> Nothing here is medical advice. Edges come from public databases and
         computational methods. Many are statistical associations or predictions, not established causes, and repurposing pairs are hypotheses.
       </div>
+      <nav aria-label="On this page" className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="methods-toc">
+        <span className="mr-1 text-ink2">On this page</span>
+        {TOC.filter(([id]) => id !== "v3-benchmark" || bench).map(([id, label]) => (
+          <a key={id} href={`#/methods#${id}`} className="btn rounded-full px-2.5 py-1"
+            onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}>{label}</a>
+        ))}
+      </nav>
       <section>
         <h1 className="text-2xl font-semibold tracking-tight">Methods, sources and glossary</h1>
         <p className="mt-2">A disease-centred knowledge graph built on the MONDO Disease Ontology, linked to genes, symptoms, drugs, pathogens,
@@ -41,7 +53,7 @@ export default function Methods() {
         </div>
       </section>
 
-      <section id="evidence">
+      <section id="evidence" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Evidence types</h2>
         <p className="mt-1 text-ink2">The four types are never merged: the same disease–gene pair can carry a curated and a text-mined edge, and both are kept.</p>
         <ul className="mt-2 space-y-2">{EVIDENCE.map((e) => (
@@ -50,7 +62,7 @@ export default function Methods() {
             <span><b>{EVIDENCE_STYLE[e].label}</b> ({fmt(m.graph.edges_by_evidence_type[e] ?? 0)} edges). {EVIDENCE_TEXT[e]}</span></li>))}</ul>
       </section>
 
-      <section>
+      <section id="glossary" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Glossary of metrics</h2>
         <p className="mt-1 text-ink2">Every “i” button in the app opens one of these. Histograms show the value across the whole graph.</p>
         <dl className="mt-3 grid gap-4 md:grid-cols-2">
@@ -68,7 +80,7 @@ export default function Methods() {
         </dl>
       </section>
 
-      <section>
+      <section id="analyses" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Network-science analyses</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Disease modules (Menche et al., Science 2015): {fmt(n.disease_modules["significant_fdr_0.05"] as number)} of{" "}
@@ -101,7 +113,7 @@ export default function Methods() {
 
       {B && B.splits.length > 0 && <Benchmark splits={B.splits} />}
 
-      <section>
+      <section id="sources" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Sources, versions and licences</h2>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -116,7 +128,7 @@ export default function Methods() {
           and CTD (no redistribution) are used on the build machine only: the public bundle carries compound-level results and summary statistics, never their rows.</p>
       </section>
 
-      <section>
+      <section id="mapping" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Identifier mapping rates</h2>
         <div className="mt-2 grid gap-2 md:grid-cols-2">
           {Object.entries(m.ingest_mapping).map(([src, per]) => (
@@ -127,7 +139,7 @@ export default function Methods() {
         </div>
       </section>
 
-      <section>
+      <section id="caveats" className="scroll-mt-20">
         <h2 className="text-lg font-semibold">Caveats</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">{m.caveats.map((c) => <li key={c}>{c}</li>)}</ul>
       </section>
@@ -158,7 +170,7 @@ function V2Section({ S }: { S: Record<string, J> }) {
   const best = g?.t2d_best_in_range as { neg_log10_p: number; l2g_min: number; l2g: { n: number; lcc: number; z: number } } | undefined;
   const egcg = f?.egcg as { auroc: number; positives: number } | null | undefined;
   return (
-    <section>
+    <section id="v2-analyses" className="scroll-mt-20">
       <h2 className="text-lg font-semibold">v2 analyses: comorbidity, mechanisms, off-targets, safety, cells, attention, food</h2>
       <p className="mt-1 text-ink2">Each box states the result, including the ones that came out weaker than the literature.</p>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -268,6 +280,11 @@ function BenchTable({ s }: { s: BenchSplit }) {
   const wins = valid.filter((r) => r.verdict === "beats");
   const full = wins.filter((r) => r.coverage >= 0.999);
   const th = "px-2 py-1.5";
+  // roadmap R1: shown only when the benchmark file carries them (a file from before 2026-12-31 does not)
+  const hasNew = s.rows.some((r) => r.new), hasFew = s.rows.some((r) => r.few);
+  const newJudged = valid.filter((r) => r.new && r.new[4] !== "too_few"), fewJudged = valid.filter((r) => r.few && r.few[4] !== "too_few");
+  const newWins = newJudged.filter((r) => r.new![4] === "above"), fewWins = fewJudged.filter((r) => r.few![4] === "ahead");
+  const cand = s.task === "gene" ? "genes" : "drugs";
   return (
     <section aria-labelledby={`bench-${s.key}`} className="rounded-lg border border-line" data-split={s.key}>
       <div className="px-3 pt-3">
@@ -277,14 +294,30 @@ function BenchTable({ s }: { s: BenchSplit }) {
           ? <><b>No non-leaky scorer beats popularity on this split</b> ({fmt(valid.length)} compared).</>
           : <><b>{fmt(wins.length)} of {fmt(valid.length)} non-leaky scorers beat popularity on this split</b>
             {full.length < wins.length && <> ({fmt(full.length)} of them scoring every candidate)</>}.</>}</p>
+        {(hasNew || hasFew) && <p className="mt-1 text-sm" data-testid="bench-beyond">
+          {hasNew && <>Among {cand} with no known link at training time, where popularity cannot tell candidates apart and scores exactly 0.5,{" "}
+            <b>{newJudged.length === 0 ? "no non-leaky scorer had enough diseases to judge"
+              : newWins.length === 0 ? `none of the ${fmt(newJudged.length)} non-leaky scorers that could be judged is above chance`
+              : `${fmt(newWins.length)} of the ${fmt(newJudged.length)} non-leaky scorers that could be judged ${newWins.length === 1 ? "is" : "are"} above chance`}</b>.{" "}</>}
+          {hasFew && <>Among little-studied {cand} (few known links at training time),{" "}
+            <b>{fewJudged.length === 0 ? "no non-leaky scorer had enough diseases to judge"
+              : fewWins.length === 0 ? `none of the ${fmt(fewJudged.length)} non-leaky scorers that could be judged is ahead of popularity`
+              : `${fmt(fewWins.length)} of the ${fmt(fewJudged.length)} non-leaky scorers that could be judged ${fewWins.length === 1 ? "is" : "are"} ahead of popularity`}</b>
+            {s.minAhead != null && <> (a scorer needs at least {s.minAhead} diseases to be judged)</>}.{" "}</>}
+          These rows cover fewer diseases than the main columns and are not comparable with them.</p>}
+        {s.connectivity && <p className="mt-1 text-xs text-ink2" data-testid="bench-connectivity">Of {fmt(s.connectivity.sets)} evaluated disease gene sets,
+          {" "}{fmt(s.connectivity.mostly)} ({pct(s.connectivity.mostly / s.connectivity.sets)}) have at least half of their genes in one connected piece of
+          the protein network and {fmt(s.connectivity.fully)} ({pct(s.connectivity.fully / s.connectivity.sets)}) are fully connected. Sets with fewer than two genes in the network are not counted.</p>}
       </div>
       <div className="mt-2 overflow-x-auto" tabIndex={0} role="group" aria-label={`${s.title}: leaderboard, scroll sideways on small screens`}>
-        <table className="w-full min-w-[860px] text-left text-xs">
+        <table className={`w-full text-left text-xs ${hasNew || hasFew ? "min-w-[1180px]" : "min-w-[860px]"}`}>
           <caption className="sr-only">{s.title}: every scorer against the popularity baseline</caption>
           <thead className="bg-panel text-ink2"><tr>
             <th scope="col" className={th}>Scorer</th><th scope="col" className={th}>What it is</th>
             <th scope="col" className={th}>Median AUROC (95% CI)</th><th scope="col" className={th}>Δ vs popularity (95% CI)</th>
-            <th scope="col" className={th}>Diseases won</th><th scope="col" className={th}>Verdict</th></tr></thead>
+            <th scope="col" className={th}>Diseases won</th><th scope="col" className={th}>Verdict</th>
+            {hasNew && <th scope="col" className={th}>New {cand} only: AUROC (95% CI)</th>}
+            {hasFew && <th scope="col" className={th}>Little-studied {cand}: Δ vs popularity (95% CI)</th>}</tr></thead>
           <tbody>{s.rows.map((r) => (
             <tr key={r.scorer} className="border-t border-line align-top" data-scorer={r.scorer}>
               <th scope="row" className={`${th} font-medium`}><span className="whitespace-nowrap">{r.scorer}</span>
@@ -297,6 +330,12 @@ function BenchTable({ s }: { s: BenchSplit }) {
                 : <>{signed(r.delta)}{r.dci && <span className="text-ink2"> ({signed(r.dci[0])} to {signed(r.dci[1])})</span>}</>}</td>
               <td className={`${th} tabular`}>{r.share == null ? <span className="text-ink2">–</span> : pct(r.share)}</td>
               <td className={th}><VerdictPill r={r} /></td>
+              {hasNew && <td className={`${th} tabular whitespace-nowrap`} data-col="new">{!r.new ? <span className="text-ink2">not evaluable</span>
+                : <>{r.new[1].toFixed(3)} <span className="text-ink2">({r.new[2].toFixed(3)} to {r.new[3].toFixed(3)}; {fmt(r.new[0])} diseases)</span>
+                  {r.verdict !== "baseline" && <span className="block">{r.leaky ? "leaky: not a valid comparison" : r.new[4] === "above" ? "above chance" : r.new[4] === "too_few" ? "too few diseases to say" : "not above chance"}</span>}</>}</td>}
+              {hasFew && <td className={`${th} tabular whitespace-nowrap`} data-col="few">{!r.few ? <span className="text-ink2">{r.verdict === "baseline" ? "–" : "not evaluable"}</span>
+                : <>{signed(r.few[1])} <span className="text-ink2">({signed(r.few[2])} to {signed(r.few[3])}; {fmt(r.few[0])} diseases)</span>
+                  <span className="block">{r.leaky ? "leaky: not a valid comparison" : r.few[4] === "ahead" ? "ahead" : r.few[4] === "too_few" ? "too few diseases to say" : "not ahead"}</span></>}</td>}
             </tr>))}</tbody>
         </table>
       </div>

@@ -199,6 +199,8 @@ export interface V3Disease {
   loci?: number;
   genes?: [string, string, number, string][];  // gene id, symbol, rE2G support, biosample of the strongest link
   factors?: [number, number][];                // MOFA+ factor, score standardised over the 330 fitted diseases
+  /** v3 Phase 1 module test per network: network, null model, genes in the network, largest connected group, z, FDR */
+  modules?: [string, string, number, number, number, number][];
 }
 export const v3Disease = (id: string) => optional<V3Disease>(`v3/disease/${fileOf(id)}.json.gz`);
 
@@ -327,8 +329,14 @@ export type Verdict = "beats" | "worse" | "same" | "baseline";
 export interface BenchRow {
   scorer: string; kind: string; leaky: boolean; median: number; ci: [number, number]; delta: number | null;
   dci: [number, number] | null; share: number | null; coverage: number; auprc: number; hits: number; verdict: Verdict; about: string | null;
+  /** among candidates with no training label (popularity is at chance there): diseases, median AUROC, CI low, CI high, verdict */
+  new?: [number, number, number, number, "above" | "not_above" | "too_few"];
+  /** among little-studied candidates, paired difference against popularity: diseases, median difference, CI low, CI high, verdict */
+  few?: [number, number, number, number, "ahead" | "not_ahead" | "too_few"];
 }
-export interface BenchSplit { key: string; title: string; task: string; k: number; diseases: number; candidates: number; positives: number; rows: BenchRow[] }
+export interface BenchSplit { key: string; title: string; task: string; k: number; diseases: number; candidates: number; positives: number; rows: BenchRow[];
+  /** disease gene sets with at least half (mostly) or all (fully) of their genes in one connected piece of the interactome */
+  connectivity?: { sets: number; mostly: number; fully: number }; minAhead?: number }
 export const v3Benchmark = () => optional<{ splits: BenchSplit[] }>("v3/benchmark.json.gz");
 
 // ------------------------------------------------------------------ v3 Phase 6 (dig/web_v3.py lifecourse), optional
@@ -354,4 +362,14 @@ export interface LifecourseReplication {
   /** community id -> [pairs listed, of those reproduced, status, passes the stricter test] */
   by_community: Record<string, [number, number, ReplicationStatus, boolean]>;
 }
+/** Roadmap R9 item 2. nodes: [pathway id, name, genes in the pathway, disease genes in it, expected by chance, q,
+ *  group of overlapping pathways, disease gene names]; links: [node, node, overlap coefficient]. `pathways` is the
+ *  number enriched in all; the file draws the strongest ones. */
+export interface Enrichment {
+  rules: { min_size: number; max_size: number; min_overlap: number; q_max: number; min_coef: number };
+  genes: number | null; pathways: number; groups: number | null;
+  nodes: [string, string, number, number, number, number, number, string[]][];
+  links: [number, number, number][];
+}
+export const v3Enrichment = (id: string) => optional<Enrichment>(`v3/enrichment/${fileOf(id)}.json.gz`);
 export const v3Lifecourse = () => optional<Lifecourse>("v3/lifecourse.json.gz");
